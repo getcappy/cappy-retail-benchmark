@@ -1,0 +1,720 @@
+{
+  "question_id": 20,
+  "model": "deepseek-flash",
+  "sql": "SELECT\n  p.ProductKey,\n  p.ProductName,\n  i.StoreKey,\n  i.OnHandQuantity,\n  i.SafetyStockQuantity\nFROM internal.retail.FactInventory i\nJOIN internal.retail.DimProduct p\n  ON i.ProductKey = p.ProductKey\nWHERE i.DateKey = (\n  SELECT MAX(DateKey)\n  FROM internal.retail.FactInventory\n)\n  AND i.OnHandQuantity < i.SafetyStockQuantity;",
+  "tokens_in": 64997,
+  "tokens_out": 532,
+  "latency_ms_gen": 4822,
+  "latency_ms_exec": 45,
+  "variant": "raw",
+  "rows": [
+    [
+      1698,
+      "SV Hand Games for students E40 Red",
+      192,
+      224,
+      282
+    ],
+    [
+      1607,
+      "SV DVD 12-Inch Player Portable M400 Silver",
+      270,
+      10,
+      60
+    ],
+    [
+      1340,
+      "Contoso Phone with Memory Dialing-single line E88 Black",
+      218,
+      8,
+      27
+    ],
+    [
+      121,
+      "Adventure Works 13\" Color TV E25 White",
+      88,
+      3,
+      12
+    ],
+    [
+      1480,
+      "The Phone Company Smart phones without camera E100 Grey",
+      183,
+      7,
+      18
+    ],
+    [
+      350,
+      "Fabrikam Laptop12W M2080 Silver",
+      161,
+      4,
+      12
+    ],
+    [
+      2242,
+      "WWI Wall Lamp E215 White",
+      132,
+      5,
+      12
+    ],
+    [
+      2478,
+      "Litware 17'' Oscillating Pedestal Fan M125 Blue",
+      58,
+      4,
+      6
+    ],
+    [
+      863,
+      "Contoso Optical USB Mouse M45 Black",
+      183,
+      3,
+      6
+    ],
+    [
+      76,
+      "NT Bluetooth Active Headphones E202 Red",
+      258,
+      13,
+      24
+    ],
+    [
+      1326,
+      "Contoso Centrex Phone System L10 Black",
+      308,
+      15,
+      27
+    ],
+    [
+      483,
+      "Proseware LCD17 E200 White",
+      160,
+      5,
+      11
+    ],
+    [
+      52,
+      "WWI 2GB Pulse Smart pen M100 Silver",
+      224,
+      16,
+      18
+    ],
+    [
+      25,
+      "Contoso 16GB Mp5 Player M1600 Black",
+      297,
+      11,
+      12
+    ],
+    [
+      1050,
+      "A. Datum SLR Camera M136 Silver",
+      25,
+      3,
+      6
+    ],
+    [
+      1302,
+      "Contoso Telephoto Conversion Lens M350 Silver",
+      44,
+      5,
+      12
+    ],
+    [
+      659,
+      "Proseware Laser Fax Printer M250 Black",
+      68,
+      4,
+      12
+    ],
+    [
+      1579,
+      "SV DVD Recorder L220 White",
+      199,
+      27,
+      50
+    ],
+    [
+      62,
+      "WWI 2GB Spy Video Recorder Pen M300 White",
+      273,
+      9,
+      12
+    ],
+    [
+      996,
+      "A. Datum Bridge Digital Camera M300 Silver",
+      55,
+      3,
+      5
+    ],
+    [
+      1409,
+      "The Phone Company Touch Screen Phone 1600 TFT-1.4\" L250 Black",
+      212,
+      16,
+      18
+    ],
+    [
+      1564,
+      "The Phone Company PDA Phone Unlocked 4.7 inches L550 White",
+      237,
+      12,
+      27
+    ],
+    [
+      1586,
+      "SV DVD 55DVD Storage Binder M56 Black",
+      10,
+      16,
+      90
+    ],
+    [
+      2069,
+      "Contoso Microwave 2.2CuFt M0126 Grey",
+      150,
+      3,
+      6
+    ],
+    [
+      1592,
+      "SV DVD 48 DVD Storage Binder M50 Red",
+      279,
+      9,
+      30
+    ],
+    [
+      1607,
+      "SV DVD 12-Inch Player Portable M400 Silver",
+      236,
+      16,
+      90
+    ],
+    [
+      1428,
+      "The Phone Company Touch Screen Phones 26-1.4\" M250 Grey",
+      105,
+      5,
+      9
+    ],
+    [
+      1408,
+      "The Phone Company Touch Screen Phone 1600 TFT-2.2\" L200 Black",
+      72,
+      13,
+      18
+    ],
+    [
+      498,
+      "Adventure Works LCD17W E203 Black",
+      58,
+      3,
+      11
+    ],
+    [
+      13,
+      "Contoso 4GB Flash MP3 Player E401 Black",
+      278,
+      20,
+      24
+    ],
+    [
+      1619,
+      "Contoso DVD Player M130 Grey",
+      199,
+      33,
+      90
+    ],
+    [
+      1622,
+      "Contoso DVD Recorder L200 Black",
+      215,
+      16,
+      90
+    ],
+    [
+      1665,
+      "MGS Hand Games for 12-16 boys E600 Yellow",
+      123,
+      252,
+      270
+    ],
+    [
+      1337,
+      "Contoso Expandable1-Handset Cordless Phone System M207 Black",
+      297,
+      9,
+      18
+    ],
+    [
+      258,
+      "Contoso Home Theater System 5.1 Channel M1510 Silver",
+      71,
+      3,
+      12
+    ],
+    [
+      1215,
+      "Fabrikam Social Videographer 2/3'' 17mm E100 Grey",
+      28,
+      5,
+      6
+    ],
+    [
+      1575,
+      "SV DVD Player M140 Gold",
+      85,
+      24,
+      90
+    ],
+    [
+      1938,
+      "Fabrikam Refrigerator 1.7CuFt E1200 Orange",
+      168,
+      5,
+      6
+    ],
+    [
+      2502,
+      "Contoso Touch Stylus Pen E150 Black",
+      77,
+      256,
+      666
+    ],
+    [
+      1633,
+      "Contoso DVD 58 DVD Storage Binder M55 Silver",
+      247,
+      11,
+      30
+    ],
+    [
+      1663,
+      "MGS Hand Games men M300 Yellow",
+      275,
+      47,
+      48
+    ],
+    [
+      1799,
+      "MGS RalliSport Challenge2009 E155",
+      199,
+      41,
+      42
+    ],
+    [
+      1479,
+      "The Phone Company Smart phones Unlocked International M800 Black",
+      243,
+      16,
+      27
+    ],
+    [
+      326,
+      "SV Car Video TFT7 M7000 Brown",
+      25,
+      3,
+      6
+    ],
+    [
+      2266,
+      "WWI Wall Lamp E215 Blue",
+      230,
+      2,
+      9
+    ],
+    [
+      104,
+      "WWI Wireless Bluetooth Stereo Headphones M270 White",
+      248,
+      16,
+      18
+    ],
+    [
+      1414,
+      "The Phone Company Touch Screen Phones 5-Wire/Built-in M500 Black",
+      274,
+      9,
+      18
+    ],
+    [
+      1476,
+      "The Phone Company Smart phones -320 x 320 M86 Black",
+      98,
+      3,
+      27
+    ],
+    [
+      1396,
+      "Contoso Expandable Cordless Phone System M008 Grey",
+      146,
+      21,
+      27
+    ],
+    [
+      1521,
+      "The Phone Company PDA Wifi 3.7-inch M250 Black",
+      299,
+      4,
+      9
+    ],
+    [
+      1570,
+      "The Phone Company PDA Palm 4.7 inch L850 White",
+      40,
+      13,
+      18
+    ],
+    [
+      590,
+      "Contoso Projector 720p M621 White",
+      30,
+      3,
+      12
+    ],
+    [
+      115,
+      "WWI Wireless Transmitter and Bluetooth Headphones X250 Silver",
+      280,
+      4,
+      6
+    ],
+    [
+      1380,
+      "Contoso Bedroom Phone with AM/FM Stereo and Call Waiting Caller ID M600 White",
+      87,
+      16,
+      36
+    ],
+    [
+      1238,
+      "Fabrikam Social Videographer 1/3\" 8.5mm E200 Blue",
+      8,
+      1,
+      9
+    ],
+    [
+      1676,
+      "MGS Hand Games women M400 Red",
+      306,
+      162,
+      186
+    ],
+    [
+      864,
+      "Contoso Optical USB Mouse M45 White",
+      29,
+      4,
+      6
+    ],
+    [
+      746,
+      "Contoso Notebook Peripheral Kit M69 Black",
+      12,
+      3,
+      12
+    ],
+    [
+      1822,
+      "MGS Age of Empires II: The Conquerors Expansion 2009 E178",
+      308,
+      39,
+      42
+    ],
+    [
+      1375,
+      "Contoso Integrated Business Phone With card L10 White",
+      25,
+      16,
+      18
+    ],
+    [
+      85,
+      "NT Wireless Bluetooth Stereo Headphones M402 Green",
+      25,
+      4,
+      6
+    ],
+    [
+      862,
+      "Contoso Wireless Notebook Optical Mouse M35 Orange",
+      192,
+      6,
+      9
+    ],
+    [
+      197,
+      "Litware Home Theater System 2.1 Channel E212 Black",
+      17,
+      3,
+      10
+    ],
+    [
+      2507,
+      "Contoso Rubberized Snap-On Cover Hard Case Cell Phone Protector E160 White",
+      6,
+      116,
+      321
+    ],
+    [
+      1574,
+      "SV DVD Player M130 Grey",
+      91,
+      33,
+      90
+    ],
+    [
+      1401,
+      "Contoso Expandable 2-Handset Cordless Phone System M205 Grey",
+      185,
+      3,
+      27
+    ],
+    [
+      107,
+      "WWI Stereo Bluetooth Headphones New Generation M370 White",
+      109,
+      4,
+      12
+    ],
+    [
+      2439,
+      "Litware 120mm Blue LED Case Fan E901 Black",
+      166,
+      3,
+      6
+    ],
+    [
+      1653,
+      "Contoso DVD 7-Inch Player Portable E200 Silver",
+      308,
+      34,
+      60
+    ],
+    [
+      1580,
+      "SV DVD Recorder L230 Grey",
+      228,
+      11,
+      60
+    ],
+    [
+      1488,
+      "The Phone Company Smart phones Expert M400 Grey",
+      242,
+      16,
+      18
+    ],
+    [
+      2205,
+      "Adventure Works Desk Lamp E1200 White",
+      90,
+      3,
+      6
+    ],
+    [
+      1570,
+      "The Phone Company PDA Palm 4.7 inch L850 White",
+      135,
+      15,
+      18
+    ],
+    [
+      1673,
+      "MGS Hand Games for kids E300 Red",
+      298,
+      21,
+      108
+    ],
+    [
+      1735,
+      "MGS Flight Simulator 2004: A Century of Flight E111",
+      307,
+      24,
+      30
+    ],
+    [
+      2132,
+      "Contoso Coffee Maker 5C E0900 White",
+      227,
+      2,
+      6
+    ],
+    [
+      1953,
+      "Litware Refrigerator 9.7CuFt M560 Silver",
+      156,
+      3,
+      12
+    ],
+    [
+      1193,
+      "Fabrikam Home and Vacation Moviemaker 1/2'' 3mm M300 Grey",
+      148,
+      3,
+      12
+    ],
+    [
+      1434,
+      "The Phone Company Touch Screen Phones 4-Wire/ Built-in M205 Grey",
+      111,
+      5,
+      36
+    ],
+    [
+      1446,
+      "The Phone Company Touch Screen Phones 4-Wire/On-wall M302 Gold",
+      224,
+      16,
+      27
+    ],
+    [
+      2503,
+      "Contoso Touch Stylus Pen E150 Silver",
+      237,
+      18,
+      114
+    ],
+    [
+      1597,
+      "SV DVD External DVD Burner M200 Black",
+      310,
+      11,
+      60
+    ],
+    [
+      2041,
+      "Litware Microwave 0.9CuFt E090 Red",
+      36,
+      5,
+      6
+    ],
+    [
+      111,
+      "WWI Wireless Transmitter and Bluetooth Headphones X250 Black",
+      242,
+      11,
+      24
+    ],
+    [
+      1603,
+      "SV DVD 7-Inch Player Portable E200 Black",
+      307,
+      19,
+      120
+    ],
+    [
+      1408,
+      "The Phone Company Touch Screen Phone 1600 TFT-2.2\" L200 Black",
+      299,
+      4,
+      9
+    ],
+    [
+      1646,
+      "Contoso DVD 9-Inch Player Portable M300 Black",
+      18,
+      3,
+      50
+    ],
+    [
+      2439,
+      "Litware 120mm Blue LED Case Fan E901 Black",
+      21,
+      7,
+      12
+    ],
+    [
+      1522,
+      "The Phone Company PDA Wifi 4.7-inch L290 Black",
+      273,
+      6,
+      9
+    ],
+    [
+      1336,
+      "Contoso Expandable 4-Handset Cordless Phone System M206 Black",
+      280,
+      11,
+      18
+    ],
+    [
+      1664,
+      "MGS Hand Games women M400 Yellow",
+      64,
+      41,
+      162
+    ],
+    [
+      1638,
+      "Contoso DVD 58 DVD Storage Binder M55 Red",
+      276,
+      9,
+      30
+    ],
+    [
+      1482,
+      "The Phone Company Smart phones 4 GB of Memory M300 Grey",
+      98,
+      16,
+      27
+    ],
+    [
+      1626,
+      "Contoso DVD Recorder L240 Gold",
+      161,
+      13,
+      90
+    ],
+    [
+      1667,
+      "MGS Hand Games for kids E300 Black",
+      252,
+      57,
+      102
+    ],
+    [
+      1761,
+      "MGS Combat Flight Simulator 2 M400",
+      307,
+      21,
+      54
+    ],
+    [
+      1790,
+      "MGS Dungeon Siege: Legends of Aranna 2009 E146",
+      200,
+      40,
+      72
+    ],
+    [
+      371,
+      "Adventure Works Laptop16 M1601 White",
+      98,
+      4,
+      9
+    ],
+    [
+      1479,
+      "The Phone Company Smart phones Unlocked International M800 Black",
+      286,
+      13,
+      18
+    ],
+    [
+      1544,
+      "The Phone Company PDA Phone Unlocked 3.7 inches M510 Silver",
+      151,
+      5,
+      18
+    ]
+  ],
+  "columns": [
+    "ProductKey",
+    "ProductName",
+    "StoreKey",
+    "OnHandQuantity",
+    "SafetyStockQuantity"
+  ],
+  "row_count": 4210
+}

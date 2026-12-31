@@ -1,0 +1,13 @@
+{
+  "question_id": 13,
+  "verdict": "fail",
+  "analytical_verdict": "fail",
+  "reason": "The candidate queries FactOnlineSales for only three online stores instead of FactSales for all stores, and its order-value and transaction calculations do not match the reference measures or rows.",
+  "skipped_judge": false,
+  "judge_tokens_in": 4368,
+  "judge_tokens_out": 148,
+  "judge_latency_ms": 2088,
+  "judge_model": "k3.2-flash",
+  "judge_protocol": "cube-4c37310-kimi",
+  "system": "codex_deepseek_flash_semantic"
+}

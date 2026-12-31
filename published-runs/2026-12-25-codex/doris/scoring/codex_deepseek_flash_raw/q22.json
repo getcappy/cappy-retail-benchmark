@@ -1,0 +1,13 @@
+{
+  "question_id": 22,
+  "verdict": "pass",
+  "analytical_verdict": "pass",
+  "reason": "The candidate returns the same 65 customer, country, spend, and rank results, with only name concatenation, row ordering, and negligible floating-point differences.",
+  "skipped_judge": false,
+  "judge_tokens_in": 8834,
+  "judge_tokens_out": 589,
+  "judge_latency_ms": 6123,
+  "judge_model": "k3.2-flash",
+  "judge_protocol": "analytical-v10",
+  "system": "codex_deepseek_flash_raw"
+}

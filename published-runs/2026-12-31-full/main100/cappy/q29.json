@@ -1,0 +1,74 @@
+{
+  "question_id": 29,
+  "model": "deepseek-flash",
+  "context": "cappy",
+  "delivery": {
+    "outputs": [
+      {
+        "type": "table",
+        "result_id": "query_895208e5b882f2d5",
+        "config": {
+          "query_id": "query_895208e5b882f2d5",
+          "chart_type": "table",
+          "title": "Holiday vs regular day online sales, 2007–2009"
+        }
+      },
+      {
+        "type": "text",
+        "text": "**Short answer: holidays are essentially flat — average daily sales are 0.03% higher on holidays than on regular days.** (<citation-number id=\"query_6e27ae7a063d269a\" column=\"pct_diff\">0.0263</citation-number>%, i.e. about $652 more per day on a ~$2.48M base.)\n\nDetails (default fact table for an unqualified \"sales\" question: `FactOnlineSales`; day totals summed per calendar day, then averaged across days, per the holiday-vs-regular-day convention):\n\n<table>\n<caption>Holiday vs regular day online sales, 2007–2009</caption>\n<thead><tr><th>Day type</th><th>Days</th><th>Total sales (USD)</th><th>Avg daily sales (USD)</th></tr></thead>\n<tbody>\n<tr><td>Holiday</td><td>312</td><td>773,940,358</td><td>2,480,578.07</td></tr>\n<tr><td>Regular day</td><td>784</td><td>1,944,262,272</td><td>2,479,926.37</td></tr>\n</tbody>\n</table>\n\n- Period covered: 2007-01-01 to 2009-12-31, 1,096 days, all with sales — so both buckets cover a complete calendar (no missing-day bias).\n- The gap is $651.70/day, well inside the day-to-day noise (daily totals range roughly $1.58M–$3.49M in both buckets), so it is not a meaningful difference.\n\nNote: I used the online-sales fact table, the project default for unqualified sales questions. If you meant all channels (in-store + online + catalog + reseller), say so and I'll rerun on `FactSales`.\n\nAnything else you'd like me to check — for example the same split by individual holiday name or by weekend/weekday?"
+      }
+    ],
+    "linked_data": {
+      "query_895208e5b882f2d5": {
+        "sql": "WITH day_totals AS (\n  SELECT s.DateKey, d.IsHoliday, SUM(s.SalesAmount) AS day_sales\n  FROM internal.retail.FactOnlineSales s\n  JOIN internal.retail.DimDate d ON s.DateKey = d.DateKey\n  GROUP BY s.DateKey, d.IsHoliday\n)\nSELECT CASE WHEN IsHoliday = 'Yes' THEN 'Holiday' ELSE 'Regular day' END AS day_type,\n       COUNT(*) AS days,\n       ROUND(SUM(day_sales), 2) AS total_sales,\n       ROUND(AVG(day_sales), 2) AS avg_daily_sales\nFROM day_totals\nGROUP BY IsHoliday\nORDER BY avg_daily_sales DESC",
+        "rows": [
+          [
+            "Holiday",
+            312,
+            773940358,
+            2480578.07
+          ],
+          [
+            "Regular day",
+            784,
+            1944262271.81,
+            2479926.37
+          ]
+        ],
+        "columns": [
+          "day_type",
+          "days",
+          "total_sales",
+          "avg_daily_sales"
+        ],
+        "row_count": 2
+      },
+      "query_6e27ae7a063d269a": {
+        "sql": "WITH day_totals AS (\n  SELECT s.DateKey, d.IsHoliday, SUM(s.SalesAmount) AS day_sales\n  FROM internal.retail.FactOnlineSales s\n  JOIN internal.retail.DimDate d ON s.DateKey = d.DateKey\n  GROUP BY s.DateKey, d.IsHoliday\n),\nagg AS (\n  SELECT IsHoliday, COUNT(*) AS days, SUM(day_sales) AS total_sales, AVG(day_sales) AS avg_daily_sales\n  FROM day_totals GROUP BY IsHoliday\n)\nSELECT h.avg_daily_sales AS holiday_avg_daily,\n       r.avg_daily_sales AS regular_avg_daily,\n       h.days AS holiday_days,\n       r.days AS regular_days,\n       h.total_sales AS holiday_total,\n       r.total_sales AS regular_total,\n       (h.avg_daily_sales - r.avg_daily_sales) AS diff_abs,\n       (h.avg_daily_sales / r.avg_daily_sales - 1) * 100 AS pct_diff\nFROM agg h CROSS JOIN agg r\nWHERE h.IsHoliday = 'Yes' AND r.IsHoliday = 'No'",
+        "rows": [
+          [
+            2480578.0704990663,
+            2479926.367107812,
+            312,
+            784,
+            773940357.9957087,
+            1944262271.8125246,
+            651.7033912544139,
+            0.026279142796270527
+          ]
+        ],
+        "columns": [
+          "holiday_avg_daily",
+          "regular_avg_daily",
+          "holiday_days",
+          "regular_days",
+          "holiday_total",
+          "regular_total",
+          "diff_abs",
+          "pct_diff"
+        ],
+        "row_count": 1
+      }
+    }
+  }
+}

@@ -1,0 +1,85 @@
+{
+  "question_id": 82,
+  "model": "deepseek-flash",
+  "sql": "SELECT\n  m.EmployeeKey AS ManagerKey,\n  CONCAT(m.FirstName, ' ', m.LastName) AS ManagerName,\n  COUNT(*) AS DirectReportCount,\n  ROUND(AVG(DATEDIFF(CAST('2009-12-31' AS DATE), CAST(e.HireDate AS DATE)) / 365.25), 2) AS AvgTeamTenureYears\nFROM internal.retail.DimEmployee m\nJOIN internal.retail.DimEmployee e\n  ON e.ParentEmployeeKey = m.EmployeeKey\nGROUP BY m.EmployeeKey, m.FirstName, m.LastName\nORDER BY DirectReportCount DESC, ManagerName;",
+  "tokens_in": 67587,
+  "tokens_out": 1469,
+  "latency_ms_gen": 10038,
+  "latency_ms_exec": 17,
+  "variant": "semantic",
+  "rows": [
+    [
+      9,
+      "Terry Adams",
+      89,
+      "10.83"
+    ],
+    [
+      6,
+      "Yoichiro Okada",
+      65,
+      "9.99"
+    ],
+    [
+      10,
+      "David Probst",
+      44,
+      "10.44"
+    ],
+    [
+      8,
+      "Aaron Painter",
+      33,
+      "10.93"
+    ],
+    [
+      7,
+      "Pilar Ackerman",
+      33,
+      "9.53"
+    ],
+    [
+      1,
+      "Kim Abercrombie",
+      7,
+      "11.58"
+    ],
+    [
+      2,
+      "Sagiv Hadaya",
+      6,
+      "11.43"
+    ],
+    [
+      3,
+      "Luka Abrus",
+      5,
+      "11.35"
+    ],
+    [
+      18,
+      "Pieter Uittenbogaard",
+      5,
+      "12.46"
+    ],
+    [
+      5,
+      "Humberto Acevedo",
+      3,
+      "11.53"
+    ],
+    [
+      4,
+      "Kirk Nason",
+      3,
+      "11.55"
+    ]
+  ],
+  "columns": [
+    "ManagerKey",
+    "ManagerName",
+    "DirectReportCount",
+    "AvgTeamTenureYears"
+  ],
+  "row_count": 11
+}

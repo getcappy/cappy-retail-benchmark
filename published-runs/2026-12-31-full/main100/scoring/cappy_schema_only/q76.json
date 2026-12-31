@@ -1,0 +1,13 @@
+{
+  "question_id": 76,
+  "verdict": "pass",
+  "analytical_verdict": "pass",
+  "reason": "The delivered table reports 100% repeat-customer online sales for the same eight product categories as the reference.",
+  "skipped_judge": false,
+  "judge_tokens_in": 6674,
+  "judge_tokens_out": 150,
+  "judge_latency_ms": 2087,
+  "judge_model": "k3.2-flash",
+  "judge_protocol": "analytical-v10",
+  "system": "cappy_schema_only"
+}

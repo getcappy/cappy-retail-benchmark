@@ -1,0 +1,13 @@
+{
+  "question_id": 111,
+  "verdict": "pass",
+  "analytical_verdict": "pass",
+  "reason": "The candidate delivers all four reference rows with matching values, mapped columns, and required ordering.",
+  "skipped_judge": false,
+  "judge_tokens_in": 6665,
+  "judge_tokens_out": 168,
+  "judge_latency_ms": 2373,
+  "judge_model": "k3.2-flash",
+  "judge_protocol": "analytical-v10",
+  "system": "cappy_semantic"
+}

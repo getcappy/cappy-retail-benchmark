@@ -1,0 +1,13 @@
+{
+  "question_id": 57,
+  "verdict": "pass",
+  "analytical_verdict": "pass",
+  "reason": "The candidate uses an equivalent distinct-count query and returns the expected value of 11.",
+  "skipped_judge": false,
+  "judge_tokens_in": 5017,
+  "judge_tokens_out": 94,
+  "judge_latency_ms": 4040,
+  "judge_model": "k3.2-flash",
+  "judge_protocol": "analytical-v10",
+  "system": "codex_gpt_6_3_astra_raw"
+}

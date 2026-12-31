@@ -1,0 +1,188 @@
+{
+  "question_id": 61,
+  "model": "deepseek-flash",
+  "context": "cappy",
+  "delivery": {
+    "outputs": [
+      {
+        "type": "table",
+        "result_id": "query_ce6da48ed7972182",
+        "config": {
+          "query_id": "query_ce6da48ed7972182",
+          "chart_type": "table",
+          "title": "2009 年线上销售额超过 100 万美元的产品子类别",
+          "conditional_formats": {
+            "online_sales": {
+              "type": "color-scale",
+              "color": "#2E7D32"
+            }
+          }
+        }
+      },
+      {
+        "type": "text",
+        "text": "**All 32 product subcategories with 2009 online sales cleared the $1 million mark** — the smallest, Boxed Games, still brought in <citation-number id=\"query_6afae6271ee43fa5\" column=\"min_sales\">2057197.88</citation-number>, so the threshold excludes no subcategory that had sales that year.\n\n- Online sales (FactOnlineSales, `SalesAmount`, Jan–Dec 2009; product hierarchy via DimProduct → DimProductSubcategory): <citation-number id=\"query_6afae6271ee43fa5\" column=\"total_online_sales\">857,728,031</citation-number> across the qualifying subcategories.\n- Top three: Camcorders <citation-number id=\"query_ce6da48ed7972182\" column=\"online_sales\">73,068,729.83</citation-number>, Projectors & Screens <citation-number id=\"query_ce6da48ed7972182\" column=\"online_sales\">67,523,354.94</citation-number>, Laptops <citation-number id=\"query_ce6da48ed7972182\" column=\"online_sales\">66,922,899.67</citation-number>.\n\nThe full list of 32 qualifying subcategories is in the table above. Note that sales are reported as gross `SalesAmount` (returns not netted out).\n\nHappy to net out returns, split by product category, or rank the subcategories in another way if you'd like."
+      }
+    ],
+    "linked_data": {
+      "query_ce6da48ed7972182": {
+        "sql": "SELECT sc.ProductSubcategoryName AS subcategory,\n       SUM(f.SalesAmount) AS online_sales\nFROM internal.retail.FactOnlineSales f\nJOIN internal.retail.DimProduct p ON p.ProductKey = f.ProductKey\nJOIN internal.retail.DimProductSubcategory sc ON sc.ProductSubcategoryKey = p.ProductSubcategoryKey\nWHERE YEAR(f.DateKey) = 2009\nGROUP BY sc.ProductSubcategoryName\nHAVING SUM(f.SalesAmount) > 1000000\nORDER BY online_sales DESC",
+        "rows": [
+          [
+            "Camcorders",
+            73068729.83000557
+          ],
+          [
+            "Projectors & Screens",
+            67523354.9400312
+          ],
+          [
+            "Laptops",
+            66922899.668520726
+          ],
+          [
+            "Washers & Dryers",
+            64400719.66199907
+          ],
+          [
+            "Refrigerators",
+            62920032.84799586
+          ],
+          [
+            "Home Theater System",
+            52866813.41402536
+          ],
+          [
+            "Digital SLR Cameras",
+            48962745.829001695
+          ],
+          [
+            "Coffee Machines",
+            39700534.95240157
+          ],
+          [
+            "Lamps",
+            39060917.81639421
+          ],
+          [
+            "Televisions",
+            31463974.333485596
+          ],
+          [
+            "Monitors",
+            25316411.49999933
+          ],
+          [
+            "Smart phones & PDAs",
+            24839157.87999604
+          ],
+          [
+            "Microwaves",
+            23792157.789581917
+          ],
+          [
+            "Desktops",
+            23568058.194998216
+          ],
+          [
+            "Air Conditioners",
+            22763070.664185323
+          ],
+          [
+            "Water Heaters",
+            22505275.699999385
+          ],
+          [
+            "Digital Cameras",
+            21999625.99999496
+          ],
+          [
+            "Car Video",
+            20935974.62999859
+          ],
+          [
+            "Touch Screen Phones",
+            19684686.739995904
+          ],
+          [
+            "Cell phones Accessories",
+            16348036.188083725
+          ],
+          [
+            "Printers, Scanners & Fax",
+            16265530.54999825
+          ],
+          [
+            "Download Games",
+            14545054.214602774
+          ],
+          [
+            "Computers Accessories",
+            11664022.7712058
+          ],
+          [
+            "Movie DVD",
+            8857910.869303385
+          ],
+          [
+            "Fans",
+            7068738.211403495
+          ],
+          [
+            "Cameras & Camcorders Accessories",
+            6548591.2042026995
+          ],
+          [
+            "MP4&MP3",
+            6199726.490300122
+          ],
+          [
+            "Bluetooth Headphones",
+            5476681.371202309
+          ],
+          [
+            "Recording Pen",
+            4419299.385000133
+          ],
+          [
+            "VCD & DVD",
+            3261383.4199997503
+          ],
+          [
+            "Home & Office Phones",
+            2720716.393101782
+          ],
+          [
+            "Boxed Games",
+            2057197.88499655
+          ]
+        ],
+        "columns": [
+          "subcategory",
+          "online_sales"
+        ],
+        "row_count": 32
+      },
+      "query_6afae6271ee43fa5": {
+        "sql": "SELECT COUNT(*) AS subcats_with_2009_sales,\n       SUM(CASE WHEN online_sales > 1000000 THEN 1 ELSE 0 END) AS over_1m,\n       SUM(CASE WHEN online_sales <= 1000000 THEN 1 ELSE 0 END) AS at_or_below_1m,\n       MIN(online_sales) AS min_sales,\n       SUM(online_sales) AS total_online_sales\nFROM (\n  SELECT sc.ProductSubcategoryKey, SUM(f.SalesAmount) AS online_sales\n  FROM internal.retail.FactOnlineSales f\n  JOIN internal.retail.DimProduct p ON p.ProductKey = f.ProductKey\n  JOIN internal.retail.DimProductSubcategory sc ON sc.ProductSubcategoryKey = p.ProductSubcategoryKey\n  WHERE YEAR(f.DateKey) = 2009\n  GROUP BY sc.ProductSubcategoryKey\n) t",
+        "rows": [
+          [
+            32,
+            32,
+            0,
+            2057197.8849963334,
+            857728031.345943
+          ]
+        ],
+        "columns": [
+          "subcats_with_2009_sales",
+          "over_1m",
+          "at_or_below_1m",
+          "min_sales",
+          "total_online_sales"
+        ],
+        "row_count": 1
+      }
+    }
+  }
+}

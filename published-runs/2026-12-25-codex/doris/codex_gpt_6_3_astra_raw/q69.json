@@ -1,0 +1,23 @@
+{
+  "question_id": 69,
+  "model": "gpt-6.3-astra",
+  "sql": "SELECT\n    p.PromotionCategory,\n    SUM(s.SalesAmount) AS DiscountedOnlineRevenue,\n    ROUND(AVG(p.DiscountPercent) * 100, 2) AS AverageDiscountPercent\nFROM internal.retail.`FactOnlineSales` s\nJOIN internal.retail.`DimPromotion` p\n    ON s.PromotionKey = p.PromotionKey\nWHERE s.DiscountAmount > 0\nGROUP BY p.PromotionCategory\nORDER BY DiscountedOnlineRevenue DESC;",
+  "tokens_in": 18794,
+  "tokens_out": 103,
+  "latency_ms_gen": 9920,
+  "latency_ms_exec": 145,
+  "variant": "raw",
+  "rows": [
+    [
+      "Store",
+      1782429980.5327544,
+      13.0
+    ]
+  ],
+  "columns": [
+    "PromotionCategory",
+    "DiscountedOnlineRevenue",
+    "AverageDiscountPercent"
+  ],
+  "row_count": 1
+}

@@ -1,0 +1,153 @@
+{
+  "question_id": 43,
+  "model": "gpt-6.3-astra",
+  "sql": "SELECT\n    g.RegionCountryName AS Region,\n    SUM(f.SalesAmount) - SUM(f.TotalCost) AS GrossMargin\nFROM internal.retail.FactSales f\nJOIN internal.retail.DimStore s ON f.StoreKey = s.StoreKey\nJOIN internal.retail.DimGeography g ON s.GeographyKey = g.GeographyKey\nGROUP BY g.RegionCountryName\nORDER BY GrossMargin DESC;",
+  "tokens_in": 19128,
+  "tokens_out": 101,
+  "latency_ms_gen": 8545,
+  "latency_ms_exec": 49,
+  "variant": "raw",
+  "rows": [
+    [
+      "United States",
+      4004724134.8930044
+    ],
+    [
+      "China",
+      937679803.3404542
+    ],
+    [
+      "Germany",
+      576088165.8027962
+    ],
+    [
+      "France",
+      372941015.9487045
+    ],
+    [
+      "United Kingdom",
+      178137501.46550018
+    ],
+    [
+      "Canada",
+      142747749.15800053
+    ],
+    [
+      "Japan",
+      134011276.8960005
+    ],
+    [
+      "Australia",
+      63926481.82600026
+    ],
+    [
+      "India",
+      63344700.636500254
+    ],
+    [
+      "Russia",
+      57600828.46080047
+    ],
+    [
+      "Italy",
+      44471235.180100024
+    ],
+    [
+      "Iran",
+      42780962.845500164
+    ],
+    [
+      "Turkmenistan",
+      41810107.016500145
+    ],
+    [
+      "Syria",
+      37785321.62550018
+    ],
+    [
+      "Pakistan",
+      36411992.36800021
+    ],
+    [
+      "South Korea",
+      30035476.571500126
+    ],
+    [
+      "Thailand",
+      29982593.30050016
+    ],
+    [
+      "Bhutan",
+      24944731.291500166
+    ],
+    [
+      "Taiwan",
+      21349878.72850006
+    ],
+    [
+      "Kyrgyzstan",
+      21331764.783000052
+    ],
+    [
+      "Armenia",
+      21110061.750000104
+    ],
+    [
+      "Singapore",
+      20513652.513500102
+    ],
+    [
+      "Romania",
+      12298929.929499986
+    ],
+    [
+      "Denmark",
+      12212385.52869999
+    ],
+    [
+      "Greece",
+      12200807.192000013
+    ],
+    [
+      "Portugal",
+      12151157.682699991
+    ],
+    [
+      "Spain",
+      12148109.952900007
+    ],
+    [
+      "the Netherlands",
+      12141915.665800031
+    ],
+    [
+      "Ireland",
+      12141542.207800008
+    ],
+    [
+      "Poland",
+      12117512.990700018
+    ],
+    [
+      "Malta",
+      12054658.97450003
+    ],
+    [
+      "Slovenia",
+      11948953.033499984
+    ],
+    [
+      "Sweden",
+      11857220.402300004
+    ],
+    [
+      "Switzerland",
+      11758377.1454
+    ]
+  ],
+  "columns": [
+    "Region",
+    "GrossMargin"
+  ],
+  "row_count": 34
+}

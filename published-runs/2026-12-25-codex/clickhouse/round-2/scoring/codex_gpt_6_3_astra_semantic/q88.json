@@ -1,0 +1,13 @@
+{
+  "question_id": 88,
+  "verdict": "fail",
+  "analytical_verdict": "pass",
+  "reason": "The candidate uses the same loyalty and 2009 spend logic, with differences only from tie ordering, tie selection at the top-20 boundary, and unrounded values.",
+  "skipped_judge": false,
+  "judge_tokens_in": 4464,
+  "judge_tokens_out": 2149,
+  "judge_latency_ms": 16978,
+  "judge_model": "k3.2-flash",
+  "judge_protocol": "cube-4c37310-kimi",
+  "system": "codex_gpt_6_3_astra_semantic"
+}

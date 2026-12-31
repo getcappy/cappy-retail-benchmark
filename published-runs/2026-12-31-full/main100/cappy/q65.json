@@ -1,0 +1,856 @@
+{
+  "question_id": 65,
+  "model": "deepseek-flash",
+  "context": "cappy",
+  "delivery": {
+    "outputs": [
+      {
+        "type": "table",
+        "result_id": "query_691414659e94494f",
+        "config": {
+          "query_id": "query_691414659e94494f",
+          "chart_type": "table",
+          "title": "Store managers whose store exceeds $5M in all-channel sales (2007–2009)"
+        }
+      },
+      {
+        "type": "text",
+        "text": "**All but 3 of Contoso's stores clear the $5M mark.** Sales aggregated over the full dataset period (2007-01-01 → 2009-12-31) from `FactSales`, which is the multi-channel fact (in-store + online + catalog + reseller); `StoreManager` in `DimStore` is an employee key, so manager names come from `DimEmployee`.\n\n- <citation-number id=\"query_e900b4c9eff85e98\" column=\"stores_over_5m\">303</citation-number> of <citation-number id=\"query_e900b4c9eff85e98\" column=\"total_stores\">306</citation-number> stores exceed $5M in all-channel sales, run by <citation-number id=\"query_e900b4c9eff85e98\" column=\"managers_over_5m\">260</citation-number> distinct store managers — the full list is in the table above.\n- Largest: Jan Dryml's Contoso Catalog Store at <citation-number id=\"query_691414659e94494f\" column=\"total_sales_amount\">1078007547.23</citation-number>, followed by Ben Smith's North America Online Store (984.2M) and Nuria Gonzalez's Asia Online Store (887.0M). The 7 biggest stores are the catalog/online/reseller channels; physical stores top out around $37.9M.\n- Several managers run two qualifying stores (e.g. Nuria Gonzalez, Daniel Goldschmidt, Adina Hagege, Inbar Gazit, Janet Galore, Christa Geller, Allan Guinot, Davide Garghentini), so the 303 stores map to 260 managers.\n\nAssumption: \"total sales\" = `SUM(SalesAmount)` gross of returns (`ReturnAmount` not netted) and all channels/dates included. No currency conversion was needed — `FactSales.CurrencyKey` is USD throughout.\n\n<details>\n<summary>Supplementary: the only 3 stores below $5M</summary>\n\n| Store | Manager | Store type | All-channel sales |\n|---|---|---|---|\n| Contoso Kyoto Store | Kirk Gregersen | Store | 4,694,285.36 |\n| Contoso Racine No.2 Store | Corinna Bolender | Store | 2,641,604.47 |\n| Contoso Venezia Store | Ken Ewert | Store | 1,773,000.18 |\n\n</details>\n\nTell me if you'd like this aggregated one row per manager instead, or narrowed to a specific year or store type."
+      }
+    ],
+    "linked_data": {
+      "query_691414659e94494f": {
+        "sql": "SELECT\n  e.`EmployeeKey` AS manager_key,\n  IFNULL(CONCAT(e.`FirstName`, ' ', e.`LastName`), CONCAT('Employee ', CAST(s.`StoreManager` AS VARCHAR))) AS store_manager,\n  s.`StoreKey` AS store_key,\n  s.`StoreName` AS store_name,\n  s.`StoreType` AS store_type,\n  ROUND(SUM(f.`SalesAmount`), 2) AS total_sales_amount\nFROM `internal`.`retail`.`FactSales` f\nJOIN `internal`.`retail`.`DimStore` s ON f.`StoreKey` = s.`StoreKey`\nLEFT JOIN `internal`.`retail`.`DimEmployee` e ON s.`StoreManager` = e.`EmployeeKey`\nGROUP BY e.`EmployeeKey`, e.`FirstName`, e.`LastName`, s.`StoreManager`, s.`StoreKey`, s.`StoreName`, s.`StoreType`\nHAVING SUM(f.`SalesAmount`) > 5000000\nORDER BY total_sales_amount DESC, store_key",
+        "rows": [
+          [
+            213,
+            "Jan Dryml",
+            200,
+            "Contoso Catalog Store",
+            "Catalog",
+            1078007547.23
+          ],
+          [
+            212,
+            "Ben Smith",
+            199,
+            "Contoso North America Online Store",
+            "Online",
+            984249404.25
+          ],
+          [
+            292,
+            "Nuria Gonzalez",
+            307,
+            "Contoso Asia Online Store",
+            "Online",
+            887049174.43
+          ],
+          [
+            246,
+            "Kelly Weadock",
+            306,
+            "Contoso Europe Online Store",
+            "Online",
+            806300456.39
+          ],
+          [
+            35,
+            "Roy Antebi",
+            308,
+            "Contoso North America Reseller",
+            "Reseller",
+            628168708.52
+          ],
+          [
+            292,
+            "Nuria Gonzalez",
+            310,
+            "Contoso Asia Reseller",
+            "Reseller",
+            563941179.69
+          ],
+          [
+            233,
+            "Anil Elson",
+            309,
+            "Contoso Europe Reseller",
+            "Reseller",
+            523087943.23
+          ],
+          [
+            294,
+            "Daniel Goldschmidt",
+            253,
+            "Contoso Sydney No.1 Store",
+            "Store",
+            37929553.43
+          ],
+          [
+            274,
+            "Adina Hagege",
+            294,
+            "Contoso Tehran No.2 Store",
+            "Store",
+            37733360.96
+          ],
+          [
+            294,
+            "Daniel Goldschmidt",
+            300,
+            "Contoso Sydney  No.2 Store",
+            "Store",
+            37719118.16
+          ],
+          [
+            271,
+            "Mike Gahrns",
+            257,
+            "Contoso Kolkata Store",
+            "Store",
+            37649289.01
+          ],
+          [
+            24,
+            "Ming-Yang Xie",
+            302,
+            "Contoso Taipei  Store",
+            "Store",
+            37610056.38
+          ],
+          [
+            289,
+            "Enrique Gil",
+            276,
+            "Contoso Bishkek Store",
+            "Store",
+            37599400.74
+          ],
+          [
+            291,
+            "Eric Gilmore",
+            278,
+            "Contoso Urumqi Store",
+            "Store",
+            37523589.59
+          ],
+          [
+            275,
+            "Cesar Garcia",
+            295,
+            "Contoso Damascus No.2 Store",
+            "Store",
+            37502773.75
+          ],
+          [
+            274,
+            "Adina Hagege",
+            260,
+            "Contoso Tehran No.1 Store",
+            "Store",
+            37483598.36
+          ],
+          [
+            277,
+            "Hugo Garcia",
+            297,
+            "Contoso Moscow  No.2 Store",
+            "Store",
+            37426777.64
+          ],
+          [
+            269,
+            "Kari Furse",
+            255,
+            "Contoso New Delhi Store",
+            "Store",
+            37417079.49
+          ],
+          [
+            276,
+            "Mary Andersen",
+            296,
+            "Contoso Bangkok No.2 Store",
+            "Store",
+            37416713.12
+          ],
+          [
+            281,
+            "Inbar Gazit",
+            267,
+            "Contoso Tokyo No.1 Store",
+            "Store",
+            37382717.15
+          ],
+          [
+            295,
+            "Gerhard Goeschl",
+            254,
+            "Contoso Yerevan Store",
+            "Store",
+            37267993.47
+          ],
+          [
+            283,
+            "Christa Geller",
+            270,
+            "Contoso Osaka No.1 Store",
+            "Store",
+            37080959.85
+          ],
+          [
+            278,
+            "Allan Guinot",
+            264,
+            "Contoso Ashgabat No.1 Store",
+            "Store",
+            37053783.25
+          ],
+          [
+            279,
+            "Davide Garghentini",
+            265,
+            "Contoso Islamabad No.1 Store",
+            "Store",
+            37016662.75
+          ],
+          [
+            281,
+            "Inbar Gazit",
+            268,
+            "Contoso Tokyo No.2 Store",
+            "Store",
+            36945141.56
+          ],
+          [
+            273,
+            "Janet Galore",
+            259,
+            "Contoso Hong Kong No.1 Store",
+            "Store",
+            36915837.56
+          ],
+          [
+            296,
+            "Jossef Goldberg",
+            252,
+            "Contoso Canberra Store",
+            "Store",
+            36913603.69
+          ],
+          [
+            272,
+            "Dean Halstead",
+            292,
+            "Contoso Thimphu No.2 Store",
+            "Store",
+            36887032.73
+          ],
+          [
+            270,
+            "David Hamilton",
+            256,
+            "Contoso Mumbai Store",
+            "Store",
+            36852710.28
+          ],
+          [
+            290,
+            "Mojca Gostincar",
+            277,
+            "Contoso Shanghai No.1 Store",
+            "Store",
+            36834657.19
+          ],
+          [
+            290,
+            "Mojca Gostincar",
+            281,
+            "Contoso Shanghai No.2 Store",
+            "Store",
+            36782308.13
+          ],
+          [
+            278,
+            "Allan Guinot",
+            298,
+            "Contoso Ashgabat  No.2 Store",
+            "Store",
+            36758701.42
+          ],
+          [
+            288,
+            "Nikolay Grachev",
+            275,
+            "Contoso Busan Store",
+            "Store",
+            36573180.11
+          ],
+          [
+            282,
+            "Seth Grossman",
+            269,
+            "Contoso Yokohama Store",
+            "Store",
+            36436543.23
+          ],
+          [
+            268,
+            "Jim Hance",
+            251,
+            "Contoso Singapore Store",
+            "Store",
+            36263091.3
+          ],
+          [
+            273,
+            "Janet Galore",
+            293,
+            "Contoso Hong Kong No.2 Store",
+            "Store",
+            35666112.2
+          ],
+          [
+            283,
+            "Christa Geller",
+            301,
+            "Contoso Osaka No.2 Store",
+            "Store",
+            34489779.82
+          ],
+          [
+            285,
+            "Tom Getzinger",
+            272,
+            "Contoso Sapporo Store",
+            "Store",
+            31217723.45
+          ],
+          [
+            275,
+            "Cesar Garcia",
+            261,
+            "Contoso Damascus No.1 Store",
+            "Store",
+            29213300.34
+          ],
+          [
+            279,
+            "Davide Garghentini",
+            299,
+            "Contoso Islamabad  No.2 Store",
+            "Store",
+            27299295.45
+          ],
+          [
+            208,
+            "Bonnie Skelly",
+            194,
+            "Contoso Ridgely Store",
+            "Store",
+            23776552.14
+          ],
+          [
+            80,
+            "Michael Neipper",
+            58,
+            "Contoso Sheboygan Store",
+            "Store",
+            23714383.07
+          ],
+          [
+            123,
+            "Maria Cameron",
+            107,
+            "Contoso Sebring Store",
+            "Store",
+            23555460.48
+          ],
+          [
+            218,
+            "Martin Spona",
+            291,
+            "Contoso Calgary  Store",
+            "Store",
+            23493114.43
+          ],
+          [
+            77,
+            "Michael Berroth",
+            198,
+            "Contoso North Harford Store",
+            "Store",
+            23485872.85
+          ],
+          [
+            217,
+            "Andrea Dunker",
+            289,
+            "Contoso Vancouver  No.1 Store",
+            "Store",
+            23440233.26
+          ],
+          [
+            138,
+            "Morten Rasmussen",
+            53,
+            "Contoso East Troy Store",
+            "Store",
+            23434287.79
+          ],
+          [
+            166,
+            "Pablo Rovira Diez",
+            151,
+            "Contoso Lowell Store",
+            "Store",
+            23429062.91
+          ],
+          [
+            62,
+            "Yossi Ran",
+            30,
+            "Contoso Fort Collins Store",
+            "Store",
+            23397040.11
+          ],
+          [
+            204,
+            "David Simpson",
+            190,
+            "Contoso Charleston Store",
+            "Store",
+            23372585.87
+          ],
+          [
+            116,
+            "Terrence Philip",
+            98,
+            "Contoso Denton Store",
+            "Store",
+            23349814.32
+          ],
+          [
+            58,
+            "Manuel Oliveira",
+            26,
+            "Contoso Loveland Store",
+            "Store",
+            23277716.33
+          ],
+          [
+            89,
+            "Raffaella Bonaldi",
+            70,
+            "Contoso Midland Store",
+            "Store",
+            23273211.94
+          ],
+          [
+            67,
+            "Ann Beebe",
+            38,
+            "Contoso Thornton Store",
+            "Store",
+            23254190.62
+          ],
+          [
+            147,
+            "Greg Chapman",
+            131,
+            "Contoso Newark No.2 Store",
+            "Store",
+            23248998.27
+          ],
+          [
+            132,
+            "Chris Preston",
+            116,
+            "Contoso Rochester No.1 Store",
+            "Store",
+            23244748.63
+          ],
+          [
+            170,
+            "Michael Ruggiero",
+            155,
+            "Contoso Framingham Store",
+            "Store",
+            23239851.72
+          ],
+          [
+            175,
+            "Ioan Crisiarcu",
+            160,
+            "Contoso Northampton Store",
+            "Store",
+            23230910.28
+          ],
+          [
+            205,
+            "Cari Dick",
+            191,
+            "Contoso Annapolis Store",
+            "Store",
+            23220581.86
+          ],
+          [
+            45,
+            "Chris Ashton",
+            12,
+            "Contoso North Bend Store",
+            "Store",
+            23216442.86
+          ],
+          [
+            61,
+            "Shai Bassli",
+            29,
+            "Contoso Sedalia Store",
+            "Store",
+            23204157.96
+          ],
+          [
+            113,
+            "Brian Burke",
+            95,
+            "Contoso Desoto Store",
+            "Store",
+            23195677.55
+          ],
+          [
+            160,
+            "Don Roessler",
+            144,
+            "Contoso Morristown Store",
+            "Store",
+            23191297.16
+          ],
+          [
+            180,
+            "Mark Sargent",
+            165,
+            "Contoso Nantucket Store",
+            "Store",
+            23170240.77
+          ],
+          [
+            75,
+            "Antonio Bermejo",
+            47,
+            "Contoso Milwaukee No.1 Store",
+            "Store",
+            23169860.71
+          ],
+          [
+            185,
+            "Mike Danseglio",
+            170,
+            "Contoso Orono Store",
+            "Store",
+            23153727.46
+          ],
+          [
+            79,
+            "Jimmy Bischoff",
+            57,
+            "Contoso Port Washington Store",
+            "Store",
+            23120183
+          ],
+          [
+            66,
+            "Oliver Szimmetat",
+            37,
+            "Contoso Boulder Store",
+            "Store",
+            23113009.59
+          ],
+          [
+            99,
+            "Bryan Bredehoeft",
+            81,
+            "Contoso Bacliff Store",
+            "Store",
+            23112797.98
+          ],
+          [
+            95,
+            "Marc Boyer",
+            76,
+            "Contoso Beaumont No.1 Store",
+            "Store",
+            23112373.89
+          ],
+          [
+            65,
+            "Anna Bedecs",
+            36,
+            "Contoso Denver No.3 Store",
+            "Store",
+            23111475.59
+          ],
+          [
+            76,
+            "Robert Zare",
+            54,
+            "Contoso Waukesha No.2 Store",
+            "Store",
+            23094079.15
+          ],
+          [
+            44,
+            "Hans-Walter Untch",
+            11,
+            "Contoso Cle Elum Store",
+            "Store",
+            23092694.34
+          ],
+          [
+            104,
+            "Leonids Paturskis",
+            86,
+            "Contoso Austin Store",
+            "Store",
+            23092451.72
+          ],
+          [
+            86,
+            "Toby Nixon",
+            64,
+            "Contoso Fort Atkinson Store",
+            "Store",
+            23091486.97
+          ],
+          [
+            156,
+            "Titti Ringstrom",
+            140,
+            "Contoso Hackensack Store",
+            "Store",
+            23075662.58
+          ],
+          [
+            147,
+            "Greg Chapman",
+            130,
+            "Contoso Newark No.1 Store",
+            "Store",
+            23069439.14
+          ],
+          [
+            84,
+            "Aaron Nicholls",
+            62,
+            "Contoso Stoughton Store",
+            "Store",
+            23061108.66
+          ],
+          [
+            114,
+            "Palle Petersen",
+            96,
+            "Contoso Richardson Store",
+            "Store",
+            23060800.86
+          ],
+          [
+            217,
+            "Andrea Dunker",
+            290,
+            "Contoso Vancouver  No.2 Store",
+            "Store",
+            23058497.85
+          ],
+          [
+            43,
+            "Ronen Ashkenazi",
+            10,
+            "Contoso Wapato Store",
+            "Store",
+            23038106.47
+          ],
+          [
+            64,
+            "Karolina Salas-Szlejter",
+            33,
+            "Contoso Berthoud Store",
+            "Store",
+            23031618.49
+          ],
+          [
+            215,
+            "Bernard Duerr",
+            284,
+            "Contoso Toronto No.1 Store",
+            "Store",
+            23027554.89
+          ],
+          [
+            117,
+            "Rick Byham",
+            99,
+            "Contoso Fort Worth Store",
+            "Store",
+            23019433.79
+          ],
+          [
+            42,
+            "Daniel Taylor",
+            9,
+            "Contoso Toppenish Store",
+            "Store",
+            23001652.79
+          ],
+          [
+            109,
+            "Daniel Brunner",
+            91,
+            "Contoso Georgetown Store",
+            "Store",
+            23000135.43
+          ],
+          [
+            35,
+            "Roy Antebi",
+            1,
+            "Contoso Seattle No.1 Store",
+            "Store",
+            22994925.17
+          ],
+          [
+            129,
+            "Cyril Carbonati",
+            113,
+            "Contoso Cape Canaveral Store",
+            "Store",
+            22992894.75
+          ],
+          [
+            95,
+            "Marc Boyer",
+            78,
+            "Contoso Beaumont No.2 Store",
+            "Store",
+            22986908.84
+          ],
+          [
+            214,
+            "Brian Smith",
+            283,
+            "Contoso Ottawa No.2 Store",
+            "Store",
+            22982409.6
+          ],
+          [
+            57,
+            "Dave Barnett",
+            31,
+            "Contoso Greeley No.2 Store",
+            "Store",
+            22975399.04
+          ],
+          [
+            63,
+            "Shaun Beasley",
+            32,
+            "Contoso Milliken Store",
+            "Store",
+            22972604.73
+          ],
+          [
+            139,
+            "Gitte Casparij",
+            120,
+            "Contoso Plattsburgh Store",
+            "Store",
+            22969249.31
+          ],
+          [
+            131,
+            "Jason Carlson",
+            115,
+            "Contoso New York No.1 Store",
+            "Store",
+            22967683.94
+          ],
+          [
+            179,
+            "Pawel Czernek",
+            164,
+            "Contoso Provincetown Store",
+            "Store",
+            22943490.15
+          ],
+          [
+            55,
+            "Ed Banti",
+            23,
+            "Contoso Grand Junction Store",
+            "Store",
+            22929282.37
+          ],
+          [
+            186,
+            "Rimvydas Saulis",
+            171,
+            "Contoso South Portland Store",
+            "Store",
+            22928230.12
+          ],
+          [
+            93,
+            "Thomas Bouchard",
+            74,
+            "Contoso Marshall Store",
+            "Store",
+            22919012.72
+          ],
+          [
+            203,
+            "Michael DeVoe",
+            189,
+            "Contoso Greenville Store",
+            "Store",
+            22917396.12
+          ],
+          [
+            39,
+            "Zainal Arifin",
+            6,
+            "Contoso Yakima Store",
+            "Store",
+            22903891.26
+          ]
+        ],
+        "columns": [
+          "manager_key",
+          "store_manager",
+          "store_key",
+          "store_name",
+          "store_type",
+          "total_sales_amount"
+        ],
+        "row_count": 303
+      },
+      "query_e900b4c9eff85e98": {
+        "sql": "WITH store_sales AS (\n  SELECT s.`StoreKey` AS store_key, s.`StoreName` AS store_name, s.`StoreType` AS store_type, s.`StoreManager` AS manager_key,\n         IFNULL(CONCAT(e.`FirstName`, ' ', e.`LastName`), CONCAT('Employee ', CAST(s.`StoreManager` AS VARCHAR))) AS store_manager,\n         SUM(f.`SalesAmount`) AS total_sales_amount\n  FROM `internal`.`retail`.`FactSales` f\n  JOIN `internal`.`retail`.`DimStore` s ON f.`StoreKey` = s.`StoreKey`\n  LEFT JOIN `internal`.`retail`.`DimEmployee` e ON s.`StoreManager` = e.`EmployeeKey`\n  GROUP BY s.`StoreKey`, s.`StoreName`, s.`StoreType`, s.`StoreManager`, e.`FirstName`, e.`LastName`\n)\nSELECT\n  (SELECT COUNT(*) FROM `internal`.`retail`.`DimStore`) AS total_stores,\n  SUM(CASE WHEN total_sales_amount > 5000000 THEN 1 ELSE 0 END) AS stores_over_5m,\n  COUNT(DISTINCT CASE WHEN total_sales_amount > 5000000 THEN manager_key END) AS managers_over_5m,\n  COUNT(DISTINCT CASE WHEN total_sales_amount <= 5000000 THEN manager_key END) AS managers_under_5m\nFROM store_sales",
+        "rows": [
+          [
+            306,
+            303,
+            260,
+            3
+          ]
+        ],
+        "columns": [
+          "total_stores",
+          "stores_over_5m",
+          "managers_over_5m",
+          "managers_under_5m"
+        ],
+        "row_count": 1
+      }
+    }
+  }
+}

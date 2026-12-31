@@ -1,0 +1,13 @@
+{
+  "question_id": 65,
+  "verdict": "pass",
+  "analytical_verdict": "pass",
+  "reason": "The delivered table’s manager_key values match all 260 expected StoreManager values under the verified column mapping, with only extra explanatory columns.",
+  "skipped_judge": false,
+  "judge_tokens_in": 9712,
+  "judge_tokens_out": 194,
+  "judge_latency_ms": 2830,
+  "judge_model": "k3.2-flash",
+  "judge_protocol": "analytical-v10",
+  "system": "cappy_schema_only"
+}

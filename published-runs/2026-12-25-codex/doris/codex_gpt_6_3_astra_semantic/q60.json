@@ -1,0 +1,19 @@
+{
+  "question_id": 60,
+  "model": "gpt-6.3-astra",
+  "sql": "SELECT COUNT(DISTINCT EmployeeKey) AS employee_count\nFROM internal.retail.DimEmployee\nWHERE DepartmentName = 'Production';",
+  "tokens_in": 21164,
+  "tokens_out": 31,
+  "latency_ms_gen": 12677,
+  "latency_ms_exec": 42,
+  "variant": "semantic",
+  "rows": [
+    [
+      176
+    ]
+  ],
+  "columns": [
+    "employee_count"
+  ],
+  "row_count": 1
+}

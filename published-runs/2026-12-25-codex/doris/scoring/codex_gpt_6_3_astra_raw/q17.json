@@ -1,0 +1,13 @@
+{
+  "question_id": 17,
+  "verdict": "fail",
+  "analytical_verdict": "pass",
+  "reason": "The candidate’s single-row layout differs from the reference, but its weekend/weekday percentages (28.5% and 71.5%) match the reference values (28.47% and 71.53%) under ordinary rounding.",
+  "skipped_judge": false,
+  "judge_tokens_in": 5240,
+  "judge_tokens_out": 578,
+  "judge_latency_ms": 6135,
+  "judge_model": "k3.2-flash",
+  "judge_protocol": "analytical-v10",
+  "system": "codex_gpt_6_3_astra_raw"
+}

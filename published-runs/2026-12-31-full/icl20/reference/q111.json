@@ -1,0 +1,49 @@
+{
+  "question_id": 111,
+  "exec_ms": 150,
+  "error": null,
+  "sql": "WITH customer AS (SELECT CustomerKey, YEAR(MIN(DateKey)) AS first_year, MAX(DateKey) AS last_purchase, SUM(SalesAmount) AS lifetime_revenue FROM internal.retail.FactOnlineSales GROUP BY CustomerKey), segmented AS (SELECT first_year, lifetime_revenue, CASE WHEN TIMESTAMPDIFF(MONTH, last_purchase, CAST('2009-12-31' AS DATE)) <= 6 THEN 'Active' WHEN TIMESTAMPDIFF(MONTH, last_purchase, CAST('2009-12-31' AS DATE)) <= 12 THEN 'At Risk' ELSE 'Churned' END AS segment FROM customer) SELECT segment, first_year, COUNT() AS customers, ROUND(COUNT() * 100.0 / SUM(COUNT()) OVER (PARTITION BY segment), 4) AS customer_pct_of_segment, ROUND(SUM(lifetime_revenue), 2) AS total_lifetime_revenue, ROUND(SUM(lifetime_revenue) * 100.0 / SUM(SUM(lifetime_revenue)) OVER (PARTITION BY segment), 4) AS revenue_pct_of_segment FROM segmented GROUP BY segment, first_year ORDER BY CASE WHEN CASE WHEN segment = 'Active' THEN 0 WHEN segment = 'At Risk' THEN 1 ELSE 2 END IS NULL THEN 1 ELSE 0 END, CASE WHEN segment = 'Active' THEN 0 WHEN segment = 'At Risk' THEN 1 ELSE 2 END, CASE WHEN first_year IS NULL THEN 1 ELSE 0 END, first_year",
+  "rows": [
+    [
+      "Active",
+      2007,
+      16889,
+      "99.9941",
+      1298134619.18,
+      99.9953
+    ],
+    [
+      "Active",
+      2009,
+      1,
+      "0.0059",
+      60931.88,
+      0.0047
+    ],
+    [
+      "At Risk",
+      2007,
+      1841,
+      "100.0000",
+      633353209.45,
+      100.0
+    ],
+    [
+      "Churned",
+      2007,
+      138,
+      "100.0000",
+      786653869.3,
+      100.0
+    ]
+  ],
+  "columns": [
+    "segment",
+    "first_year",
+    "customers",
+    "customer_pct_of_segment",
+    "total_lifetime_revenue",
+    "revenue_pct_of_segment"
+  ],
+  "row_count": 4
+}

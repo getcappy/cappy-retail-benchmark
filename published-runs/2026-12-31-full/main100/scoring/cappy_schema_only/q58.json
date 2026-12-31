@@ -1,0 +1,13 @@
+{
+  "question_id": 58,
+  "verdict": "pass",
+  "analytical_verdict": "pass",
+  "reason": "The candidate explicitly reports the correct maximum of $3,199.99, and its supporting query results confirm that value.",
+  "skipped_judge": false,
+  "judge_tokens_in": 5918,
+  "judge_tokens_out": 915,
+  "judge_latency_ms": 7262,
+  "judge_model": "k3.2-flash",
+  "judge_protocol": "analytical-v10",
+  "system": "cappy_schema_only"
+}

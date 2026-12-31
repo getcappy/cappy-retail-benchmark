@@ -1,0 +1,13 @@
+{
+  "question_id": 95,
+  "verdict": "fail",
+  "analytical_verdict": "pass",
+  "reason": "The candidate matches category-level promotional and full-price revenues and reports equivalent ratio information as lift percentage, plus incremental revenue; it omits only the reference’s discount column and presents different derived columns.",
+  "skipped_judge": false,
+  "judge_tokens_in": 4865,
+  "judge_tokens_out": 1136,
+  "judge_latency_ms": 10298,
+  "judge_model": "k3.2-flash",
+  "judge_protocol": "cube-4c37310-kimi",
+  "system": "codex_gpt_6_3_astra_semantic"
+}

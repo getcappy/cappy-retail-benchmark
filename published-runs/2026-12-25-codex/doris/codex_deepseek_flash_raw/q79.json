@@ -1,0 +1,90 @@
+{
+  "question_id": 79,
+  "model": "deepseek-flash",
+  "sql": "WITH store_sales AS (\n    SELECT\n        fs.StoreKey,\n        SUM(fs.SalesAmount) AS TotalSales\n    FROM internal.retail.FactSales fs\n    WHERE YEAR(fs.DateKey) = 2009\n    GROUP BY fs.StoreKey\n),\nstore_quota AS (\n    SELECT\n        fq.StoreKey,\n        SUM(fq.SalesAmountQuota) AS TotalQuota\n    FROM internal.retail.FactSalesQuota fq\n    WHERE YEAR(fq.DateKey) = 2009\n    GROUP BY fq.StoreKey\n)\nSELECT\n    ds.StoreKey,\n    ds.StoreName,\n    ss.TotalSales,\n    sq.TotalQuota,\n    ss.TotalSales / NULLIF(sq.TotalQuota, 0) AS SalesToQuotaAttainment\nFROM store_sales ss\nJOIN store_quota sq\n    ON ss.StoreKey = sq.StoreKey\nJOIN internal.retail.DimStore ds\n    ON ss.StoreKey = ds.StoreKey\nWHERE sq.TotalQuota <> 0\nORDER BY SalesToQuotaAttainment DESC\nLIMIT 10",
+  "tokens_in": 65430,
+  "tokens_out": 756,
+  "latency_ms_gen": 6147,
+  "latency_ms_exec": 90,
+  "variant": "raw",
+  "rows": [
+    [
+      257,
+      "Contoso Kolkata Store",
+      13285310.855000045,
+      35040564.601299964,
+      0.37914089017010805
+    ],
+    [
+      292,
+      "Contoso Thimphu No.2 Store",
+      13339734.637000095,
+      35184109.610300094,
+      0.37914089015613195
+    ],
+    [
+      262,
+      "Contoso Bangkok No.1 Store",
+      12252554.357000012,
+      32316626.022500157,
+      0.37914089015571373
+    ],
+    [
+      277,
+      "Contoso Shanghai No.1 Store",
+      13428894.192500055,
+      35419271.67779994,
+      0.3791408901532271
+    ],
+    [
+      276,
+      "Contoso Bishkek Store",
+      13804578.11250005,
+      36410153.77410005,
+      0.37914089015245467
+    ],
+    [
+      255,
+      "Contoso New Delhi Store",
+      13707108.436000057,
+      36153073.41459998,
+      0.3791408901480727
+    ],
+    [
+      251,
+      "Contoso Singapore Store",
+      13167637.068000043,
+      34730195.05530006,
+      0.3791408901399353
+    ],
+    [
+      274,
+      "Contoso Seoul Store",
+      12449907.392500049,
+      32837152.93270011,
+      0.3791408901379541
+    ],
+    [
+      301,
+      "Contoso Osaka No.2 Store",
+      13393145.600000031,
+      35324983.267799936,
+      0.3791408901305381
+    ],
+    [
+      254,
+      "Contoso Yerevan Store",
+      13768349.898500046,
+      36314600.342299975,
+      0.379140890130144
+    ]
+  ],
+  "columns": [
+    "StoreKey",
+    "StoreName",
+    "TotalSales",
+    "TotalQuota",
+    "SalesToQuotaAttainment"
+  ],
+  "row_count": 10
+}

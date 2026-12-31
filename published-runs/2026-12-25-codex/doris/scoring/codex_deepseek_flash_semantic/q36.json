@@ -1,0 +1,13 @@
+{
+  "question_id": 36,
+  "verdict": "pass",
+  "analytical_verdict": "pass",
+  "reason": "The candidate returns the exact three recency segments and customer counts, matching all reference values under the mapped columns.",
+  "skipped_judge": false,
+  "judge_tokens_in": 5422,
+  "judge_tokens_out": 82,
+  "judge_latency_ms": 1917,
+  "judge_model": "k3.2-flash",
+  "judge_protocol": "analytical-v10",
+  "system": "codex_deepseek_flash_semantic"
+}

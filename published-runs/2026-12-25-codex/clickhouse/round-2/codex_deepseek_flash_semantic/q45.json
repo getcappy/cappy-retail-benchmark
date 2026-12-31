@@ -1,0 +1,79 @@
+{
+  "question_id": 45,
+  "model": "deepseek-flash",
+  "sql": "SELECT\n    s.StoreKey,\n    s.StoreName,\n    s.SellingAreaSize,\n    sum(f.SalesAmount) / nullif(s.SellingAreaSize, 0) AS sales_per_sqft\nFROM retail.FactSales AS f\nINNER JOIN retail.DimStore AS s ON f.StoreKey = s.StoreKey\nWHERE s.SellingAreaSize IS NOT NULL AND s.SellingAreaSize > 0\nGROUP BY s.StoreKey, s.StoreName, s.SellingAreaSize\nORDER BY sales_per_sqft DESC\nLIMIT 10",
+  "tokens_in": 5926,
+  "tokens_out": 518,
+  "latency_ms_gen": 2766,
+  "latency_ms_exec": 32,
+  "variant": "semantic",
+  "rows": [
+    [
+      200,
+      "Contoso Catalog Store",
+      462.0,
+      2333349.6693218676
+    ],
+    [
+      199,
+      "Contoso North America Online Store",
+      500.0,
+      1968498.8085067975
+    ],
+    [
+      308,
+      "Contoso North America Reseller",
+      450.0,
+      1395930.463385089
+    ],
+    [
+      309,
+      "Contoso Europe Reseller",
+      551.0,
+      949342.9096711363
+    ],
+    [
+      306,
+      "Contoso Europe Online Store",
+      1000.0,
+      806300.4563879007
+    ],
+    [
+      253,
+      "Contoso Sydney No.1 Store",
+      480.0,
+      79019.90298020831
+    ],
+    [
+      294,
+      "Contoso Tehran No.2 Store",
+      480.0,
+      78611.16865833329
+    ],
+    [
+      300,
+      "Contoso Sydney  No.2 Store",
+      480.0,
+      78581.49617708332
+    ],
+    [
+      257,
+      "Contoso Kolkata Store",
+      480.0,
+      78436.01877499999
+    ],
+    [
+      302,
+      "Contoso Taipei  Store",
+      480.0,
+      78354.28412187497
+    ]
+  ],
+  "columns": [
+    "s.StoreKey",
+    "StoreName",
+    "SellingAreaSize",
+    "sales_per_sqft"
+  ],
+  "row_count": 10
+}

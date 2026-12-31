@@ -1,0 +1,76 @@
+{
+  "question_id": 111,
+  "model": "deepseek-flash",
+  "context": "cappy_question_sql_pairs",
+  "delivery": {
+    "outputs": [
+      {
+        "type": "table",
+        "result_id": "query_db8dba93dcca6de6",
+        "config": {
+          "query_id": "query_db8dba93dcca6de6",
+          "chart_type": "table",
+          "title": "按首次购买年份拆分的客户活跃度分群（截至 2009-12-31）",
+          "conditional_formats": {
+            "gross_lifetime_revenue": {
+              "type": "color-scale",
+              "color": "#2563eb"
+            }
+          }
+        }
+      },
+      {
+        "type": "text",
+        "text": "**Setup:** recency cutoff is the dataset's last sales date, **2009-12-31**. Recency is measured as months between a customer's last online purchase and that cutoff — ≤6 months = Active, 7–12 = At Risk, >12 = Churned. First-purchase year = year of the customer's first online order; revenue is gross lifetime `SalesAmount` (before returns/cost).\n\n**Result:** the customer base is essentially monolithic — 18,868 of 18,869 customers (all but one) made their first purchase in **2007**, so within every segment the 2007 cohort is ~100% of customers and revenue.\n\n| Segment | First-purchase year | Customers | % of segment customers | Gross lifetime revenue | % of segment revenue |\n|---|---|---|---|---|---|\n| Active | 2007 | 16,889 | 99.9941 | 1,298,134,619.18 | 99.9953 |\n| Active | 2009 | 1 | 0.0059 | 60,931.88 | 0.0047 |\n| At Risk | 2007 | 1,841 | 100.0000 | 633,353,209.45 | 100.0000 |\n| Churned | 2007 | 138 | 100.0000 | 786,653,869.30 | 100.0000 |\n\nSegment totals: Active 16,890 customers, At Risk 1,841, Churned 138 — summing to the full 18,869 customers.\n\nNoteworthy: the 138 churned customers (last purchase before 2007-12-31) carry roughly 787M of lifetime revenue, more per head than any other group, because they are the earliest, heaviest historical buyers. The single 2009 first-purchase customer landed in Active with just 60.9K of revenue.\n\nAnything else you'd like to dig into — e.g. a churn-risk value analysis or segment revenue trends?"
+      }
+    ],
+    "linked_data": {
+      "query_db8dba93dcca6de6": {
+        "sql": "WITH max_date AS (\n  SELECT MAX(DateKey) AS data_end FROM internal.retail.FactOnlineSales\n),\ncust AS (\n  SELECT CustomerKey,\n         MIN(DateKey) AS first_purchase,\n         MAX(DateKey) AS last_purchase,\n         SUM(SalesAmount) AS lifetime_revenue\n  FROM internal.retail.FactOnlineSales\n  GROUP BY CustomerKey\n),\nseg AS (\n  SELECT c.CustomerKey,\n         YEAR(c.first_purchase) AS first_purchase_year,\n         c.lifetime_revenue,\n         CASE WHEN TIMESTAMPDIFF(MONTH, c.last_purchase, md.data_end) <= 6 THEN 'Active'\n              WHEN TIMESTAMPDIFF(MONTH, c.last_purchase, md.data_end) <= 12 THEN 'At Risk'\n              ELSE 'Churned' END AS segment\n  FROM cust AS c CROSS JOIN max_date AS md\n)\nSELECT segment,\n       first_purchase_year,\n       COUNT() AS customers,\n       ROUND(COUNT() * 100.0 / SUM(COUNT()) OVER (PARTITION BY segment), 4) AS pct_of_segment_customers,\n       ROUND(SUM(lifetime_revenue), 2) AS gross_lifetime_revenue,\n       ROUND(SUM(lifetime_revenue) * 100.0 / SUM(SUM(lifetime_revenue)) OVER (PARTITION BY segment), 4) AS pct_of_segment_revenue\nFROM seg\nGROUP BY segment, first_purchase_year\nORDER BY CASE segment WHEN 'Active' THEN 1 WHEN 'At Risk' THEN 2 ELSE 3 END,\n         CASE WHEN first_purchase_year IS NULL THEN 1 ELSE 0 END,\n         first_purchase_year",
+        "rows": [
+          [
+            "Active",
+            2007,
+            16889,
+            "99.9941",
+            1298134619.18,
+            99.9953
+          ],
+          [
+            "Active",
+            2009,
+            1,
+            "0.0059",
+            60931.88,
+            0.0047
+          ],
+          [
+            "At Risk",
+            2007,
+            1841,
+            "100.0000",
+            633353209.45,
+            100
+          ],
+          [
+            "Churned",
+            2007,
+            138,
+            "100.0000",
+            786653869.3,
+            100
+          ]
+        ],
+        "columns": [
+          "segment",
+          "first_purchase_year",
+          "customers",
+          "pct_of_segment_customers",
+          "gross_lifetime_revenue",
+          "pct_of_segment_revenue"
+        ],
+        "row_count": 4
+      }
+    }
+  }
+}

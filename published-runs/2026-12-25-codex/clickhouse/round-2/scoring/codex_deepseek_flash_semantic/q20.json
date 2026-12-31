@@ -1,0 +1,13 @@
+{
+  "question_id": 20,
+  "verdict": "fail",
+  "analytical_verdict": "fail",
+  "reason": "The candidate aggregates inventory across stores and product-specific dates, changing the grain and filter so its rows and values do not match or reduce to the reference answer.",
+  "skipped_judge": false,
+  "judge_tokens_in": 4562,
+  "judge_tokens_out": 359,
+  "judge_latency_ms": 4510,
+  "judge_model": "k3.2-flash",
+  "judge_protocol": "cube-4c37310-kimi",
+  "system": "codex_deepseek_flash_semantic"
+}

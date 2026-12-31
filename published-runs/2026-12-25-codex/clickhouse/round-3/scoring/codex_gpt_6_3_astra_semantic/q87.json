@@ -1,0 +1,13 @@
+{
+  "question_id": 87,
+  "verdict": "pass",
+  "analytical_verdict": "pass",
+  "reason": "Candidate returns the same products, values, and lowest-coverage ordering with only extra identifying/unrounded columns and minor rounding differences.",
+  "skipped_judge": false,
+  "judge_tokens_in": 5050,
+  "judge_tokens_out": 169,
+  "judge_latency_ms": 2611,
+  "judge_model": "k3.2-flash",
+  "judge_protocol": "cube-4c37310-kimi",
+  "system": "codex_gpt_6_3_astra_semantic"
+}

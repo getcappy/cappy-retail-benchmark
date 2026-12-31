@@ -1,0 +1,74 @@
+{
+  "question_id": 64,
+  "exec_ms": 73,
+  "error": null,
+  "sql": "SELECT MONTH(DateKey) AS month, SUM(SalesAmount) - SUM(TotalCost) AS gross_margin, (SUM(SalesAmount) - SUM(TotalCost)) * 100.0 / NULLIF(SUM(SalesAmount), 0) AS margin_pct FROM internal.retail.FactOnlineSales WHERE YEAR(DateKey) = 2009 GROUP BY month ORDER BY CASE WHEN month IS NULL THEN 1 ELSE 0 END, month",
+  "rows": [
+    [
+      1,
+      28206957.481150277,
+      49.09548407823864
+    ],
+    [
+      2,
+      30544338.521626867,
+      50.999518994057155
+    ],
+    [
+      3,
+      31120046.545006145,
+      51.17797897802051
+    ],
+    [
+      4,
+      36688677.44794534,
+      52.496143648680956
+    ],
+    [
+      5,
+      45285640.81225756,
+      55.17074365929046
+    ],
+    [
+      6,
+      45351636.2319036,
+      55.42664904841378
+    ],
+    [
+      7,
+      45300954.786242984,
+      54.72485653984091
+    ],
+    [
+      8,
+      41652536.388065554,
+      53.67609151483972
+    ],
+    [
+      9,
+      40088287.28291151,
+      53.676672113575954
+    ],
+    [
+      10,
+      41266728.757211536,
+      54.86629277398525
+    ],
+    [
+      11,
+      31166470.4417997,
+      46.395826171683076
+    ],
+    [
+      12,
+      31611047.898996286,
+      46.26262311201897
+    ]
+  ],
+  "columns": [
+    "month",
+    "gross_margin",
+    "margin_pct"
+  ],
+  "row_count": 12
+}

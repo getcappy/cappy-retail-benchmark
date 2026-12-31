@@ -1,0 +1,13 @@
+{
+  "question_id": 8,
+  "verdict": "pass",
+  "analytical_verdict": "pass",
+  "reason": "The candidate returns all 17 salespeople with matching first and last names, plus acceptable extra columns.",
+  "skipped_judge": false,
+  "judge_tokens_in": 6575,
+  "judge_tokens_out": 93,
+  "judge_latency_ms": 1693,
+  "judge_model": "k3.2-flash",
+  "judge_protocol": "analytical-v10",
+  "system": "cappy"
+}

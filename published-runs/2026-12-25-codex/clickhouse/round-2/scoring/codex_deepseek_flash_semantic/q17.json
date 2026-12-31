@@ -1,0 +1,13 @@
+{
+  "question_id": 17,
+  "verdict": "fail",
+  "analytical_verdict": "pass",
+  "reason": "The candidate returns the same weekend (28.47%) and weekday (71.53%) sales shares, but pivots them into one row and omits the reference’s sales amounts and labels, so its structure differs while answering the question correctly.",
+  "skipped_judge": false,
+  "judge_tokens_in": 4030,
+  "judge_tokens_out": 953,
+  "judge_latency_ms": 7672,
+  "judge_model": "k3.2-flash",
+  "judge_protocol": "cube-4c37310-kimi",
+  "system": "codex_deepseek_flash_semantic"
+}

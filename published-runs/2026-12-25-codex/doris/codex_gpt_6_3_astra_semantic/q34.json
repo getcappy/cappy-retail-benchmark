@@ -1,0 +1,518 @@
+{
+  "question_id": 34,
+  "model": "gpt-6.3-astra",
+  "sql": "WITH daily_sales AS (\n    SELECT\n        DateKey,\n        ProductKey,\n        StoreKey,\n        SUM(TotalCost) AS COGS\n    FROM internal.retail.FactOnlineSales\n    WHERE DateKey >= '2009-01-01'\n      AND DateKey < '2010-01-01'\n    GROUP BY DateKey, ProductKey, StoreKey\n)\nSELECT\n    p.ProductKey,\n    p.ProductName,\n    COALESCE(SUM(s.COGS), 0) / NULLIF(AVG(i.OnHandQuantity * p.UnitCost), 0) AS InventoryTurnoverRatio\nFROM internal.retail.FactInventory i\nJOIN internal.retail.DimProduct p\n    ON i.ProductKey = p.ProductKey\nLEFT JOIN daily_sales s\n    ON i.DateKey = s.DateKey\n   AND i.ProductKey = s.ProductKey\n   AND i.StoreKey = s.StoreKey\nWHERE i.DateKey >= '2009-01-01'\n  AND i.DateKey < '2010-01-01'\nGROUP BY p.ProductKey, p.ProductName\nORDER BY InventoryTurnoverRatio DESC;",
+  "tokens_in": 21167,
+  "tokens_out": 242,
+  "latency_ms_gen": 16735,
+  "latency_ms_exec": 7236,
+  "variant": "semantic",
+  "rows": [
+    [
+      470,
+      "Proseware LCD17W E202 Black",
+      20.69707169303264
+    ],
+    [
+      1896,
+      "Contoso Washer & Dryer 15.5in E155 Pink",
+      19.194630872483202
+    ],
+    [
+      2495,
+      "Headphone Adapter for Contoso Phone E130 Black",
+      17.633566525943973
+    ],
+    [
+      2151,
+      "Adventure Works Coffee Maker 4C E080 Silver",
+      16.792095428249638
+    ],
+    [
+      2078,
+      "Contoso Microwave 0.8CuFt E0080 Red",
+      16.49912661294864
+    ],
+    [
+      1054,
+      "A. Datum SLR Camera M137 Grey",
+      15.80112502268187
+    ],
+    [
+      515,
+      "Adventure Works CRT17 E105 White",
+      15.789774913428213
+    ],
+    [
+      1406,
+      "Contoso Phone with Memory Dialing-single line E88 Grey",
+      15.432238132018295
+    ],
+    [
+      395,
+      "WWI Laptop8.9 E0089 Black",
+      15.270745075993363
+    ],
+    [
+      367,
+      "Adventure Works Laptop8.9 E0890 Black",
+      15.0966949212907
+    ],
+    [
+      385,
+      "Adventure Works Laptop8.9 E0890 Red",
+      15.041617940427843
+    ],
+    [
+      7,
+      "Contoso 2G MP3 Player E200 Blue",
+      15.030932648535076
+    ],
+    [
+      3,
+      "Contoso 1G MP3 Player E100 White",
+      14.962051758152473
+    ],
+    [
+      1374,
+      "Contoso Phone with Memory Dialing-2 lines E90 White",
+      14.811278964107228
+    ],
+    [
+      342,
+      "Fabrikam Laptop16 M6000 Black",
+      14.798083408273326
+    ],
+    [
+      2283,
+      "Proseware Wall Lamp E0315 White",
+      14.692708333333334
+    ],
+    [
+      509,
+      "Adventure Works LCD19 E108 White",
+      14.629896647340543
+    ],
+    [
+      1844,
+      "Litware Washer & Dryer 24in M260 Green",
+      14.547486033519471
+    ],
+    [
+      1868,
+      "Contoso Washer & Dryer 25.5in M255 White",
+      14.507812499999975
+    ],
+    [
+      802,
+      "Contoso USB Optical Mouse E200 White",
+      14.445375238315307
+    ],
+    [
+      1866,
+      "NT Washer & Dryer 15.5in E1550 Green",
+      14.312873178886987
+    ],
+    [
+      1589,
+      "SV DVD 38 DVD Storage Binder E25 Silver",
+      14.288929825571362
+    ],
+    [
+      1885,
+      "Contoso Washer & Dryer 21in E210 Green",
+      14.1963066025804
+    ],
+    [
+      1672,
+      "MGS Hand Games for Office worker L299 Black",
+      14.155678670360105
+    ],
+    [
+      401,
+      "WWI Laptop8.9 E0089 White",
+      14.124206383160747
+    ],
+    [
+      1982,
+      "Litware Refrigerator 9.7CuFt M560 Red",
+      14.01427600271924
+    ],
+    [
+      1864,
+      "NT Washer & Dryer 24in M2400 Green",
+      13.886914378029065
+    ],
+    [
+      768,
+      "Contoso ADSL Modem Splitter/Filter X 1 E100 Black",
+      13.817149346961946
+    ],
+    [
+      295,
+      "SV Car Video TFT6.2W E6280 Black",
+      13.56236040907485
+    ],
+    [
+      621,
+      "WWI Screen 85in E1010 Black",
+      13.496240601503745
+    ],
+    [
+      2252,
+      "WWI Desk Lamp E130 Silver",
+      13.35204443393998
+    ],
+    [
+      909,
+      "SV 80GB USB2.0 Portable Hard Disk E500 Blue",
+      13.336932638583715
+    ],
+    [
+      126,
+      "Adventure Works 19\" Color Digital TV E35 Black",
+      13.333498329414693
+    ],
+    [
+      1275,
+      "Contoso Digital Cameras Lightweight Tripod E316 Black",
+      13.28351732850003
+    ],
+    [
+      1839,
+      "Litware Washer & Dryer 24in M260 Blue",
+      13.230396475770837
+    ],
+    [
+      93,
+      "WWI Stereo Bluetooth Headphones E1000 Blue",
+      13.040821412550459
+    ],
+    [
+      2388,
+      "Proseware Air conditioner 6000BTU E180 White",
+      12.970278896970349
+    ],
+    [
+      786,
+      "Contoso Desktop Alternative Bundle E200 White",
+      12.96678676711435
+    ],
+    [
+      60,
+      "WWI 1GB Digital Voice Recorder Pen E100 White",
+      12.961192830965405
+    ],
+    [
+      561,
+      "Proseware Screen 85in E1010 White",
+      12.938974166978646
+    ],
+    [
+      550,
+      "Proseware Screen 80in E1010 Black",
+      12.904501789414235
+    ],
+    [
+      2488,
+      "Contoso Rubberized Skin BlackBerry E100 Black",
+      12.898068044792277
+    ],
+    [
+      424,
+      "Adventure Works Desktop PC1.60 ED160 Black",
+      12.84386830331537
+    ],
+    [
+      81,
+      "NT Wireless Bluetooth Stereo Headphones E302 Black",
+      12.815559233861435
+    ],
+    [
+      2221,
+      "Adventure Works Desk Lamp E1200 Grey",
+      12.80562112312675
+    ],
+    [
+      706,
+      "Proseware Fax Machine E100 White",
+      12.797673742366968
+    ],
+    [
+      1680,
+      "MGS Hand Games for students E400 Silver",
+      12.654043752071551
+    ],
+    [
+      4,
+      "Contoso 2G MP3 Player E200 Silver",
+      12.623665751753583
+    ],
+    [
+      2436,
+      "Litware 14\" High Velocity Floor Fan E801 White",
+      12.622950819672154
+    ],
+    [
+      70,
+      "NT Wireless Bluetooth Stereo Headphones E102 Silver",
+      12.582706525233045
+    ],
+    [
+      2285,
+      "Proseware Desk Lamp E0120 White",
+      12.565363775053926
+    ],
+    [
+      2268,
+      "WWI Desk Lamp E130 Blue",
+      12.543893240498964
+    ],
+    [
+      397,
+      "WWI Laptop15 M0150 White",
+      12.484224527800004
+    ],
+    [
+      778,
+      "Contoso Rechargeable Battery E100 White",
+      12.479428430647939
+    ],
+    [
+      340,
+      "Fabrikam Laptop17 M7000 Black",
+      12.462909241607946
+    ],
+    [
+      2213,
+      "Adventure Works Desk Lamp E1200 Silver",
+      12.38461538461537
+    ],
+    [
+      1458,
+      "The Phone Company Touch Screen Phones - LCD M12 Gold",
+      12.356166560712005
+    ],
+    [
+      2506,
+      "Contoso Rubberized Snap-On Cover Hard Case Cell Phone Protector E160 Pink",
+      12.325798264770153
+    ],
+    [
+      2156,
+      "Adventure Works Coffee Maker 5C E090 White",
+      12.30871602624184
+    ],
+    [
+      488,
+      "Proseware CRT15 E10 White",
+      12.296493092454847
+    ],
+    [
+      1219,
+      "Fabrikam Home and Vacation Moviemaker 2/3\" 17mm M103 Blue",
+      12.218846970439314
+    ],
+    [
+      682,
+      "Proseware All-In-One Photo Printer M200 Grey",
+      12.20009394081728
+    ],
+    [
+      2114,
+      "Contoso Water Heater 1.5GPM E0800 Red",
+      12.187112530527887
+    ],
+    [
+      919,
+      "SV USB Data Cable E600 Pink",
+      12.129442080661573
+    ],
+    [
+      1869,
+      "Contoso Washer & Dryer 24in M240 White",
+      12.079320113314365
+    ],
+    [
+      2475,
+      "Litware 20'' Weather-Shield Performance Box Fan E1601 Black",
+      12.060433967318515
+    ],
+    [
+      319,
+      "SV Car Video LCD9.2W X9281 Silver",
+      12.060311467673445
+    ],
+    [
+      386,
+      "Adventure Works Laptop19W X1980 Blue",
+      11.970168108055608
+    ],
+    [
+      562,
+      "Proseware Screen 80in E1010 White",
+      11.960176991150453
+    ],
+    [
+      1686,
+      "SV Hand Games for students E40 Yellow",
+      11.872292979973361
+    ],
+    [
+      838,
+      "Contoso USB Optical Mouse E200 Gold",
+      11.851363083868723
+    ],
+    [
+      80,
+      "NT Wireless Bluetooth Stereo Headphones E302 Yellow",
+      11.807866868381263
+    ],
+    [
+      1270,
+      "Contoso Lens Cap Keeper E314 Pink",
+      11.7773172569706
+    ],
+    [
+      2079,
+      "Contoso Microwave 1.5CuFt X0110 Black",
+      11.754192271638333
+    ],
+    [
+      2323,
+      "Litware Wall Lamp E3015 White",
+      11.734390609390609
+    ],
+    [
+      2406,
+      "Proseware Air conditioner 10000BTU M490 Grey",
+      11.717460624214887
+    ],
+    [
+      1510,
+      "The Phone Company Smart phones without camera E100 Gold",
+      11.688500896109145
+    ],
+    [
+      150,
+      "Adventure Works 40\" LCD HDTV M690 Black",
+      11.651202423783387
+    ],
+    [
+      412,
+      "Proseware Laptop12 M210 White",
+      11.621123406639615
+    ],
+    [
+      2341,
+      "Litware Desk Lamp E1020 Grey",
+      11.614229094289774
+    ],
+    [
+      1671,
+      "MGS Hand Games for 12-16 boys E600 Black",
+      11.566756639873518
+    ],
+    [
+      329,
+      "SV Car Video TFT6.2W E6282 Brown",
+      11.551228870683394
+    ],
+    [
+      2161,
+      "Adventure Works Coffee Maker Auto 5C E090 Grey",
+      11.54204260317123
+    ],
+    [
+      937,
+      "SV 4GB Laptop Memory M65 White",
+      11.526997840172776
+    ],
+    [
+      71,
+      "NT Wireless Bluetooth Stereo Headphones E102 Black",
+      11.508904351928303
+    ],
+    [
+      2315,
+      "Litware Wall Lamp E3015 Black",
+      11.480750787779149
+    ],
+    [
+      901,
+      "SV Keyboard E10 Black",
+      11.464419679260686
+    ],
+    [
+      173,
+      "SV 8xDVD E120 Black",
+      11.420789832047191
+    ],
+    [
+      1216,
+      "Fabrikam Home and Vacation Moviemaker 1'' 25mm M400 Black",
+      11.400549346467136
+    ],
+    [
+      2515,
+      "Contoso In-Line Coupler E180 White",
+      11.387001778041286
+    ],
+    [
+      1862,
+      "NT Washer & Dryer 27in L2700 Green",
+      11.376837819497945
+    ],
+    [
+      2284,
+      "Proseware Desk Lamp E0130 White",
+      11.331093776689633
+    ],
+    [
+      2448,
+      "Litware 92mm DBB Case Fan E1101 Black",
+      11.321792260692437
+    ],
+    [
+      2065,
+      "Contoso Microwave 0.9CuFt E0090 Silver",
+      11.307867236991736
+    ],
+    [
+      1213,
+      "Fabrikam Social Videographer 1/2'' 3mm E300 Grey",
+      11.283851554663999
+    ],
+    [
+      843,
+      "Contoso Bright Light battery E20 blue",
+      11.219690160207277
+    ],
+    [
+      1602,
+      "SV DVD 12-Inch Player Portable M400 Black",
+      11.215343203230146
+    ],
+    [
+      2245,
+      "WWI Desk Lamp E120 White",
+      11.213858395771606
+    ],
+    [
+      643,
+      "Proseware Ink Jet All in one M300 Black",
+      11.197502178332838
+    ],
+    [
+      801,
+      "Contoso Battery charger - bike E200 White",
+      11.194077207826528
+    ]
+  ],
+  "columns": [
+    "ProductKey",
+    "ProductName",
+    "InventoryTurnoverRatio"
+  ],
+  "row_count": 2508
+}

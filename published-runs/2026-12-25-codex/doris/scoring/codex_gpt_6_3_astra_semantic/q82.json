@@ -1,0 +1,13 @@
+{
+  "question_id": 82,
+  "verdict": "pass",
+  "analytical_verdict": "pass",
+  "reason": "All 11 managers, report counts, and average tenures match; the extra manager key column and different row ordering are permitted.",
+  "skipped_judge": false,
+  "judge_tokens_in": 5742,
+  "judge_tokens_out": 304,
+  "judge_latency_ms": 3083,
+  "judge_model": "k3.2-flash",
+  "judge_protocol": "analytical-v10",
+  "system": "codex_gpt_6_3_astra_semantic"
+}

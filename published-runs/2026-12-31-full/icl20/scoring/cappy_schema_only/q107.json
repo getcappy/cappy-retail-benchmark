@@ -1,0 +1,13 @@
+{
+  "question_id": 107,
+  "verdict": "pass",
+  "analytical_verdict": "pass",
+  "reason": "The category-level table matches the reference row and values within display rounding, and the additional promotion breakdown does not contradict it.",
+  "skipped_judge": false,
+  "judge_tokens_in": 6885,
+  "judge_tokens_out": 1356,
+  "judge_latency_ms": 9382,
+  "judge_model": "k3.2-flash",
+  "judge_protocol": "analytical-v10",
+  "system": "cappy_schema_only"
+}

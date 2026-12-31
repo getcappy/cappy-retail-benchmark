@@ -1,0 +1,33 @@
+{
+  "question_id": 44,
+  "model": "deepseek-flash",
+  "sql": "WITH yearly AS (\n    SELECT\n        toYear(DateKey) AS year,\n        sum(SalesAmount) AS total_sales\n    FROM retail.FactOnlineSales\n    GROUP BY year\n),\nwith_prev AS (\n    SELECT\n        year,\n        total_sales,\n        lagInFrame(total_sales) OVER (ORDER BY year) AS prev_sales\n    FROM yearly\n)\nSELECT\n    year,\n    total_sales,\n    round((total_sales - prev_sales) * 100.0 / nullIf(prev_sales, 0), 2) AS yoy_growth_pct\nFROM with_prev\nORDER BY year;",
+  "tokens_in": 5921,
+  "tokens_out": 683,
+  "latency_ms_gen": 4285,
+  "latency_ms_exec": 20,
+  "variant": "semantic",
+  "rows": [
+    [
+      2007,
+      1010803395.0395408,
+      null
+    ],
+    [
+      2008,
+      849671203.4230533,
+      -15.94
+    ],
+    [
+      2009,
+      857728031.346937,
+      0.95
+    ]
+  ],
+  "columns": [
+    "year",
+    "total_sales",
+    "yoy_growth_pct"
+  ],
+  "row_count": 3
+}

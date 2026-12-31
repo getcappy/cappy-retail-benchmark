@@ -1,0 +1,76 @@
+{
+  "question_id": 99,
+  "model": "deepseek-flash",
+  "sql": "WITH daily_category_sales AS (\n  SELECT\n    c.ProductCategoryName,\n    d.DateKey,\n    d.IsWorkDay,\n    SUM(f.SalesAmount) AS daily_sales\n  FROM internal.retail.FactOnlineSales f\n  JOIN internal.retail.DimDate d\n    ON f.DateKey = d.DateKey\n  JOIN internal.retail.DimProduct p\n    ON f.ProductKey = p.ProductKey\n  JOIN internal.retail.DimProductSubcategory s\n    ON p.ProductSubcategoryKey = s.ProductSubcategoryKey\n  JOIN internal.retail.DimProductCategory c\n    ON s.ProductCategoryKey = c.ProductCategoryKey\n  GROUP BY c.ProductCategoryName, d.DateKey, d.IsWorkDay\n),\ncategory_averages AS (\n  SELECT\n    ProductCategoryName,\n    AVG(CASE WHEN IsWorkDay = 'WorkDay' THEN daily_sales END) AS avg_weekday_sales,\n    AVG(CASE WHEN IsWorkDay = 'WeekEnd' THEN daily_sales END) AS avg_weekend_sales\n  FROM daily_category_sales\n  GROUP BY ProductCategoryName\n)\nSELECT\n  ProductCategoryName,\n  avg_weekday_sales,\n  avg_weekend_sales,\n  avg_weekend_sales - avg_weekday_sales AS weekend_minus_weekday,\n  (avg_weekend_sales - avg_weekday_sales) * 100.0\n    / NULLIF(avg_weekday_sales, 0) AS weekend_vs_weekday_pct\nFROM category_averages\nORDER BY weekend_minus_weekday DESC;",
+  "tokens_in": 67586,
+  "tokens_out": 1141,
+  "latency_ms_gen": 8515,
+  "latency_ms_exec": 2698,
+  "variant": "semantic",
+  "rows": [
+    [
+      "Cameras and camcorders",
+      548084.0386002552,
+      552090.5852304486,
+      4006.5466301934794,
+      0.7310095437965586
+    ],
+    [
+      "Games and Toys",
+      30285.622296045924,
+      31029.023517948724,
+      743.4012219028009,
+      2.454634131786881
+    ],
+    [
+      "Audio",
+      33468.28821683673,
+      34030.70993493589,
+      562.4217180991618,
+      1.680461559477748
+    ],
+    [
+      "TV and Video",
+      376215.81094923435,
+      376125.0129336535,
+      -90.79801558086183,
+      -0.024134556001718356
+    ],
+    [
+      "Computers",
+      549190.6835492348,
+      549067.4193073717,
+      -123.26424186304212,
+      -0.02244470737675788
+    ],
+    [
+      "Music, Movies and Audio Books",
+      28018.019853316335,
+      26857.816469230766,
+      -1160.2033840855693,
+      -4.14091855941148
+    ],
+    [
+      "Cell phones",
+      153270.78165038265,
+      151827.59637083331,
+      -1443.1852795493323,
+      -0.9415919094360079
+    ],
+    [
+      "Home Appliances",
+      761393.1219924747,
+      759549.9067346154,
+      -1843.2152578592068,
+      -0.2420845690115683
+    ]
+  ],
+  "columns": [
+    "ProductCategoryName",
+    "avg_weekday_sales",
+    "avg_weekend_sales",
+    "weekend_minus_weekday",
+    "weekend_vs_weekday_pct"
+  ],
+  "row_count": 8
+}

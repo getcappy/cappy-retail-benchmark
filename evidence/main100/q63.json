@@ -1,0 +1,209 @@
+{
+  "question_id": 63,
+  "reference": {
+    "sql": "SELECT c.Occupation, SUM(f.SalesAmount) / NULLIF(COUNT(DISTINCT f.SalesOrderNumber), 0) AS avg_order_value, COUNT(DISTINCT f.SalesOrderNumber) AS orders FROM internal.retail.FactOnlineSales AS f JOIN internal.retail.DimCustomer AS c ON f.CustomerKey = c.CustomerKey GROUP BY c.Occupation ORDER BY avg_order_value DESC",
+    "columns": [
+      "Occupation",
+      "avg_order_value",
+      "orders"
+    ],
+    "row_count": 5,
+    "rows": [
+      [
+        "Management",
+        1848.7999003569673,
+        263193
+      ],
+      [
+        "Clerical",
+        1700.482064852129,
+        351214
+      ],
+      [
+        "Professional",
+        1665.2560593556839,
+        403399
+      ],
+      [
+        "Manual",
+        1534.390963471446,
+        289971
+      ],
+      [
+        "Skilled Manual",
+        1405.7568213774168,
+        368262
+      ]
+    ]
+  },
+  "arms": {
+    "cappy-raw": {
+      "verdict": "pass",
+      "analytical_verdict": "pass",
+      "reason": "The table provides all five occupations with average values matching the reference within the allowed 1% numeric tolerance, and the extra columns do not affect equivalence.",
+      "skipped_judge": false,
+      "outputs": [
+        {
+          "type": "table",
+          "result_id": "query_267afc869faeeee7",
+          "config": {
+            "query_id": "query_267afc869faeeee7",
+            "chart_type": "table",
+            "title": "Average online order value by customer occupation",
+            "conditional_formats": {
+              "avg_order_value": {
+                "type": "color-scale",
+                "color": "#2f7ed8"
+              }
+            }
+          }
+        },
+        {
+          "type": "text",
+          "text": "**Answer:** Management customers have the highest average online order value at <citation-number id=\"query_267afc869faeeee7\" column=\"avg_order_value\">1848.80</citation-number>, followed by Clerical (<citation-number id=\"query_267afc869faeeee7\" column=\"avg_order_value\">1698.96</citation-number>) and Professional (<citation-number id=\"query_267afc869faeeee7\" column=\"avg_order_value\">1665.26</citation-number>). Skilled Manual is lowest at <citation-number id=\"query_267afc869faeeee7\" column=\"avg_order_value\">1405.76</citation-number>.\n\nMethod: `FactOnlineSales` holds one row per order line, so I summed `SalesAmount` per order to get order value, then averaged those order values per `Occupation` from `DimCustomer`. Order identity is `SalesOrderNumber` + `CustomerKey` — 2,034 order numbers appear under more than one customer, so keying on the order number alone would have merged unrelated customers' orders."
+        }
+      ],
+      "results": {
+        "query_267afc869faeeee7": {
+          "sql": "WITH order_totals AS (\n  SELECT SalesOrderNumber, CustomerKey, SUM(SalesAmount) AS order_value\n  FROM internal.retail.FactOnlineSales\n  GROUP BY SalesOrderNumber, CustomerKey\n)\nSELECT c.Occupation,\n       COUNT(*) AS order_count,\n       AVG(o.order_value) AS avg_order_value,\n       SUM(o.order_value) AS total_sales_amount\nFROM order_totals o\nJOIN internal.retail.DimCustomer c ON o.CustomerKey = c.CustomerKey\nGROUP BY c.Occupation\nORDER BY avg_order_value DESC",
+          "columns": [
+            "Occupation",
+            "order_count",
+            "avg_order_value",
+            "total_sales_amount"
+          ],
+          "row_count": 5,
+          "rows": [
+            [
+              "Management",
+              263193,
+              1848.7999003553607,
+              486591192.1742284
+            ],
+            [
+              "Clerical",
+              351529,
+              1698.9582877186194,
+              597233107.9234385
+            ],
+            [
+              "Professional",
+              403399,
+              1665.2560593522694,
+              671762629.0866461
+            ],
+            [
+              "Manual",
+              289971,
+              1534.3909634731467,
+              444928882.0692718
+            ],
+            [
+              "Skilled Manual",
+              368262,
+              1405.7568213787522,
+              517686818.554582
+            ]
+          ]
+        }
+      }
+    },
+    "cappy-sem": {
+      "verdict": "pass",
+      "analytical_verdict": "pass",
+      "reason": "The candidate matches all occupations and order counts and its average order values differ only by negligible two-decimal rounding.",
+      "skipped_judge": false,
+      "outputs": [
+        {
+          "type": "table",
+          "result_id": "query_b0b18f58c1e2dc52",
+          "config": {
+            "query_id": "query_b0b18f58c1e2dc52",
+            "chart_type": "table",
+            "title": "Average online order value by customer occupation (all years)",
+            "conditional_formats": {
+              "avg_order_value": {
+                "type": "color-scale",
+                "color": "#2e7d32"
+              }
+            }
+          }
+        },
+        {
+          "type": "text",
+          "text": "Average online order value by customer occupation, based on `FactOnlineSales` (all periods, USD) with the metric defined as `SUM(SalesAmount) / COUNT(DISTINCT SalesOrderNumber)`:\n\n| Occupation | Orders | Total sales | Avg order value |\n|---|---|---|---|\n| Management | 263,193 | $486.59M | $1,848.80 |\n| Clerical | 351,214 | $597.23M | $1,700.48 |\n| Professional | 403,399 | $671.76M | $1,665.26 |\n| Manual | 289,971 | $444.93M | $1,534.39 |\n| Skilled Manual | 368,262 | $517.69M | $1,405.76 |\n\nManagement customers place the highest-value orders at <citation-number id=\"query_b0b18f58c1e2dc52\" column=\"avg_order_value\">1848.8</citation-number>, roughly 32% above Skilled Manual, the lowest at <citation-number id=\"query_b0b18f58c1e2dc52\" column=\"avg_order_value\">1405.76</citation-number>. The all-customer baseline is <citation-number id=\"query_f1720ac9dc04f0b7\" column=\"aov_all\">1623.47</citation-number> across <citation-number id=\"query_f1720ac9dc04f0b7\" column=\"distinct_orders_all\">1674320</citation-number> distinct online orders.\n\nNote: the per-occupation order counts sum slightly above the distinct total because a tiny share of order numbers appear under more than one customer occupation; sales amounts reconcile exactly.\n\nHappy to break this down by year or channel next — just say the word if one of the suggestions below looks useful."
+        }
+      ],
+      "results": {
+        "query_b0b18f58c1e2dc52": {
+          "sql": "SELECT\n  c.Occupation,\n  COUNT(DISTINCT f.SalesOrderNumber) AS orders,\n  COUNT(DISTINCT f.CustomerKey) AS customers,\n  SUM(f.SalesAmount) AS total_sales,\n  ROUND(SUM(f.SalesAmount) / NULLIF(COUNT(DISTINCT f.SalesOrderNumber), 0), 2) AS avg_order_value\nFROM internal.retail.FactOnlineSales f\nJOIN internal.retail.DimCustomer c ON f.CustomerKey = c.CustomerKey\nGROUP BY c.Occupation\nORDER BY avg_order_value DESC",
+          "columns": [
+            "Occupation",
+            "orders",
+            "customers",
+            "total_sales",
+            "avg_order_value"
+          ],
+          "row_count": 5,
+          "rows": [
+            [
+              "Management",
+              263193,
+              3147,
+              486591192.1746139,
+              1848.8
+            ],
+            [
+              "Clerical",
+              351214,
+              3014,
+              597233107.9247608,
+              1700.48
+            ],
+            [
+              "Professional",
+              403399,
+              5606,
+              671762629.0880339,
+              1665.26
+            ],
+            [
+              "Manual",
+              289971,
+              2453,
+              444928882.0687988,
+              1534.39
+            ],
+            [
+              "Skilled Manual",
+              368262,
+              4649,
+              517686818.55386174,
+              1405.76
+            ]
+          ]
+        },
+        "query_f1720ac9dc04f0b7": {
+          "sql": "SELECT COUNT(DISTINCT f.SalesOrderNumber) AS distinct_orders_all,\n       COUNT(DISTINCT f.CustomerKey) AS customers_all,\n       ROUND(SUM(f.SalesAmount), 2) AS total_sales_all,\n       ROUND(SUM(f.SalesAmount)/COUNT(DISTINCT f.SalesOrderNumber), 2) AS aov_all,\n       SUM(CASE WHEN c.Occupation IS NULL THEN 1 ELSE 0 END) AS unmatched_rows\nFROM internal.retail.FactOnlineSales f\nLEFT JOIN internal.retail.DimCustomer c ON f.CustomerKey = c.CustomerKey",
+          "columns": [
+            "distinct_orders_all",
+            "customers_all",
+            "total_sales_all",
+            "aov_all",
+            "unmatched_rows"
+          ],
+          "row_count": 1,
+          "rows": [
+            [
+              1674320,
+              18869,
+              2718202629.8,
+              1623.47,
+              0
+            ]
+          ]
+        }
+      }
+    }
+  }
+}

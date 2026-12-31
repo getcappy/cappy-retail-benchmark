@@ -1,0 +1,762 @@
+{
+  "question_id": 115,
+  "reference": {
+    "sql": "SELECT t.SalesTerritoryGroup AS territory_group, t.SalesTerritoryKey, t.GeographyKey, t.SalesTerritoryCountry, g.RegionCountryName AS geography_country FROM internal.retail.DimSalesTerritory AS t JOIN internal.retail.DimGeography AS g ON t.GeographyKey = g.GeographyKey WHERE t.SalesTerritoryCountry <> g.RegionCountryName ORDER BY CASE WHEN territory_group IS NULL THEN 1 ELSE 0 END, territory_group, CASE WHEN t.SalesTerritoryKey IS NULL THEN 1 ELSE 0 END, t.SalesTerritoryKey",
+    "columns": [
+      "territory_group",
+      "SalesTerritoryKey",
+      "GeographyKey",
+      "SalesTerritoryCountry",
+      "geography_country"
+    ],
+    "row_count": 22,
+    "rows": [
+      [
+        "Asia",
+        239,
+        716,
+        "Greater China",
+        "China"
+      ],
+      [
+        "Asia",
+        256,
+        727,
+        "Greater China",
+        "China"
+      ],
+      [
+        "Asia",
+        257,
+        733,
+        "Greater China",
+        "China"
+      ],
+      [
+        "Asia",
+        258,
+        710,
+        "Greater China",
+        "China"
+      ],
+      [
+        "Asia",
+        259,
+        715,
+        "Greater China",
+        "China"
+      ],
+      [
+        "Asia",
+        269,
+        729,
+        "Greater China",
+        "Taiwan"
+      ],
+      [
+        "Europe",
+        184,
+        506,
+        "UK",
+        "United Kingdom"
+      ],
+      [
+        "Europe",
+        185,
+        748,
+        "UK",
+        "United Kingdom"
+      ],
+      [
+        "Europe",
+        186,
+        751,
+        "UK",
+        "United Kingdom"
+      ],
+      [
+        "Europe",
+        187,
+        576,
+        "UK",
+        "United Kingdom"
+      ],
+      [
+        "Europe",
+        188,
+        742,
+        "UK",
+        "United Kingdom"
+      ],
+      [
+        "Europe",
+        189,
+        761,
+        "UK",
+        "United Kingdom"
+      ],
+      [
+        "Europe",
+        190,
+        755,
+        "UK",
+        "United Kingdom"
+      ],
+      [
+        "Europe",
+        191,
+        781,
+        "UK",
+        "United Kingdom"
+      ],
+      [
+        "Europe",
+        192,
+        738,
+        "UK",
+        "United Kingdom"
+      ],
+      [
+        "Europe",
+        193,
+        743,
+        "UK",
+        "United Kingdom"
+      ],
+      [
+        "Europe",
+        194,
+        774,
+        "UK",
+        "United Kingdom"
+      ],
+      [
+        "Europe",
+        195,
+        651,
+        "UK",
+        "United Kingdom"
+      ],
+      [
+        "Europe",
+        196,
+        753,
+        "UK",
+        "United Kingdom"
+      ],
+      [
+        "Europe",
+        197,
+        501,
+        "UK",
+        "United Kingdom"
+      ],
+      [
+        "North America",
+        20,
+        571,
+        "United States",
+        "Canada"
+      ],
+      [
+        "North America",
+        139,
+        449,
+        "United States",
+        "United Kingdom"
+      ]
+    ]
+  },
+  "arms": {
+    "icl-schema": {
+      "verdict": "pass",
+      "analytical_verdict": "pass",
+      "reason": "The candidate table matches all 22 reference rows, values, and required ordering with the requested columns.",
+      "skipped_judge": false,
+      "outputs": [
+        {
+          "type": "table",
+          "result_id": "query_ae862b15960089a2",
+          "config": {
+            "query_id": "query_ae862b15960089a2",
+            "chart_type": "table",
+            "title": "Sales-territory rows whose stored country differs from linked geography country"
+          }
+        },
+        {
+          "type": "text",
+          "text": "There are <citation-number id=\"query_1ebd19f510e9b333\" column=\"mismatch_rows\">22</citation-number> of <citation-number id=\"query_1ebd19f510e9b333\" column=\"total_rows\">265</citation-number> territory rows whose stored `SalesTerritoryCountry` differs from the `RegionCountryName` of the geography it points to. All 265 rows join cleanly to a geography record and no label is null, so nothing here is a missing-link artifact — these are genuine label differences.\n\nThe differences fall into three patterns:\n\n- **Asia / \"Greater China\" (6 rows)** — territory 269 pairs with a geography labelled **Taiwan**, the other five with **China**.\n- **Europe / \"UK\" (14 rows)** — all pair with geographies labelled **United Kingdom**.\n- **North America / \"United States\" (2 rows)** — territory 20 links to a **Canada** geography and territory 139 to a **United Kingdom** geography; those two look like a data-assignment problem rather than a naming variant.\n\nThe full list is in the table above, ordered by territory group and territory key.\n\nIf you want, I can show the same comparison for territory region/name against geography state and city, or quantify how much sales volume sits behind these mismatched territories."
+        }
+      ],
+      "results": {
+        "query_ae862b15960089a2": {
+          "sql": "SELECT t.SalesTerritoryGroup, t.SalesTerritoryKey, t.GeographyKey, t.SalesTerritoryCountry, g.RegionCountryName AS GeographyCountry\nFROM `internal`.`retail`.`DimSalesTerritory` t\nLEFT JOIN `internal`.`retail`.`DimGeography` g ON t.GeographyKey = g.GeographyKey\nWHERE t.SalesTerritoryCountry <> g.RegionCountryName\n   OR (t.SalesTerritoryCountry IS NULL AND g.RegionCountryName IS NOT NULL)\n   OR (t.SalesTerritoryCountry IS NOT NULL AND g.RegionCountryName IS NULL)\nORDER BY t.SalesTerritoryGroup, t.SalesTerritoryKey",
+          "columns": [
+            "SalesTerritoryGroup",
+            "SalesTerritoryKey",
+            "GeographyKey",
+            "SalesTerritoryCountry",
+            "GeographyCountry"
+          ],
+          "row_count": 22,
+          "rows": [
+            [
+              "Asia",
+              239,
+              716,
+              "Greater China",
+              "China"
+            ],
+            [
+              "Asia",
+              256,
+              727,
+              "Greater China",
+              "China"
+            ],
+            [
+              "Asia",
+              257,
+              733,
+              "Greater China",
+              "China"
+            ],
+            [
+              "Asia",
+              258,
+              710,
+              "Greater China",
+              "China"
+            ],
+            [
+              "Asia",
+              259,
+              715,
+              "Greater China",
+              "China"
+            ],
+            [
+              "Asia",
+              269,
+              729,
+              "Greater China",
+              "Taiwan"
+            ],
+            [
+              "Europe",
+              184,
+              506,
+              "UK",
+              "United Kingdom"
+            ],
+            [
+              "Europe",
+              185,
+              748,
+              "UK",
+              "United Kingdom"
+            ],
+            [
+              "Europe",
+              186,
+              751,
+              "UK",
+              "United Kingdom"
+            ],
+            [
+              "Europe",
+              187,
+              576,
+              "UK",
+              "United Kingdom"
+            ],
+            [
+              "Europe",
+              188,
+              742,
+              "UK",
+              "United Kingdom"
+            ],
+            [
+              "Europe",
+              189,
+              761,
+              "UK",
+              "United Kingdom"
+            ],
+            [
+              "Europe",
+              190,
+              755,
+              "UK",
+              "United Kingdom"
+            ],
+            [
+              "Europe",
+              191,
+              781,
+              "UK",
+              "United Kingdom"
+            ],
+            [
+              "Europe",
+              192,
+              738,
+              "UK",
+              "United Kingdom"
+            ],
+            [
+              "Europe",
+              193,
+              743,
+              "UK",
+              "United Kingdom"
+            ],
+            [
+              "Europe",
+              194,
+              774,
+              "UK",
+              "United Kingdom"
+            ],
+            [
+              "Europe",
+              195,
+              651,
+              "UK",
+              "United Kingdom"
+            ],
+            [
+              "Europe",
+              196,
+              753,
+              "UK",
+              "United Kingdom"
+            ],
+            [
+              "Europe",
+              197,
+              501,
+              "UK",
+              "United Kingdom"
+            ],
+            [
+              "North America",
+              20,
+              571,
+              "United States",
+              "Canada"
+            ],
+            [
+              "North America",
+              139,
+              449,
+              "United States",
+              "United Kingdom"
+            ]
+          ]
+        },
+        "query_1ebd19f510e9b333": {
+          "sql": "SELECT\n  COUNT(*) AS total_rows,\n  SUM(CASE WHEN g.GeographyKey IS NULL THEN 1 ELSE 0 END) AS no_geography_match,\n  SUM(CASE WHEN t.SalesTerritoryCountry IS NULL OR g.RegionCountryName IS NULL THEN 1 ELSE 0 END) AS any_null_label,\n  SUM(CASE WHEN t.SalesTerritoryCountry <> g.RegionCountryName THEN 1 ELSE 0 END) AS mismatch_rows,\n  SUM(CASE WHEN LOWER(TRIM(t.SalesTerritoryCountry)) = LOWER(TRIM(g.RegionCountryName)) AND t.SalesTerritoryCountry <> g.RegionCountryName THEN 1 ELSE 0 END) AS case_or_space_only\nFROM `internal`.`retail`.`DimSalesTerritory` t\nLEFT JOIN `internal`.`retail`.`DimGeography` g ON t.GeographyKey = g.GeographyKey",
+          "columns": [
+            "total_rows",
+            "no_geography_match",
+            "any_null_label",
+            "mismatch_rows",
+            "case_or_space_only"
+          ],
+          "row_count": 1,
+          "rows": [
+            [
+              265,
+              0,
+              0,
+              22,
+              0
+            ]
+          ]
+        }
+      }
+    },
+    "icl-semantic": {
+      "verdict": "pass",
+      "analytical_verdict": "pass",
+      "reason": "The candidate delivers all 22 expected rows with matching values and required ordering, and its summary is consistent with the table.",
+      "skipped_judge": false,
+      "outputs": [
+        {
+          "type": "table",
+          "result_id": "query_4eba57b9e31b8944",
+          "config": {
+            "query_id": "query_4eba57b9e31b8944",
+            "chart_type": "table",
+            "title": "Sales territories whose stored country label differs from linked geography"
+          }
+        },
+        {
+          "type": "text",
+          "text": "There are 22 sales-territory rows whose stored `SalesTerritoryCountry` does not match the linked `DimGeography.RegionCountryName`. They fall into four groups of discrepancy:\n\n- **Greater China vs China/Taiwan** (6 rows: territory keys 239, 256–259, 269) — the territory label aggregates China and Taiwan under one name.\n- **UK vs United Kingdom** (14 rows: territory keys 184–197) — abbreviation vs full country name.\n- **United States vs Canada** (territory key 20, geography 571) and **United States vs United Kingdom** (territory key 139, geography 449) — obvious mis-assignments worth fixing at the source.\n\nAssume: comparison is case-sensitive exact match on the two original label columns, joined via `DimSalesTerritory.GeographyKey → DimGeography.GeographyKey`; no rows were excluded for missing geography keys.\n\nWant me to check how much sales volume those mis-assigned territories carry?"
+        }
+      ],
+      "results": {
+        "query_4eba57b9e31b8944": {
+          "sql": "SELECT st.SalesTerritoryGroup, st.SalesTerritoryKey, st.GeographyKey, st.SalesTerritoryCountry AS territory_country, g.RegionCountryName AS geography_country\nFROM `internal`.`retail`.`DimSalesTerritory` st\nJOIN `internal`.`retail`.`DimGeography` g ON st.GeographyKey = g.GeographyKey\nWHERE st.SalesTerritoryCountry <> g.RegionCountryName\n   OR (st.SalesTerritoryCountry IS NULL) <> (g.RegionCountryName IS NULL)\nORDER BY st.SalesTerritoryGroup, st.SalesTerritoryKey",
+          "columns": [
+            "SalesTerritoryGroup",
+            "SalesTerritoryKey",
+            "GeographyKey",
+            "territory_country",
+            "geography_country"
+          ],
+          "row_count": 22,
+          "rows": [
+            [
+              "Asia",
+              239,
+              716,
+              "Greater China",
+              "China"
+            ],
+            [
+              "Asia",
+              256,
+              727,
+              "Greater China",
+              "China"
+            ],
+            [
+              "Asia",
+              257,
+              733,
+              "Greater China",
+              "China"
+            ],
+            [
+              "Asia",
+              258,
+              710,
+              "Greater China",
+              "China"
+            ],
+            [
+              "Asia",
+              259,
+              715,
+              "Greater China",
+              "China"
+            ],
+            [
+              "Asia",
+              269,
+              729,
+              "Greater China",
+              "Taiwan"
+            ],
+            [
+              "Europe",
+              184,
+              506,
+              "UK",
+              "United Kingdom"
+            ],
+            [
+              "Europe",
+              185,
+              748,
+              "UK",
+              "United Kingdom"
+            ],
+            [
+              "Europe",
+              186,
+              751,
+              "UK",
+              "United Kingdom"
+            ],
+            [
+              "Europe",
+              187,
+              576,
+              "UK",
+              "United Kingdom"
+            ],
+            [
+              "Europe",
+              188,
+              742,
+              "UK",
+              "United Kingdom"
+            ],
+            [
+              "Europe",
+              189,
+              761,
+              "UK",
+              "United Kingdom"
+            ],
+            [
+              "Europe",
+              190,
+              755,
+              "UK",
+              "United Kingdom"
+            ],
+            [
+              "Europe",
+              191,
+              781,
+              "UK",
+              "United Kingdom"
+            ],
+            [
+              "Europe",
+              192,
+              738,
+              "UK",
+              "United Kingdom"
+            ],
+            [
+              "Europe",
+              193,
+              743,
+              "UK",
+              "United Kingdom"
+            ],
+            [
+              "Europe",
+              194,
+              774,
+              "UK",
+              "United Kingdom"
+            ],
+            [
+              "Europe",
+              195,
+              651,
+              "UK",
+              "United Kingdom"
+            ],
+            [
+              "Europe",
+              196,
+              753,
+              "UK",
+              "United Kingdom"
+            ],
+            [
+              "Europe",
+              197,
+              501,
+              "UK",
+              "United Kingdom"
+            ],
+            [
+              "North America",
+              20,
+              571,
+              "United States",
+              "Canada"
+            ],
+            [
+              "North America",
+              139,
+              449,
+              "United States",
+              "United Kingdom"
+            ]
+          ]
+        }
+      }
+    },
+    "icl-pairs": {
+      "verdict": "pass",
+      "analytical_verdict": "pass",
+      "reason": "The candidate returns all 22 matching rows with the required columns and ordering, and its summary is consistent with the data.",
+      "skipped_judge": false,
+      "outputs": [
+        {
+          "type": "table",
+          "result_id": "query_ddc870ce49068cb9",
+          "config": {
+            "query_id": "query_ddc870ce49068cb9",
+            "chart_type": "table",
+            "title": "Sales territory rows with mismatched country labels"
+          }
+        },
+        {
+          "type": "text",
+          "text": "22 of the 265 sales-territory rows carry a country label that doesn't match the geography they point to. All 265 rows join cleanly to DimGeography and none have null country labels, so this is the complete set.\n\nThe mismatches fall into four patterns:\n- **Asia (6 rows)** — territory says \"Greater China\"; geography says \"China\" (5 rows) or \"Taiwan\" (1 row, key 269).\n- **Europe (14 rows)** — territory says \"UK\"; geography says \"United Kingdom\".\n- **North America (2 rows)** — territory says \"United States\" but geography resolves to \"Canada\" (key 20 / geo 571) and \"United Kingdom\" (key 139 / geo 449); these two look like genuine data errors rather than abbreviation conventions."
+        }
+      ],
+      "results": {
+        "query_ddc870ce49068cb9": {
+          "sql": "SELECT st.SalesTerritoryGroup, st.SalesTerritoryKey, st.GeographyKey, st.SalesTerritoryCountry AS territory_country, g.RegionCountryName AS geography_country\nFROM internal.retail.DimSalesTerritory AS st\nJOIN internal.retail.DimGeography AS g ON st.GeographyKey = g.GeographyKey\nWHERE st.SalesTerritoryCountry <> g.RegionCountryName\nORDER BY st.SalesTerritoryGroup, st.SalesTerritoryKey",
+          "columns": [
+            "SalesTerritoryGroup",
+            "SalesTerritoryKey",
+            "GeographyKey",
+            "territory_country",
+            "geography_country"
+          ],
+          "row_count": 22,
+          "rows": [
+            [
+              "Asia",
+              239,
+              716,
+              "Greater China",
+              "China"
+            ],
+            [
+              "Asia",
+              256,
+              727,
+              "Greater China",
+              "China"
+            ],
+            [
+              "Asia",
+              257,
+              733,
+              "Greater China",
+              "China"
+            ],
+            [
+              "Asia",
+              258,
+              710,
+              "Greater China",
+              "China"
+            ],
+            [
+              "Asia",
+              259,
+              715,
+              "Greater China",
+              "China"
+            ],
+            [
+              "Asia",
+              269,
+              729,
+              "Greater China",
+              "Taiwan"
+            ],
+            [
+              "Europe",
+              184,
+              506,
+              "UK",
+              "United Kingdom"
+            ],
+            [
+              "Europe",
+              185,
+              748,
+              "UK",
+              "United Kingdom"
+            ],
+            [
+              "Europe",
+              186,
+              751,
+              "UK",
+              "United Kingdom"
+            ],
+            [
+              "Europe",
+              187,
+              576,
+              "UK",
+              "United Kingdom"
+            ],
+            [
+              "Europe",
+              188,
+              742,
+              "UK",
+              "United Kingdom"
+            ],
+            [
+              "Europe",
+              189,
+              761,
+              "UK",
+              "United Kingdom"
+            ],
+            [
+              "Europe",
+              190,
+              755,
+              "UK",
+              "United Kingdom"
+            ],
+            [
+              "Europe",
+              191,
+              781,
+              "UK",
+              "United Kingdom"
+            ],
+            [
+              "Europe",
+              192,
+              738,
+              "UK",
+              "United Kingdom"
+            ],
+            [
+              "Europe",
+              193,
+              743,
+              "UK",
+              "United Kingdom"
+            ],
+            [
+              "Europe",
+              194,
+              774,
+              "UK",
+              "United Kingdom"
+            ],
+            [
+              "Europe",
+              195,
+              651,
+              "UK",
+              "United Kingdom"
+            ],
+            [
+              "Europe",
+              196,
+              753,
+              "UK",
+              "United Kingdom"
+            ],
+            [
+              "Europe",
+              197,
+              501,
+              "UK",
+              "United Kingdom"
+            ],
+            [
+              "North America",
+              20,
+              571,
+              "United States",
+              "Canada"
+            ],
+            [
+              "North America",
+              139,
+              449,
+              "United States",
+              "United Kingdom"
+            ]
+          ]
+        }
+      }
+    }
+  }
+}

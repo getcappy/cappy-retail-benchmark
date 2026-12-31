@@ -1,0 +1,13 @@
+{
+  "question_id": 17,
+  "verdict": "fail",
+  "analytical_verdict": "pass",
+  "reason": "The candidate omits the absolute sales column but returns equivalent weekend and weekday sales percentages matching the reference within tolerance.",
+  "skipped_judge": false,
+  "judge_tokens_in": 4018,
+  "judge_tokens_out": 374,
+  "judge_latency_ms": 4555,
+  "judge_model": "k3.2-flash",
+  "judge_protocol": "cube-4c37310-kimi",
+  "system": "codex_gpt_6_3_astra_semantic"
+}

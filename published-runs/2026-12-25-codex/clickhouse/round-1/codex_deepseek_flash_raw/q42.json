@@ -1,0 +1,13 @@
+{
+  "question_id": 42,
+  "model": "deepseek-flash",
+  "sql": "SELECT\n    toYear(fs.DateKey) AS Year,\n    pc.ProductCategoryName AS Category,\n    sum(fs.SalesQuantity) AS UnitsSold,\n    round(sum(fs.SalesAmount), 2) AS SalesAmount,\n    sum(fs.ReturnQuantity) AS ReturnUnits,\n    round(sum(fs.ReturnAmount), 2) AS ReturnAmount,\n    round(sum(fs.DiscountAmount), 2) AS DiscountAmount,\n    round(sum(fs.TotalCost), 2) AS TotalCost,\n    round(sum(fs.SalesAmount) - sum(fs.TotalCost), 2) AS GrossProfit,\n    round(\n        if(sum(fs.SalesAmount) = 0, 0,\n           (sum(fs.SalesAmount) - sum(fs.TotalCost)) / sum(fs.SalesAmount) * 100),\n        2\n    ) AS GrossMarginPct,\n    round(\n        if(sum(fs.SalesQuantity) = 0, 0,\n           sum(fs.ReturnQuantity) / sum(fs.SalesQuantity) * 100),\n        2\n    ) AS ReturnRatePct\nFROM retail.FactSales AS fs\nINNER JOIN retail.DimProduct AS p\n    ON fs.ProductKey = p.ProductKey\nINNER JOIN retail.DimProductSubcategory AS sc\n    ON toInt32(p.ProductSubcategoryKey) = sc.ProductSubcategoryKey\nINNER JOIN retail.DimProductCategory AS pc\n    ON sc.ProductCategoryKey = pc.ProductCategoryKey\nWHERE pc.ProductCategoryName = 'Cameras'\nGROUP BY Year, Category\nORDER BY Year;",
+  "tokens_in": 3402,
+  "tokens_out": 4670,
+  "latency_ms_gen": 21776,
+  "latency_ms_exec": 16,
+  "variant": "raw",
+  "rows": [],
+  "columns": [],
+  "row_count": 0
+}

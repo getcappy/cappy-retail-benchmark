@@ -1,0 +1,720 @@
+{
+  "question_id": 20,
+  "model": "deepseek-flash",
+  "sql": "SELECT\n    p.ProductKey,\n    p.ProductName,\n    SUM(latest.OnHand) AS TotalOnHandQuantity,\n    SUM(latest.SafetyStock) AS TotalSafetyStockQuantity,\n    SUM(latest.SafetyStock) - SUM(latest.OnHand) AS Shortfall\nFROM\n(\n    SELECT\n        StoreKey,\n        ProductKey,\n        argMax(OnHandQuantity, DateKey) AS OnHand,\n        argMax(SafetyStockQuantity, DateKey) AS SafetyStock\n    FROM retail.FactInventory\n    GROUP BY StoreKey, ProductKey\n) AS latest\nINNER JOIN retail.DimProduct AS p ON latest.ProductKey = p.ProductKey\nWHERE latest.OnHand < latest.SafetyStock\nGROUP BY p.ProductKey, p.ProductName\nORDER BY Shortfall DESC",
+  "tokens_in": 3405,
+  "tokens_out": 668,
+  "latency_ms_gen": 3330,
+  "latency_ms_exec": 86,
+  "variant": "raw",
+  "rows": [
+    [
+      1656,
+      "Contoso DVD 9-Inch Player Portable M300 White",
+      4361,
+      18420,
+      14059
+    ],
+    [
+      1636,
+      "Contoso DVD 55DVD Storage Binder M56 Silver",
+      4383,
+      18410,
+      14027
+    ],
+    [
+      1641,
+      "Contoso DVD 55DVD Storage Binder M56 Red",
+      4418,
+      18230,
+      13812
+    ],
+    [
+      1596,
+      "SV DVD 55DVD Storage Binder M56 Red",
+      4462,
+      17980,
+      13518
+    ],
+    [
+      1612,
+      "SV DVD 12-Inch Player Portable M400 White",
+      4383,
+      17890,
+      13507
+    ],
+    [
+      1630,
+      "Contoso DVD 60 DVD Storage Binder L20 Black",
+      4141,
+      17500,
+      13359
+    ],
+    [
+      1615,
+      "SV DVD 15-Inch Player Portable L200 White",
+      4132,
+      17360,
+      13228
+    ],
+    [
+      1609,
+      "SV DVD 14-Inch Player Portable L100 Silver",
+      4270,
+      17440,
+      13170
+    ],
+    [
+      1611,
+      "SV DVD 9-Inch Player Portable M300 White",
+      4421,
+      17580,
+      13159
+    ],
+    [
+      1606,
+      "SV DVD 9-Inch Player Portable M300 Silver",
+      4313,
+      17470,
+      13157
+    ],
+    [
+      1595,
+      "SV DVD 60 DVD Storage Binder L20 Red",
+      4244,
+      17400,
+      13156
+    ],
+    [
+      1651,
+      "Contoso DVD 9-Inch Player Portable M300 Silver",
+      4536,
+      17690,
+      13154
+    ],
+    [
+      1592,
+      "SV DVD 48 DVD Storage Binder M50 Red",
+      4303,
+      17370,
+      13067
+    ],
+    [
+      1614,
+      "SV DVD 14-Inch Player Portable L100 White",
+      4217,
+      17260,
+      13043
+    ],
+    [
+      1603,
+      "SV DVD 7-Inch Player Portable E200 Black",
+      5138,
+      18170,
+      13032
+    ],
+    [
+      1647,
+      "Contoso DVD 12-Inch Player Portable M400 Black",
+      4467,
+      17490,
+      13023
+    ],
+    [
+      1632,
+      "Contoso DVD 48 DVD Storage Binder M50 Silver",
+      4347,
+      17270,
+      12923
+    ],
+    [
+      1646,
+      "Contoso DVD 9-Inch Player Portable M300 Black",
+      4408,
+      17230,
+      12822
+    ],
+    [
+      1588,
+      "SV DVD 58 DVD Storage Binder M55 Silver",
+      4505,
+      17300,
+      12795
+    ],
+    [
+      1583,
+      "SV DVD 58 DVD Storage Binder M55 Black",
+      4349,
+      17080,
+      12731
+    ],
+    [
+      1602,
+      "SV DVD 12-Inch Player Portable M400 Black",
+      4509,
+      17220,
+      12711
+    ],
+    [
+      1660,
+      "Contoso DVD 15-Inch Player Portable L200 White",
+      3917,
+      16620,
+      12703
+    ],
+    [
+      1610,
+      "SV DVD 15-Inch Player Portable L200 Silver",
+      4018,
+      16720,
+      12702
+    ],
+    [
+      1638,
+      "Contoso DVD 58 DVD Storage Binder M55 Red",
+      4290,
+      16990,
+      12700
+    ],
+    [
+      1633,
+      "Contoso DVD 58 DVD Storage Binder M55 Silver",
+      4257,
+      16890,
+      12633
+    ],
+    [
+      1621,
+      "Contoso DVD Movies E100 Yellow",
+      5162,
+      17790,
+      12628
+    ],
+    [
+      1585,
+      "SV DVD 60 DVD Storage Binder L20 Black",
+      4066,
+      16690,
+      12624
+    ],
+    [
+      1590,
+      "SV DVD 60 DVD Storage Binder L20 Silver",
+      4047,
+      16640,
+      12593
+    ],
+    [
+      1591,
+      "SV DVD 55DVD Storage Binder M56 Silver",
+      4276,
+      16860,
+      12584
+    ],
+    [
+      1582,
+      "SV DVD 48 DVD Storage Binder M50 Black",
+      4621,
+      17190,
+      12569
+    ],
+    [
+      1578,
+      "SV DVD Recorder L210 Silver",
+      3613,
+      16120,
+      12507
+    ],
+    [
+      1605,
+      "SV DVD 15-Inch Player Portable L200 Black",
+      4219,
+      16720,
+      12501
+    ],
+    [
+      1657,
+      "Contoso DVD 12-Inch Player Portable M400 White",
+      4285,
+      16690,
+      12405
+    ],
+    [
+      1659,
+      "Contoso DVD 14-Inch Player Portable L100 White",
+      3791,
+      16180,
+      12389
+    ],
+    [
+      1604,
+      "SV DVD 14-Inch Player Portable L100 Black",
+      4088,
+      16470,
+      12382
+    ],
+    [
+      1631,
+      "Contoso DVD 55DVD Storage Binder M56 Black",
+      4344,
+      16650,
+      12306
+    ],
+    [
+      1648,
+      "Contoso DVD 7-Inch Player Portable E200 Black",
+      4550,
+      16850,
+      12300
+    ],
+    [
+      1627,
+      "Contoso DVD 48 DVD Storage Binder M50 Black",
+      4179,
+      16330,
+      12151
+    ],
+    [
+      1587,
+      "SV DVD 48 DVD Storage Binder M50 Silver",
+      4260,
+      16370,
+      12110
+    ],
+    [
+      1628,
+      "Contoso DVD 58 DVD Storage Binder M55 Black",
+      4406,
+      16510,
+      12104
+    ],
+    [
+      1637,
+      "Contoso DVD 48 DVD Storage Binder M50 Red",
+      4325,
+      16420,
+      12095
+    ],
+    [
+      1593,
+      "SV DVD 58 DVD Storage Binder M55 Red",
+      4266,
+      16360,
+      12094
+    ],
+    [
+      1635,
+      "Contoso DVD 60 DVD Storage Binder L20 Silver",
+      4158,
+      16250,
+      12092
+    ],
+    [
+      1650,
+      "Contoso DVD 15-Inch Player Portable L200 Black",
+      4072,
+      16130,
+      12058
+    ],
+    [
+      1586,
+      "SV DVD 55DVD Storage Binder M56 Black",
+      4186,
+      16230,
+      12044
+    ],
+    [
+      1629,
+      "Contoso DVD 38 DVD Storage Binder E25 Black",
+      4856,
+      16900,
+      12044
+    ],
+    [
+      1607,
+      "SV DVD 12-Inch Player Portable M400 Silver",
+      4199,
+      16220,
+      12021
+    ],
+    [
+      1652,
+      "Contoso DVD 12-Inch Player Portable M400 Silver",
+      4401,
+      16420,
+      12019
+    ],
+    [
+      1601,
+      "SV DVD 9-Inch Player Portable M300 Black",
+      4404,
+      16380,
+      11976
+    ],
+    [
+      1654,
+      "Contoso DVD 14-Inch Player Portable L100 Silver",
+      4037,
+      15980,
+      11943
+    ],
+    [
+      1580,
+      "SV DVD Recorder L230 Grey",
+      3796,
+      15730,
+      11934
+    ],
+    [
+      1584,
+      "SV DVD 38 DVD Storage Binder E25 Black",
+      4807,
+      16640,
+      11833
+    ],
+    [
+      1639,
+      "Contoso DVD 38 DVD Storage Binder E25 Red",
+      4893,
+      16720,
+      11827
+    ],
+    [
+      1655,
+      "Contoso DVD 15-Inch Player Portable L200 Silver",
+      4117,
+      15930,
+      11813
+    ],
+    [
+      1640,
+      "Contoso DVD 60 DVD Storage Binder L20 Red",
+      4048,
+      15850,
+      11802
+    ],
+    [
+      1576,
+      "SV DVD Movies E100 Yellow",
+      5319,
+      17120,
+      11801
+    ],
+    [
+      1613,
+      "SV DVD 7-Inch Player Portable E200 White",
+      5207,
+      16930,
+      11723
+    ],
+    [
+      1594,
+      "SV DVD 38 DVD Storage Binder E25 Red",
+      4986,
+      16670,
+      11684
+    ],
+    [
+      1577,
+      "SV DVD Recorder L200 Black",
+      3684,
+      15230,
+      11546
+    ],
+    [
+      1622,
+      "Contoso DVD Recorder L200 Black",
+      3576,
+      15120,
+      11544
+    ],
+    [
+      1608,
+      "SV DVD 7-Inch Player Portable E200 Silver",
+      4707,
+      16220,
+      11513
+    ],
+    [
+      1581,
+      "SV DVD Recorder L240 Gold",
+      3477,
+      14980,
+      11503
+    ],
+    [
+      1589,
+      "SV DVD 38 DVD Storage Binder E25 Silver",
+      5153,
+      16620,
+      11467
+    ],
+    [
+      1658,
+      "Contoso DVD 7-Inch Player Portable E200 White",
+      4449,
+      15870,
+      11421
+    ],
+    [
+      1579,
+      "SV DVD Recorder L220 White",
+      3503,
+      14910,
+      11407
+    ],
+    [
+      1625,
+      "Contoso DVD Recorder L230 Grey",
+      3678,
+      15070,
+      11392
+    ],
+    [
+      1653,
+      "Contoso DVD 7-Inch Player Portable E200 Silver",
+      4658,
+      16000,
+      11342
+    ],
+    [
+      1626,
+      "Contoso DVD Recorder L240 Gold",
+      3715,
+      14940,
+      11225
+    ],
+    [
+      1649,
+      "Contoso DVD 14-Inch Player Portable L100 Black",
+      3980,
+      15170,
+      11190
+    ],
+    [
+      1634,
+      "Contoso DVD 38 DVD Storage Binder E25 Silver",
+      4678,
+      15780,
+      11102
+    ],
+    [
+      1624,
+      "Contoso DVD Recorder L220 White",
+      3433,
+      14090,
+      10657
+    ],
+    [
+      1623,
+      "Contoso DVD Recorder L210 Silver",
+      3515,
+      13790,
+      10275
+    ],
+    [
+      1695,
+      "SV Hand Games for 12-16 boys E60 Black",
+      9500,
+      19332,
+      9832
+    ],
+    [
+      1599,
+      "SV DVD External DVD Burner M200 Blue",
+      3216,
+      12660,
+      9444
+    ],
+    [
+      1645,
+      "Contoso DVD External DVD Burner M200 Silver",
+      3055,
+      12450,
+      9395
+    ],
+    [
+      1677,
+      "MGS Hand Games for 12-16 boys E600 Red",
+      8125,
+      17400,
+      9275
+    ],
+    [
+      1697,
+      "SV Hand Games for kids E30 Red",
+      8245,
+      17382,
+      9137
+    ],
+    [
+      1643,
+      "Contoso DVD External DVD Burner M200 Grey",
+      3237,
+      12170,
+      8933
+    ],
+    [
+      1597,
+      "SV DVD External DVD Burner M200 Black",
+      3353,
+      12270,
+      8917
+    ],
+    [
+      1644,
+      "Contoso DVD External DVD Burner M200 Blue",
+      2963,
+      11860,
+      8897
+    ],
+    [
+      1598,
+      "SV DVD External DVD Burner M200 Grey",
+      2976,
+      11840,
+      8864
+    ],
+    [
+      1698,
+      "SV Hand Games for students E40 Red",
+      9378,
+      18228,
+      8850
+    ],
+    [
+      1692,
+      "SV Hand Games for students E40 Black",
+      9307,
+      17946,
+      8639
+    ],
+    [
+      2502,
+      "Contoso Touch Stylus Pen E150 Black",
+      6133,
+      14757,
+      8624
+    ],
+    [
+      1704,
+      "SV Hand Games for students E40 Silver",
+      8099,
+      16722,
+      8623
+    ],
+    [
+      2510,
+      "Contoso Original K1m Li-Ion Standard Battery E170 White",
+      8755,
+      17139,
+      8384
+    ],
+    [
+      1642,
+      "Contoso DVD External DVD Burner M200 Black",
+      3151,
+      11510,
+      8359
+    ],
+    [
+      2490,
+      "Contoso Rubberized Skin BlackBerry E100 White",
+      6841,
+      15186,
+      8345
+    ],
+    [
+      1686,
+      "SV Hand Games for students E40 Yellow",
+      8507,
+      16806,
+      8299
+    ],
+    [
+      1600,
+      "SV DVD External DVD Burner M200 Silver",
+      2989,
+      11250,
+      8261
+    ],
+    [
+      1701,
+      "SV Hand Games for 12-16 boys E60 Red",
+      8506,
+      16662,
+      8156
+    ],
+    [
+      1662,
+      "MGS Hand Games for students E400 Yellow",
+      7739,
+      15798,
+      8059
+    ],
+    [
+      1691,
+      "SV Hand Games for kids E30 Black",
+      7599,
+      15630,
+      8031
+    ],
+    [
+      1674,
+      "MGS Hand Games for students E400 Red",
+      7394,
+      15414,
+      8020
+    ],
+    [
+      1680,
+      "MGS Hand Games for students E400 Silver",
+      8370,
+      16350,
+      7980
+    ],
+    [
+      1683,
+      "MGS Hand Games for 12-16 boys E600 Silver",
+      8480,
+      16296,
+      7816
+    ],
+    [
+      2515,
+      "Contoso In-Line Coupler E180 White",
+      6036,
+      13770,
+      7734
+    ],
+    [
+      2493,
+      "Cigarette Lighter Adapter for Contoso Phones E110 Red",
+      8310,
+      15855,
+      7545
+    ],
+    [
+      1689,
+      "SV Hand Games for 12-16 boys E60 Yellow",
+      7805,
+      15306,
+      7501
+    ],
+    [
+      2503,
+      "Contoso Touch Stylus Pen E150 Silver",
+      7787,
+      15261,
+      7474
+    ]
+  ],
+  "columns": [
+    "p.ProductKey",
+    "ProductName",
+    "TotalOnHandQuantity",
+    "TotalSafetyStockQuantity",
+    "Shortfall"
+  ],
+  "row_count": 100
+}

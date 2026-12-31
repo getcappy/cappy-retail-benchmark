@@ -1,0 +1,17 @@
+{
+  "question_id": 46,
+  "exec_ms": 286,
+  "error": null,
+  "sql": "/* Interpreting segment as education level, profitable as total profit */ SELECT c.Education AS segment, SUM(s.SalesAmount - s.TotalCost) AS profit FROM internal.retail.FactOnlineSales AS s JOIN internal.retail.DimCustomer AS c ON s.CustomerKey = c.CustomerKey WHERE NOT c.Education IS NULL GROUP BY c.Education ORDER BY profit DESC LIMIT 1",
+  "rows": [
+    [
+      "Partial College",
+      326940024.2429257
+    ]
+  ],
+  "columns": [
+    "segment",
+    "profit"
+  ],
+  "row_count": 1
+}

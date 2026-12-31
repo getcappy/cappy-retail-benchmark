@@ -1,0 +1,121 @@
+{
+  "question_id": 8,
+  "model": "gpt-6.3-astra",
+  "sql": "SELECT\n    EmployeeKey,\n    FirstName,\n    LastName,\n    Title\nFROM retail.DimEmployee\nWHERE IsSalesPerson = 'Yes'\nORDER BY EmployeeKey;",
+  "tokens_in": 15529,
+  "tokens_out": 40,
+  "latency_ms_gen": 8860,
+  "latency_ms_exec": 3,
+  "variant": "semantic",
+  "rows": [
+    [
+      272,
+      "Dean",
+      "Halstead",
+      "Sales Store Manager"
+    ],
+    [
+      281,
+      "Inbar",
+      "Gazit",
+      "Sales Store Manager"
+    ],
+    [
+      282,
+      "Seth",
+      "Grossman",
+      "Sales Store Manager"
+    ],
+    [
+      283,
+      "Christa",
+      "Geller",
+      "Sales Store Manager"
+    ],
+    [
+      284,
+      "Carlos",
+      "Grilo",
+      "Sales Store Manager"
+    ],
+    [
+      285,
+      "Tom",
+      "Getzinger",
+      "Sales Store Manager"
+    ],
+    [
+      286,
+      "Kirk",
+      "Gregersen",
+      "Sales Store Manager"
+    ],
+    [
+      287,
+      "Leo",
+      "Giakoumakis",
+      "Sales Store Manager"
+    ],
+    [
+      288,
+      "Nikolay",
+      "Grachev",
+      "Sales Store Manager"
+    ],
+    [
+      289,
+      "Enrique",
+      "Gil",
+      "Sales Store Manager"
+    ],
+    [
+      290,
+      "Mojca",
+      "Gostincar",
+      "Sales Store Manager"
+    ],
+    [
+      291,
+      "Eric",
+      "Gilmore",
+      "Sales Store Manager"
+    ],
+    [
+      292,
+      "Nuria",
+      "Gonzalez",
+      "Sales Store Manager"
+    ],
+    [
+      293,
+      "Stuart",
+      "Glasson",
+      "Sales Store Manager"
+    ],
+    [
+      294,
+      "Daniel",
+      "Goldschmidt",
+      "Sales Store Manager"
+    ],
+    [
+      295,
+      "Gerhard",
+      "Goeschl",
+      "Sales Store Manager"
+    ],
+    [
+      296,
+      "Jossef",
+      "Goldberg",
+      "Sales Store Manager"
+    ]
+  ],
+  "columns": [
+    "EmployeeKey",
+    "FirstName",
+    "LastName",
+    "Title"
+  ],
+  "row_count": 17
+}

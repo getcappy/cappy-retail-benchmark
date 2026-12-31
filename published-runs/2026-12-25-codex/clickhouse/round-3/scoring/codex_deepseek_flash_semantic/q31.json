@@ -1,0 +1,13 @@
+{
+  "question_id": 31,
+  "verdict": "fail",
+  "analytical_verdict": "fail",
+  "reason": "The candidate returned no rows, while the reference returns 2009 actual and budget revenue for eight product categories.",
+  "skipped_judge": false,
+  "judge_tokens_in": 4340,
+  "judge_tokens_out": 97,
+  "judge_latency_ms": 1914,
+  "judge_model": "k3.2-flash",
+  "judge_protocol": "cube-4c37310-kimi",
+  "system": "codex_deepseek_flash_semantic"
+}

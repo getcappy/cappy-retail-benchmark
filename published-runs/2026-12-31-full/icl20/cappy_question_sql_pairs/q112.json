@@ -1,0 +1,90 @@
+{
+  "question_id": 112,
+  "model": "deepseek-flash",
+  "context": "cappy_question_sql_pairs",
+  "delivery": {
+    "outputs": [
+      {
+        "type": "table",
+        "result_id": "query_4e8e0c6aaafca694",
+        "config": {
+          "query_id": "query_4e8e0c6aaafca694",
+          "chart_type": "table",
+          "x_axis_key": "parent_account",
+          "series": [
+            {
+              "data_key": "amount",
+              "value_format": {
+                "d3_format": ",.2f",
+                "compact": "financial",
+                "prefix": "$"
+              }
+            },
+            {
+              "data_key": "pct_of_parent_direct_actual",
+              "value_format": {
+                "d3_format": ".2f",
+                "suffix": "%"
+              }
+            }
+          ],
+          "title": "Leading product category by parent account — 2009 Actual, direct children"
+        }
+      },
+      {
+        "type": "text",
+        "text": "**Method:** `FactStrategyPlan` filtered to Scenario = Actual (ScenarioKey 1) and 2009, joined to `DimAccount` so each fact is attributed to its account's **direct parent** (`ParentAccountKey`). Actual facts exist only on leaf accounts (4, 5, 7–12, 15–18, 19, 20–23), so exactly 6 parent accounts qualify. Amounts are summed per (parent, product category); the top category is picked by amount (ties broken by category key), and the percentage divides by the parent's direct-child Actual total across all categories.\n\n**Result:** Home Appliances is the leading category for all six parent accounts, each contributing roughly 30–32% of the parent's direct-child Actual total.\n\nKey figures:\n- Profit and Loss after tax (child: Taxation) — Home Appliances <citation-number id=\"query_4e8e0c6aaafca694\" column=\"amount\">110,915,323.31</citation-number>, <citation-number id=\"query_4e8e0c6aaafca694\" column=\"pct_of_parent_direct_actual\">31.6</citation-number>%\n- Income (child: Sale Revenue) — <citation-number id=\"query_4e8e0c6aaafca694\" column=\"amount\">1,120,727,501.92</citation-number>, <citation-number id=\"query_4e8e0c6aaafca694\" column=\"pct_of_parent_direct_actual\">29.96</citation-number>%\n- Expense (child: Cost of Goods Sold) — <citation-number id=\"query_4e8e0c6aaafca694\" column=\"amount\">492,965,510.82</citation-number>, <citation-number id=\"query_4e8e0c6aaafca694\" column=\"pct_of_parent_direct_actual\">30.34</citation-number>%\n- Selling, General & Administrative Expenses — <citation-number id=\"query_4e8e0c6aaafca694\" column=\"amount\">260,395,705.88</citation-number>, <citation-number id=\"query_4e8e0c6aaafca694\" column=\"pct_of_parent_direct_actual\">31.6</citation-number>%\n- Marketing Cost — <citation-number id=\"query_4e8e0c6aaafca694\" column=\"amount\">33,966,876.77</citation-number>, <citation-number id=\"query_4e8e0c6aaafca694\" column=\"pct_of_parent_direct_actual\">31.6</citation-number>%\n- Holiday Ad Cost — <citation-number id=\"query_4e8e0c6aaafca694\" column=\"amount\">77,030,587.20</citation-number>, <citation-number id=\"query_4e8e0c6aaafca694\" column=\"pct_of_parent_direct_actual\">31.6</citation-number>%\n\nNote: \"Profit and Loss before tax\" (AccountKey 24) and the intermediate ad-cost parents (14's parent 13) do not appear because their direct children carry no Actual facts of their own.\n\nThe full table is shown above — let me know if you'd like the same view for Budget or Forecast, or a like-for-like comparison across scenarios."
+      }
+    ],
+    "linked_data": {
+      "query_4e8e0c6aaafca694": {
+        "sql": "WITH child_facts AS (\n  SELECT a.ParentAccountKey AS parent_key, f.ProductCategoryKey, f.Amount\n  FROM internal.retail.FactStrategyPlan AS f\n  JOIN internal.retail.DimAccount AS a ON a.AccountKey = f.AccountKey\n  WHERE f.ScenarioKey = 1 AND YEAR(f.DateKey) = 2009 AND NOT a.ParentAccountKey IS NULL\n), cat AS (\n  SELECT parent_key, ProductCategoryKey, SUM(Amount) AS amount\n  FROM child_facts GROUP BY parent_key, ProductCategoryKey\n), tot AS (\n  SELECT parent_key, SUM(amount) AS parent_total FROM cat GROUP BY parent_key\n), ranked AS (\n  SELECT c.parent_key, c.ProductCategoryKey, c.amount, t.parent_total,\n         ROW_NUMBER() OVER (PARTITION BY c.parent_key ORDER BY c.amount DESC, c.ProductCategoryKey) AS rn\n  FROM cat AS c JOIN tot AS t ON t.parent_key = c.parent_key\n)\nSELECT pa.AccountName AS parent_account,\n       pc.ProductCategoryName AS leading_category,\n       ROUND(r.amount, 2) AS amount,\n       ROUND(r.amount * 100.0 / NULLIF(r.parent_total, 0), 2) AS pct_of_parent_direct_actual\nFROM ranked AS r\nJOIN internal.retail.DimAccount AS pa ON pa.AccountKey = CAST(r.parent_key AS INT)\nJOIN internal.retail.DimProductCategory AS pc ON pc.ProductCategoryKey = r.ProductCategoryKey\nWHERE r.rn = 1\nORDER BY parent_account",
+        "rows": [
+          [
+            "Expense",
+            "Home Appliances",
+            492965510.82,
+            30.34
+          ],
+          [
+            "Holiday Ad Cost",
+            "Home Appliances",
+            77030587.2,
+            31.6
+          ],
+          [
+            "Income",
+            "Home Appliances",
+            1120727501.92,
+            29.96
+          ],
+          [
+            "Marketing Cost",
+            "Home Appliances",
+            33966876.77,
+            31.6
+          ],
+          [
+            "Profit and Loss after tax",
+            "Home Appliances",
+            110915323.31,
+            31.6
+          ],
+          [
+            "Selling, General & Administrative Expenses",
+            "Home Appliances",
+            260395705.88,
+            31.6
+          ]
+        ],
+        "columns": [
+          "parent_account",
+          "leading_category",
+          "amount",
+          "pct_of_parent_direct_actual"
+        ],
+        "row_count": 6
+      }
+    }
+  }
+}

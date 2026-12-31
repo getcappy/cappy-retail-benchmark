@@ -1,0 +1,13 @@
+{
+  "question_id": 106,
+  "verdict": "fail",
+  "analytical_verdict": "pass",
+  "reason": "The candidate matches all counts, revenues, ordering, and percentage meanings, with percentages rounded to two decimals rather than the reference precision (notably 0.04 vs 0.0424), which is acceptable ordinary display rounding for the analytical verdict.",
+  "skipped_judge": false,
+  "judge_tokens_in": 6018,
+  "judge_tokens_out": 845,
+  "judge_latency_ms": 6191,
+  "judge_model": "k3.2-flash",
+  "judge_protocol": "analytical-v10",
+  "system": "cappy_semantic"
+}

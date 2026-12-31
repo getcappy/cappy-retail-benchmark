@@ -1,0 +1,13 @@
+{
+  "question_id": 31,
+  "verdict": "fail",
+  "analytical_verdict": "fail",
+  "reason": "The candidate returned no rows, failing to provide the requested 2009 actual and budget revenue comparison by product category.",
+  "skipped_judge": false,
+  "judge_tokens_in": 5595,
+  "judge_tokens_out": 145,
+  "judge_latency_ms": 3555,
+  "judge_model": "k3.2-flash",
+  "judge_protocol": "analytical-v10",
+  "system": "codex_deepseek_flash_semantic"
+}

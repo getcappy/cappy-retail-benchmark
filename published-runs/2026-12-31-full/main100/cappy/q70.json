@@ -1,0 +1,73 @@
+{
+  "question_id": 70,
+  "model": "deepseek-flash",
+  "context": "cappy",
+  "delivery": {
+    "outputs": [
+      {
+        "type": "text",
+        "text": "I'll start with the project playbooks to get the conventions right."
+      },
+      {
+        "type": "text",
+        "text": "Now the table docs for the store dimension and the multi-channel fact."
+      },
+      {
+        "type": "table",
+        "result_id": "query_000c453902187272",
+        "config": {
+          "query_id": "query_000c453902187272",
+          "chart_type": "table",
+          "title": "All-channel sales and average selling area by store type (2007-2009)"
+        }
+      },
+      {
+        "type": "text",
+        "text": "## Answer\n\nUsing `FactSales` (the multi-channel fact — in-store, online, catalog and reseller) joined to `DimStore`, across the full dataset period (2007-01-01 → 2009-12-31):\n\n| StoreType | Stores | Total sales qty | Total sales amount | Avg selling area (sq ft) |\n|---|---|---|---|---|\n| Store | 299 | 29,089,448 | 6,942,853,195.14 | 607.6 |\n| Online | 3 | 12,506,063 | 2,677,599,035.07 | 31,766.7 |\n| Reseller | 3 | 7,270,570 | 1,715,197,831.44 | 31,600.3 |\n| Catalog | 1 | 4,454,373 | 1,078,007,547.23 | 462.0 |\n\nPhysical **Store** type dominates: <citation-number id=\"query_000c453902187272\" column=\"total_sales_amount\">6942853195.14</citation-number> of all-channel sales, at an average selling area of <citation-number id=\"query_000c453902187272\" column=\"avg_selling_area_sqft\">607.6</citation-number> sq ft per store — while the 3 Online entities average <citation-number id=\"query_000c453902187272\" column=\"avg_selling_area_sqft\">31766.7</citation-number> sq ft and Reseller <citation-number id=\"query_000c453902187272\" column=\"avg_selling_area_sqft\">31600.3</citation-number> sq ft.\n\nTwo things to keep in mind when reading the area figures:\n\n- **Non-store types are tiny populations** — Online (3 records), Reseller (3) and Catalog (1) are single-entity roll-ups rather than fleets, so their \"average\" is just a mean over 1–3 rows.\n- **The averages are skewed by one outlier** — the Asia Online Store (StoreKey 307) and Asia Reseller (308/310 group) each carry 93,800 sq ft, which pulls the Online and Reseller means up sharply. Excluding it, the other Online stores are 500 and 1,000 sq ft, and the other Resellers 450 and 551 sq ft — i.e. closer to a physical-store footprint. Everything else in `DimStore` (299 \"Store\" rows) has a normal store-sized area.\n\nAll 306 store records have sales in `FactSales`, so no store is excluded from the area averages.\n\nIf you'd prefer a trimmed average excluding the 93,800 sq ft records, or a breakdown by channel instead of store type, say the word."
+      }
+    ],
+    "linked_data": {
+      "query_000c453902187272": {
+        "sql": "SELECT s.StoreType,\n       COUNT(DISTINCT s.StoreKey) AS store_count,\n       SUM(f.SalesQuantity) AS total_sales_qty,\n       ROUND(SUM(f.SalesAmount), 2) AS total_sales_amount,\n       ROUND(AVG(st.avg_area), 1) AS avg_selling_area_sqft\nFROM internal.retail.FactSales f\nJOIN internal.retail.DimStore s ON f.StoreKey = s.StoreKey\nJOIN (SELECT StoreType AS stype, AVG(SellingAreaSize) AS avg_area FROM internal.retail.DimStore GROUP BY StoreType) st\n  ON st.stype = s.StoreType\nGROUP BY s.StoreType\nORDER BY total_sales_amount DESC",
+        "rows": [
+          [
+            "Store",
+            299,
+            29089448,
+            6942853195.14,
+            607.6
+          ],
+          [
+            "Online",
+            3,
+            12506063,
+            2677599035.07,
+            31766.7
+          ],
+          [
+            "Reseller",
+            3,
+            7270570,
+            1715197831.44,
+            31600.3
+          ],
+          [
+            "Catalog",
+            1,
+            4454373,
+            1078007547.23,
+            462
+          ]
+        ],
+        "columns": [
+          "StoreType",
+          "store_count",
+          "total_sales_qty",
+          "total_sales_amount",
+          "avg_selling_area_sqft"
+        ],
+        "row_count": 4
+      }
+    }
+  }
+}

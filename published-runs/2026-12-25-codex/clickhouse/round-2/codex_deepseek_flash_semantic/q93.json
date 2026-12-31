@@ -1,0 +1,293 @@
+{
+  "question_id": 93,
+  "model": "deepseek-flash",
+  "sql": "WITH promo AS (\n  SELECT\n    p.PromotionKey AS PromotionKey,\n    p.PromotionName AS PromotionName,\n    p.DiscountPercent AS DiscountPercent,\n    sum(s.SalesQuantity) AS units_sold,\n    countDistinct(s.SalesOrderNumber) AS orders,\n    round(sum(s.SalesQuantity) / nullIf(countDistinct(s.SalesOrderNumber), 0), 2) AS units_per_order\n  FROM retail.FactOnlineSales AS s\n  INNER JOIN retail.DimPromotion AS p ON s.PromotionKey = p.PromotionKey\n  WHERE s.PromotionKey != 1\n    AND p.DiscountPercent IS NOT NULL\n  GROUP BY p.PromotionKey, p.PromotionName, p.DiscountPercent\n)\nSELECT\n  PromotionKey,\n  PromotionName,\n  DiscountPercent,\n  units_sold,\n  orders,\n  units_per_order,\n  (SELECT round(corr(DiscountPercent, units_per_order), 3) FROM promo) AS corr_discount_vs_units_per_order,\n  (SELECT round(corr(DiscountPercent, units_sold), 3) FROM promo) AS corr_discount_vs_total_units\nFROM promo\nORDER BY DiscountPercent;",
+  "tokens_in": 5935,
+  "tokens_out": 1539,
+  "latency_ms_gen": 6391,
+  "latency_ms_exec": 227,
+  "variant": "semantic",
+  "rows": [
+    [
+      20,
+      "North America Spring Promotion",
+      0.05,
+      333877,
+      25292,
+      13.2,
+      0.169,
+      -0.004
+    ],
+    [
+      11,
+      "North America Spring Promotion",
+      0.05,
+      245574,
+      45255,
+      5.43,
+      0.169,
+      -0.004
+    ],
+    [
+      2,
+      "North America Spring Promotion",
+      0.05,
+      388497,
+      136319,
+      2.85,
+      0.169,
+      -0.004
+    ],
+    [
+      26,
+      "European Spring Promotion",
+      0.07,
+      368103,
+      53534,
+      6.88,
+      0.169,
+      -0.004
+    ],
+    [
+      17,
+      "European Spring Promotion",
+      0.07,
+      306660,
+      47231,
+      6.49,
+      0.169,
+      -0.004
+    ],
+    [
+      8,
+      "European Spring Promotion",
+      0.07,
+      410028,
+      101490,
+      4.04,
+      0.169,
+      -0.004
+    ],
+    [
+      27,
+      "European Back-to-Scholl Promotion",
+      0.1,
+      238764,
+      39592,
+      6.03,
+      0.169,
+      -0.004
+    ],
+    [
+      16,
+      "Asian Summer Promotion",
+      0.1,
+      223596,
+      29182,
+      7.66,
+      0.169,
+      -0.004
+    ],
+    [
+      3,
+      "North America Back-to-School Promotion",
+      0.1,
+      412008,
+      78625,
+      5.24,
+      0.169,
+      -0.004
+    ],
+    [
+      21,
+      "North America Back-to-School Promotion",
+      0.1,
+      486863,
+      22166,
+      21.96,
+      0.169,
+      -0.004
+    ],
+    [
+      9,
+      "European Back-to-Scholl Promotion",
+      0.1,
+      187541,
+      29854,
+      6.28,
+      0.169,
+      -0.004
+    ],
+    [
+      12,
+      "North America Back-to-School Promotion",
+      0.1,
+      368256,
+      55563,
+      6.63,
+      0.169,
+      -0.004
+    ],
+    [
+      25,
+      "Asian Summer Promotion",
+      0.1,
+      325534,
+      9914,
+      32.84,
+      0.169,
+      -0.004
+    ],
+    [
+      18,
+      "European Back-to-Scholl Promotion",
+      0.1,
+      174159,
+      21280,
+      8.18,
+      0.169,
+      -0.004
+    ],
+    [
+      7,
+      "Asian Summer Promotion",
+      0.1,
+      197796,
+      26444,
+      7.48,
+      0.169,
+      -0.004
+    ],
+    [
+      5,
+      "Asian Holiday Promotion",
+      0.15,
+      403877,
+      55155,
+      7.32,
+      0.169,
+      -0.004
+    ],
+    [
+      23,
+      "Asian Holiday Promotion",
+      0.15,
+      369089,
+      13471,
+      27.4,
+      0.169,
+      -0.004
+    ],
+    [
+      14,
+      "Asian Holiday Promotion",
+      0.15,
+      406953,
+      21576,
+      18.86,
+      0.169,
+      -0.004
+    ],
+    [
+      13,
+      "North America Holiday Promotion",
+      0.2,
+      266968,
+      32471,
+      8.22,
+      0.169,
+      -0.004
+    ],
+    [
+      10,
+      "European Holiday Promotion",
+      0.2,
+      454443,
+      96100,
+      4.73,
+      0.169,
+      -0.004
+    ],
+    [
+      4,
+      "North America Holiday Promotion",
+      0.2,
+      282324,
+      46052,
+      6.13,
+      0.169,
+      -0.004
+    ],
+    [
+      15,
+      "Asian Spring Promotion",
+      0.2,
+      247977,
+      36511,
+      6.79,
+      0.169,
+      -0.004
+    ],
+    [
+      6,
+      "Asian Spring Promotion",
+      0.2,
+      218952,
+      33015,
+      6.63,
+      0.169,
+      -0.004
+    ],
+    [
+      22,
+      "North America Holiday Promotion",
+      0.2,
+      341431,
+      15281,
+      22.34,
+      0.169,
+      -0.004
+    ],
+    [
+      19,
+      "European Holiday Promotion",
+      0.2,
+      321983,
+      43645,
+      7.38,
+      0.169,
+      -0.004
+    ],
+    [
+      24,
+      "Asian Spring Promotion",
+      0.2,
+      355940,
+      11917,
+      29.87,
+      0.169,
+      -0.004
+    ],
+    [
+      28,
+      "European Holiday Promotion",
+      0.2,
+      322045,
+      51276,
+      6.28,
+      0.169,
+      -0.004
+    ]
+  ],
+  "columns": [
+    "PromotionKey",
+    "PromotionName",
+    "DiscountPercent",
+    "units_sold",
+    "orders",
+    "units_per_order",
+    "corr_discount_vs_units_per_order",
+    "corr_discount_vs_total_units"
+  ],
+  "row_count": 27
+}

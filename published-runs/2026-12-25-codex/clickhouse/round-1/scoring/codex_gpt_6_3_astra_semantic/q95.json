@@ -1,0 +1,13 @@
+{
+  "question_id": 95,
+  "verdict": "fail",
+  "analytical_verdict": "pass",
+  "reason": "The candidate matches category-level promotional and full-price revenue, and its incremental and lift metrics are valid derivations (lift encodes the reference ratio), though its output columns differ and omit total discount.",
+  "skipped_judge": false,
+  "judge_tokens_in": 4863,
+  "judge_tokens_out": 1613,
+  "judge_latency_ms": 13618,
+  "judge_model": "k3.2-flash",
+  "judge_protocol": "cube-4c37310-kimi",
+  "system": "codex_gpt_6_3_astra_semantic"
+}

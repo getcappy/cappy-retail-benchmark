@@ -1,0 +1,73 @@
+{
+  "question_id": 62,
+  "model": "deepseek-flash",
+  "sql": "SELECT\n  p.BrandName,\n  SUM(f.SalesAmount) AS total_online_revenue,\n  SUM(f.SalesQuantity) AS units_sold\nFROM internal.retail.FactOnlineSales f\nJOIN internal.retail.DimProduct p\n  ON f.ProductKey = p.ProductKey\nWHERE YEAR(f.DateKey) = 2008\nGROUP BY p.BrandName\nHAVING SUM(f.SalesQuantity) >= 500;",
+  "tokens_in": 65015,
+  "tokens_out": 466,
+  "latency_ms_gen": 4781,
+  "latency_ms_exec": 64,
+  "variant": "raw",
+  "rows": [
+    [
+      "Wide World Importers",
+      65050477.52619694,
+      205651
+    ],
+    [
+      "The Phone Company",
+      40131848.38999857,
+      154724
+    ],
+    [
+      "Tailspin Toys",
+      7567273.919398826,
+      268135
+    ],
+    [
+      "Contoso",
+      197559389.88419598,
+      1324387
+    ],
+    [
+      "Fabrikam",
+      151603963.53326398,
+      316673
+    ],
+    [
+      "A. Datum",
+      37053899.6460038,
+      154158
+    ],
+    [
+      "Proseware",
+      75323290.35558532,
+      280101
+    ],
+    [
+      "Northwind Traders",
+      41398038.69210155,
+      50916
+    ],
+    [
+      "Litware",
+      116908261.69224527,
+      291923
+    ],
+    [
+      "Southridge Video",
+      30596284.596306637,
+      306738
+    ],
+    [
+      "Adventure Works",
+      86478475.18857804,
+      239896
+    ]
+  ],
+  "columns": [
+    "BrandName",
+    "total_online_revenue",
+    "units_sold"
+  ],
+  "row_count": 11
+}

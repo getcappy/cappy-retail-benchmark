@@ -1,0 +1,13 @@
+{
+  "question_id": 65,
+  "verdict": "fail",
+  "analytical_verdict": "pass",
+  "reason": "The candidate returns the same qualifying store-manager sales rows and values but omits the reference's arbitrary LIMIT 50, yielding 100 rows instead of 50; this still correctly answers the full question.",
+  "skipped_judge": false,
+  "judge_tokens_in": 4347,
+  "judge_tokens_out": 620,
+  "judge_latency_ms": 5326,
+  "judge_model": "k3.2-flash",
+  "judge_protocol": "cube-4c37310-kimi",
+  "system": "codex_deepseek_flash_semantic"
+}

@@ -1,0 +1,291 @@
+{
+  "question_id": 113,
+  "model": "deepseek-flash",
+  "context": "cappy_semantic",
+  "delivery": {
+    "outputs": [
+      {
+        "type": "table",
+        "result_id": "query_e2106729cc4df289",
+        "config": {
+          "query_id": "query_e2106729cc4df289",
+          "chart_type": "table",
+          "title": "Parent account × entity type — child Actual fact coverage (2007–2009)"
+        }
+      },
+      {
+        "type": "text",
+        "text": "All 28 parent-account × entity-type combinations are below (7 parent accounts × 4 entity types), including the zero-coverage ones.\n\n**Assumptions I applied:** \"parent account\" = any `DimAccount` row referenced as `ParentAccountKey` (accounts 1, 2, 3, 6, 13, 14, 24); \"children\" = its **direct** child accounts in `DimAccount`; \"Actual facts\" = `FactStrategyPlan` rows with `ScenarioKey = 1` and `DateKey` year in 2007–2009, with entity type taken from `DimEntity`. Note accounts 1 and 24 point at each other (`ParentAccountKey` cycle), so each is reported as a parent of the other.\n\nKey findings:\n- Every Actual fact line in `FactStrategyPlan` sits on **Store** entities only (306 stores in 2007, 301 in 2008, 306 in 2009) — so all Group / State / Country/Region combinations have 0 children covered, by construction rather than by account.\n- On the Store slice, coverage is concentrated in the expense leaves: SG&A <citation-number id=\"query_e2106729cc4df289\" column=\"children_with_any_facts\">6</citation-number> of 7 children covered (85.7%), Marketing Cost 4 of 5 (80.0%), Holiday Ad Cost 4 of 4 (100.0%), Expense 1 of 2, Income 1 of 1, Profit and Loss after tax 1 of 2.\n- Profit and Loss before tax shows 0% even on Stores: its three children (P&L after tax, Income, Expense) are aggregation nodes that carry no facts of their own.\n- Where a child is covered, it is covered in **all three years** — the any-facts count and the all-three-years count are identical in every row.\n- Only 17 accounts hold any Actual fact at all, and all 17 are leaf accounts (4, 5, 7–12, 15–23).\n\nLet me know if you'd like the same grid at a deeper roll-up (grandchildren) or restricted to the Store entity type only."
+      }
+    ],
+    "linked_data": {
+      "query_e2106729cc4df289": {
+        "sql": "WITH parents AS (\n  SELECT DISTINCT p.AccountKey, p.AccountName\n  FROM internal.retail.DimAccount p\n  JOIN internal.retail.DimAccount c ON c.ParentAccountKey = p.AccountKey\n),\nchildren AS (\n  SELECT p.AccountKey AS parent_key, p.AccountName AS parent_name, c.AccountKey AS child_key\n  FROM parents p\n  JOIN internal.retail.DimAccount c ON c.ParentAccountKey = p.AccountKey\n),\netypes AS (SELECT DISTINCT EntityType FROM internal.retail.DimEntity),\nchild_facts AS (\n  SELECT f.AccountKey AS child_key, e.EntityType, COUNT(DISTINCT YEAR(f.DateKey)) AS yrs\n  FROM internal.retail.FactStrategyPlan f\n  JOIN internal.retail.DimEntity e ON e.EntityKey = f.EntityKey\n  WHERE f.ScenarioKey = 1 AND YEAR(f.DateKey) BETWEEN 2007 AND 2009\n  GROUP BY 1, 2\n)\nSELECT\n  ch.parent_key,\n  ch.parent_name,\n  et.EntityType AS entity_type,\n  COUNT(DISTINCT ch.child_key) AS direct_child_count,\n  COUNT(DISTINCT CASE WHEN cf.child_key IS NOT NULL THEN ch.child_key END) AS children_with_any_facts,\n  ROUND(100.0 * COUNT(DISTINCT CASE WHEN cf.child_key IS NOT NULL THEN ch.child_key END) / COUNT(DISTINCT ch.child_key), 1) AS coverage_pct,\n  COUNT(DISTINCT CASE WHEN cf.yrs = 3 THEN ch.child_key END) AS children_all_three_years\nFROM children ch\nCROSS JOIN etypes et\nLEFT JOIN child_facts cf ON cf.child_key = ch.child_key AND cf.EntityType = et.EntityType\nGROUP BY 1, 2, 3\nORDER BY ch.parent_key, et.EntityType",
+        "rows": [
+          [
+            1,
+            "Profit and Loss after tax",
+            "Country/Region",
+            2,
+            0,
+            "0.0",
+            0
+          ],
+          [
+            1,
+            "Profit and Loss after tax",
+            "Group",
+            2,
+            0,
+            "0.0",
+            0
+          ],
+          [
+            1,
+            "Profit and Loss after tax",
+            "State",
+            2,
+            0,
+            "0.0",
+            0
+          ],
+          [
+            1,
+            "Profit and Loss after tax",
+            "Store",
+            2,
+            1,
+            "50.0",
+            1
+          ],
+          [
+            2,
+            "Income",
+            "Country/Region",
+            1,
+            0,
+            "0.0",
+            0
+          ],
+          [
+            2,
+            "Income",
+            "Group",
+            1,
+            0,
+            "0.0",
+            0
+          ],
+          [
+            2,
+            "Income",
+            "State",
+            1,
+            0,
+            "0.0",
+            0
+          ],
+          [
+            2,
+            "Income",
+            "Store",
+            1,
+            1,
+            "100.0",
+            1
+          ],
+          [
+            3,
+            "Expense",
+            "Country/Region",
+            2,
+            0,
+            "0.0",
+            0
+          ],
+          [
+            3,
+            "Expense",
+            "Group",
+            2,
+            0,
+            "0.0",
+            0
+          ],
+          [
+            3,
+            "Expense",
+            "State",
+            2,
+            0,
+            "0.0",
+            0
+          ],
+          [
+            3,
+            "Expense",
+            "Store",
+            2,
+            1,
+            "50.0",
+            1
+          ],
+          [
+            6,
+            "Selling, General & Administrative Expenses",
+            "Country/Region",
+            7,
+            0,
+            "0.0",
+            0
+          ],
+          [
+            6,
+            "Selling, General & Administrative Expenses",
+            "Group",
+            7,
+            0,
+            "0.0",
+            0
+          ],
+          [
+            6,
+            "Selling, General & Administrative Expenses",
+            "State",
+            7,
+            0,
+            "0.0",
+            0
+          ],
+          [
+            6,
+            "Selling, General & Administrative Expenses",
+            "Store",
+            7,
+            6,
+            "85.7",
+            6
+          ],
+          [
+            13,
+            "Marketing Cost",
+            "Country/Region",
+            5,
+            0,
+            "0.0",
+            0
+          ],
+          [
+            13,
+            "Marketing Cost",
+            "Group",
+            5,
+            0,
+            "0.0",
+            0
+          ],
+          [
+            13,
+            "Marketing Cost",
+            "State",
+            5,
+            0,
+            "0.0",
+            0
+          ],
+          [
+            13,
+            "Marketing Cost",
+            "Store",
+            5,
+            4,
+            "80.0",
+            4
+          ],
+          [
+            14,
+            "Holiday Ad Cost",
+            "Country/Region",
+            4,
+            0,
+            "0.0",
+            0
+          ],
+          [
+            14,
+            "Holiday Ad Cost",
+            "Group",
+            4,
+            0,
+            "0.0",
+            0
+          ],
+          [
+            14,
+            "Holiday Ad Cost",
+            "State",
+            4,
+            0,
+            "0.0",
+            0
+          ],
+          [
+            14,
+            "Holiday Ad Cost",
+            "Store",
+            4,
+            4,
+            "100.0",
+            4
+          ],
+          [
+            24,
+            "Profit and Loss before tax",
+            "Country/Region",
+            3,
+            0,
+            "0.0",
+            0
+          ],
+          [
+            24,
+            "Profit and Loss before tax",
+            "Group",
+            3,
+            0,
+            "0.0",
+            0
+          ],
+          [
+            24,
+            "Profit and Loss before tax",
+            "State",
+            3,
+            0,
+            "0.0",
+            0
+          ],
+          [
+            24,
+            "Profit and Loss before tax",
+            "Store",
+            3,
+            0,
+            "0.0",
+            0
+          ]
+        ],
+        "columns": [
+          "parent_key",
+          "parent_name",
+          "entity_type",
+          "direct_child_count",
+          "children_with_any_facts",
+          "coverage_pct",
+          "children_all_three_years"
+        ],
+        "row_count": 28
+      }
+    }
+  }
+}

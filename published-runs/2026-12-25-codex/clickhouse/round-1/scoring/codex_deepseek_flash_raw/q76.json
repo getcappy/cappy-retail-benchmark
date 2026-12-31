@@ -1,0 +1,13 @@
+{
+  "question_id": 76,
+  "verdict": "pass",
+  "analytical_verdict": "pass",
+  "reason": "Both queries return the same eight categories with identical 100.0 percentages, differing only in row order, which the question does not require.",
+  "skipped_judge": false,
+  "judge_tokens_in": 4351,
+  "judge_tokens_out": 118,
+  "judge_latency_ms": 2539,
+  "judge_model": "k3.2-flash",
+  "judge_protocol": "cube-4c37310-kimi",
+  "system": "codex_deepseek_flash_raw"
+}

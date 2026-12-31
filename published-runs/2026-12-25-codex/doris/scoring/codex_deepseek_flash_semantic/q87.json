@@ -1,0 +1,13 @@
+{
+  "question_id": 87,
+  "verdict": "fail",
+  "analytical_verdict": "fail",
+  "reason": "The candidate uses all inventory stores and unfiltered online-sales store keys rather than the reference's online-store scope, producing entirely different products and coverage values.",
+  "skipped_judge": false,
+  "judge_tokens_in": 6950,
+  "judge_tokens_out": 161,
+  "judge_latency_ms": 2402,
+  "judge_model": "k3.2-flash",
+  "judge_protocol": "analytical-v10",
+  "system": "codex_deepseek_flash_semantic"
+}

@@ -1,0 +1,13 @@
+{
+  "question_id": 6,
+  "verdict": "pass",
+  "analytical_verdict": "pass",
+  "reason": "The candidate sums online sales for 2009 and matches the reference total within negligible floating-point precision.",
+  "skipped_judge": false,
+  "judge_tokens_in": 5042,
+  "judge_tokens_out": 117,
+  "judge_latency_ms": 1982,
+  "judge_model": "k3.2-flash",
+  "judge_protocol": "analytical-v10",
+  "system": "codex_deepseek_flash_raw"
+}

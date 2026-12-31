@@ -1,0 +1,13 @@
+{
+  "question_id": 100,
+  "verdict": "fail",
+  "analytical_verdict": "fail",
+  "reason": "The candidate’s different percentile-rank filters select a different set of customers, not a superset or valid breakdown of the reference rows.",
+  "skipped_judge": false,
+  "judge_tokens_in": 10330,
+  "judge_tokens_out": 10153,
+  "judge_latency_ms": 59767,
+  "judge_model": "k3.2-flash",
+  "judge_protocol": "analytical-v10",
+  "system": "codex_gpt_6_3_astra_semantic"
+}

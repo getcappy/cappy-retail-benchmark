@@ -1,0 +1,417 @@
+{
+  "question_id": 20,
+  "model": "gpt-6.3-astra",
+  "sql": "WITH latest AS (\n    SELECT\n        StoreKey,\n        ProductKey,\n        max(DateKey) AS max_date\n    FROM retail.FactInventory\n    GROUP BY StoreKey, ProductKey\n)\nSELECT DISTINCT\n    p.ProductKey,\n    p.ProductName\nFROM retail.FactInventory AS i\nINNER JOIN latest AS l\n    ON i.StoreKey = l.StoreKey\n    AND i.ProductKey = l.ProductKey\n    AND i.DateKey = l.max_date\nINNER JOIN retail.DimProduct AS p\n    ON i.ProductKey = p.ProductKey\nWHERE i.OnHandQuantity < i.SafetyStockQuantity\nORDER BY p.ProductName, p.ProductKey;",
+  "tokens_in": 15536,
+  "tokens_out": 163,
+  "latency_ms_gen": 10609,
+  "latency_ms_exec": 92,
+  "variant": "semantic",
+  "rows": [
+    [
+      1037,
+      "A. Datum Advanced Digital Camera M300 Azure"
+    ],
+    [
+      953,
+      "A. Datum Advanced Digital Camera M300 Black"
+    ],
+    [
+      1023,
+      "A. Datum Advanced Digital Camera M300 Green"
+    ],
+    [
+      967,
+      "A. Datum Advanced Digital Camera M300 Grey"
+    ],
+    [
+      1009,
+      "A. Datum Advanced Digital Camera M300 Orange"
+    ],
+    [
+      981,
+      "A. Datum Advanced Digital Camera M300 Pink"
+    ],
+    [
+      995,
+      "A. Datum Advanced Digital Camera M300 Silver"
+    ],
+    [
+      1032,
+      "A. Datum All in One Digital Camera M200 Azure"
+    ],
+    [
+      948,
+      "A. Datum All in One Digital Camera M200 Black"
+    ],
+    [
+      1018,
+      "A. Datum All in One Digital Camera M200 Green"
+    ],
+    [
+      962,
+      "A. Datum All in One Digital Camera M200 Grey"
+    ],
+    [
+      1004,
+      "A. Datum All in One Digital Camera M200 Orange"
+    ],
+    [
+      976,
+      "A. Datum All in One Digital Camera M200 Pink"
+    ],
+    [
+      990,
+      "A. Datum All in One Digital Camera M200 Silver"
+    ],
+    [
+      1038,
+      "A. Datum Bridge Digital Camera M300 Azure"
+    ],
+    [
+      954,
+      "A. Datum Bridge Digital Camera M300 Black"
+    ],
+    [
+      1024,
+      "A. Datum Bridge Digital Camera M300 Green"
+    ],
+    [
+      968,
+      "A. Datum Bridge Digital Camera M300 Grey"
+    ],
+    [
+      1010,
+      "A. Datum Bridge Digital Camera M300 Orange"
+    ],
+    [
+      982,
+      "A. Datum Bridge Digital Camera M300 Pink"
+    ],
+    [
+      996,
+      "A. Datum Bridge Digital Camera M300 Silver"
+    ],
+    [
+      1028,
+      "A. Datum Compact Digital Camera M200 Azure"
+    ],
+    [
+      1014,
+      "A. Datum Compact Digital Camera M200 Green"
+    ],
+    [
+      958,
+      "A. Datum Compact Digital Camera M200 Grey"
+    ],
+    [
+      1000,
+      "A. Datum Compact Digital Camera M200 Orange"
+    ],
+    [
+      972,
+      "A. Datum Compact Digital Camera M200 Pink"
+    ],
+    [
+      986,
+      "A. Datum Compact Digital Camera M200 Silver"
+    ],
+    [
+      1035,
+      "A. Datum Consumer Digital Camera E100 Azure"
+    ],
+    [
+      951,
+      "A. Datum Consumer Digital Camera E100 Black"
+    ],
+    [
+      1021,
+      "A. Datum Consumer Digital Camera E100 Green"
+    ],
+    [
+      965,
+      "A. Datum Consumer Digital Camera E100 Grey"
+    ],
+    [
+      1007,
+      "A. Datum Consumer Digital Camera E100 Orange"
+    ],
+    [
+      979,
+      "A. Datum Consumer Digital Camera E100 Pink"
+    ],
+    [
+      993,
+      "A. Datum Consumer Digital Camera E100 Silver"
+    ],
+    [
+      1036,
+      "A. Datum Consumer Digital Camera M300 Azure"
+    ],
+    [
+      952,
+      "A. Datum Consumer Digital Camera M300 Black"
+    ],
+    [
+      1022,
+      "A. Datum Consumer Digital Camera M300 Green"
+    ],
+    [
+      966,
+      "A. Datum Consumer Digital Camera M300 Grey"
+    ],
+    [
+      1008,
+      "A. Datum Consumer Digital Camera M300 Orange"
+    ],
+    [
+      980,
+      "A. Datum Consumer Digital Camera M300 Pink"
+    ],
+    [
+      994,
+      "A. Datum Consumer Digital Camera M300 Silver"
+    ],
+    [
+      1041,
+      "A. Datum Full Frame Digital Camera X300 Azure"
+    ],
+    [
+      957,
+      "A. Datum Full Frame Digital Camera X300 Black"
+    ],
+    [
+      1027,
+      "A. Datum Full Frame Digital Camera X300 Green"
+    ],
+    [
+      971,
+      "A. Datum Full Frame Digital Camera X300 Grey"
+    ],
+    [
+      1013,
+      "A. Datum Full Frame Digital Camera X300 Orange"
+    ],
+    [
+      985,
+      "A. Datum Full Frame Digital Camera X300 Pink"
+    ],
+    [
+      999,
+      "A. Datum Full Frame Digital Camera X300 Silver"
+    ],
+    [
+      1043,
+      "A. Datum Full Frame Digital Camera X300 Silver Grey"
+    ],
+    [
+      1033,
+      "A. Datum Interchangeable lens Non-SLR Digital Camera X250 Azure"
+    ],
+    [
+      949,
+      "A. Datum Interchangeable lens Non-SLR Digital Camera X250 Black"
+    ],
+    [
+      1019,
+      "A. Datum Interchangeable lens Non-SLR Digital Camera X250 Green"
+    ],
+    [
+      963,
+      "A. Datum Interchangeable lens Non-SLR Digital Camera X250 Grey"
+    ],
+    [
+      1005,
+      "A. Datum Interchangeable lens Non-SLR Digital Camera X250 Orange"
+    ],
+    [
+      977,
+      "A. Datum Interchangeable lens Non-SLR Digital Camera X250 Pink"
+    ],
+    [
+      991,
+      "A. Datum Interchangeable lens Non-SLR Digital Camera X250 Silver"
+    ],
+    [
+      956,
+      "A. Datum Point Shoot Digital Camera M500 Black"
+    ],
+    [
+      1026,
+      "A. Datum Point Shoot Digital Camera M500 Green"
+    ],
+    [
+      1012,
+      "A. Datum Point Shoot Digital Camera M500 Orange"
+    ],
+    [
+      984,
+      "A. Datum Point Shoot Digital Camera M500 Pink"
+    ],
+    [
+      998,
+      "A. Datum Point Shoot Digital Camera M500 Silver"
+    ],
+    [
+      1042,
+      "A. Datum Point Shoot Digital Camera M500 Silver Grey"
+    ],
+    [
+      1040,
+      "A. Datum Point n' Shoot Digital Camera M500 Azure"
+    ],
+    [
+      970,
+      "A. Datum Point n' Shoot Digital Camera M500 Grey"
+    ],
+    [
+      1029,
+      "A. Datum Rangefinder Digital Camera X200 Azure"
+    ],
+    [
+      945,
+      "A. Datum Rangefinder Digital Camera X200 Black"
+    ],
+    [
+      1015,
+      "A. Datum Rangefinder Digital Camera X200 Green"
+    ],
+    [
+      959,
+      "A. Datum Rangefinder Digital Camera X200 Grey"
+    ],
+    [
+      1001,
+      "A. Datum Rangefinder Digital Camera X200 Orange"
+    ],
+    [
+      973,
+      "A. Datum Rangefinder Digital Camera X200 Pink"
+    ],
+    [
+      987,
+      "A. Datum Rangefinder Digital Camera X200 Silver"
+    ],
+    [
+      1047,
+      "A. Datum SLR Camera 35\" M358 Black"
+    ],
+    [
+      1071,
+      "A. Datum SLR Camera 35\" M358 Blue"
+    ],
+    [
+      1063,
+      "A. Datum SLR Camera 35\" M358 Gold"
+    ],
+    [
+      1055,
+      "A. Datum SLR Camera 35\" M358 Grey"
+    ],
+    [
+      1075,
+      "A. Datum SLR Camera 35\" M358 Orange"
+    ],
+    [
+      1067,
+      "A. Datum SLR Camera 35\" M358 Pink"
+    ],
+    [
+      1051,
+      "A. Datum SLR Camera 35\" M358 Silver"
+    ],
+    [
+      1059,
+      "A. Datum SLR Camera 35\" M358 Silver Grey"
+    ],
+    [
+      1045,
+      "A. Datum SLR Camera 35\" X358 Black"
+    ],
+    [
+      1069,
+      "A. Datum SLR Camera 35\" X358 Blue"
+    ],
+    [
+      1061,
+      "A. Datum SLR Camera 35\" X358 Gold"
+    ],
+    [
+      1053,
+      "A. Datum SLR Camera 35\" X358 Grey"
+    ],
+    [
+      1073,
+      "A. Datum SLR Camera 35\" X358 Orange"
+    ],
+    [
+      1065,
+      "A. Datum SLR Camera 35\" X358 Pink"
+    ],
+    [
+      1049,
+      "A. Datum SLR Camera 35\" X358 Silver"
+    ],
+    [
+      1057,
+      "A. Datum SLR Camera 35\" X358 Silver Grey"
+    ],
+    [
+      1046,
+      "A. Datum SLR Camera M135 Black"
+    ],
+    [
+      1050,
+      "A. Datum SLR Camera M136 Silver"
+    ],
+    [
+      1054,
+      "A. Datum SLR Camera M137 Grey"
+    ],
+    [
+      1058,
+      "A. Datum SLR Camera M138 Silver Grey"
+    ],
+    [
+      1062,
+      "A. Datum SLR Camera M139 Gold"
+    ],
+    [
+      1066,
+      "A. Datum SLR Camera M140 Pink"
+    ],
+    [
+      1070,
+      "A. Datum SLR Camera M141 Blue"
+    ],
+    [
+      1074,
+      "A. Datum SLR Camera M142 Orange"
+    ],
+    [
+      1044,
+      "A. Datum SLR Camera X135 Black"
+    ],
+    [
+      1048,
+      "A. Datum SLR Camera X136 Silver"
+    ],
+    [
+      1052,
+      "A. Datum SLR Camera X137 Grey"
+    ],
+    [
+      1056,
+      "A. Datum SLR Camera X138 Silver Grey"
+    ],
+    [
+      1060,
+      "A. Datum SLR Camera X139 Gold"
+    ]
+  ],
+  "columns": [
+    "p.ProductKey",
+    "ProductName"
+  ],
+  "row_count": 100
+}

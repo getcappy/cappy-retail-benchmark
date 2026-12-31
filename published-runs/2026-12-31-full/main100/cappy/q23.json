@@ -1,0 +1,146 @@
+{
+  "question_id": 23,
+  "model": "deepseek-flash",
+  "context": "cappy",
+  "delivery": {
+    "outputs": [
+      {
+        "type": "chart",
+        "result_id": "query_ff184b91aebf183b",
+        "config": {
+          "query_id": "query_ff184b91aebf183b",
+          "chart_type": "mixed",
+          "x_axis_key": "month_label",
+          "x_axis_type": "category",
+          "x_axis_label": "Month (2009)",
+          "series": [
+            {
+              "data_key": "monthly_sales",
+              "label": "Monthly sales",
+              "value_format": {
+                "d3_format": ",.0f",
+                "compact": "financial",
+                "prefix": "$"
+              },
+              "series_type": "bar",
+              "y_axis": "left"
+            },
+            {
+              "data_key": "cumulative_sales",
+              "label": "Cumulative sales",
+              "value_format": {
+                "d3_format": ",.0f",
+                "compact": "financial",
+                "prefix": "$"
+              },
+              "series_type": "line",
+              "y_axis": "right"
+            }
+          ],
+          "y_axis_label": "Monthly sales",
+          "y_axis_right_label": "Cumulative sales",
+          "title": "2009 monthly and cumulative online sales"
+        }
+      },
+      {
+        "type": "table",
+        "result_id": "query_ff184b91aebf183b",
+        "config": {
+          "query_id": "query_ff184b91aebf183b",
+          "chart_type": "table",
+          "title": "2009 monthly sales and running cumulative total"
+        }
+      },
+      {
+        "type": "text",
+        "text": "Cumulative 2009 online sales reached <citation-number id=\"query_ff184b91aebf183b\" column=\"cumulative_sales\">857728031</citation-number> by year end, starting from <citation-number id=\"query_ff184b91aebf183b\" column=\"monthly_sales\">57453263</citation-number> in January.\n\nSales climbed through the spring and peaked in July at <citation-number id=\"query_ff184b91aebf183b\" column=\"monthly_sales\">82779486</citation-number>, then softened in Q4 — December came in at <citation-number id=\"query_ff184b91aebf183b\" column=\"monthly_sales\">68329562</citation-number>, below October and November. The cumulative curve flattens accordingly in the final months.\n\nAssumptions: \"sales\" is unqualified → `FactOnlineSales` per project convention; sales amount is gross of returns, all in USD (CurrencyKey = 1); period is calendar year 2009.\n\nLet me know if you'd like the same view on all channels (`FactSales`) or net of returns."
+      }
+    ],
+    "linked_data": {
+      "query_ff184b91aebf183b": {
+        "sql": "WITH monthly AS (\n  SELECT\n    d.MonthNumber AS month_number,\n    d.CalendarMonthLabel AS month_label,\n    SUM(f.SalesAmount) AS monthly_sales\n  FROM `internal`.`retail`.`FactOnlineSales` f\n  JOIN `internal`.`retail`.`DimDate` d ON f.DateKey = d.DateKey\n  WHERE d.CalendarYear = 2009\n  GROUP BY d.MonthNumber, d.CalendarMonthLabel\n)\nSELECT\n  month_number,\n  month_label,\n  monthly_sales,\n  SUM(monthly_sales) OVER (ORDER BY month_number) AS cumulative_sales\nFROM monthly\nORDER BY month_number",
+        "rows": [
+          [
+            1,
+            "January",
+            57453262.781152084,
+            57453262.781152084
+          ],
+          [
+            2,
+            "February",
+            59891424.71164506,
+            117344687.49279714
+          ],
+          [
+            3,
+            "March",
+            60807494.09501168,
+            178152181.58780882
+          ],
+          [
+            4,
+            "April",
+            69888328.73795743,
+            248040510.32576627
+          ],
+          [
+            5,
+            "May",
+            82082708.71228632,
+            330123219.03805256
+          ],
+          [
+            6,
+            "June",
+            81822800.06191623,
+            411946019.0999688
+          ],
+          [
+            7,
+            "July",
+            82779485.68629484,
+            494725504.78626364
+          ],
+          [
+            8,
+            "August",
+            77599793.89808954,
+            572325298.6843532
+          ],
+          [
+            9,
+            "September",
+            74684747.9629281,
+            647010046.6472813
+          ],
+          [
+            10,
+            "October",
+            75213262.40722078,
+            722223309.054502
+          ],
+          [
+            11,
+            "November",
+            67175159.95182696,
+            789398469.0063289
+          ],
+          [
+            12,
+            "December",
+            68329562.33902736,
+            857728031.3453563
+          ]
+        ],
+        "columns": [
+          "month_number",
+          "month_label",
+          "monthly_sales",
+          "cumulative_sales"
+        ],
+        "row_count": 12
+      }
+    }
+  }
+}

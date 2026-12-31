@@ -1,0 +1,13 @@
+{
+  "question_id": 48,
+  "verdict": "fail",
+  "analytical_verdict": "fail",
+  "reason": "The candidate computes daily sales-outage correlations and averages rather than the reference's store-level high/low downtime group sales, and its results cannot be aggregated to match.",
+  "skipped_judge": false,
+  "judge_tokens_in": 4314,
+  "judge_tokens_out": 214,
+  "judge_latency_ms": 3180,
+  "judge_model": "k3.2-flash",
+  "judge_protocol": "cube-4c37310-kimi",
+  "system": "codex_deepseek_flash_semantic"
+}

@@ -1,0 +1,13 @@
+{
+  "question_id": 27,
+  "verdict": "fail",
+  "analytical_verdict": "pass",
+  "reason": "The candidate includes all products above the cutoff and uses an exactly tied product at the tenth position, with only tie ordering differing.",
+  "skipped_judge": false,
+  "judge_tokens_in": 5681,
+  "judge_tokens_out": 676,
+  "judge_latency_ms": 5460,
+  "judge_model": "k3.2-flash",
+  "judge_protocol": "analytical-v10",
+  "system": "codex_gpt_6_3_astra_semantic"
+}

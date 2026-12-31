@@ -1,0 +1,13 @@
+{
+  "question_id": 109,
+  "verdict": "pass",
+  "analytical_verdict": "pass",
+  "reason": "The candidate delivers all reference groups in the required order with matching values, allowing extra columns and ordinary rounding of percentages and averages.",
+  "skipped_judge": false,
+  "judge_tokens_in": 7261,
+  "judge_tokens_out": 420,
+  "judge_latency_ms": 3589,
+  "judge_model": "k3.2-flash",
+  "judge_protocol": "analytical-v10",
+  "system": "cappy_question_sql_pairs"
+}

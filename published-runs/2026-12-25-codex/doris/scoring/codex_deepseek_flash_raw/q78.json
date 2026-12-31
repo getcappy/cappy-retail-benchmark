@@ -1,0 +1,13 @@
+{
+  "question_id": 78,
+  "verdict": "fail",
+  "analytical_verdict": "fail",
+  "reason": "The candidate uses FactSales without the reference’s promotion exclusion, producing a different Store discount total and an extra No Discount row rather than the expected ranking.",
+  "skipped_judge": false,
+  "judge_tokens_in": 5381,
+  "judge_tokens_out": 324,
+  "judge_latency_ms": 3981,
+  "judge_model": "k3.2-flash",
+  "judge_protocol": "analytical-v10",
+  "system": "codex_deepseek_flash_raw"
+}

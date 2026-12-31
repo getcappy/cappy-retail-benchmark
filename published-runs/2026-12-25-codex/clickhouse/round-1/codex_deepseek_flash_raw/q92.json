@@ -1,0 +1,57 @@
+{
+  "question_id": 92,
+  "model": "deepseek-flash",
+  "sql": "WITH latest AS (\n    SELECT toYear(max(DateKey)) AS y, toQuarter(max(DateKey)) AS q\n    FROM retail.FactSales\n)\nSELECT\n    p.BrandName AS Brand,\n    sum(f.SalesAmount - f.TotalCost) AS Profit\nFROM retail.FactSales AS f\nINNER JOIN retail.DimProduct AS p ON f.ProductKey = p.ProductKey\nCROSS JOIN latest\nWHERE p.BrandName IS NOT NULL\n  AND toYear(f.DateKey) = latest.y\n  AND toQuarter(f.DateKey) = latest.q\nGROUP BY p.BrandName\nORDER BY Profit DESC\nLIMIT 10;",
+  "tokens_in": 3404,
+  "tokens_out": 1074,
+  "latency_ms_gen": 5168,
+  "latency_ms_exec": 23,
+  "variant": "raw",
+  "rows": [
+    [
+      "Contoso",
+      110814814.20549913
+    ],
+    [
+      "Fabrikam",
+      110624882.37249985
+    ],
+    [
+      "Adventure Works",
+      65866661.48199993
+    ],
+    [
+      "Litware",
+      61391575.76450018
+    ],
+    [
+      "Proseware",
+      48903386.062499955
+    ],
+    [
+      "Wide World Importers",
+      44900370.42699993
+    ],
+    [
+      "The Phone Company",
+      25591226.24999997
+    ],
+    [
+      "A. Datum",
+      24859722.76999998
+    ],
+    [
+      "Southridge Video",
+      18050505.411500026
+    ],
+    [
+      "Northwind Traders",
+      8676160.860499986
+    ]
+  ],
+  "columns": [
+    "Brand",
+    "Profit"
+  ],
+  "row_count": 10
+}

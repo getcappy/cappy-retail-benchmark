@@ -1,0 +1,987 @@
+{
+  "question_id": 100,
+  "model": "deepseek-flash",
+  "context": "cappy_schema_only",
+  "delivery": {
+    "outputs": [
+      {
+        "type": "text",
+        "text": "I'll start by checking the project knowledge for the relevant tables and any defined metrics."
+      },
+      {
+        "type": "table",
+        "result_id": "query_58821218f1a69825",
+        "config": {
+          "query_id": "query_58821218f1a69825",
+          "chart_type": "table",
+          "title": "Power customers — top 10% by order count AND top 10% by average order size (2007-2009)"
+        }
+      },
+      {
+        "type": "text",
+        "text": "## 108 power customers — top decile on both axes\n\nA customer qualifies only if they clear **both** cut-offs (90th percentile across all 18,869 online buyers, 2007-01-01 → 2009-12-31):\n\n- **Orders ≥ 129** (median customer: 70; max: 4,687)\n- **Average order size ≥ $651.34** (median customer: $514)\n\n**108 customers** meet both — that's <citation-number id=\"query_4c1b76e309f44865\" column=\"in_both\">108</citation-number> of <citation-number id=\"query_4c1b76e309f44865\" column=\"total_customers\">18869</citation-number> buyers (0.6%), since the two top deciles are largely disjoint (1,913 heavy-order buyers, 1,887 big-ticket buyers, only 108 in both). Together they are worth <citation-number id=\"query_64ff60092759f5fc\" column=\"power_revenue\">1325775383.11</citation-number>, i.e. <citation-number id=\"query_64ff60092759f5fc\" column=\"pct_of_total_revenue\">48.77</citation-number>% of all online revenue, averaging <citation-number id=\"query_64ff60092759f5fc\" column=\"orders_per_power_customer\">273.6</citation-number> orders and <citation-number id=\"query_64ff60092759f5fc\" column=\"avg_aos_power\">55183.4</citation-number> per order.\n\nThe full ranked list of 108 (CustomerKey, country, occupation, orders, average order size, revenue) is in the table above.\n\n### Important caveat on who these customers are\nEvery one of the 108 has `FirstName = 'LastName' = 'Not Provided'` in DimCustomer, so the list is only identifiable by `CustomerKey`. This is not a coincidence:\n\n| Segment | Customers | Revenue | % of revenue | Avg orders | Avg order size | In power list |\n|---|---|---|---|---|---|---|\n| Unnamed (`Not Provided`) | 385 | 2,032,448,947.75 | 74.77% | 115.9 | 49,228.88 | 108 |\n| Named individuals | 18,484 | 685,753,682.06 | 25.23% | 88.3 | 467.60 | 0 |\n\nA 385-record block carrying ~75% of revenue at ~$49K per order is characteristic of aggregated/bulk or placeholder accounts, not retail shoppers. **No named individual customer makes the power list** — the two dimensions are essentially sector-specific in this dataset. If you want a \"true power customer\" list of real shoppers, the population should exclude these 385 placeholder keys, and I can rerun the deciles on the 18,484 named customers (thresholds would drop sharply).\n\nTwo other method notes: orders are counted as distinct `SalesOrderNumber` **per customer**, because 2,034 order numbers legitimately span more than one customer; and order size is gross `SalesAmount` (not netted against `ReturnAmount`).\n\nWant me to rerun this restricted to named customers, or add a net-of-returns view?"
+      }
+    ],
+    "linked_data": {
+      "query_58821218f1a69825": {
+        "sql": "WITH cust AS (\n  SELECT CustomerKey,\n         COUNT(DISTINCT SalesOrderNumber) AS order_count,\n         SUM(SalesAmount) AS revenue,\n         SUM(SalesAmount) / COUNT(DISTINCT SalesOrderNumber) AS avg_order_size\n  FROM internal.retail.FactOnlineSales\n  GROUP BY CustomerKey\n),\nth AS (\n  SELECT PERCENTILE(order_count, 0.9) AS p90_orders,\n         PERCENTILE(avg_order_size, 0.9) AS p90_aos\n  FROM cust\n)\nSELECT c.CustomerKey,\n       CONCAT(dc.FirstName, ' ', dc.LastName) AS customer_name,\n       g.RegionCountryName AS country,\n       dc.Occupation,\n       c.order_count,\n       ROUND(c.avg_order_size, 2) AS avg_order_size,\n       ROUND(c.revenue, 2) AS revenue\nFROM cust c\nCROSS JOIN th\nJOIN internal.retail.DimCustomer dc ON dc.CustomerKey = c.CustomerKey\nLEFT JOIN internal.retail.DimGeography g ON g.GeographyKey = dc.GeographyKey\nWHERE c.order_count >= th.p90_orders AND c.avg_order_size >= th.p90_aos\nORDER BY c.order_count DESC, c.avg_order_size DESC, c.CustomerKey",
+        "rows": [
+          [
+            18800,
+            "Not Provided Not Provided",
+            "United States",
+            "Clerical",
+            4687,
+            1273.55,
+            5969145.69
+          ],
+          [
+            19036,
+            "Not Provided Not Provided",
+            "United States",
+            "Skilled Manual",
+            842,
+            6049.16,
+            5093392.12
+          ],
+          [
+            19037,
+            "Not Provided Not Provided",
+            "Germany",
+            "Clerical",
+            443,
+            36743.26,
+            16277265.13
+          ],
+          [
+            19038,
+            "Not Provided Not Provided",
+            "Germany",
+            "Clerical",
+            364,
+            45414.88,
+            16531015.96
+          ],
+          [
+            19040,
+            "Not Provided Not Provided",
+            "United Kingdom",
+            "Clerical",
+            360,
+            51664.93,
+            18599373.17
+          ],
+          [
+            19042,
+            "Not Provided Not Provided",
+            "Germany",
+            "Management",
+            356,
+            50861.01,
+            18106519.63
+          ],
+          [
+            19041,
+            "Not Provided Not Provided",
+            "Germany",
+            "Management",
+            355,
+            51796.8,
+            18387863.33
+          ],
+          [
+            19039,
+            "Not Provided Not Provided",
+            "Germany",
+            "Manual",
+            355,
+            49789.2,
+            17675165.37
+          ],
+          [
+            19044,
+            "Not Provided Not Provided",
+            "United Kingdom",
+            "Professional",
+            354,
+            44696.41,
+            15822528.04
+          ],
+          [
+            19046,
+            "Not Provided Not Provided",
+            "United Kingdom",
+            "Skilled Manual",
+            354,
+            41339.64,
+            14634231.37
+          ],
+          [
+            19043,
+            "Not Provided Not Provided",
+            "United Kingdom",
+            "Management",
+            343,
+            53049.34,
+            18195922.77
+          ],
+          [
+            19045,
+            "Not Provided Not Provided",
+            "United Kingdom",
+            "Professional",
+            343,
+            47375.58,
+            16249825
+          ],
+          [
+            19080,
+            "Not Provided Not Provided",
+            "Australia",
+            "Clerical",
+            341,
+            32524.31,
+            11090788.03
+          ],
+          [
+            19081,
+            "Not Provided Not Provided",
+            "Australia",
+            "Skilled Manual",
+            336,
+            32866.75,
+            11043227.23
+          ],
+          [
+            19079,
+            "Not Provided Not Provided",
+            "Australia",
+            "Manual",
+            325,
+            37258.69,
+            12109075.56
+          ],
+          [
+            19047,
+            "Not Provided Not Provided",
+            "France",
+            "Management",
+            320,
+            43842.53,
+            14029609.68
+          ],
+          [
+            19088,
+            "Not Provided Not Provided",
+            "Australia",
+            "Clerical",
+            307,
+            48539.53,
+            14901636.07
+          ],
+          [
+            19087,
+            "Not Provided Not Provided",
+            "Australia",
+            "Clerical",
+            305,
+            48077.17,
+            14663536.71
+          ],
+          [
+            19082,
+            "Not Provided Not Provided",
+            "Australia",
+            "Management",
+            304,
+            40900.38,
+            12433714.57
+          ],
+          [
+            19060,
+            "Not Provided Not Provided",
+            "United Kingdom",
+            "Clerical",
+            294,
+            47307.26,
+            13908333.37
+          ],
+          [
+            19058,
+            "Not Provided Not Provided",
+            "United Kingdom",
+            "Manual",
+            293,
+            51369.88,
+            15051374.34
+          ],
+          [
+            19059,
+            "Not Provided Not Provided",
+            "France",
+            "Manual",
+            286,
+            52184.56,
+            14924784.65
+          ],
+          [
+            19051,
+            "Not Provided Not Provided",
+            "United Kingdom",
+            "Clerical",
+            285,
+            64101.72,
+            18268990.11
+          ],
+          [
+            19086,
+            "Not Provided Not Provided",
+            "Australia",
+            "Manual",
+            283,
+            50854.07,
+            14391701.94
+          ],
+          [
+            19061,
+            "Not Provided Not Provided",
+            "the Netherlands",
+            "Professional",
+            283,
+            41709.14,
+            11803685.8
+          ],
+          [
+            19057,
+            "Not Provided Not Provided",
+            "Germany",
+            "Professional",
+            281,
+            55806.5,
+            15681626.5
+          ],
+          [
+            19049,
+            "Not Provided Not Provided",
+            "Germany",
+            "Clerical",
+            275,
+            60259.59,
+            16571387.41
+          ],
+          [
+            19055,
+            "Not Provided Not Provided",
+            "United Kingdom",
+            "Manual",
+            274,
+            64763.41,
+            17745174.91
+          ],
+          [
+            19053,
+            "Not Provided Not Provided",
+            "Germany",
+            "Management",
+            272,
+            70332.55,
+            19130453.28
+          ],
+          [
+            19089,
+            "Not Provided Not Provided",
+            "Australia",
+            "Professional",
+            271,
+            49339.23,
+            13370932.65
+          ],
+          [
+            19048,
+            "Not Provided Not Provided",
+            "United Kingdom",
+            "Professional",
+            269,
+            65910.63,
+            17729960.25
+          ],
+          [
+            19056,
+            "Not Provided Not Provided",
+            "Germany",
+            "Manual",
+            269,
+            59810.59,
+            16089048.94
+          ],
+          [
+            19052,
+            "Not Provided Not Provided",
+            "United Kingdom",
+            "Skilled Manual",
+            265,
+            67781.74,
+            17962159.96
+          ],
+          [
+            19085,
+            "Not Provided Not Provided",
+            "Australia",
+            "Professional",
+            265,
+            52705.38,
+            13966925.15
+          ],
+          [
+            19050,
+            "Not Provided Not Provided",
+            "France",
+            "Manual",
+            262,
+            68538.7,
+            17957139.5
+          ],
+          [
+            19083,
+            "Not Provided Not Provided",
+            "Australia",
+            "Manual",
+            262,
+            49034.95,
+            12847156.59
+          ],
+          [
+            19084,
+            "Not Provided Not Provided",
+            "Australia",
+            "Manual",
+            255,
+            48721.57,
+            12423999.3
+          ],
+          [
+            19090,
+            "Not Provided Not Provided",
+            "Australia",
+            "Management",
+            254,
+            51862,
+            13172947.88
+          ],
+          [
+            19091,
+            "Not Provided Not Provided",
+            "Australia",
+            "Skilled Manual",
+            254,
+            49248.25,
+            12509055.16
+          ],
+          [
+            19095,
+            "Not Provided Not Provided",
+            "Australia",
+            "Clerical",
+            251,
+            45023.38,
+            11300868.23
+          ],
+          [
+            19054,
+            "Not Provided Not Provided",
+            "United Kingdom",
+            "Clerical",
+            248,
+            71025.83,
+            17614406.71
+          ],
+          [
+            19094,
+            "Not Provided Not Provided",
+            "Australia",
+            "Management",
+            248,
+            48269.07,
+            11970730.18
+          ],
+          [
+            19104,
+            "Not Provided Not Provided",
+            "Australia",
+            "Management",
+            240,
+            53692.43,
+            12886183.5
+          ],
+          [
+            19063,
+            "Not Provided Not Provided",
+            "Switzerland",
+            "Manual",
+            238,
+            56741.31,
+            13504432.46
+          ],
+          [
+            19064,
+            "Not Provided Not Provided",
+            "United Kingdom",
+            "Clerical",
+            230,
+            52088.37,
+            11980324.63
+          ],
+          [
+            19103,
+            "Not Provided Not Provided",
+            "Australia",
+            "Skilled Manual",
+            228,
+            57356.04,
+            13077176.26
+          ],
+          [
+            19105,
+            "Not Provided Not Provided",
+            "Australia",
+            "Manual",
+            226,
+            58916.55,
+            13315140.47
+          ],
+          [
+            19062,
+            "Not Provided Not Provided",
+            "Greece",
+            "Clerical",
+            226,
+            57948.31,
+            13096318.1
+          ],
+          [
+            19092,
+            "Not Provided Not Provided",
+            "Australia",
+            "Skilled Manual",
+            221,
+            51857.33,
+            11460470.6
+          ],
+          [
+            19093,
+            "Not Provided Not Provided",
+            "Australia",
+            "Clerical",
+            219,
+            52759.91,
+            11554420.3
+          ],
+          [
+            19107,
+            "Not Provided Not Provided",
+            "Australia",
+            "Professional",
+            218,
+            60959.82,
+            13289240.32
+          ],
+          [
+            19106,
+            "Not Provided Not Provided",
+            "Australia",
+            "Professional",
+            217,
+            62612.73,
+            13586963.36
+          ],
+          [
+            19097,
+            "Not Provided Not Provided",
+            "Australia",
+            "Professional",
+            210,
+            56109.08,
+            11782906.09
+          ],
+          [
+            19100,
+            "Not Provided Not Provided",
+            "Australia",
+            "Skilled Manual",
+            205,
+            56821.51,
+            11648408.69
+          ],
+          [
+            19069,
+            "Not Provided Not Provided",
+            "United Kingdom",
+            "Clerical",
+            204,
+            73176.39,
+            14927983.83
+          ],
+          [
+            19072,
+            "Not Provided Not Provided",
+            "United Kingdom",
+            "Professional",
+            204,
+            65150.61,
+            13290724.6
+          ],
+          [
+            19066,
+            "Not Provided Not Provided",
+            "Germany",
+            "Professional",
+            204,
+            64175.71,
+            13091845.24
+          ],
+          [
+            19102,
+            "Not Provided Not Provided",
+            "Australia",
+            "Skilled Manual",
+            204,
+            62771.56,
+            12805399.14
+          ],
+          [
+            19096,
+            "Not Provided Not Provided",
+            "Australia",
+            "Professional",
+            204,
+            52900.49,
+            10791700.12
+          ],
+          [
+            19076,
+            "Not Provided Not Provided",
+            "France",
+            "Clerical",
+            203,
+            57254.77,
+            11622717.68
+          ],
+          [
+            19075,
+            "Not Provided Not Provided",
+            "Germany",
+            "Professional",
+            202,
+            56564.97,
+            11426123.07
+          ],
+          [
+            19073,
+            "Not Provided Not Provided",
+            "Italy",
+            "Professional",
+            201,
+            64343.48,
+            12933040.4
+          ],
+          [
+            19065,
+            "Not Provided Not Provided",
+            "United Kingdom",
+            "Skilled Manual",
+            201,
+            57503.87,
+            11558278.51
+          ],
+          [
+            19067,
+            "Not Provided Not Provided",
+            "Ireland",
+            "Professional",
+            200,
+            64434.18,
+            12886836.46
+          ],
+          [
+            19101,
+            "Not Provided Not Provided",
+            "Australia",
+            "Clerical",
+            199,
+            60392.28,
+            12018062.92
+          ],
+          [
+            19099,
+            "Not Provided Not Provided",
+            "Australia",
+            "Management",
+            198,
+            61804.27,
+            12237245.42
+          ],
+          [
+            19074,
+            "Not Provided Not Provided",
+            "Russia",
+            "Manual",
+            198,
+            61260.11,
+            12129502.27
+          ],
+          [
+            19068,
+            "Not Provided Not Provided",
+            "United Kingdom",
+            "Skilled Manual",
+            196,
+            70553.98,
+            13828580.98
+          ],
+          [
+            19108,
+            "Not Provided Not Provided",
+            "Australia",
+            "Clerical",
+            195,
+            63223.72,
+            12328626.2
+          ],
+          [
+            19071,
+            "Not Provided Not Provided",
+            "Spain",
+            "Skilled Manual",
+            194,
+            70226.85,
+            13624008.94
+          ],
+          [
+            19070,
+            "Not Provided Not Provided",
+            "Portugal",
+            "Skilled Manual",
+            192,
+            67815.01,
+            13020482.36
+          ],
+          [
+            19110,
+            "Not Provided Not Provided",
+            "Australia",
+            "Professional",
+            192,
+            64980.33,
+            12476223.64
+          ],
+          [
+            19111,
+            "Not Provided Not Provided",
+            "Australia",
+            "Management",
+            189,
+            65291.66,
+            12340123.72
+          ],
+          [
+            19077,
+            "Not Provided Not Provided",
+            "Russia",
+            "Clerical",
+            186,
+            61861.89,
+            11506312.4
+          ],
+          [
+            19120,
+            "Not Provided Not Provided",
+            "China",
+            "Skilled Manual",
+            185,
+            51409.32,
+            9510723.96
+          ],
+          [
+            19112,
+            "Not Provided Not Provided",
+            "Australia",
+            "Skilled Manual",
+            183,
+            53433.25,
+            9778284.98
+          ],
+          [
+            19098,
+            "Not Provided Not Provided",
+            "Australia",
+            "Skilled Manual",
+            181,
+            58266.05,
+            10546154.26
+          ],
+          [
+            19118,
+            "Not Provided Not Provided",
+            "Turkmenistan",
+            "Management",
+            181,
+            48664.9,
+            8808346.21
+          ],
+          [
+            19117,
+            "Not Provided Not Provided",
+            "Australia",
+            "Professional",
+            178,
+            44792.95,
+            7973145.19
+          ],
+          [
+            19109,
+            "Not Provided Not Provided",
+            "Australia",
+            "Professional",
+            176,
+            67087.54,
+            11807407.53
+          ],
+          [
+            19116,
+            "Not Provided Not Provided",
+            "Australia",
+            "Manual",
+            172,
+            49966.95,
+            8594314.92
+          ],
+          [
+            19119,
+            "Not Provided Not Provided",
+            "Thailand",
+            "Professional",
+            172,
+            49732.95,
+            8554068.06
+          ],
+          [
+            19078,
+            "Not Provided Not Provided",
+            "Poland",
+            "Clerical",
+            170,
+            68089.65,
+            11575240.71
+          ],
+          [
+            18761,
+            "Not Provided Not Provided",
+            "United States",
+            "Professional",
+            169,
+            17905.36,
+            3026006.64
+          ],
+          [
+            19121,
+            "Not Provided Not Provided",
+            "Kyrgyzstan",
+            "Professional",
+            168,
+            52304.49,
+            8787155.09
+          ],
+          [
+            19113,
+            "Not Provided Not Provided",
+            "Australia",
+            "Clerical",
+            163,
+            51289.15,
+            8360132.19
+          ],
+          [
+            19136,
+            "Not Provided Not Provided",
+            "South Korea",
+            "Professional",
+            160,
+            72240.29,
+            11558446.59
+          ],
+          [
+            19137,
+            "Not Provided Not Provided",
+            "China",
+            "Clerical",
+            160,
+            69456.46,
+            11113033.27
+          ],
+          [
+            19115,
+            "Not Provided Not Provided",
+            "Australia",
+            "Skilled Manual",
+            160,
+            50800.57,
+            8128091.91
+          ],
+          [
+            19122,
+            "Not Provided Not Provided",
+            "South Korea",
+            "Clerical",
+            152,
+            64483.76,
+            9801531.86
+          ],
+          [
+            19123,
+            "Not Provided Not Provided",
+            "Australia",
+            "Skilled Manual",
+            149,
+            58557.04,
+            8724998.82
+          ],
+          [
+            19135,
+            "Not Provided Not Provided",
+            "Japan",
+            "Clerical",
+            148,
+            72653.61,
+            10752734.98
+          ],
+          [
+            19134,
+            "Not Provided Not Provided",
+            "Japan",
+            "Manual",
+            147,
+            71135.27,
+            10456884.02
+          ],
+          [
+            19114,
+            "Not Provided Not Provided",
+            "Australia",
+            "Professional",
+            147,
+            54673.08,
+            8036942.86
+          ],
+          [
+            19133,
+            "Not Provided Not Provided",
+            "India",
+            "Manual",
+            146,
+            74883.71,
+            10933021.15
+          ],
+          [
+            19127,
+            "Not Provided Not Provided",
+            "Pakistan",
+            "Professional",
+            146,
+            64543.97,
+            9423419.86
+          ],
+          [
+            19126,
+            "Not Provided Not Provided",
+            "China",
+            "Manual",
+            145,
+            61753.45,
+            8954249.65
+          ],
+          [
+            19125,
+            "Not Provided Not Provided",
+            "China",
+            "Skilled Manual",
+            145,
+            61085.5,
+            8857397.7
+          ],
+          [
+            19131,
+            "Not Provided Not Provided",
+            "India",
+            "Management",
+            144,
+            64214.75,
+            9246923.88
+          ],
+          [
+            19124,
+            "Not Provided Not Provided",
+            "Syria",
+            "Manual",
+            144,
+            58556.91,
+            8432194.83
+          ]
+        ],
+        "columns": [
+          "CustomerKey",
+          "customer_name",
+          "country",
+          "Occupation",
+          "order_count",
+          "avg_order_size",
+          "revenue"
+        ],
+        "row_count": 108
+      },
+      "query_4c1b76e309f44865": {
+        "sql": "WITH cust AS (\n  SELECT CustomerKey,\n         COUNT(DISTINCT SalesOrderNumber) AS order_count,\n         SUM(SalesAmount) / COUNT(DISTINCT SalesOrderNumber) AS avg_order_size\n  FROM internal.retail.FactOnlineSales\n  GROUP BY CustomerKey\n),\nth AS (\n  SELECT PERCENTILE(order_count, 0.9) AS p90_orders,\n         PERCENTILE(avg_order_size, 0.9) AS p90_aos\n  FROM cust\n)\nSELECT th.p90_orders, th.p90_aos,\n       COUNT(*) AS total_customers,\n       SUM(CASE WHEN c.order_count >= th.p90_orders THEN 1 ELSE 0 END) AS in_top10_orders,\n       SUM(CASE WHEN c.avg_order_size >= th.p90_aos THEN 1 ELSE 0 END) AS in_top10_aos,\n       SUM(CASE WHEN c.order_count >= th.p90_orders AND c.avg_order_size >= th.p90_aos THEN 1 ELSE 0 END) AS in_both\nFROM cust c CROSS JOIN th\nGROUP BY th.p90_orders, th.p90_aos",
+        "rows": [
+          [
+            129,
+            651.3363159874608,
+            18869,
+            1913,
+            1887,
+            108
+          ]
+        ],
+        "columns": [
+          "p90_orders",
+          "p90_aos",
+          "total_customers",
+          "in_top10_orders",
+          "in_top10_aos",
+          "in_both"
+        ],
+        "row_count": 1
+      },
+      "query_64ff60092759f5fc": {
+        "sql": "WITH cust AS (\n  SELECT CustomerKey,\n         COUNT(DISTINCT SalesOrderNumber) AS order_count,\n         SUM(SalesAmount) AS revenue,\n         SUM(SalesAmount) / COUNT(DISTINCT SalesOrderNumber) AS avg_order_size\n  FROM internal.retail.FactOnlineSales\n  GROUP BY CustomerKey\n),\nth AS (\n  SELECT PERCENTILE(order_count, 0.9) AS p90_orders,\n         PERCENTILE(avg_order_size, 0.9) AS p90_aos\n  FROM cust\n)\nSELECT COUNT(*) AS power_customers,\n       ROUND(SUM(c.revenue), 2) AS power_revenue,\n       ROUND(SUM(c.revenue) / (SELECT SUM(revenue) FROM cust) * 100, 2) AS pct_of_total_revenue,\n       ROUND(AVG(c.order_count), 1) AS avg_orders_power,\n       ROUND(AVG(c.avg_order_size), 2) AS avg_aos_power,\n       ROUND(SUM(c.order_count) / COUNT(*), 1) AS orders_per_power_customer\nFROM cust c CROSS JOIN th\nWHERE c.order_count >= th.p90_orders AND c.avg_order_size >= th.p90_aos",
+        "rows": [
+          [
+            108,
+            1325775383.11,
+            48.77,
+            273.6,
+            55183.4,
+            273.6
+          ]
+        ],
+        "columns": [
+          "power_customers",
+          "power_revenue",
+          "pct_of_total_revenue",
+          "avg_orders_power",
+          "avg_aos_power",
+          "orders_per_power_customer"
+        ],
+        "row_count": 1
+      }
+    }
+  }
+}

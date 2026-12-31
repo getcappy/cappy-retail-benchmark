@@ -1,0 +1,47 @@
+{
+  "question_id": 54,
+  "model": "deepseek-flash",
+  "context": "cappy",
+  "delivery": {
+    "outputs": [
+      {
+        "type": "text",
+        "text": "Total return amount from online sales is **$29,244,318.20** <citation-number id=\"query_b1b225771d457dc0\" column=\"total_return_amount\">29244318.20</citation-number>, across the full `FactOnlineSales` history (all dates, all channels in the online fact).\n\nContext:\n- Returned quantity: <citation-number id=\"query_b1b225771d457dc0\" column=\"total_return_quantity\">100,166</citation-number> units, spread over <citation-number id=\"query_b1b225771d457dc0\" column=\"rows_with_returns\">100,166</citation-number> order lines (each return line carries one unit).\n- Relative to total online sales of $2.72B <citation-number id=\"query_b18bf5c9a59497eb\" column=\"total_sales_amount\">2718202629.80</citation-number>, returns equal <citation-number id=\"query_b18bf5c9a59497eb\" column=\"return_amount_pct_of_sales\">1.08</citation-number>% of sales value.\n\nLet me know if you want this broken out by year, product category, customer geography, or expressed as a return rate on quantity."
+      }
+    ],
+    "linked_data": {
+      "query_b1b225771d457dc0": {
+        "sql": "SELECT SUM(ReturnAmount) AS total_return_amount,\n       SUM(ReturnQuantity) AS total_return_quantity,\n       COUNT(*) AS row_count,\n       SUM(CASE WHEN ReturnQuantity > 0 THEN 1 ELSE 0 END) AS rows_with_returns\nFROM internal.retail.FactOnlineSales",
+        "rows": [
+          [
+            29244318.2047978,
+            100166,
+            12627608,
+            100166
+          ]
+        ],
+        "columns": [
+          "total_return_amount",
+          "total_return_quantity",
+          "row_count",
+          "rows_with_returns"
+        ],
+        "row_count": 1
+      },
+      "query_b18bf5c9a59497eb": {
+        "sql": "SELECT SUM(SalesAmount) AS total_sales_amount,\n       SUM(ReturnAmount) / NULLIF(SUM(SalesAmount), 0) * 100 AS return_amount_pct_of_sales\nFROM internal.retail.FactOnlineSales",
+        "rows": [
+          [
+            2718202629.799944,
+            1.0758696899263214
+          ]
+        ],
+        "columns": [
+          "total_sales_amount",
+          "return_amount_pct_of_sales"
+        ],
+        "row_count": 1
+      }
+    }
+  }
+}

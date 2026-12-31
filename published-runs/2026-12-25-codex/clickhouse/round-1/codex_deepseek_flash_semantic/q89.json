@@ -1,0 +1,37 @@
+{
+  "question_id": 89,
+  "model": "deepseek-flash",
+  "sql": "WITH customer_stats AS (\n    SELECT\n        CustomerKey,\n        sum(SalesAmount) AS total_spend,\n        uniqExact(ProductKey) AS product_variety,\n        dateDiff('month', max(DateKey), toDate('2009-12-31')) AS months_since_last_purchase\n    FROM retail.FactOnlineSales\n    GROUP BY CustomerKey\n),\nsegmented AS (\n    SELECT\n        *,\n        multiIf(\n            months_since_last_purchase <= 6, 'Active',\n            months_since_last_purchase <= 12, 'At Risk',\n            'Churned'\n        ) AS recency_segment\n    FROM customer_stats\n)\nSELECT\n    recency_segment,\n    count() AS customer_count,\n    round(avg(total_spend), 2) AS avg_spend,\n    round(avg(product_variety), 2) AS avg_product_variety\nFROM segmented\nGROUP BY recency_segment\nORDER BY recency_segment",
+  "tokens_in": 5952,
+  "tokens_out": 1896,
+  "latency_ms_gen": 8777,
+  "latency_ms_exec": 56,
+  "variant": "semantic",
+  "rows": [
+    [
+      "Active",
+      16890,
+      76861.79,
+      74.97
+    ],
+    [
+      "At Risk",
+      1841,
+      344026.73,
+      138.58
+    ],
+    [
+      "Churned",
+      138,
+      5700390.36,
+      780.36
+    ]
+  ],
+  "columns": [
+    "recency_segment",
+    "customer_count",
+    "avg_spend",
+    "avg_product_variety"
+  ],
+  "row_count": 3
+}

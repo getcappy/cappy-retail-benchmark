@@ -1,0 +1,33 @@
+{
+  "question_id": 42,
+  "model": "deepseek-flash",
+  "sql": "SELECT\n    pc.ProductCategoryName AS Category,\n    sum(f.SalesAmount) AS Revenue,\n    sum(f.SalesQuantity) AS UnitsSold,\n    sum(f.ReturnQuantity) AS ReturnedUnits,\n    sum(f.ReturnQuantity) / nullif(sum(f.SalesQuantity), 0) AS ReturnRate,\n    sum(f.SalesAmount) - sum(f.TotalCost) AS GrossMargin,\n    (sum(f.SalesAmount) - sum(f.TotalCost)) / nullif(sum(f.SalesAmount), 0) AS GrossMarginPct,\n    countDistinct(f.SalesOrderNumber) AS Orders\nFROM retail.FactOnlineSales AS f\nINNER JOIN retail.DimProduct AS p\n    ON f.ProductKey = p.ProductKey\nINNER JOIN retail.DimProductSubcategory AS ps\n    ON p.ProductSubcategoryKey = ps.ProductSubcategoryKey\nINNER JOIN retail.DimProductCategory AS pc\n    ON ps.ProductCategoryKey = pc.ProductCategoryKey\nWHERE pc.ProductCategoryName ILIKE '%Camera%'\n   OR ps.ProductSubcategoryName ILIKE '%Camera%'\nGROUP BY pc.ProductCategoryName",
+  "tokens_in": 5924,
+  "tokens_out": 1271,
+  "latency_ms_gen": 5303,
+  "latency_ms_exec": 109,
+  "variant": "semantic",
+  "rows": [
+    [
+      "Cameras and camcorders",
+      598334988.6825575,
+      1524778,
+      15151,
+      0.009936528465127383,
+      342934025.60254693,
+      0.5731472036386096,
+      159337
+    ]
+  ],
+  "columns": [
+    "Category",
+    "Revenue",
+    "UnitsSold",
+    "ReturnedUnits",
+    "ReturnRate",
+    "GrossMargin",
+    "GrossMarginPct",
+    "Orders"
+  ],
+  "row_count": 1
+}

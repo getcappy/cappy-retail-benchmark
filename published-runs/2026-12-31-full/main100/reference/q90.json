@@ -1,0 +1,81 @@
+{
+  "question_id": 90,
+  "exec_ms": 367,
+  "error": null,
+  "sql": "WITH yearly AS (SELECT pc.ProductCategoryName AS category, YEAR(fos.DateKey) AS y, SUM(fos.SalesAmount) AS rev, SUM(fos.TotalCost) AS cost FROM internal.retail.FactOnlineSales AS fos JOIN internal.retail.DimProduct AS p ON p.ProductKey = fos.ProductKey JOIN internal.retail.DimProductSubcategory AS psc ON CAST(p.ProductSubcategoryKey AS INT) = psc.ProductSubcategoryKey JOIN internal.retail.DimProductCategory AS pc ON pc.ProductCategoryKey = psc.ProductCategoryKey GROUP BY category, y), margins AS (SELECT category, y, (rev - cost) * 100.0 / NULLIF(rev, 0) AS margin_pct FROM yearly), pivoted AS (SELECT category, ANY_VALUE(CASE WHEN y = 2007 THEN margin_pct ELSE NULL END) AS m_2007, ANY_VALUE(CASE WHEN y = 2008 THEN margin_pct ELSE NULL END) AS m_2008, ANY_VALUE(CASE WHEN y = 2009 THEN margin_pct ELSE NULL END) AS m_2009 FROM margins GROUP BY category) SELECT category, ROUND(m_2007, 2) AS margin_2007_pct, ROUND(m_2008, 2) AS margin_2008_pct, ROUND(m_2009, 2) AS margin_2009_pct, ROUND(m_2008 - m_2007, 2) AS delta_08_07_pp, ROUND(m_2009 - m_2008, 2) AS delta_09_08_pp FROM pivoted ORDER BY m_2009 DESC",
+  "rows": [
+    [
+      "Music, Movies and Audio Books",
+      57.14,
+      57.51,
+      54.92,
+      0.37,
+      -2.59
+    ],
+    [
+      "Cameras and camcorders",
+      59.5,
+      55.72,
+      54.65,
+      -3.78,
+      -1.07
+    ],
+    [
+      "Computers",
+      51.88,
+      52.15,
+      52.79,
+      0.27,
+      0.64
+    ],
+    [
+      "Audio",
+      48.66,
+      53.27,
+      51.78,
+      4.62,
+      -1.49
+    ],
+    [
+      "Home Appliances",
+      50.4,
+      50.6,
+      51.76,
+      0.21,
+      1.16
+    ],
+    [
+      "Cell phones",
+      51.21,
+      50.87,
+      50.97,
+      -0.34,
+      0.1
+    ],
+    [
+      "TV and Video",
+      23.76,
+      50.28,
+      50.68,
+      26.52,
+      0.4
+    ],
+    [
+      "Games and Toys",
+      51.39,
+      49.44,
+      46.9,
+      -1.95,
+      -2.54
+    ]
+  ],
+  "columns": [
+    "category",
+    "margin_2007_pct",
+    "margin_2008_pct",
+    "margin_2009_pct",
+    "delta_08_07_pp",
+    "delta_09_08_pp"
+  ],
+  "row_count": 8
+}

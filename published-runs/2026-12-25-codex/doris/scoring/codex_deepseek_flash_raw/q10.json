@@ -1,0 +1,13 @@
+{
+  "question_id": 10,
+  "verdict": "pass",
+  "analytical_verdict": "pass",
+  "reason": "The candidate returns the complete expected scalar count of 294 stores, matching the reference result.",
+  "skipped_judge": false,
+  "judge_tokens_in": 5014,
+  "judge_tokens_out": 196,
+  "judge_latency_ms": 2480,
+  "judge_model": "k3.2-flash",
+  "judge_protocol": "analytical-v10",
+  "system": "codex_deepseek_flash_raw"
+}

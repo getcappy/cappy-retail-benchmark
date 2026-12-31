@@ -1,0 +1,878 @@
+{
+  "question_id": 34,
+  "model": "deepseek-flash",
+  "context": "cappy",
+  "delivery": {
+    "outputs": [
+      {
+        "type": "text",
+        "text": "I'll start with the relevant playbooks and metric definitions."
+      },
+      {
+        "type": "table",
+        "result_id": "query_2e52fe8ba1c2ac1b",
+        "config": {
+          "query_id": "query_2e52fe8ba1c2ac1b",
+          "chart_type": "table",
+          "title": "Inventory turnover ratio by product, 2009 (COGS ÷ average inventory value at cost)",
+          "conditional_formats": {
+            "inventory_turnover": {
+              "type": "color-scale",
+              "color": "#1f77b4"
+            }
+          }
+        }
+      },
+      {
+        "type": "text",
+        "text": "Here is the 2009 inventory turnover ratio for every product that had both sales and stock in 2009 (2,504 products — full list in the table above).\n\n**How it was calculated**\n- **COGS** = `SUM(FactSales.TotalCost)` for Jan 1 – Dec 31, 2009, all channels (inventory is store-level, so COGS is taken from the multi-channel sales fact).\n- **Average inventory value** = for each (product, store) pair, the mean of `OnHandQuantity × UnitCost` over the 2009 snapshots, then summed across the stores stocking that product. `DimProduct.UnitCost` and `FactInventory.UnitCost` are identical in every 2009 row, so either gives the same value.\n- **Turnover** = COGS ÷ average inventory value.\n- Period: 2009 as requested (the dataset ends 2009-12-26).\n\n**Key results**\n- Company-wide turnover across all products: <citation-number id=\"query_ceded80d8d72b080\" column=\"overall_turnover\">2.13</citation-number> turns per year on <citation-number id=\"query_ceded80d8d72b080\" column=\"total_cogs\">1,624,640,793</citation-number> of COGS against <citation-number id=\"query_ceded80d8d72b080\" column=\"total_avg_inv_value\">761,566,102</citation-number> of average inventory value — median product turnover is <citation-number id=\"query_ceded80d8d72b080\" column=\"median_turnover\">2.09</citation-number>, average <citation-number id=\"query_ceded80d8d72b080\" column=\"avg_turnover\">3.23</citation-number>.\n- Spread is wide: from <citation-number id=\"query_ceded80d8d72b080\" column=\"min_turnover\">1.35</citation-number> to <citation-number id=\"query_ceded80d8d72b080\" column=\"max_turnover\">29.76</citation-number>. Fastest movers are MGS PC game titles sold in just 7 stores (e.g. MGS Flight Simulator X 2008 E133 at 29.76); slowest are bulky electronics/appliances held broadly — Contoso Wireless Notebook Optical Mouse X205 Orange at 1.35 (89 stores), Litware Microwave 1.5CuFt X110 Silver at 1.40 (128 stores).\n- Only <citation-number id=\"query_ceded80d8d72b080\" column=\"above_4\">120</citation-number> products turn faster than 4×; none fall below 1×.\n\n**Assumptions and caveats**\n- `FactInventory` is a weekly, **sparse** snapshot: 52 snapshot dates in 2009, covering ~82% of the stores that sold each product that year. Because the snapshot sample is sparse, a literal `AVG(OnHandQuantity × UnitCost)` over snapshot rows (one row = one store-product record) would give a meaningless aggregate of ~251 turns; the store-level build-up used here is the comparable, inventory-value basis. It may still overstate turnover by roughly 20% where stores are under-sampled.\n- Excluded: 4 products carrying 2009 inventory but no 2009 sales (turnover undefined) and 13 products with no 2009 sales at all.\n- The ratio is a period figure (annualized implicitly, since both numerator and denominator cover the full year).\n\nWant me to flag which products are in the slow-moving tail, or break turnover down by store or product category?"
+      }
+    ],
+    "linked_data": {
+      "query_2e52fe8ba1c2ac1b": {
+        "sql": "WITH cogs AS (\n  SELECT s.ProductKey, SUM(s.TotalCost) AS cogs_2009, SUM(s.SalesQuantity) AS qty_2009\n  FROM internal.retail.FactSales s\n  WHERE s.DateKey >= '2009-01-01' AND s.DateKey <= '2009-12-31'\n  GROUP BY s.ProductKey\n),\ninv_pair AS (\n  SELECT i.ProductKey, i.StoreKey,\n         AVG(i.OnHandQuantity * p.UnitCost) AS avg_pair_inv_value\n  FROM internal.retail.FactInventory i\n  JOIN internal.retail.DimProduct p ON i.ProductKey = p.ProductKey\n  WHERE i.DateKey >= '2009-01-01' AND i.DateKey <= '2009-12-31'\n  GROUP BY i.ProductKey, i.StoreKey\n),\ninv AS (\n  SELECT ProductKey, SUM(avg_pair_inv_value) AS avg_inventory_value, COUNT(*) AS n_stores\n  FROM inv_pair\n  GROUP BY ProductKey\n)\nSELECT p.ProductKey,\n       p.ProductName,\n       ROUND(c.cogs_2009, 2) AS cogs_2009,\n       ROUND(v.avg_inventory_value, 2) AS avg_inventory_value_2009,\n       v.n_stores AS stores_stocking,\n       ROUND(c.cogs_2009 / NULLIF(v.avg_inventory_value, 0), 2) AS inventory_turnover\nFROM cogs c\nJOIN inv v ON c.ProductKey = v.ProductKey\nJOIN internal.retail.DimProduct p ON c.ProductKey = p.ProductKey\nORDER BY inventory_turnover DESC, p.ProductKey",
+        "rows": [
+          [
+            1777,
+            "MGS Flight Simulator X 2008 E133",
+            280225.28,
+            9417.28,
+            7,
+            29.76
+          ],
+          [
+            1764,
+            "MGS Age of Empires II: The Age of Kings E126",
+            316049.56,
+            11141.48,
+            7,
+            28.37
+          ],
+          [
+            1803,
+            "MGS Combat Flight Simulator 2009 E159",
+            184759.68,
+            6518.04,
+            7,
+            28.35
+          ],
+          [
+            1733,
+            "MGS Halo: Combat Evolved E109",
+            149549.4,
+            5284.59,
+            7,
+            28.3
+          ],
+          [
+            1804,
+            "MGS Zoo Tycoon Marine Mania 2009 E160",
+            216825.14,
+            7931.76,
+            7,
+            27.34
+          ],
+          [
+            1792,
+            "MGS Age of Mythology: The Titans Expansion 2009 E148",
+            288116.48,
+            10602.23,
+            7,
+            27.18
+          ],
+          [
+            1735,
+            "MGS Flight Simulator 2004: A Century of Flight E111",
+            195293.28,
+            7228.88,
+            7,
+            27.02
+          ],
+          [
+            1790,
+            "MGS Dungeon Siege: Legends of Aranna 2009 E146",
+            284039.36,
+            10516.82,
+            7,
+            27.01
+          ],
+          [
+            1811,
+            "MGS Bicycle Casino Games2009 E167",
+            200384.66,
+            7419.11,
+            7,
+            27.01
+          ],
+          [
+            1819,
+            "MGS MechWarrior 4: Vengeance 2009 E175",
+            210790.44,
+            7824.51,
+            7,
+            26.94
+          ],
+          [
+            1741,
+            "MGS MechWarrior 4: Mercenaries E117",
+            182526.96,
+            6798.23,
+            7,
+            26.85
+          ],
+          [
+            1770,
+            "MGS Age of Empires III: The Asian Dynasties 2008 E126",
+            229865.12,
+            8585.97,
+            7,
+            26.77
+          ],
+          [
+            1810,
+            "MGS Bicycle Card Games2009 E166",
+            209322.54,
+            7857.08,
+            7,
+            26.64
+          ],
+          [
+            1794,
+            "MGS Zoo Tycoon Complete Collection2009 E150",
+            289344,
+            10879.39,
+            7,
+            26.6
+          ],
+          [
+            1743,
+            "MGS Combat Flight Simulator 3 E119",
+            194065.2,
+            7319.79,
+            7,
+            26.51
+          ],
+          [
+            1722,
+            "MGS Zoo Tycoon 2: End range Species Expansion Pack E105",
+            374005,
+            14161.23,
+            7,
+            26.41
+          ],
+          [
+            1816,
+            "MGS Age of Empires II Gold Edition2009 E172",
+            219989.28,
+            8374.29,
+            7,
+            26.27
+          ],
+          [
+            1756,
+            "MGS Age of Empires II Gold Edition E122",
+            443075.1,
+            16870.83,
+            7,
+            26.26
+          ],
+          [
+            1800,
+            "MGS MechCollection2009 E156",
+            197872.92,
+            7552.84,
+            7,
+            26.2
+          ],
+          [
+            1786,
+            "MGS Zoo Tycoon 2008 E142",
+            273824.64,
+            10482.94,
+            7,
+            26.12
+          ],
+          [
+            1773,
+            "MGS Zoo Tycoon 2: Extinct Animals 2008 E129",
+            292500.48,
+            11264.67,
+            7,
+            25.97
+          ],
+          [
+            1772,
+            "MGS Flight Simulator X Acceleration Expansion Pack 2009 E128",
+            223591.66,
+            8639.88,
+            7,
+            25.88
+          ],
+          [
+            1821,
+            "MGS Combat Flight Simulator 2009 E177",
+            220217.62,
+            8529.95,
+            7,
+            25.82
+          ],
+          [
+            1744,
+            "MGS Zoo Tycoon Marine Mania E120",
+            176300.88,
+            6830.19,
+            7,
+            25.81
+          ],
+          [
+            1742,
+            "MGS Age of Mythology E118",
+            175644,
+            6807.85,
+            7,
+            25.8
+          ],
+          [
+            1740,
+            "MGS MechCollection E116",
+            187582.08,
+            7274.28,
+            7,
+            25.79
+          ],
+          [
+            1724,
+            "MGS Fable: The Lost Chapters E107",
+            369437,
+            14343.91,
+            7,
+            25.76
+          ],
+          [
+            1826,
+            "MGS Age of Empires, 2009 E182",
+            182704.62,
+            7133.68,
+            7,
+            25.61
+          ],
+          [
+            1776,
+            "MGS Age of Empires III: The War Chiefs 2007 E132",
+            263566.08,
+            10356.12,
+            7,
+            25.45
+          ],
+          [
+            1822,
+            "MGS Age of Empires II: The Conquerors Expansion 2009 E178",
+            197546.72,
+            7778.61,
+            7,
+            25.4
+          ],
+          [
+            1796,
+            "MGS Rise of Nations2009 E152",
+            270142.08,
+            10638.49,
+            7,
+            25.39
+          ],
+          [
+            1762,
+            "MGS Age of Empires II: The Conquerors Expansion E125",
+            185248,
+            7300.81,
+            7,
+            25.37
+          ],
+          [
+            1736,
+            "MGS Rise of Nations E112",
+            185811.36,
+            7355.04,
+            7,
+            25.26
+          ],
+          [
+            1727,
+            "MGS Rise of Nations: Gold Edition M300",
+            334853,
+            13349.55,
+            7,
+            25.08
+          ],
+          [
+            1782,
+            "MGS Zoo Tycoon 2: End Range Species Expansion Pack 2008 E138",
+            291886.72,
+            11639.36,
+            7,
+            25.08
+          ],
+          [
+            1817,
+            "MGS MechCommander 2009 E173",
+            196796.46,
+            7855.32,
+            7,
+            25.05
+          ],
+          [
+            1771,
+            "MGS Age of Empires III: The Asian Dynasties 2009 E127",
+            208133.3,
+            8311.98,
+            7,
+            25.04
+          ],
+          [
+            1807,
+            "MGS Dungeon Siege 2009 E163",
+            193534.46,
+            7727.61,
+            7,
+            25.04
+          ],
+          [
+            1813,
+            "MGS Racing Madness 2009 E169",
+            222859.84,
+            8910.24,
+            7,
+            25.01
+          ],
+          [
+            1721,
+            "MGS Rise of Nations: Rise of Legends M290",
+            199530.75,
+            7984.92,
+            7,
+            24.99
+          ],
+          [
+            1737,
+            "MGS Freelancer E113",
+            163991.52,
+            6571.21,
+            7,
+            24.96
+          ],
+          [
+            1795,
+            "MGS Flight Simulator 2009: A Century of Flight E151",
+            286625.92,
+            11489.99,
+            7,
+            24.95
+          ],
+          [
+            1799,
+            "MGS RalliSport Challenge2009 E155",
+            173652.96,
+            6965.49,
+            7,
+            24.93
+          ],
+          [
+            1809,
+            "MGS Bicycle Board Games2009 E165",
+            211671.18,
+            8517.11,
+            7,
+            24.85
+          ],
+          [
+            1787,
+            "MGS Rise of Nations: Gold Edition 2009 E143",
+            251729.28,
+            10132.28,
+            7,
+            24.84
+          ],
+          [
+            1824,
+            "MGS Age of Empires II: The Age of Kings 2009 E180",
+            224295.12,
+            9030.89,
+            7,
+            24.84
+          ],
+          [
+            1755,
+            "MGS MechWarrior 4: Knight E121",
+            396616.74,
+            15976.26,
+            7,
+            24.83
+          ],
+          [
+            1797,
+            "MGS Freelancer 2009 E153",
+            251773.12,
+            10160.86,
+            7,
+            24.78
+          ],
+          [
+            1726,
+            "MGS Zoo Tycoon 2 E108",
+            355847.2,
+            14427.5,
+            7,
+            24.66
+          ],
+          [
+            1789,
+            "MGS Rise of Nations: Thrones and Patriots2009 E145",
+            246687.68,
+            10033.12,
+            7,
+            24.59
+          ],
+          [
+            1728,
+            "MGS Age of Mythology: Gold Edition M310",
+            235981,
+            9627.11,
+            7,
+            24.51
+          ],
+          [
+            1791,
+            "MGS Kings & Myths: The Age Collection2009 E147",
+            273780.8,
+            11168.47,
+            7,
+            24.51
+          ],
+          [
+            1808,
+            "MGS Classic Flight Collection2009 E164",
+            187956.44,
+            7677.67,
+            7,
+            24.48
+          ],
+          [
+            1793,
+            "MGS Halo: Combat Evolved2009 E149",
+            267818.56,
+            11001.94,
+            7,
+            24.34
+          ],
+          [
+            1802,
+            "MGS Age of Mythology 2009 E158",
+            195752.62,
+            8051.79,
+            7,
+            24.31
+          ],
+          [
+            1723,
+            "MGS Age of Empires III: The Asian Dynasties E106",
+            338603,
+            13962.33,
+            7,
+            24.25
+          ],
+          [
+            1820,
+            "MGS Return of Arcade Anniversary Edition 2009 E176",
+            211344.98,
+            8716,
+            7,
+            24.25
+          ],
+          [
+            1783,
+            "MGS Age of Empires III 2008 E139",
+            263653.76,
+            10876.6,
+            7,
+            24.24
+          ],
+          [
+            1778,
+            "MGS Zoo Tycoon 2: Zookeeper Collection 2008 E134",
+            273693.12,
+            11311.82,
+            7,
+            24.2
+          ],
+          [
+            1757,
+            "MGS MechCommander 2 E123",
+            356934,
+            14759.01,
+            7,
+            24.18
+          ],
+          [
+            1823,
+            "MGS Flight Simulator 2009 E179",
+            206158.4,
+            8575.64,
+            7,
+            24.04
+          ],
+          [
+            1720,
+            "MGS Zoo Tycoon 2: African Adventure M280",
+            207367.5,
+            8637.18,
+            7,
+            24.01
+          ],
+          [
+            1766,
+            "MGS Age of Empires 2008new M420",
+            158291.25,
+            6599.4,
+            7,
+            23.99
+          ],
+          [
+            1788,
+            "MGS Age of Mythology: Gold Edition 2009 E144",
+            252693.76,
+            10535.22,
+            7,
+            23.99
+          ],
+          [
+            1805,
+            "MGS MechWarrior 4 Mach Paks2009 E161",
+            197090.04,
+            8224.84,
+            7,
+            23.96
+          ],
+          [
+            1825,
+            "MGS Age of Empires Expansion: The Rise of Rome 2009 E181",
+            193175.64,
+            8078.18,
+            7,
+            23.91
+          ],
+          [
+            1806,
+            "MGS Zoo Tycoon Dinosaur Digs2009 E162",
+            184303,
+            7727.54,
+            7,
+            23.85
+          ],
+          [
+            1739,
+            "MGS RalliSport Challenge E115",
+            179870.88,
+            7544.62,
+            7,
+            23.84
+          ],
+          [
+            1738,
+            "MGS Impossible Creatures E114",
+            163306.08,
+            6882.11,
+            7,
+            23.73
+          ],
+          [
+            1784,
+            "MGS Fable: The Lost Chapters2008 E140",
+            249888,
+            10552.26,
+            7,
+            23.68
+          ],
+          [
+            1713,
+            "MGS Zoo Tycoon 2: Extinct Animals M210",
+            214430.25,
+            9076.98,
+            7,
+            23.62
+          ],
+          [
+            1781,
+            "MGS Rise of Nations: Rise of Legends 2008 E137",
+            254315.84,
+            10775.95,
+            7,
+            23.6
+          ],
+          [
+            1779,
+            "MGS Zoo Tycoon2: Marine Mania Expansion Pack 2008 E135",
+            248967.36,
+            10601.93,
+            7,
+            23.48
+          ],
+          [
+            1769,
+            "MGS Gears of War 2008 M450",
+            95654.24,
+            4083.14,
+            7,
+            23.43
+          ],
+          [
+            1712,
+            "MGS Flight Simulator X Acceleration Expansion Pack M200",
+            197241,
+            8465.72,
+            7,
+            23.3
+          ],
+          [
+            1725,
+            "MGS Dungeon Siege II E105",
+            352249.9,
+            15254.04,
+            7,
+            23.09
+          ],
+          [
+            1731,
+            "MGS King& Myths: The Age Collection M340",
+            210315.84,
+            9120.1,
+            7,
+            23.06
+          ],
+          [
+            1785,
+            "MGS Dungeon 2007 E141",
+            271194.24,
+            11790.29,
+            7,
+            23
+          ],
+          [
+            1814,
+            "MGS Zoo Tycoon2009 E170",
+            192458,
+            8387.15,
+            7,
+            22.95
+          ],
+          [
+            1775,
+            "MGS Shadow-run 2008 E131",
+            263434.56,
+            11523.73,
+            7,
+            22.86
+          ],
+          [
+            1729,
+            "MGS Rise of Nations: Thrones and Patriots M320",
+            224393.04,
+            9828.56,
+            7,
+            22.83
+          ],
+          [
+            1774,
+            "MGS Halo 2 for Windows Vista 2009 E130",
+            255455.68,
+            11197.14,
+            7,
+            22.81
+          ],
+          [
+            1798,
+            "MGS Impossible Creatures2009 E154",
+            268826.88,
+            11848.59,
+            7,
+            22.69
+          ],
+          [
+            1714,
+            "MGS Halo 2 for Windows Vista M220",
+            196209,
+            8656.69,
+            7,
+            22.67
+          ],
+          [
+            1801,
+            "MGS MechWarrior4: Mercenaries2009 E157",
+            187173.56,
+            8283.66,
+            7,
+            22.6
+          ],
+          [
+            1716,
+            "MGS Age of Empires III: The War Chiefs M240",
+            197628,
+            8769.13,
+            7,
+            22.54
+          ],
+          [
+            1768,
+            "MGS Empires Collector's 2008 M440",
+            99298.36,
+            4405.38,
+            7,
+            22.54
+          ],
+          [
+            1815,
+            "MGS MechWarrior 4:Knight2009 E171",
+            195752.62,
+            8692.55,
+            7,
+            22.52
+          ],
+          [
+            1818,
+            "MGS Train Simulator 2009 E174",
+            188021.68,
+            8384.26,
+            7,
+            22.43
+          ],
+          [
+            1780,
+            "MGS Zoo Tycoon 2: African Adventure 2008 E136",
+            273298.56,
+            12199.39,
+            7,
+            22.4
+          ],
+          [
+            1734,
+            "MGS Zoo Tycoon Complete Collection E110",
+            180584.88,
+            8066.01,
+            7,
+            22.39
+          ],
+          [
+            1709,
+            "MGS Gears of War M170",
+            195015.75,
+            8800.16,
+            7,
+            22.16
+          ],
+          [
+            1745,
+            "MGS MechWarrior 4 Mach Packs X100",
+            145053.87,
+            6548.81,
+            7,
+            22.15
+          ],
+          [
+            1763,
+            "MGS Flight Simulator 2000 M410",
+            278109.81,
+            12582.58,
+            7,
+            22.1
+          ],
+          [
+            1718,
+            "MGS Zoo Tycoon 2: Zookeeper Collection M260",
+            183986.25,
+            8357.31,
+            7,
+            22.02
+          ],
+          [
+            1730,
+            "MGS Dungeon Siege: Legends of Aranna M330",
+            209890.72,
+            9543.8,
+            7,
+            21.99
+          ],
+          [
+            1708,
+            "MGS Collector's M160",
+            205884,
+            9385.91,
+            7,
+            21.94
+          ],
+          [
+            1812,
+            "MGS Flight Simulator 2009 E168",
+            208441.8,
+            9537.95,
+            7,
+            21.85
+          ],
+          [
+            1758,
+            "MGS Train Simulator E124",
+            282903.06,
+            12951.52,
+            7,
+            21.84
+          ],
+          [
+            1752,
+            "MGS Flight Simulator 2002 M360",
+            256631.1,
+            11774,
+            7,
+            21.8
+          ]
+        ],
+        "columns": [
+          "ProductKey",
+          "ProductName",
+          "cogs_2009",
+          "avg_inventory_value_2009",
+          "stores_stocking",
+          "inventory_turnover"
+        ],
+        "row_count": 2504
+      },
+      "query_ceded80d8d72b080": {
+        "sql": "SELECT COUNT(*) AS n_products,\n       ROUND(MEDIAN(inventory_turnover),2) AS median_turnover,\n       ROUND(AVG(inventory_turnover),2) AS avg_turnover,\n       ROUND(MIN(inventory_turnover),2) AS min_turnover,\n       ROUND(MAX(inventory_turnover),2) AS max_turnover,\n       ROUND(SUM(cogs_2009),0) AS total_cogs,\n       ROUND(SUM(avg_inventory_value_2009),0) AS total_avg_inv_value,\n       ROUND(SUM(cogs_2009)/SUM(avg_inventory_value_2009),2) AS overall_turnover,\n       SUM(CASE WHEN inventory_turnover < 1 THEN 1 ELSE 0 END) AS below_1,\n       SUM(CASE WHEN inventory_turnover >= 4 THEN 1 ELSE 0 END) AS above_4\nFROM query_2e52fe8ba1c2ac1b",
+        "rows": [
+          [
+            2504,
+            2.09,
+            3.23,
+            1.35,
+            29.76,
+            1624640793,
+            761566102,
+            2.13,
+            0,
+            120
+          ]
+        ],
+        "columns": [
+          "n_products",
+          "median_turnover",
+          "avg_turnover",
+          "min_turnover",
+          "max_turnover",
+          "total_cogs",
+          "total_avg_inv_value",
+          "overall_turnover",
+          "below_1",
+          "above_4"
+        ],
+        "row_count": 1
+      }
+    }
+  }
+}

@@ -1,0 +1,91 @@
+{
+  "question_id": 23,
+  "model": "deepseek-flash",
+  "sql": "WITH monthly_sales AS (\n  SELECT\n    d.MonthNumber,\n    d.CalendarMonthLabel AS MonthName,\n    SUM(f.SalesAmount) AS MonthlySales\n  FROM internal.retail.FactOnlineSales f\n  JOIN internal.retail.DimDate d\n    ON f.DateKey = d.DateKey\n  WHERE d.CalendarYear = 2009\n  GROUP BY d.MonthNumber, d.CalendarMonthLabel\n)\nSELECT\n  MonthNumber,\n  MonthName,\n  MonthlySales,\n  SUM(MonthlySales) OVER (\n    ORDER BY MonthNumber\n    ROWS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW\n  ) AS CumulativeSales\nFROM monthly_sales\nORDER BY MonthNumber;",
+  "tokens_in": 67571,
+  "tokens_out": 474,
+  "latency_ms_gen": 4758,
+  "latency_ms_exec": 53,
+  "variant": "semantic",
+  "rows": [
+    [
+      1,
+      "January",
+      57453262.7812005,
+      57453262.7812005
+    ],
+    [
+      2,
+      "February",
+      59891424.71160219,
+      117344687.49280268
+    ],
+    [
+      3,
+      "March",
+      60807494.095000744,
+      178152181.58780342
+    ],
+    [
+      4,
+      "April",
+      69888328.73790027,
+      248040510.32570368
+    ],
+    [
+      5,
+      "May",
+      82082708.71240309,
+      330123219.0381068
+    ],
+    [
+      6,
+      "June",
+      81822800.0620031,
+      411946019.10010993
+    ],
+    [
+      7,
+      "July",
+      82779485.68640465,
+      494725504.7865146
+    ],
+    [
+      8,
+      "August",
+      77599793.89820084,
+      572325298.6847154
+    ],
+    [
+      9,
+      "September",
+      74684747.96300073,
+      647010046.6477162
+    ],
+    [
+      10,
+      "October",
+      75213262.40720198,
+      722223309.0549182
+    ],
+    [
+      11,
+      "November",
+      67175159.95189968,
+      789398469.0068178
+    ],
+    [
+      12,
+      "December",
+      68329562.33909929,
+      857728031.3459171
+    ]
+  ],
+  "columns": [
+    "MonthNumber",
+    "MonthName",
+    "MonthlySales",
+    "CumulativeSales"
+  ],
+  "row_count": 12
+}

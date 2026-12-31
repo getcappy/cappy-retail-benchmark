@@ -1,0 +1,13 @@
+{
+  "question_id": 81,
+  "verdict": "fail",
+  "analytical_verdict": "fail",
+  "reason": "The candidate defines lifetime value as sales minus returns rather than reference gross sales, yielding average values that do not match (the 2007 average is outside the 1% tolerance).",
+  "skipped_judge": false,
+  "judge_tokens_in": 5388,
+  "judge_tokens_out": 541,
+  "judge_latency_ms": 5654,
+  "judge_model": "k3.2-flash",
+  "judge_protocol": "analytical-v10",
+  "system": "codex_deepseek_flash_raw"
+}

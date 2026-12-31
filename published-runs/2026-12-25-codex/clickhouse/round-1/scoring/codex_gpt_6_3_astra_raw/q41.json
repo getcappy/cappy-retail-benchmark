@@ -1,0 +1,13 @@
+{
+  "question_id": 41,
+  "verdict": "fail",
+  "analytical_verdict": "fail",
+  "reason": "The candidate uses the previous quarter relative to today and a different sales table, returning 0 instead of approximately 210.72 million.",
+  "skipped_judge": false,
+  "judge_tokens_in": 3909,
+  "judge_tokens_out": 148,
+  "judge_latency_ms": 2058,
+  "judge_model": "k3.2-flash",
+  "judge_protocol": "cube-4c37310-kimi",
+  "system": "codex_gpt_6_3_astra_raw"
+}

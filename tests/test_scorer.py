@@ -1,206 +1,283 @@
-from __future__ import annotations
-
 import json
-from unittest.mock import patch
+from functools import partial
 
 import pytest
 
-from benchmarks.text_to_sql.scorer import (
-    build_judge_user_prompt,
-    parse_judge_output,
-    score_one,
+from benchmarks.text_to_sql import paths, scorer
+from benchmarks.text_to_sql.testset import write_json
+from scripts import score_run
+
+
+def test_original_score_one_signature_handles_successful_empty_results():
+    empty = {"sql": "SELECT 1 WHERE 0", "rows": [], "row_count": 0}
+
+    result = scorer.score_one(
+        question="List matching rows", schema_text="DDL", reference=empty, candidate=empty
+    )
+
+    assert result.verdict == result.analytical_verdict == "pass"
+    assert result.skipped_judge
+
+
+@pytest.mark.parametrize(
+    ("reference", "candidate", "expected"),
+    [
+        ({"error": "timeout"}, {"sql_error": "invalid query"}, "fail"),
+        ({"error": "timeout"}, {}, "excluded"),
+        ({}, {"error": {"kind": "infrastructure", "message": "connection lost"}}, "excluded"),
+        ({}, {"sql_error": "invalid query"}, "fail"),
+        ({}, {"sql": "SELECT 1"}, "excluded"),
+    ],
 )
-
-
-def test_build_judge_user_prompt_contains_all_sections():
-    prompt = build_judge_user_prompt(
-        question="How many products?",
-        schema_text="CREATE TABLE retail.DimProduct (ProductKey UInt32);",
-        expected_sql="SELECT count() FROM retail.DimProduct",
-        expected_rows=[[2517]],
-        expected_row_count=1,
-        candidate_sql="SELECT COUNT(*) FROM retail.DimProduct",
-        candidate_rows=[[2517]],
-        candidate_row_count=1,
+def test_skips_judge_without_evaluable_input(reference, candidate, expected):
+    result = scorer.score_one(
+        question="Count", schema_text="DDL", reference=reference, candidate=candidate,
+        judge=lambda prompt: pytest.fail("Unexpected judge call"),
     )
-    assert "How many products?" in prompt
-    assert "CREATE TABLE retail.DimProduct" in prompt
-    assert "Reference SQL:" in prompt
-    assert "SELECT count() FROM retail.DimProduct" in prompt
-    assert "Candidate SQL:" in prompt
-    assert "SELECT COUNT(*) FROM retail.DimProduct" in prompt
-    assert "[[2517]]" in prompt
+
+    assert result.verdict == result.analytical_verdict == expected
+    assert result.skipped_judge
 
 
-def test_build_judge_user_prompt_shows_first_10_rows():
-    expected_rows = [[i] for i in range(20)]
-    prompt = build_judge_user_prompt(
-        question="q",
-        schema_text="s",
-        expected_sql="ref",
-        expected_rows=expected_rows,
-        expected_row_count=20,
-        candidate_sql="cand",
-        candidate_rows=expected_rows,
-        candidate_row_count=20,
+def test_reference_error_keeps_engine_detail():
+    result = scorer.score_one(
+        question="Count", schema_text="DDL", reference={"error": "timeout"}, candidate={}
     )
-    assert "first 10 of 20" in prompt
-    assert "[[0], [1], [2], [3], [4], [5], [6], [7], [8], [9]]" in prompt
+
+    assert result.reason == "reference_error: timeout"
 
 
-def test_parse_judge_output_pass(fixtures_dir):
-    stdout = (fixtures_dir / "judge_response_pass.json").read_bytes()
-    outcome = parse_judge_output(stdout)
-    assert outcome.verdict == "pass"
-    assert "match" in outcome.reason.lower()
-    assert outcome.tokens_in == 4200
-    assert outcome.tokens_out == 32
+@pytest.mark.parametrize("linked_data_key", ["linked_data", "results"])
+def test_score_run_uses_the_same_evidence_for_all_runners(tmp_path, monkeypatch, linked_data_key):
+    monkeypatch.setattr(paths, "REPO_ROOT", tmp_path)
+    benchmark = tmp_path / "benchmark.json"
+    schema = tmp_path / "schema.sql"
+    schema.write_text("CREATE TABLE t (n INT)")
+    question = {
+        "id": 1, "question": "Get n", "expected_sql": "SELECT n FROM t",
+        "order_required": False, "evaluation_mode": "open_analysis",
+    }
+    write_json(benchmark, {"questions": [question]})
+    rows = {"sql": question["expected_sql"], "columns": ["n"], "rows": [[1]], "row_count": 1}
+    run = tmp_path / "runs" / "all-runners"
+    write_json(run / "reference" / "q01.json", {"question_id": 1, **rows})
+    systems = ("claude_model_raw", "codex_model_raw", "deepseek_flash", "cappy")
+    for system in systems[:-1]:
+        write_json(run / system / "q01.json", rows)
+    write_json(
+        run / "cappy" / "q01.json",
+        {"delivery": {"outputs": [{"type": "table", "result_id": "query"}],
+                      linked_data_key: {"query": rows}}},
+    )
 
-
-def test_parse_judge_output_reads_structured_output(fixtures_dir):
-    """When the CLI uses --json-schema, the parsed object is in
-    `structured_output`, not in `result` (which is empty). Must prefer
-    structured_output when present."""
-    stdout = (fixtures_dir / "judge_response_structured.json").read_bytes()
-    outcome = parse_judge_output(stdout)
-    assert outcome.verdict == "pass"
-    assert outcome.reason == "Counts match exactly."
-    assert outcome.tokens_in == 4200
-    assert outcome.tokens_out == 32
-
-
-def test_parse_judge_output_fail(fixtures_dir):
-    stdout = (fixtures_dir / "judge_response_fail.json").read_bytes()
-    outcome = parse_judge_output(stdout)
-    assert outcome.verdict == "fail"
-
-
-def test_parse_judge_output_malformed_raises():
-    with pytest.raises(ValueError):
-        parse_judge_output(b"not json")
-
-
-def test_parse_judge_output_invalid_verdict_raises():
-    bad = json.dumps({
-        "result": '{"verdict": "maybe", "reason": "meh"}',
-        "usage": {"input_tokens": 1, "output_tokens": 1},
+    judge_output = {"strict_verdict": "pass", "analytical_verdict": "pass", "reason": "Matches."}
+    raw = json.dumps({
+        "model": "k3.2-flash", "status": "completed",
+        "output": [{"type": "message", "content": [
+            {"type": "output_text", "text": json.dumps(judge_output)}
+        ]}],
     }).encode()
-    with pytest.raises(ValueError):
-        parse_judge_output(bad)
+
+    monkeypatch.setenv("KIMI_API_KEY", "fixture")
+    monkeypatch.setattr(scorer, "_invoke_api_judge", lambda url, key, body: raw)
+    assert score_run.main([
+        "--run-id", "all-runners", "--benchmark", str(benchmark), "--schema", str(schema),
+    ]) == 0
+
+    messages = []
+    for system in systems:
+        folder = run / "scoring" / system
+        result = json.loads((folder / "q01.json").read_bytes())
+        assert result["judge_protocol"] == scorer.ANALYTICAL_PROTOCOL
+        assert result["judge_model"] == "k3.2-flash"
+        assert result["verdict"] == result["analytical_verdict"] == "pass"
+        request = json.loads((folder / "requests" / "q01" / "request.json").read_bytes())
+        evidence = json.loads(request["input"][1]["content"])
+        assert evidence["candidate"]["linked_data"]["query"]["rows"] == [[1]]
+        assert evidence["policy"]["evaluation_mode"] == "open_analysis"
+        assert evidence["policy"]["order_required"] is False
+        messages.append(request["input"])
+    assert all(message == messages[0] for message in messages[1:])
 
 
-def test_score_one_skips_judge_when_candidate_has_error():
-    candidate = {
-        "sql": None,
-        "rows": None,
-        "row_count": None,
-        "claude_error": "claude exit 1",
-        "sql_error": None,
-        "error": None,
+def test_resume_retries_only_judge_errors_and_preserves_attempts(tmp_path, monkeypatch):
+    monkeypatch.setattr(paths, "REPO_ROOT", tmp_path)
+    monkeypatch.setenv("KIMI_API_KEY", "fixture")
+    root = tmp_path / "runs" / "resume"
+    scores = root / "scoring" / "cappy"
+    schema = tmp_path / "schema.sql"
+    schema.write_text("CREATE TABLE t (n INT)")
+    benchmark = tmp_path / "benchmark.json"
+    write_json(benchmark, {"questions": [
+        {"id": i, "question": f"Question {i}", "expected_sql": "SELECT n FROM t"}
+        for i in range(1, 5)
+    ]})
+    for i in range(1, 5):
+        rows = {"sql": "SELECT n FROM t", "columns": ["n"], "rows": [[i]], "row_count": 1}
+        write_json(root / "reference" / f"q{i:02}.json", rows)
+        write_json(root / "cappy" / f"q{i:02}.json", rows)
+    for i, (verdict, reason) in enumerate([
+        ("pass", "matches"), ("fail", "judge_error"), ("excluded", "candidate_capture_missing"),
+    ], start=1):
+        write_json(scores / f"q{i:02}.json", {
+            "judge_model": scorer.KIMI_JUDGE_MODEL, "judge_protocol": scorer.ANALYTICAL_PROTOCOL,
+            "verdict": verdict, "analytical_verdict": verdict, "reason": reason,
+        })
+    saved = {p: p.read_bytes() for p in scores.glob("q*.json")}
+    calls = []
+
+    def invoke(url, key, body):
+        calls.append(body)
+        if len(calls) <= 4:
+            raise ConnectionError("disconnected")
+        result = {"strict_verdict": "pass", "analytical_verdict": "pass", "reason": "Matches."}
+        return json.dumps({
+            "model": scorer.KIMI_JUDGE_MODEL, "status": "completed",
+            "output": [{"type": "message", "content": [
+                {"type": "output_text", "text": json.dumps(result)}
+            ]}],
+        }).encode()
+
+    monkeypatch.setattr(scorer, "_invoke_api_judge", invoke)
+    args = ["--run-id", "resume", "--benchmark", str(benchmark), "--schema", str(schema)]
+    for _ in range(2):
+        assert score_run.main(args) == 0
+        assert json.loads((scores / "q04.json").read_bytes())["reason"] == "judge_error"
+    assert score_run.main(args) == 0
+    assert score_run.main(args) == 0
+    assert len(calls) == 5 and len(set(calls)) == 1
+    assert all(p.read_bytes() == data for p, data in saved.items())
+    assert json.loads((scores / "q04.json").read_bytes())["verdict"] == "pass"
+    archived = list((scores / "failed-attempts" / "q04").iterdir())
+    assert len(archived) == 2
+    for folder in archived:
+        assert (folder / "requests/request.json").read_bytes() == calls[0]
+        assert (folder / "requests/error-2.json").exists()
+        assert json.loads((folder / "q04.json").read_bytes())["reason"] == "judge_error"
+    assert not (scores / "requests/q04/error-1.json").exists()
+
+
+def test_judges_use_the_same_delivery_evidence(tmp_path, monkeypatch):
+    judge_output = {
+        "strict_verdict": "fail",
+        "analytical_verdict": "fail",
+        "reason": "The required customer list was not delivered.",
     }
-    reference = {"rows": [[1]], "row_count": 1, "sql": "SELECT 1", "error": None}
+    monkeypatch.setenv("DEEPSEEK_API_KEY", "fixture")
+    monkeypatch.setenv("KIMI_API_KEY", "kimi-fixture")
+    monkeypatch.setattr(
+        scorer,
+        "_invoke_judge",
+        lambda *args, **kwargs: (json.dumps({"structured_output": judge_output}).encode(), 0),
+    )
 
-    with patch("benchmarks.text_to_sql.scorer._invoke_judge") as invoke_mock:
-        out = score_one(
-            question="q",
-            schema_text="s",
-            reference=reference,
-            candidate=candidate,
-            candidate_sql_key="sql",
+    class Response:
+        def __init__(self, data):
+            self.data = data
+
+        def __enter__(self):
+            return self
+
+        def __exit__(self, *args):
+            pass
+
+        def read(self):
+            return json.dumps(self.data).encode()
+
+    def invoke(request, **kwargs):
+        if request.full_url == "https://api.kimi.com/coding/v1/responses":
+            assert request.get_header("Authorization") == "Bearer kimi-fixture"
+            body = json.loads(request.data)
+            assert body["model"] in ("k3.1-pro", "k3.2-flash")
+            assert body["text"]["format"]["schema"] == json.loads(scorer.JUDGE_JSON_SCHEMA)
+            return Response({
+                "model": body["model"],
+                "status": "completed",
+                "output": [
+                    {"type": "reasoning"},
+                    {"type": "message", "content": [
+                        {"type": "output_text", "text": json.dumps(judge_output)},
+                    ]},
+                ],
+                "usage": {"input_tokens": 10, "output_tokens": 20},
+            })
+        assert request.full_url == "https://api.deepseek.com/chat/completions"
+        assert request.get_header("Authorization") == "Bearer fixture"
+        assert json.loads(request.data)["model"] == "deepseek-flash"
+        return Response(
+                {
+                    "model": "deepseek-flash",
+                    "choices": [
+                        {"finish_reason": "stop", "message": {"content": json.dumps(judge_output)}}
+                    ],
+                }
         )
-    assert out.verdict == "fail"
-    assert out.skipped_judge is True
-    assert "claude exit 1" in out.reason
-    invoke_mock.assert_not_called()
 
-
-def test_score_one_trivial_both_empty_passes_without_judge():
-    candidate = {
-        "sql": "SELECT * FROM t WHERE 1=0",
-        "rows": [],
-        "row_count": 0,
-        "claude_error": None,
-        "sql_error": None,
-    }
-    reference = {
-        "rows": [],
-        "row_count": 0,
-        "sql": "SELECT * FROM t WHERE 1=0",
-        "error": None,
-    }
-    with patch("benchmarks.text_to_sql.scorer._invoke_judge") as invoke_mock:
-        out = score_one(
-            question="q",
-            schema_text="s",
-            reference=reference,
+    monkeypatch.setattr("urllib.request.urlopen", invoke)
+    reference = {"sql": "SELECT n FROM t", "rows": [[42]], "columns": ["n"], "row_count": 1}
+    candidate = {"delivery": {"parts": [{"type": "text", "text": "I ran a query."}], "results": {}}}
+    messages = []
+    for model in ("claude-sonnet-4-6", "deepseek-flash", "k3.1-pro", "k3.2-flash"):
+        folder = tmp_path / model
+        result = scorer.score_one(
+            question="List the result", schema_text="DDL", reference=reference,
             candidate=candidate,
-            candidate_sql_key="sql",
+            judge=partial(scorer._call_judge_with_retry, folder=folder, model=model),
         )
-    assert out.verdict == "pass"
-    assert out.skipped_judge is True
-    assert out.reason == "trivial_empty_match"
-    invoke_mock.assert_not_called()
-
-
-def test_score_one_reference_error_marks_excluded():
-    """When the reference query errored, we cannot grade; mark as excluded
-    (so the reporter can exclude from the accuracy denominator) rather than
-    fail both systems."""
-    candidate = {
-        "sql": "SELECT 1",
-        "rows": [[1]],
-        "row_count": 1,
-        "claude_error": None,
-        "sql_error": None,
-    }
-    reference = {
-        "rows": None,
-        "row_count": None,
-        "sql": "SELECT complex_query()",
-        "error": "Code: 241. Memory limit exceeded.",
-    }
-    with patch("benchmarks.text_to_sql.scorer._invoke_judge") as invoke_mock:
-        out = score_one(
-            question="q",
-            schema_text="s",
-            reference=reference,
-            candidate=candidate,
-            candidate_sql_key="sql",
+        assert result.analytical_verdict == "fail"
+        if model in scorer.KIMI_JUDGE_MODELS:
+            assert (result.judge_tokens_in, result.judge_tokens_out) == (10, 20)
+        request = json.loads((folder / "request.json").read_bytes())
+        request_messages = request.get("input", request.get("messages"))
+        assert request_messages[0]["content"].startswith(
+            "You are grading a text-to-SQL system."
         )
-    assert out.verdict == "excluded"
-    assert out.skipped_judge is True
-    assert "reference_error" in out.reason
-    invoke_mock.assert_not_called()
+        evidence = json.loads(request_messages[1]["content"])
+        assert evidence["candidate"]["outputs"] == candidate["delivery"]["parts"]
+        assert evidence["candidate"]["linked_data"] == {}
+        assert "results" not in evidence["candidate"]
+        system_prompt = request_messages[0]["content"]
+        assert "Grade the final text, tables, charts and file contents" in system_prompt
+        assert "delivery_verdict" not in system_prompt
+        messages.append(request_messages)
+    assert messages[0] == messages[1] == messages[2] == messages[3]
 
 
-def test_score_one_calls_judge_for_normal_case(fixtures_dir):
-    candidate = {
-        "sql": "SELECT COUNT(*) FROM retail.DimProduct",
-        "rows": [[2517]],
-        "row_count": 1,
-        "claude_error": None,
-        "sql_error": None,
-    }
-    reference = {
-        "rows": [[2517]],
-        "row_count": 1,
-        "sql": "SELECT count() FROM retail.DimProduct",
-        "error": None,
-    }
-    fake_stdout = (fixtures_dir / "judge_response_pass.json").read_bytes()
-    with patch(
-        "benchmarks.text_to_sql.scorer._invoke_judge",
-        return_value=(fake_stdout, 2100),
-    ) as invoke_mock:
-        out = score_one(
-            question="q",
-            schema_text="s",
-            reference=reference,
-            candidate=candidate,
-            candidate_sql_key="sql",
-        )
-    assert out.verdict == "pass"
-    assert out.skipped_judge is False
-    assert out.judge_tokens_in == 4200
-    assert out.judge_tokens_out == 32
-    invoke_mock.assert_called_once()
+@pytest.mark.parametrize(
+    ("name", "verdict", "tokens"),
+    [("pass", "pass", (4200, 32)), ("fail", "fail", (4100, 28)),
+     ("structured", "pass", (4200, 32))],
+)
+def test_original_judge_response_fixtures(fixtures_dir, name, verdict, tokens):
+    result = scorer.parse_judge_output(
+        (fixtures_dir / f"judge_response_{name}.json").read_bytes(), model=scorer.SONNET_JUDGE_MODEL
+    )
+
+    assert result.verdict == result.analytical_verdict == verdict
+    assert (result.tokens_in, result.tokens_out) == tokens
+
+
+def test_judge_schema_contains_only_binary_verdicts():
+    properties = json.loads(scorer.JUDGE_JSON_SCHEMA)["properties"]
+    assert properties["strict_verdict"]["enum"] == ["pass", "fail"]
+    assert properties["analytical_verdict"]["enum"] == ["pass", "fail"]
+
+
+def test_invalid_judge_verdict_is_excluded_after_two_attempts(tmp_path, monkeypatch):
+    response = {"structured_output": {
+        "strict_verdict": "insufficient", "analytical_verdict": "pass", "reason": "Unknown."
+    }}
+    monkeypatch.setattr(scorer, "_invoke_judge", lambda prompt: (json.dumps(response).encode(), 0))
+    query = {"sql": "SELECT 1 AS n", "columns": ["n"], "rows": [[1]], "row_count": 1}
+
+    result = scorer.score_one(
+        question="Count", schema_text="DDL", reference=query, candidate=query,
+        judge=partial(
+            scorer._call_judge_with_retry, folder=tmp_path, model=scorer.SONNET_JUDGE_MODEL
+        ),
+    )
+
+    assert result.verdict == result.analytical_verdict == "excluded"
+    assert result.reason == "judge_error"
+    assert (tmp_path / "error-1.json").exists()
+    assert (tmp_path / "error-2.json").exists()

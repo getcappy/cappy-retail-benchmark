@@ -1,0 +1,13 @@
+{
+  "question_id": 12,
+  "verdict": "fail",
+  "analytical_verdict": "pass",
+  "reason": "The candidate provides the same monthly totals, but labels months as month-start dates rather than the reference's numeric month values.",
+  "skipped_judge": false,
+  "judge_tokens_in": 4180,
+  "judge_tokens_out": 394,
+  "judge_latency_ms": 4607,
+  "judge_model": "k3.2-flash",
+  "judge_protocol": "cube-4c37310-kimi",
+  "system": "codex_deepseek_flash_semantic"
+}

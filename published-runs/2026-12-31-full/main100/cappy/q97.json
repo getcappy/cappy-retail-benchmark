@@ -1,0 +1,155 @@
+{
+  "question_id": 97,
+  "model": "deepseek-flash",
+  "context": "cappy",
+  "delivery": {
+    "outputs": [
+      {
+        "type": "text",
+        "text": "I'll start by consulting the project playbooks and table definitions."
+      },
+      {
+        "type": "table",
+        "result_id": "query_413ebbfbf5c0029a",
+        "config": {
+          "query_id": "query_413ebbfbf5c0029a",
+          "chart_type": "table",
+          "title": "2009 上半年到下半年线上销售额增幅最大的 15 款产品"
+        }
+      },
+      {
+        "type": "table",
+        "result_id": "query_413ebbfbf5c0029a",
+        "config": {
+          "query_id": "query_413ebbfbf5c0029a",
+          "chart_type": "table",
+          "title": "Top 15 products by online sales growth, H1 → H2 2009"
+        }
+      },
+      {
+        "type": "text",
+        "text": "Using `FactOnlineSales` (the project default for unqualified sales questions), net `SalesAmount` per product, H1 2009 = Jan 1–Jun 30 and H2 2009 = Jul 1–Dec 31, restricted to products with at least $1,000 in H1 sales and higher H2 sales.\n\nThe steepest increase was Contoso Conversion Lens M550 Blue, up\n<citation-number id=\"query_413ebbfbf5c0029a\" column=\"pct_increase\">5395</citation-number>% (from <citation-number id=\"query_413ebbfbf5c0029a\" column=\"h1_2009_sales\">2050</citation-number> to <citation-number id=\"query_413ebbfbf5c0029a\" column=\"h2_2009_sales\">112647.5</citation-number>). The list mixes small-base launches (the M550 conversion lens and X205 mouse color variants) with high-volume items whose base was already large, e.g. Litware Home Theater System 7.1 Channel X711 Silver, which added the most absolute dollars — <citation-number id=\"query_413ebbfbf5c0029a\" column=\"h2_2009_sales\">522560.8</citation-number> in H2 vs <citation-number id=\"query_413ebbfbf5c0029a\" column=\"h1_2009_sales\">72528.6</citation-number> in H1.\n\nThe cutoff is clean: the 15th product sits at 387.0% and the next eligible product at 325.7%, so no tie-breaking was needed.\n\nWant me to add absolute dollar gain alongside the percentage, or exclude the sub-$10K H1 base products to focus on growth off a meaningful base?"
+      }
+    ],
+    "linked_data": {
+      "query_413ebbfbf5c0029a": {
+        "sql": "SELECT\n  p.ProductKey,\n  p.ProductName,\n  ROUND(SUM(CASE WHEN f.DateKey < '2009-07-01' THEN f.SalesAmount ELSE 0 END), 2) AS h1_2009_sales,\n  ROUND(SUM(CASE WHEN f.DateKey >= '2009-07-01' THEN f.SalesAmount ELSE 0 END), 2) AS h2_2009_sales,\n  ROUND((SUM(CASE WHEN f.DateKey >= '2009-07-01' THEN f.SalesAmount ELSE 0 END)\n       - SUM(CASE WHEN f.DateKey < '2009-07-01' THEN f.SalesAmount ELSE 0 END))\n       / SUM(CASE WHEN f.DateKey < '2009-07-01' THEN f.SalesAmount ELSE 0 END) * 100, 1) AS pct_increase\nFROM internal.retail.FactOnlineSales f\nJOIN internal.retail.DimProduct p ON f.ProductKey = p.ProductKey\nWHERE f.DateKey BETWEEN '2009-01-01' AND '2009-12-31'\nGROUP BY p.ProductKey, p.ProductName\nHAVING SUM(CASE WHEN f.DateKey < '2009-07-01' THEN f.SalesAmount ELSE 0 END) >= 1000\n   AND SUM(CASE WHEN f.DateKey >= '2009-07-01' THEN f.SalesAmount ELSE 0 END)\n     > SUM(CASE WHEN f.DateKey < '2009-07-01' THEN f.SalesAmount ELSE 0 END)\nORDER BY pct_increase DESC, h2_2009_sales DESC, p.ProductKey ASC\nLIMIT 15",
+        "rows": [
+          [
+            1312,
+            "Contoso Conversion Lens M550 Blue",
+            2050,
+            112647.5,
+            5395
+          ],
+          [
+            875,
+            "Contoso Wireless Notebook Optical Mouse X205 White",
+            2599,
+            44027.06,
+            1594
+          ],
+          [
+            1313,
+            "Contoso Conversion Lens M550 Black",
+            8200,
+            130708,
+            1494
+          ],
+          [
+            878,
+            "Contoso Wireless Notebook Optical Mouse X205 Orange",
+            4106.42,
+            50472.58,
+            1129.1
+          ],
+          [
+            874,
+            "Contoso Wireless Notebook Optical Mouse X205 Black",
+            4704.19,
+            47873.58,
+            917.7
+          ],
+          [
+            1291,
+            "Contoso Macro Zoom Lens X300 White",
+            18913.98,
+            176750.41,
+            834.5
+          ],
+          [
+            1314,
+            "Contoso Conversion Lens M550 Silver",
+            12628,
+            103535.25,
+            719.9
+          ],
+          [
+            376,
+            "Adventure Works Laptop12 M1201 Silver",
+            35078.22,
+            254776.63,
+            626.3
+          ],
+          [
+            220,
+            "Litware Home Theater System 7.1 Channel X711 Silver",
+            72528.6,
+            522560.8,
+            620.5
+          ],
+          [
+            877,
+            "Contoso Wireless Notebook Optical Mouse X205 Silver",
+            5899.73,
+            41181.16,
+            598
+          ],
+          [
+            1315,
+            "Contoso Conversion Lens M550 Pink",
+            21484,
+            131251.25,
+            510.9
+          ],
+          [
+            1556,
+            "The Phone Company PDA Wifi 3.5-inch M200 White",
+            22848,
+            136416,
+            497.1
+          ],
+          [
+            1476,
+            "The Phone Company Smart phones -320 x 320 M86 Black",
+            34790.4,
+            177033.6,
+            408.9
+          ],
+          [
+            876,
+            "Contoso Wireless Notebook Optical Mouse X205 Blue",
+            7900.96,
+            39192.92,
+            396.1
+          ],
+          [
+            399,
+            "WWI Laptop16 M0160 White",
+            103267.6,
+            502890.45,
+            387
+          ]
+        ],
+        "columns": [
+          "ProductKey",
+          "ProductName",
+          "h1_2009_sales",
+          "h2_2009_sales",
+          "pct_increase"
+        ],
+        "row_count": 15
+      }
+    }
+  }
+}

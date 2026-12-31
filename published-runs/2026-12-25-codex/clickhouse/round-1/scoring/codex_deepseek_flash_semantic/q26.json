@@ -1,0 +1,13 @@
+{
+  "question_id": 26,
+  "verdict": "fail",
+  "analytical_verdict": "pass",
+  "reason": "The candidate computes the same quarterly first-purchase customer counts, using quarter labels ('Q1', 'Q2') instead of numeric quarter values (1, 2).",
+  "skipped_judge": false,
+  "judge_tokens_in": 3991,
+  "judge_tokens_out": 195,
+  "judge_latency_ms": 2717,
+  "judge_model": "k3.2-flash",
+  "judge_protocol": "cube-4c37310-kimi",
+  "system": "codex_deepseek_flash_semantic"
+}

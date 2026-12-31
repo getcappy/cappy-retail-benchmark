@@ -1,0 +1,13 @@
+{
+  "question_id": 9,
+  "verdict": "pass",
+  "analytical_verdict": "pass",
+  "reason": "The candidate reports the correct overall average unit cost, rounded to 147.66, matching the reference within rounding tolerance.",
+  "skipped_judge": false,
+  "judge_tokens_in": 4993,
+  "judge_tokens_out": 124,
+  "judge_latency_ms": 1958,
+  "judge_model": "k3.2-flash",
+  "judge_protocol": "analytical-v10",
+  "system": "cappy_schema_only"
+}

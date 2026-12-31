@@ -1,0 +1,81 @@
+{
+  "question_id": 82,
+  "exec_ms": 18,
+  "error": null,
+  "sql": "WITH reports AS (SELECT ParentEmployeeKey AS mgr_key, COUNT() AS direct_reports, AVG(DATEDIFF(CAST('2009-12-31' AS DATE), CAST(HireDate AS DATE)) / 365.25) AS avg_tenure_years FROM internal.retail.DimEmployee WHERE NOT ParentEmployeeKey IS NULL AND NOT HireDate IS NULL GROUP BY mgr_key) SELECT CONCAT(CONCAT(m.FirstName, ' '), m.LastName) AS manager_name, m.Title, r.direct_reports, ROUND(r.avg_tenure_years, 2) AS avg_team_tenure_years FROM reports AS r JOIN internal.retail.DimEmployee AS m ON m.EmployeeKey = CAST(r.mgr_key AS INT) ORDER BY r.direct_reports DESC, CASE WHEN manager_name IS NULL THEN 1 ELSE 0 END, manager_name",
+  "rows": [
+    [
+      "Terry Adams",
+      "Sales State Manager",
+      89,
+      "10.83"
+    ],
+    [
+      "Yoichiro Okada",
+      "Sales State Manager",
+      65,
+      "9.99"
+    ],
+    [
+      "David Probst",
+      "Sales State Manager",
+      44,
+      "10.44"
+    ],
+    [
+      "Aaron Painter",
+      "Sales State Manager",
+      33,
+      "10.93"
+    ],
+    [
+      "Pilar Ackerman",
+      "Sales State Manager",
+      33,
+      "9.53"
+    ],
+    [
+      "Kim Abercrombie",
+      "Sales Region Manager",
+      7,
+      "11.58"
+    ],
+    [
+      "Sagiv Hadaya",
+      "Sales Region Manager",
+      6,
+      "11.43"
+    ],
+    [
+      "Luka Abrus",
+      "Sales Region Manager",
+      5,
+      "11.35"
+    ],
+    [
+      "Pieter Uittenbogaard",
+      "Sales Group Manager",
+      5,
+      "12.46"
+    ],
+    [
+      "Humberto Acevedo",
+      "Sales Region Manager",
+      3,
+      "11.53"
+    ],
+    [
+      "Kirk Nason",
+      "Sales Region Manager",
+      3,
+      "11.55"
+    ]
+  ],
+  "columns": [
+    "manager_name",
+    "Title",
+    "direct_reports",
+    "avg_team_tenure_years"
+  ],
+  "row_count": 11
+}

@@ -1,0 +1,19 @@
+{
+  "question_id": 41,
+  "model": "gpt-6.3-astra",
+  "sql": "SELECT sum(SalesAmount) AS total_sales\nFROM retail.FactSales\nWHERE DateKey >= addQuarters(toStartOfQuarter(today()), -1)\n  AND DateKey < toStartOfQuarter(today());",
+  "tokens_in": 13080,
+  "tokens_out": 63,
+  "latency_ms_gen": 20990,
+  "latency_ms_exec": 4,
+  "variant": "raw",
+  "rows": [
+    [
+      0.0
+    ]
+  ],
+  "columns": [
+    "total_sales"
+  ],
+  "row_count": 1
+}

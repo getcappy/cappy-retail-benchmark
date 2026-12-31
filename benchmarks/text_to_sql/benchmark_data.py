@@ -1,4 +1,4 @@
-"""Loader for text_to_sql_benchmark.json into typed records."""
+"""Loader for fixtures/text_to_sql_benchmark.json into typed records."""
 from __future__ import annotations
 
 import json

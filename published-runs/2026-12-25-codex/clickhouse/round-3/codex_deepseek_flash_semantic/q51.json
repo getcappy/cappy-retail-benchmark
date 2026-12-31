@@ -1,0 +1,19 @@
+{
+  "question_id": 51,
+  "model": "deepseek-flash",
+  "sql": "SELECT countDistinct(StoreKey) AS total_stores FROM retail.DimStore",
+  "tokens_in": 5924,
+  "tokens_out": 50,
+  "latency_ms_gen": 1267,
+  "latency_ms_exec": 3,
+  "variant": "semantic",
+  "rows": [
+    [
+      306
+    ]
+  ],
+  "columns": [
+    "total_stores"
+  ],
+  "row_count": 1
+}

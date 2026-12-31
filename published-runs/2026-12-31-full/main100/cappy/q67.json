@@ -1,0 +1,188 @@
+{
+  "question_id": 67,
+  "model": "deepseek-flash",
+  "context": "cappy",
+  "delivery": {
+    "outputs": [
+      {
+        "type": "text",
+        "text": "I'll start with the project playbooks, then the relevant table schemas."
+      },
+      {
+        "type": "table",
+        "result_id": "query_541a7116a0445873",
+        "config": {
+          "query_id": "query_541a7116a0445873",
+          "chart_type": "table",
+          "title": "Average realized online unit price by product color (≥1,000 units sold)",
+          "conditional_formats": {
+            "avg_realized_unit_price": {
+              "type": "color-scale",
+              "color": "#2E7D32"
+            }
+          }
+        }
+      },
+      {
+        "type": "text",
+        "text": "**Green** has the highest average realized online unit price, at about **$502.41** per unit, followed by Brown ($416.57) and Silver Grey ($386.39).\n\nHow this is computed: realized unit price = `SUM(SalesAmount) / SUM(SalesQuantity)` from `FactOnlineSales` (the default fact table for \"online\"; all amounts USD, since `CurrencyKey=1` in that table) joined to `DimProduct.ColorName`, across all dates, keeping colors with at least 1,000 units sold. Rows with no color value were excluded.\n\nThe 17 qualifying colors, with a returns-netted variant for reference:"
+      },
+      {
+        "type": "text",
+        "text": "A few notes on the result:\n\n- **Green leads at <citation-number id=\"query_541a7116a0445873\" column=\"avg_realized_unit_price\">502.41</citation-number>** with <citation-number id=\"query_541a7116a0445873\" column=\"units_sold\">243214</citation-number> units sold, so the top spot is not a thin-volume artifact. Green is also the only color above $500; Brown ($416.57) and Silver Grey ($386.39) complete the top three.\n- The three highest-volume colors — Black, Silver and White — all sit in the lower half of realized price ($177.58, $235.05, $200.03), i.e. volume is concentrated in cheaper colors, while premium colors are niche.\n- Returns barely move the picture: netting returns changes each color's average by well under $1, so the ranking is unchanged.\n- Data quirk worth flagging: `DimProduct.ColorName` contains both `Blue` (777,425 units, $285.15) and a lowercase `blue` (9,927 units, $30.59) as separate stored values. Merged, they total $281.94 — still 5th, so nothing in the ranking shifts. I kept them separate rather than silently merging.\n\nLet me know if you'd like the same view restricted to a specific year, or split by product category."
+      }
+    ],
+    "linked_data": {
+      "query_541a7116a0445873": {
+        "sql": "SELECT\n  p.ColorName AS color,\n  SUM(f.SalesQuantity) AS units_sold,\n  SUM(f.SalesAmount) AS sales_amount,\n  SUM(f.SalesAmount) / SUM(f.SalesQuantity) AS avg_realized_unit_price,\n  SUM(f.ReturnQuantity) AS return_units,\n  (SUM(f.SalesAmount) - SUM(f.ReturnAmount)) / NULLIF(SUM(f.SalesQuantity) - SUM(f.ReturnQuantity), 0) AS avg_net_unit_price\nFROM `internal`.`retail`.`FactOnlineSales` f\nJOIN `internal`.`retail`.`DimProduct` p ON f.ProductKey = p.ProductKey\nWHERE p.ColorName IS NOT NULL AND TRIM(p.ColorName) <> ''\nGROUP BY p.ColorName\nHAVING SUM(f.SalesQuantity) >= 1000\nORDER BY avg_realized_unit_price DESC",
+        "rows": [
+          [
+            "Green",
+            243214,
+            122192345.23820044,
+            502.40670865246426,
+            3040,
+            501.7476340832082
+          ],
+          [
+            "Brown",
+            269612,
+            112311885.5552998,
+            416.5685709660542,
+            2919,
+            416.35793947085153
+          ],
+          [
+            "Silver Grey",
+            55341,
+            21382969.27999999,
+            386.3856684917148,
+            632,
+            386.3823207881699
+          ],
+          [
+            "Orange",
+            200328,
+            70323434.77319977,
+            351.04146586198516,
+            2378,
+            350.881631543823
+          ],
+          [
+            "Blue",
+            777425,
+            221679498.6256992,
+            285.14583223552006,
+            7586,
+            284.288045409104
+          ],
+          [
+            "Grey",
+            1102430,
+            298320774.1032788,
+            270.60291728570417,
+            11649,
+            270.85366158897045
+          ],
+          [
+            "Gold",
+            153712,
+            39836201.72159971,
+            259.16129984386197,
+            1778,
+            259.10487173640996
+          ],
+          [
+            "Silver",
+            2594563,
+            609853067.1965278,
+            235.05039854361902,
+            16397,
+            234.57456976002624
+          ],
+          [
+            "White",
+            2528832,
+            505832783.5052022,
+            200.02625065848667,
+            19916,
+            199.26804970150542
+          ],
+          [
+            "Azure",
+            50809,
+            9432951.014000054,
+            185.6551204314207,
+            605,
+            185.65262971078113
+          ],
+          [
+            "Black",
+            3068611,
+            544932784.7643557,
+            177.58288188511207,
+            24299,
+            177.0223463060802
+          ],
+          [
+            "Pink",
+            407251,
+            58419345.34439972,
+            143.4480095675633,
+            3134,
+            142.8103238769953
+          ],
+          [
+            "Red",
+            681244,
+            94063709.24879988,
+            138.0763856251209,
+            4150,
+            137.2983331496068
+          ],
+          [
+            "Purple",
+            14975,
+            912486.3052000203,
+            60.93397697495962,
+            158,
+            60.87926986569618
+          ],
+          [
+            "blue",
+            9927,
+            303667.1658000046,
+            30.590023753400285,
+            108,
+            30.61557574091095
+          ],
+          [
+            "Yellow",
+            279008,
+            8163544.830600055,
+            29.259178341123032,
+            1360,
+            29.104988116968446
+          ],
+          [
+            "Transparent",
+            90160,
+            241181.13600031202,
+            2.6750347826121565,
+            57,
+            2.6750319412262855
+          ]
+        ],
+        "columns": [
+          "color",
+          "units_sold",
+          "sales_amount",
+          "avg_realized_unit_price",
+          "return_units",
+          "avg_net_unit_price"
+        ],
+        "row_count": 17
+      }
+    }
+  }
+}

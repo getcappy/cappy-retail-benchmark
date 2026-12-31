@@ -1,0 +1,13 @@
+{
+  "question_id": 79,
+  "verdict": "fail",
+  "analytical_verdict": "pass",
+  "reason": "The candidate returns the same ten stores with matching actual and quota amounts, but expresses attainment as a ratio (1.0) rather than a percentage (100.0), which is analytically equivalent.",
+  "skipped_judge": false,
+  "judge_tokens_in": 4835,
+  "judge_tokens_out": 330,
+  "judge_latency_ms": 4347,
+  "judge_model": "k3.2-flash",
+  "judge_protocol": "cube-4c37310-kimi",
+  "system": "codex_deepseek_flash_semantic"
+}

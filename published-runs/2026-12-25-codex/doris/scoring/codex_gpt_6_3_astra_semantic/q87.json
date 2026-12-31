@@ -1,0 +1,13 @@
+{
+  "question_id": 87,
+  "verdict": "fail",
+  "analytical_verdict": "fail",
+  "reason": "The candidate uses all stores and unconstrained latest inventory dates instead of online-store stock as of 2009-12-31, producing a completely different set of products and coverage values.",
+  "skipped_judge": false,
+  "judge_tokens_in": 6914,
+  "judge_tokens_out": 186,
+  "judge_latency_ms": 2245,
+  "judge_model": "k3.2-flash",
+  "judge_protocol": "analytical-v10",
+  "system": "codex_gpt_6_3_astra_semantic"
+}

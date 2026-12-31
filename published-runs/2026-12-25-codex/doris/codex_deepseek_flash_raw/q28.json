@@ -1,0 +1,25 @@
+{
+  "question_id": 28,
+  "model": "deepseek-flash",
+  "sql": "SELECT c.ChannelName AS Channel, AVG(d.DailySalesAmount) AS AvgDailySalesAmount\nFROM (\n    SELECT ChannelKey, DateKey, SUM(SalesAmount) AS DailySalesAmount\n    FROM internal.retail.FactSales\n    GROUP BY ChannelKey, DateKey\n) d\nJOIN internal.retail.DimChannel c ON d.ChannelKey = c.ChannelKey\nWHERE c.ChannelName IN ('Store', 'Online')\nGROUP BY c.ChannelName\nORDER BY c.ChannelName;",
+  "tokens_in": 64995,
+  "tokens_out": 440,
+  "latency_ms_gen": 5597,
+  "latency_ms_exec": 52,
+  "variant": "raw",
+  "rows": [
+    [
+      "Online",
+      2443064.8130244515
+    ],
+    [
+      "Store",
+      6334720.068562062
+    ]
+  ],
+  "columns": [
+    "Channel",
+    "AvgDailySalesAmount"
+  ],
+  "row_count": 2
+}

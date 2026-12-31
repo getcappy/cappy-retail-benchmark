@@ -1,0 +1,13 @@
+{
+  "question_id": 96,
+  "verdict": "pass",
+  "analytical_verdict": "pass",
+  "reason": "Both verdicts pass because the candidate delivers the same cohorts, sizes, and returning-customer counts, with retention rates matching within ordinary display rounding and only harmless extra columns.",
+  "skipped_judge": false,
+  "judge_tokens_in": 6432,
+  "judge_tokens_out": 613,
+  "judge_latency_ms": 5223,
+  "judge_model": "k3.2-flash",
+  "judge_protocol": "analytical-v10",
+  "system": "cappy_schema_only"
+}

@@ -1,0 +1,13 @@
+{
+  "question_id": 30,
+  "verdict": "fail",
+  "analytical_verdict": "fail",
+  "reason": "The candidate includes late-November sales in the rolling windows, causing December 1–6 moving averages to differ from the reference rather than providing an acceptable OLAP breakdown.",
+  "skipped_judge": false,
+  "judge_tokens_in": 4680,
+  "judge_tokens_out": 842,
+  "judge_latency_ms": 8055,
+  "judge_model": "k3.2-flash",
+  "judge_protocol": "cube-4c37310-kimi",
+  "system": "codex_deepseek_flash_semantic"
+}

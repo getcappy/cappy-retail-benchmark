@@ -1,0 +1,13 @@
+{
+  "question_id": 47,
+  "verdict": "pass",
+  "analytical_verdict": "pass",
+  "reason": "The delivered table includes all 299 stores with matching average downtime values (allowing one-decimal display rounding); the extra columns and alternative headline interpretation do not change that matching data.",
+  "skipped_judge": false,
+  "judge_tokens_in": 11422,
+  "judge_tokens_out": 999,
+  "judge_latency_ms": 7812,
+  "judge_model": "k3.2-flash",
+  "judge_protocol": "analytical-v10",
+  "system": "cappy_schema_only"
+}

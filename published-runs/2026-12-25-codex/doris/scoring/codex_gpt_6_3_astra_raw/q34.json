@@ -1,0 +1,13 @@
+{
+  "question_id": 34,
+  "verdict": "fail",
+  "analytical_verdict": "fail",
+  "reason": "The candidate uses FactSales instead of online sales and a different daily-average inventory basis, producing substantially different turnover ratios and product rankings.",
+  "skipped_judge": false,
+  "judge_tokens_in": 11628,
+  "judge_tokens_out": 429,
+  "judge_latency_ms": 4999,
+  "judge_model": "k3.2-flash",
+  "judge_protocol": "analytical-v10",
+  "system": "codex_gpt_6_3_astra_raw"
+}

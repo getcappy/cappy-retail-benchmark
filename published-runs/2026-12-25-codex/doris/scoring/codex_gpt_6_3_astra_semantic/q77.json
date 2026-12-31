@@ -1,0 +1,13 @@
+{
+  "question_id": 77,
+  "verdict": "pass",
+  "analytical_verdict": "pass",
+  "reason": "The candidate returns the same 12 monthly growth rates with equivalent month labels and matching sales values within precision tolerances.",
+  "skipped_judge": false,
+  "judge_tokens_in": 6045,
+  "judge_tokens_out": 174,
+  "judge_latency_ms": 2194,
+  "judge_model": "k3.2-flash",
+  "judge_protocol": "analytical-v10",
+  "system": "codex_gpt_6_3_astra_semantic"
+}

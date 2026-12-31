@@ -1,0 +1,13 @@
+{
+  "question_id": 69,
+  "verdict": "pass",
+  "analytical_verdict": "pass",
+  "reason": "Both return Store with essentially identical revenue, and the candidate’s 13.0% average discount is within 1% relative drift of the reference’s 13.1087%.",
+  "skipped_judge": false,
+  "judge_tokens_in": 5264,
+  "judge_tokens_out": 1975,
+  "judge_latency_ms": 15477,
+  "judge_model": "k3.2-flash",
+  "judge_protocol": "analytical-v10",
+  "system": "codex_gpt_6_3_astra_raw"
+}

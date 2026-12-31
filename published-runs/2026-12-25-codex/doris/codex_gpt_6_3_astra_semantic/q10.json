@@ -1,0 +1,19 @@
+{
+  "question_id": 10,
+  "model": "gpt-6.3-astra",
+  "sql": "SELECT COUNT(DISTINCT StoreKey) AS open_store_count\nFROM internal.retail.DimStore\nWHERE Status IN ('On', 'Open', 'Active');",
+  "tokens_in": 21164,
+  "tokens_out": 79,
+  "latency_ms_gen": 12170,
+  "latency_ms_exec": 11,
+  "variant": "semantic",
+  "rows": [
+    [
+      294
+    ]
+  ],
+  "columns": [
+    "open_store_count"
+  ],
+  "row_count": 1
+}

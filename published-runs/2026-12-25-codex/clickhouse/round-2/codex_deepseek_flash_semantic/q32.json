@@ -1,0 +1,19 @@
+{
+  "question_id": 32,
+  "model": "deepseek-flash",
+  "sql": "SELECT sum(SalesAmount) AS total_lifetime_value\nFROM retail.FactOnlineSales\nWHERE CustomerKey IN (\n    SELECT CustomerKey\n    FROM retail.FactOnlineSales\n    GROUP BY CustomerKey\n    HAVING countDistinct(toYear(DateKey)) = 3\n)",
+  "tokens_in": 5933,
+  "tokens_out": 219,
+  "latency_ms_gen": 1813,
+  "latency_ms_exec": 33,
+  "variant": "semantic",
+  "rows": [
+    [
+      1191133222.2768996
+    ]
+  ],
+  "columns": [
+    "total_lifetime_value"
+  ],
+  "row_count": 1
+}

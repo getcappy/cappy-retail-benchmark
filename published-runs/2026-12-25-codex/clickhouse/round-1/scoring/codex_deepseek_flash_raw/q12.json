@@ -1,0 +1,13 @@
+{
+  "question_id": 12,
+  "verdict": "pass",
+  "analytical_verdict": "pass",
+  "reason": "The extra CalendarYear column is ignored and the monthly sales values match the reference within negligible floating-point precision.",
+  "skipped_judge": false,
+  "judge_tokens_in": 4201,
+  "judge_tokens_out": 106,
+  "judge_latency_ms": 3702,
+  "judge_model": "k3.2-flash",
+  "judge_protocol": "cube-4c37310-kimi",
+  "system": "codex_deepseek_flash_raw"
+}

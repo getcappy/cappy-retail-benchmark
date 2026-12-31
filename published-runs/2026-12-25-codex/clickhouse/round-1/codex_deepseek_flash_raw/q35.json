@@ -1,0 +1,11 @@
+{
+  "question_id": 35,
+  "model": "deepseek-flash",
+  "sql": "SELECT\n    e.EmployeeKey,\n    e.FirstName,\n    e.LastName,\n    if(isNull(m.EmployeeKey), NULL, concat(m.FirstName, ' ', m.LastName)) AS ManagerName\nFROM retail.DimEmployee AS e\nLEFT JOIN retail.DimEmployee AS m\n    ON m.EmployeeKey = toInt32OrNull(e.ParentEmployeeKey)\nORDER BY e.EmployeeKey",
+  "tokens_in": 3402,
+  "tokens_out": 670,
+  "latency_ms_gen": 3910,
+  "latency_ms_exec": 3,
+  "variant": "raw",
+  "sql_error": "ClickHouse 43 (ILLEGAL_TYPE_OF_ARGUMENT)"
+}

@@ -1,0 +1,79 @@
+{
+  "question_id": 66,
+  "model": "deepseek-flash",
+  "context": "cappy_schema_only",
+  "delivery": {
+    "outputs": [
+      {
+        "type": "chart",
+        "result_id": "query_e936f7c2d5514235",
+        "config": {
+          "query_id": "query_e936f7c2d5514235",
+          "chart_type": "bar",
+          "x_axis_key": "quarter",
+          "x_axis_type": "category",
+          "series": [
+            {
+              "data_key": "total_discount",
+              "label": "Total discount amount",
+              "value_format": {
+                "d3_format": ",.0f",
+                "compact": "financial",
+                "prefix": "$"
+              }
+            }
+          ],
+          "y_axis_label": "Discount amount",
+          "title": "Total discount amount by calendar quarter, 2009"
+        }
+      },
+      {
+        "type": "text",
+        "text": "**Total discount amount by calendar quarter, 2009** (only rows with `DiscountAmount > 0`; 407,015 zero-discount rows out of 884,823 are excluded, and no negative or null discount amounts exist):\n\n| Quarter | Discounted rows | Total discount amount | Discount quantity |\n|---|---|---|---|\n| Q1 | 171,906 | $16,776,782.63 | 484,407 |\n| Q2 | 49,174 | $6,641,271.99 | 140,430 |\n| Q3 | 121,360 | $12,556,983.16 | 342,387 |\n| Q4 | 135,368 | $26,263,429.85 | 383,508 |\n\nQ4 gave the most discount money at <citation-number id=\"query_e936f7c2d5514235\" column=\"total_discount\">26263429.85</citation-number>, while Q2 was the lowest at <citation-number id=\"query_e936f7c2d5514235\" column=\"total_discount\">6641271.99</citation-number> — even though Q1 had more discounted lines (<citation-number id=\"query_e936f7c2d5514235\" column=\"discounted_rows\">171906</citation-number>) than Q4, Q4's discounts were far larger in value.\n\nNote: figures use calendar quarters (`CalendarQuarterLabel`) from `DimDate` and the `DiscountAmount` column in `FactSales`. Fiscal-quarter numbers would differ; let me know if you want those instead.\n\nWant me to break this down by store, channel, or product category?"
+      }
+    ],
+    "linked_data": {
+      "query_e936f7c2d5514235": {
+        "sql": "SELECT d.CalendarQuarterLabel AS quarter,\n       d.CalendarHalfYearLabel,\n       COUNT(*) AS discounted_rows,\n       SUM(f.DiscountAmount) AS total_discount,\n       SUM(f.DiscountQuantity) AS total_discount_qty\nFROM `internal`.`retail`.`FactSales` f\nJOIN `internal`.`retail`.`DimDate` d ON f.DateKey = d.DateKey\nWHERE d.CalendarYear = 2009\n  AND f.DiscountAmount > 0\nGROUP BY d.CalendarQuarterLabel, d.CalendarHalfYearLabel\nORDER BY d.CalendarQuarterLabel",
+        "rows": [
+          [
+            "Q1",
+            "H1",
+            171906,
+            16776782.633700013,
+            484407
+          ],
+          [
+            "Q2",
+            "H1",
+            49174,
+            6641271.996300001,
+            140430
+          ],
+          [
+            "Q3",
+            "H2",
+            121360,
+            12556983.158800017,
+            342387
+          ],
+          [
+            "Q4",
+            "H2",
+            135368,
+            26263429.84890003,
+            383508
+          ]
+        ],
+        "columns": [
+          "quarter",
+          "CalendarHalfYearLabel",
+          "discounted_rows",
+          "total_discount",
+          "total_discount_qty"
+        ],
+        "row_count": 4
+      }
+    }
+  }
+}

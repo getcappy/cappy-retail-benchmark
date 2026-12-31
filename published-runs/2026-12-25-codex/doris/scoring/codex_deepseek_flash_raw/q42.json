@@ -1,0 +1,13 @@
+{
+  "question_id": 42,
+  "verdict": "fail",
+  "analytical_verdict": "fail",
+  "reason": "The candidate filters for 'Cameras' in FactSales and returns no rows, failing to provide the reference annual online sales and year-over-year changes for 'Cameras and camcorders'.",
+  "skipped_judge": false,
+  "judge_tokens_in": 5590,
+  "judge_tokens_out": 217,
+  "judge_latency_ms": 2729,
+  "judge_model": "k3.2-flash",
+  "judge_protocol": "analytical-v10",
+  "system": "codex_deepseek_flash_raw"
+}

@@ -1,0 +1,13 @@
+{
+  "question_id": 74,
+  "verdict": "pass",
+  "analytical_verdict": "pass",
+  "reason": "The candidate matches all store-level top-three rankings, sales values, and percentage shares, with only extra columns and a different, non-requested store group ordering.",
+  "skipped_judge": false,
+  "judge_tokens_in": 13957,
+  "judge_tokens_out": 400,
+  "judge_latency_ms": 5542,
+  "judge_model": "k3.2-flash",
+  "judge_protocol": "analytical-v10",
+  "system": "codex_gpt_6_3_astra_raw"
+}

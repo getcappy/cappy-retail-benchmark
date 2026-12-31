@@ -1,0 +1,19 @@
+{
+  "question_id": 60,
+  "model": "deepseek-flash",
+  "sql": "SELECT COUNT(*) AS EmployeeCount\nFROM internal.retail.DimEmployee\nWHERE DepartmentName = 'Production';",
+  "tokens_in": 64995,
+  "tokens_out": 60,
+  "latency_ms_gen": 3444,
+  "latency_ms_exec": 10,
+  "variant": "raw",
+  "rows": [
+    [
+      176
+    ]
+  ],
+  "columns": [
+    "EmployeeCount"
+  ],
+  "row_count": 1
+}

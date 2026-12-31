@@ -1,0 +1,13 @@
+{
+  "question_id": 96,
+  "verdict": "pass",
+  "analytical_verdict": "pass",
+  "reason": "Candidate cohort counts and returning-customer counts match exactly, and 99.96% is within the allowed precision tolerance of 99.9629%.",
+  "skipped_judge": false,
+  "judge_tokens_in": 4242,
+  "judge_tokens_out": 140,
+  "judge_latency_ms": 2107,
+  "judge_model": "k3.2-flash",
+  "judge_protocol": "cube-4c37310-kimi",
+  "system": "codex_deepseek_flash_semantic"
+}

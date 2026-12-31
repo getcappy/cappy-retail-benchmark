@@ -1,0 +1,13 @@
+{
+  "question_id": 4,
+  "verdict": "pass",
+  "analytical_verdict": "pass",
+  "reason": "The candidate returns the same Contoso product rows, with only an extra ProductKey column that is ignored for matching.",
+  "skipped_judge": false,
+  "judge_tokens_in": 4128,
+  "judge_tokens_out": 85,
+  "judge_latency_ms": 1851,
+  "judge_model": "k3.2-flash",
+  "judge_protocol": "cube-4c37310-kimi",
+  "system": "codex_deepseek_flash_raw"
+}

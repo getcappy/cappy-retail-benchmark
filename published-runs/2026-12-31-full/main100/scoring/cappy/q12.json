@@ -1,0 +1,13 @@
+{
+  "question_id": 12,
+  "verdict": "fail",
+  "analytical_verdict": "pass",
+  "reason": "The candidate reports the same 12 monthly sales values, using month names instead of month numbers and adding extra measure columns.",
+  "skipped_judge": false,
+  "judge_tokens_in": 6168,
+  "judge_tokens_out": 276,
+  "judge_latency_ms": 3113,
+  "judge_model": "k3.2-flash",
+  "judge_protocol": "analytical-v10",
+  "system": "cappy"
+}

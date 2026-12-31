@@ -1,0 +1,13 @@
+{
+  "question_id": 59,
+  "verdict": "pass",
+  "analytical_verdict": "pass",
+  "reason": "Candidate counts the same holiday dates and returns the exact expected value of 731.",
+  "skipped_judge": false,
+  "judge_tokens_in": 3842,
+  "judge_tokens_out": 71,
+  "judge_latency_ms": 1275,
+  "judge_model": "k3.2-flash",
+  "judge_protocol": "cube-4c37310-kimi",
+  "system": "codex_gpt_6_3_astra_raw"
+}

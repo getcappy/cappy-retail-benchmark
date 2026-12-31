@@ -1,0 +1,11 @@
+{
+  "question_id": 98,
+  "model": "gpt-6.3-astra",
+  "sql": "WITH quarterly_sales AS\n(\n    SELECT\n        c.ProductCategoryKey,\n        c.ProductCategoryName,\n        toYear(s.DateKey) AS sales_year,\n        toQuarter(s.DateKey) AS sales_quarter,\n        sum(s.SalesAmount) AS quarter_sales\n    FROM retail.FactOnlineSales AS s\n    INNER JOIN retail.DimProduct AS p\n        ON s.ProductKey = p.ProductKey\n    INNER JOIN retail.DimProductSubcategory AS sc\n        ON p.ProductSubcategoryKey = sc.ProductSubcategoryKey\n    INNER JOIN retail.DimProductCategory AS c\n        ON sc.ProductCategoryKey = c.ProductCategoryKey\n    GROUP BY\n        c.ProductCategoryKey,\n        c.ProductCategoryName,\n        sales_year,\n        sales_quarter\n)\nSELECT\n    ProductCategoryName,\n    sales_year,\n    concat('Q', toString(argMax(sales_quarter, quarter_sales))) AS peak_quarter,\n    max(quarter_sales) AS peak_quarter_sales,\n    sum(quarter_sales) AS annual_sales,\n    round(max(quarter_sales) * 100.0 / nullIf(sum(quarter_sales), 0), 2) AS peak_quarter_share_pct\nFROM quarterly_sales\nGROUP BY\n    ProductCategoryKey,\n    ProductCategoryName,\n    sales_year\nORDER BY\n    peak_quarter_share_pct DESC,\n    ProductCategoryName,\n    sales_year;",
+  "tokens_in": 15540,
+  "tokens_out": 293,
+  "latency_ms_gen": 12115,
+  "latency_ms_exec": 4,
+  "variant": "semantic",
+  "sql_error": "ClickHouse 47 (UNKNOWN_IDENTIFIER)"
+}

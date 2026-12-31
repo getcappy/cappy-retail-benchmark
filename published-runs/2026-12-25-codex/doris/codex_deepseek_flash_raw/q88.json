@@ -1,0 +1,139 @@
+{
+  "question_id": 88,
+  "model": "deepseek-flash",
+  "sql": "SELECT\n    c.CustomerKey,\n    CONCAT(c.FirstName, ' ', c.LastName) AS CustomerName,\n    SUM(f.SalesAmount) AS TotalSpend,\n    ROW_NUMBER() OVER (ORDER BY SUM(f.SalesAmount) DESC) AS SpendRank\nFROM internal.retail.FactOnlineSales f\nJOIN internal.retail.DimDate d\n    ON f.DateKey = d.DateKey\nJOIN internal.retail.DimCustomer c\n    ON f.CustomerKey = c.CustomerKey\nWHERE d.CalendarYear = 2009\n  AND f.SalesQuantity > 0\nGROUP BY c.CustomerKey, c.FirstName, c.LastName\nHAVING COUNT(DISTINCT QUARTER(d.DateKey)) = 4\nORDER BY TotalSpend DESC\nLIMIT 20;",
+  "tokens_in": 65019,
+  "tokens_out": 1276,
+  "latency_ms_gen": 9855,
+  "latency_ms_exec": 78,
+  "variant": "raw",
+  "rows": [
+    [
+      19036,
+      "Not Provided Not Provided",
+      3755230.3410000238,
+      53
+    ],
+    [
+      2453,
+      "Kaitlyn Evans",
+      22980.876500000002,
+      215
+    ],
+    [
+      2448,
+      "Destiny Cox",
+      22724.466500000002,
+      216
+    ],
+    [
+      2445,
+      "Abby Lopez",
+      22724.466500000002,
+      217
+    ],
+    [
+      2449,
+      "Catherine Ward",
+      22724.466500000002,
+      218
+    ],
+    [
+      2429,
+      "Marcus Ramirez",
+      22724.466500000002,
+      219
+    ],
+    [
+      2446,
+      "Logan Davis",
+      22724.466500000002,
+      220
+    ],
+    [
+      2447,
+      "Katelyn Scott",
+      22724.466500000002,
+      221
+    ],
+    [
+      2440,
+      "Arturo Lin",
+      22723.7465,
+      222
+    ],
+    [
+      2430,
+      "Gabrielle Washington",
+      22723.7465,
+      223
+    ],
+    [
+      2431,
+      "Edward Griffin",
+      22723.7465,
+      224
+    ],
+    [
+      2427,
+      "Taylor Williams",
+      22689.466500000002,
+      225
+    ],
+    [
+      2351,
+      "Isaac Sandberg",
+      22689.466500000002,
+      226
+    ],
+    [
+      2418,
+      "Ian Cox",
+      22689.466500000002,
+      227
+    ],
+    [
+      2428,
+      "Connor Winston",
+      22689.466500000002,
+      228
+    ],
+    [
+      2349,
+      "Noah Young",
+      22688.7465,
+      229
+    ],
+    [
+      2421,
+      "Jordan Turner",
+      22688.7465,
+      230
+    ],
+    [
+      2423,
+      "Jacqueline Washington",
+      22688.7465,
+      231
+    ],
+    [
+      2347,
+      "Gregory Chande",
+      22678.7465,
+      232
+    ],
+    [
+      2660,
+      "Clayton Shan",
+      22447.494,
+      234
+    ]
+  ],
+  "columns": [
+    "CustomerKey",
+    "CustomerName",
+    "TotalSpend",
+    "SpendRank"
+  ],
+  "row_count": 20
+}

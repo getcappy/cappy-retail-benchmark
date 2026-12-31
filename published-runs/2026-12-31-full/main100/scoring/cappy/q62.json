@@ -1,0 +1,13 @@
+{
+  "question_id": 62,
+  "verdict": "pass",
+  "analytical_verdict": "pass",
+  "reason": "The candidate returns all 11 matching brands with identical unit counts and revenues differing only by negligible floating-point precision, using equivalent filters and aggregation.",
+  "skipped_judge": false,
+  "judge_tokens_in": 6131,
+  "judge_tokens_out": 166,
+  "judge_latency_ms": 2261,
+  "judge_model": "k3.2-flash",
+  "judge_protocol": "analytical-v10",
+  "system": "cappy"
+}

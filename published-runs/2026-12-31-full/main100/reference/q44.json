@@ -1,0 +1,29 @@
+{
+  "question_id": 44,
+  "exec_ms": 99,
+  "error": null,
+  "sql": "/* Interpreting as year-over-year growth */ SELECT YEAR(DateKey) AS year, SUM(SalesAmount) AS sales, ROUND((SUM(SalesAmount) - LAG(SUM(SalesAmount), 1, NULL) OVER (ORDER BY CASE WHEN YEAR(DateKey) IS NULL THEN 1 ELSE 0 END, YEAR(DateKey))) * 100.0 / LAG(SUM(SalesAmount), 1, NULL) OVER (ORDER BY CASE WHEN YEAR(DateKey) IS NULL THEN 1 ELSE 0 END, YEAR(DateKey)), 2) AS growth_pct FROM internal.retail.FactOnlineSales GROUP BY year ORDER BY CASE WHEN year IS NULL THEN 1 ELSE 0 END, year",
+  "rows": [
+    [
+      2007,
+      1010803395.0553436,
+      null
+    ],
+    [
+      2008,
+      849671203.430487,
+      -15.94
+    ],
+    [
+      2009,
+      857728031.3550345,
+      0.95
+    ]
+  ],
+  "columns": [
+    "year",
+    "sales",
+    "growth_pct"
+  ],
+  "row_count": 3
+}

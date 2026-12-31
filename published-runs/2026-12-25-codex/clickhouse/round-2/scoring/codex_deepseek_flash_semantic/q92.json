@@ -1,0 +1,13 @@
+{
+  "question_id": 92,
+  "verdict": "pass",
+  "analytical_verdict": "pass",
+  "reason": "The candidate returns the same ten brands with matching gross profit values in the expected ranked order, omitting only supplemental reference metrics.",
+  "skipped_judge": false,
+  "judge_tokens_in": 4619,
+  "judge_tokens_out": 673,
+  "judge_latency_ms": 6044,
+  "judge_model": "k3.2-flash",
+  "judge_protocol": "cube-4c37310-kimi",
+  "system": "codex_deepseek_flash_semantic"
+}

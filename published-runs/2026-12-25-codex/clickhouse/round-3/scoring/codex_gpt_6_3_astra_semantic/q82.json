@@ -1,0 +1,13 @@
+{
+  "question_id": 82,
+  "verdict": "fail",
+  "analytical_verdict": "fail",
+  "reason": "Although manager names and headcounts largely match, the candidate’s tenure values are systematically about 8–10% higher than the reference and do not represent an allowed aggregation or unit conversion.",
+  "skipped_judge": false,
+  "judge_tokens_in": 4480,
+  "judge_tokens_out": 1915,
+  "judge_latency_ms": 15824,
+  "judge_model": "k3.2-flash",
+  "judge_protocol": "cube-4c37310-kimi",
+  "system": "codex_gpt_6_3_astra_semantic"
+}

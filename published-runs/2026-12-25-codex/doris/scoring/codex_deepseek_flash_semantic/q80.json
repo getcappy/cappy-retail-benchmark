@@ -1,0 +1,13 @@
+{
+  "question_id": 80,
+  "verdict": "pass",
+  "analytical_verdict": "pass",
+  "reason": "Candidate matches all 29 countries and their average day spans, with only rounding and column-count differences from the reference.",
+  "skipped_judge": false,
+  "judge_tokens_in": 5923,
+  "judge_tokens_out": 185,
+  "judge_latency_ms": 2993,
+  "judge_model": "k3.2-flash",
+  "judge_protocol": "analytical-v10",
+  "system": "codex_deepseek_flash_semantic"
+}

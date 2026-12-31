@@ -1,0 +1,17 @@
+{
+  "question_id": 91,
+  "exec_ms": 119,
+  "error": null,
+  "sql": "SELECT CORR(c.YearlyIncome, cust_spend.total_spend) AS income_spend_correlation, COUNT() AS customers_analyzed FROM (SELECT CustomerKey, SUM(SalesAmount) AS total_spend FROM internal.retail.FactOnlineSales GROUP BY CustomerKey) AS cust_spend JOIN internal.retail.DimCustomer AS c ON c.CustomerKey = cust_spend.CustomerKey WHERE NOT c.YearlyIncome IS NULL",
+  "rows": [
+    [
+      0.7349257619515481,
+      18869
+    ]
+  ],
+  "columns": [
+    "income_spend_correlation",
+    "customers_analyzed"
+  ],
+  "row_count": 1
+}

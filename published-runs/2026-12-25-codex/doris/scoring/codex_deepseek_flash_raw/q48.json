@@ -1,0 +1,13 @@
+{
+  "question_id": 48,
+  "verdict": "fail",
+  "analytical_verdict": "pass",
+  "reason": "Although the candidate does not match the reference rows, its daily correlation coefficient is a complete, supported alternative analysis that directly answers the open-ended correlation question.",
+  "skipped_judge": false,
+  "judge_tokens_in": 5294,
+  "judge_tokens_out": 656,
+  "judge_latency_ms": 6072,
+  "judge_model": "k3.2-flash",
+  "judge_protocol": "analytical-v10",
+  "system": "codex_deepseek_flash_raw"
+}

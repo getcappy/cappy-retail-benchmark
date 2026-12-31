@@ -1,0 +1,27 @@
+{
+  "question_id": 38,
+  "model": "deepseek-flash",
+  "sql": "WITH q4 AS (\n  SELECT DateKey\n  FROM retail.DimDate\n  WHERE CalendarYear = 2009 AND CalendarQuarterLabel = 'Q4'\n)\nSELECT\n  sumIf(Amount, ScenarioKey = 3) AS forecast_amount,\n  sumIf(Amount, ScenarioKey = 1) AS actual_amount,\n  sumIf(Amount, ScenarioKey = 3) - sumIf(Amount, ScenarioKey = 1) AS variance_amount,\n  round(\n    (sumIf(Amount, ScenarioKey = 3) - sumIf(Amount, ScenarioKey = 1)) * 100.0\n    / nullIf(sumIf(Amount, ScenarioKey = 1), 0), 2\n  ) AS variance_pct,\n  round(\n    sumIf(Amount, ScenarioKey = 1) * 100.0\n    / nullIf(sumIf(Amount, ScenarioKey = 3), 0), 2\n  ) AS forecast_accuracy_pct\nFROM retail.FactStrategyPlan\nWHERE AccountKey = 50\n  AND ScenarioKey IN (1, 3)\n  AND DateKey IN (SELECT DateKey FROM q4)",
+  "tokens_in": 5933,
+  "tokens_out": 677,
+  "latency_ms_gen": 3240,
+  "latency_ms_exec": 6,
+  "variant": "semantic",
+  "rows": [
+    [
+      0.0,
+      0.0,
+      0.0,
+      null,
+      null
+    ]
+  ],
+  "columns": [
+    "forecast_amount",
+    "actual_amount",
+    "variance_amount",
+    "variance_pct",
+    "forecast_accuracy_pct"
+  ],
+  "row_count": 1
+}

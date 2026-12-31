@@ -1,0 +1,90 @@
+{
+  "question_id": 79,
+  "model": "deepseek-flash",
+  "sql": "WITH sales AS (\n    SELECT\n        StoreKey,\n        sum(SalesAmount) AS ActualSales\n    FROM retail.FactSales\n    WHERE toYear(DateKey) = 2009\n    GROUP BY StoreKey\n),\nquota AS (\n    SELECT\n        StoreKey,\n        sum(SalesAmountQuota) AS QuotaAmount\n    FROM retail.FactSalesQuota\n    WHERE toYear(DateKey) = 2009\n      AND ScenarioKey = 1\n    GROUP BY StoreKey\n)\nSELECT\n    q.StoreKey AS StoreKey,\n    s.StoreName AS StoreName,\n    sa.ActualSales AS ActualSales,\n    q.QuotaAmount AS QuotaAmount,\n    round(sa.ActualSales / nullif(q.QuotaAmount, 0), 4) AS AttainmentRatio\nFROM quota AS q\nLEFT JOIN sales AS sa ON sa.StoreKey = q.StoreKey\nLEFT JOIN retail.DimStore AS s ON s.StoreKey = q.StoreKey\nWHERE q.QuotaAmount > 0\nORDER BY AttainmentRatio DESC\nLIMIT 10",
+  "tokens_in": 5933,
+  "tokens_out": 1387,
+  "latency_ms_gen": 11725,
+  "latency_ms_exec": 17,
+  "variant": "semantic",
+  "rows": [
+    [
+      308,
+      "Contoso North America Reseller",
+      193960348.98099858,
+      193960348.98100027,
+      1.0
+    ],
+    [
+      102,
+      "Contoso Miami No.2 Store",
+      5719293.903500002,
+      5719293.903500003,
+      1.0
+    ],
+    [
+      212,
+      "Contoso Liverpool Store",
+      4657429.3226000015,
+      4657429.3226000015,
+      1.0
+    ],
+    [
+      258,
+      "Contoso Thimphu No.1 Store",
+      6622523.097499996,
+      6622523.097499996,
+      1.0
+    ],
+    [
+      226,
+      "Contoso Milan Store",
+      5004922.366100002,
+      5004922.366100002,
+      1.0
+    ],
+    [
+      80,
+      "Contoso La Porte Store",
+      5834332.143500002,
+      5834332.143500002,
+      1.0
+    ],
+    [
+      60,
+      "Contoso Madison Store",
+      5525206.500999999,
+      5525206.501000002,
+      1.0
+    ],
+    [
+      142,
+      "Contoso Montclair Store",
+      5766156.486000002,
+      5766156.486000001,
+      1.0
+    ],
+    [
+      184,
+      "Contoso Alexandria Store",
+      5793820.676999998,
+      5793820.677000005,
+      1.0
+    ],
+    [
+      10,
+      "Contoso Wapato Store",
+      5911069.2765,
+      5911069.276500002,
+      1.0
+    ]
+  ],
+  "columns": [
+    "StoreKey",
+    "StoreName",
+    "ActualSales",
+    "QuotaAmount",
+    "AttainmentRatio"
+  ],
+  "row_count": 10
+}

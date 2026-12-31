@@ -1,0 +1,13 @@
+{
+  "question_id": 7,
+  "verdict": "fail",
+  "analytical_verdict": "pass",
+  "reason": "The candidate returns 10 products all tied at the maximum UnitPrice of 3199.99 in descending price order; without a specified tie-breaker, substitutions among exactly tied products at the cutoff are acceptable analytically, though they do not match the reference rows and order strictly.",
+  "skipped_judge": false,
+  "judge_tokens_in": 5535,
+  "judge_tokens_out": 499,
+  "judge_latency_ms": 4841,
+  "judge_model": "k3.2-flash",
+  "judge_protocol": "analytical-v10",
+  "system": "codex_gpt_6_3_astra_raw"
+}

@@ -1,0 +1,13 @@
+{
+  "question_id": 22,
+  "verdict": "pass",
+  "analytical_verdict": "pass",
+  "reason": "The main table delivers all 65 expected rows with matching customers, countries, ranks, and spend within ordinary rounding; the named-customer ranking is clearly supplementary.",
+  "skipped_judge": false,
+  "judge_tokens_in": 11479,
+  "judge_tokens_out": 576,
+  "judge_latency_ms": 5684,
+  "judge_model": "k3.2-flash",
+  "judge_protocol": "analytical-v10",
+  "system": "cappy"
+}

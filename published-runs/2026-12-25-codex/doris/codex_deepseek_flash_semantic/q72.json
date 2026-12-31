@@ -1,0 +1,91 @@
+{
+  "question_id": 72,
+  "model": "deepseek-flash",
+  "sql": "WITH quarterly_sales AS (\n    SELECT\n        d.CalendarYear AS sales_year,\n        QUARTER(d.DateKey) AS quarter_num,\n        d.CalendarQuarterLabel AS quarter_label,\n        SUM(f.SalesAmount) AS quarterly_sales\n    FROM internal.retail.FactOnlineSales f\n    JOIN internal.retail.DimDate d\n      ON f.DateKey = d.DateKey\n    WHERE d.CalendarYear BETWEEN 2007 AND 2009\n    GROUP BY\n        d.CalendarYear,\n        QUARTER(d.DateKey),\n        d.CalendarQuarterLabel\n)\nSELECT\n    sales_year,\n    quarter_label,\n    quarterly_sales,\n    SUM(quarterly_sales) OVER (\n        ORDER BY sales_year, quarter_num\n        ROWS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW\n    ) AS cumulative_online_sales\nFROM quarterly_sales\nORDER BY sales_year, quarter_num;",
+  "tokens_in": 67583,
+  "tokens_out": 804,
+  "latency_ms_gen": 6541,
+  "latency_ms_exec": 723,
+  "variant": "semantic",
+  "rows": [
+    [
+      2007,
+      "Q1",
+      245958338.8637977,
+      245958338.8637977
+    ],
+    [
+      2007,
+      "Q2",
+      273913970.89710474,
+      519872309.7609024
+    ],
+    [
+      2007,
+      "Q3",
+      260994081.97700515,
+      780866391.7379075
+    ],
+    [
+      2007,
+      "Q4",
+      229937003.30039823,
+      1010803395.0383058
+    ],
+    [
+      2008,
+      "Q1",
+      177970951.0728014,
+      1188774346.111107
+    ],
+    [
+      2008,
+      "Q2",
+      229982830.92520496,
+      1418757177.036312
+    ],
+    [
+      2008,
+      "Q3",
+      231094485.09060517,
+      1649851662.1269174
+    ],
+    [
+      2008,
+      "Q4",
+      210622936.33540052,
+      1860474598.462318
+    ],
+    [
+      2009,
+      "Q1",
+      178152181.5878026,
+      2038626780.0501206
+    ],
+    [
+      2009,
+      "Q2",
+      233793837.5123072,
+      2272420617.562428
+    ],
+    [
+      2009,
+      "Q3",
+      235064027.54760256,
+      2507484645.1100307
+    ],
+    [
+      2009,
+      "Q4",
+      210717984.69820076,
+      2718202629.8082314
+    ]
+  ],
+  "columns": [
+    "sales_year",
+    "quarter_label",
+    "quarterly_sales",
+    "cumulative_online_sales"
+  ],
+  "row_count": 12
+}

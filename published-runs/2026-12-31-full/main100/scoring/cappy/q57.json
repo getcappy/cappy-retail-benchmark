@@ -1,0 +1,13 @@
+{
+  "question_id": 57,
+  "verdict": "fail",
+  "analytical_verdict": "pass",
+  "reason": "The candidate explicitly states the correct answer of 11 distinct brands and supports it with a complete 11-brand breakdown, though the table is not the reference scalar shape.",
+  "skipped_judge": false,
+  "judge_tokens_in": 5277,
+  "judge_tokens_out": 433,
+  "judge_latency_ms": 4194,
+  "judge_model": "k3.2-flash",
+  "judge_protocol": "analytical-v10",
+  "system": "cappy"
+}

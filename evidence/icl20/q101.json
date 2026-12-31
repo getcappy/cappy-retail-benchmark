@@ -1,0 +1,330 @@
+{
+  "question_id": 101,
+  "reference": {
+    "sql": "WITH latest AS (SELECT StoreKey, ProductKey, MAX(DateKey) AS max_date FROM internal.retail.FactInventory GROUP BY StoreKey, ProductKey), current_inventory AS (SELECT i.OnHandQuantity, i.SafetyStockQuantity, p.UnitCost AS UnitCost, c.ProductCategoryName AS category FROM internal.retail.FactInventory AS i JOIN latest AS l ON i.StoreKey = l.StoreKey AND i.ProductKey = l.ProductKey AND i.DateKey = l.max_date JOIN internal.retail.DimProduct AS p ON i.ProductKey = p.ProductKey JOIN internal.retail.DimProductSubcategory AS s ON p.ProductSubcategoryKey = s.ProductSubcategoryKey JOIN internal.retail.DimProductCategory AS c ON s.ProductCategoryKey = c.ProductCategoryKey) SELECT category, COUNT(CASE WHEN OnHandQuantity < SafetyStockQuantity THEN 1 ELSE NULL END) AS below_safety_pairs, SUM(CASE WHEN OnHandQuantity < SafetyStockQuantity THEN SafetyStockQuantity - OnHandQuantity ELSE 0 END) AS shortfall_units, ROUND(SUM(CASE WHEN OnHandQuantity < SafetyStockQuantity THEN (SafetyStockQuantity - OnHandQuantity) * UnitCost ELSE 0 END), 2) AS shortfall_cost_value FROM current_inventory GROUP BY category ORDER BY shortfall_cost_value DESC, CASE WHEN category IS NULL THEN 1 ELSE 0 END, category",
+    "columns": [
+      "category",
+      "below_safety_pairs",
+      "shortfall_units",
+      "shortfall_cost_value"
+    ],
+    "row_count": 8,
+    "rows": [
+      [
+        "Music, Movies and Audio Books",
+        22973,
+        1007614,
+        43776894.11
+      ],
+      [
+        "Cell phones",
+        38163,
+        494078,
+        27875953.6
+      ],
+      [
+        "Computers",
+        4904,
+        23538,
+        3299288.39
+      ],
+      [
+        "Home Appliances",
+        4296,
+        20048,
+        2819615.59
+      ],
+      [
+        "Cameras and camcorders",
+        2622,
+        12836,
+        1962257.13
+      ],
+      [
+        "Audio",
+        7068,
+        36074,
+        1867368.86
+      ],
+      [
+        "TV and Video",
+        1620,
+        7903,
+        1537206.33
+      ],
+      [
+        "Games and Toys",
+        7945,
+        302523,
+        1317402.66
+      ]
+    ]
+  },
+  "arms": {
+    "icl-schema": {
+      "verdict": "fail",
+      "analytical_verdict": "fail",
+      "reason": "The candidate filters all inventory to one date and omits above-safety-stock pairs, producing shortfall counts and values far below the reference's latest-per-store-product results.",
+      "skipped_judge": false,
+      "outputs": [
+        {
+          "type": "table",
+          "result_id": "query_84a2996f734e5cb0",
+          "config": {
+            "query_id": "query_84a2996f734e5cb0",
+            "chart_type": "table",
+            "title": "各产品类别低于安全库存情况（2009-12-26 快照）"
+          }
+        },
+        {
+          "type": "text",
+          "text": "**Current stock snapshot: 2009-12-26**. The latest inventory snapshot is the only date with current data, so I treated the current stock as that date. A store-product pair counts as \"below safety stock\" when `OnHandQuantity < SafetyStockQuantity`. Units short = safety stock minus on-hand. Cost value = units short × `DimProduct.UnitCost` (the catalog unit cost, not the snapshot's local-currency `FactInventory.UnitCost`). The query returned <citation-number id=\"query_84a2996f734e5cb0\" column=\"store_product_pairs_below_safety_stock\">915</citation-number> pairs for the top category.\n\nAcross all categories, <citation-number id=\"query_84a2996f734e5cb0\" column=\"shortfall_cost_value\">1655177.58</citation-number> is the largest shortfall cost, held by Music, Movies and Audio Books; that category alone accounts for about 45% of total shortfall cost. Cell phones has more below-safety-stock pairs (1,336 vs 915) but a lower cost value. Games and Toys shows the widest gap between unit shortfall and cost: 18,578 units short for just 146,025.69 in cost, reflecting low unit costs."
+        }
+      ],
+      "results": {
+        "query_84a2996f734e5cb0": {
+          "sql": "SELECT c.ProductCategoryName AS product_category,\n       COUNT(*) AS store_product_pairs_below_safety_stock,\n       SUM(f.SafetyStockQuantity - f.OnHandQuantity) AS shortfall_units,\n       ROUND(SUM((f.SafetyStockQuantity - f.OnHandQuantity) * p.UnitCost), 2) AS shortfall_cost_value\nFROM internal.retail.FactInventory f\nJOIN internal.retail.DimProduct p ON f.ProductKey = p.ProductKey\nJOIN internal.retail.DimProductSubcategory sc ON p.ProductSubcategoryKey = sc.ProductSubcategoryKey\nJOIN internal.retail.DimProductCategory c ON sc.ProductCategoryKey = c.ProductCategoryKey\nWHERE f.DateKey = '2009-12-26'\n  AND f.OnHandQuantity < f.SafetyStockQuantity\nGROUP BY c.ProductCategoryName\nORDER BY shortfall_cost_value DESC, product_category ASC",
+          "columns": [
+            "product_category",
+            "store_product_pairs_below_safety_stock",
+            "shortfall_units",
+            "shortfall_cost_value"
+          ],
+          "row_count": 8,
+          "rows": [
+            [
+              "Music, Movies and Audio Books",
+              915,
+              39532,
+              1655177.58
+            ],
+            [
+              "Cell phones",
+              1336,
+              24414,
+              1110193.02
+            ],
+            [
+              "Computers",
+              455,
+              1911,
+              260020.19
+            ],
+            [
+              "Home Appliances",
+              392,
+              1573,
+              191124.17
+            ],
+            [
+              "Games and Toys",
+              440,
+              18578,
+              146025.69
+            ],
+            [
+              "TV and Video",
+              162,
+              697,
+              137693.82
+            ],
+            [
+              "Cameras and camcorders",
+              216,
+              879,
+              135445.49
+            ],
+            [
+              "Audio",
+              294,
+              1807,
+              96917
+            ]
+          ]
+        }
+      }
+    },
+    "icl-semantic": {
+      "verdict": "pass",
+      "analytical_verdict": "pass",
+      "reason": "The delivered linked table contains all eight reference rows with matching values, ordering, and only negligible floating-point differences.",
+      "skipped_judge": false,
+      "outputs": [
+        {
+          "type": "text",
+          "text": "I'll start with the current-inventory playbook, then pull the metric definition."
+        },
+        {
+          "type": "table",
+          "result_id": "query_13d132bf086fed5a",
+          "config": {
+            "query_id": "query_13d132bf086fed5a",
+            "chart_type": "table",
+            "title": "Below-safety-stock shortfall by product category (current snapshot)",
+            "conditional_formats": {
+              "shortfall_cost_value": {
+                "type": "color-scale",
+                "color": "#c0392b"
+              }
+            }
+          }
+        },
+        {
+          "type": "text",
+          "text": "Below is the current-stock picture by product category, sorted by shortfall cost value (descending).\n\n**Method:** \"current\" = the most recent `FactInventory` snapshot per store-product pair (`MAX(DateKey)` per pair — never summed across dates). Shortfall units = `SafetyStockQuantity − OnHandQuantity` for pairs where on-hand is below safety stock; shortfall value = shortfall units × catalog unit cost (`DimProduct.UnitCost`). The snapshot is validated as one row per pair at that date, so no double counting: 600,241 pairs at their latest date, 89,591 of them below safety stock.\n\nMusic, Movies and Audio Books dominates: <citation-number id=\"query_13d132bf086fed5a\" column=\"shortfall_cost_value\">43,776,894</citation-number> in shortfall cost, but Cell phones carries the largest exposure in pair count (<citation-number id=\"query_13d132bf086fed5a\" column=\"below_safety_pairs\">38,163</citation-number> pairs) and the second-highest value at <citation-number id=\"query_13d132bf086fed5a\" column=\"shortfall_cost_value\">27,875,954</citation-number>. Together those two categories account for roughly 96% of all shortfall value.\n\nCaveat: the per-pair latest snapshot dates span 2007-01-06 to 2009-12-26, so a \"current\" view aggregates pairs whose most recent available snapshot differs — the standard convention for this dataset.\n\nLet me know if you'd like the store-level or product-level detail behind any category."
+        }
+      ],
+      "results": {
+        "query_13d132bf086fed5a": {
+          "sql": "WITH latest AS (\n  SELECT StoreKey, ProductKey, MAX(DateKey) AS max_date\n  FROM internal.retail.FactInventory\n  GROUP BY StoreKey, ProductKey\n)\nSELECT c.ProductCategoryName AS category,\n       COUNT(*) AS below_safety_pairs,\n       SUM(i.SafetyStockQuantity - i.OnHandQuantity) AS shortfall_units,\n       SUM((i.SafetyStockQuantity - i.OnHandQuantity) * p.UnitCost) AS shortfall_cost_value\nFROM internal.retail.FactInventory i\nJOIN latest l\n  ON i.StoreKey = l.StoreKey\n AND i.ProductKey = l.ProductKey\n AND i.DateKey = l.max_date\nJOIN internal.retail.DimProduct p\n  ON i.ProductKey = p.ProductKey\nLEFT JOIN internal.retail.DimProductSubcategory sc\n  ON p.ProductSubcategoryKey = sc.ProductSubcategoryKey\nLEFT JOIN internal.retail.DimProductCategory c\n  ON sc.ProductCategoryKey = c.ProductCategoryKey\nWHERE i.OnHandQuantity < i.SafetyStockQuantity\nGROUP BY c.ProductCategoryName\nORDER BY shortfall_cost_value DESC, category",
+          "columns": [
+            "category",
+            "below_safety_pairs",
+            "shortfall_units",
+            "shortfall_cost_value"
+          ],
+          "row_count": 8,
+          "rows": [
+            [
+              "Music, Movies and Audio Books",
+              22973,
+              1007614,
+              43776894.109999865
+            ],
+            [
+              "Cell phones",
+              38163,
+              494078,
+              27875953.600000676
+            ],
+            [
+              "Computers",
+              4904,
+              23538,
+              3299288.3899999936
+            ],
+            [
+              "Home Appliances",
+              4296,
+              20048,
+              2819615.5899999985
+            ],
+            [
+              "Cameras and camcorders",
+              2622,
+              12836,
+              1962257.1299999994
+            ],
+            [
+              "Audio",
+              7068,
+              36074,
+              1867368.8599999822
+            ],
+            [
+              "TV and Video",
+              1620,
+              7903,
+              1537206.3299999977
+            ],
+            [
+              "Games and Toys",
+              7945,
+              302523,
+              1317402.659999997
+            ]
+          ]
+        }
+      }
+    },
+    "icl-pairs": {
+      "verdict": "pass",
+      "analytical_verdict": "pass",
+      "reason": "The complete table matches all eight expected categories, values, and required ordering, with only a mapped alias difference for below_safety_pairs.",
+      "skipped_judge": false,
+      "outputs": [
+        {
+          "type": "table",
+          "result_id": "query_02b09c48831a6f66",
+          "config": {
+            "query_id": "query_02b09c48831a6f66",
+            "chart_type": "table",
+            "title": "Current inventory shortfall by product category",
+            "conditional_formats": {
+              "shortfall_cost_value": {
+                "type": "color-scale",
+                "color": "#c0392b"
+              }
+            }
+          }
+        },
+        {
+          "type": "text",
+          "text": "Shortfall is concentrated in two categories: **Music, Movies and Audio Books** ($43.8M) and **Cell phones** ($27.9M) together account for ~93% of the total shortfall value.\n\nCurrent stock = each store–product pair's latest inventory snapshot (up to 2009-12-26, 600,241 pairs; a few pairs' newest row dates back to 2007). Shortfall = `SafetyStockQuantity − OnHandQuantity`, valued at `DimProduct.UnitCost`.\n\nTop lines: Music/Movies/Audio Books carries the largest shortfall value at <citation-number id=\"query_02b09c48831a6f66\" column=\"shortfall_cost_value\">43776894.11</citation-number> across <citation-number id=\"query_02b09c48831a6f66\" column=\"pairs_below_safety\">22973</citation-number> store–product pairs, while Cell phones has the most below-safety pairs (<citation-number id=\"query_02b09c48831a6f66\" column=\"pairs_below_safety\">38163</citation-number>) but a lower value per unit.\n\nThe full category breakdown is in the table above. Anything you'd like me to drill into next — e.g. the top individual products driving that Music/Movies shortfall?"
+        }
+      ],
+      "results": {
+        "query_02b09c48831a6f66": {
+          "sql": "WITH latest AS (\n  SELECT StoreKey, ProductKey, MAX(DateKey) AS max_date\n  FROM internal.retail.FactInventory\n  GROUP BY StoreKey, ProductKey\n),\nshort AS (\n  SELECT i.StoreKey, i.ProductKey,\n         i.SafetyStockQuantity - i.OnHandQuantity AS shortfall_units\n  FROM internal.retail.FactInventory AS i\n  JOIN latest AS l\n    ON i.StoreKey = l.StoreKey AND i.ProductKey = l.ProductKey AND i.DateKey = l.max_date\n  WHERE i.OnHandQuantity < i.SafetyStockQuantity\n)\nSELECT pc.ProductCategoryName AS category,\n       COUNT() AS pairs_below_safety,\n       SUM(s.shortfall_units) AS shortfall_units,\n       ROUND(SUM(s.shortfall_units * p.UnitCost), 2) AS shortfall_cost_value\nFROM short AS s\nJOIN internal.retail.DimProduct AS p ON p.ProductKey = s.ProductKey\nJOIN internal.retail.DimProductSubcategory AS ps\n  ON CAST(p.ProductSubcategoryKey AS INT) = ps.ProductSubcategoryKey\nJOIN internal.retail.DimProductCategory AS pc\n  ON pc.ProductCategoryKey = ps.ProductCategoryKey\nGROUP BY pc.ProductCategoryName\nORDER BY shortfall_cost_value DESC, category",
+          "columns": [
+            "category",
+            "pairs_below_safety",
+            "shortfall_units",
+            "shortfall_cost_value"
+          ],
+          "row_count": 8,
+          "rows": [
+            [
+              "Music, Movies and Audio Books",
+              22973,
+              1007614,
+              43776894.11
+            ],
+            [
+              "Cell phones",
+              38163,
+              494078,
+              27875953.6
+            ],
+            [
+              "Computers",
+              4904,
+              23538,
+              3299288.39
+            ],
+            [
+              "Home Appliances",
+              4296,
+              20048,
+              2819615.59
+            ],
+            [
+              "Cameras and camcorders",
+              2622,
+              12836,
+              1962257.13
+            ],
+            [
+              "Audio",
+              7068,
+              36074,
+              1867368.86
+            ],
+            [
+              "TV and Video",
+              1620,
+              7903,
+              1537206.33
+            ],
+            [
+              "Games and Toys",
+              7945,
+              302523,
+              1317402.66
+            ]
+          ]
+        }
+      }
+    }
+  }
+}

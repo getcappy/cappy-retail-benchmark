@@ -1,0 +1,112 @@
+{
+  "question_id": 76,
+  "model": "deepseek-flash",
+  "context": "cappy_schema_only",
+  "delivery": {
+    "outputs": [
+      {
+        "type": "table",
+        "result_id": "query_1c4cf234b8fe5677",
+        "config": {
+          "query_id": "query_1c4cf234b8fe5677",
+          "chart_type": "table",
+          "title": "Repeat-customer share of online sales by product category",
+          "conditional_formats": {
+            "repeat_pct": {
+              "type": "color-scale",
+              "color": "#2e7d32",
+              "min": 0,
+              "max": 100
+            }
+          }
+        }
+      },
+      {
+        "type": "text",
+        "text": "**Answer: 100% in every category.**\n\nEvery one of the <citation-number id=\"query_3efdf7f3110e5749\" column=\"customers\">18869</citation-number> customers who bought online placed at least 2 distinct online orders — the minimum order count per customer is <citation-number id=\"query_3efdf7f3110e5749\" column=\"min_orders\">2</citation-number>, with an average of <citation-number id=\"query_3efdf7f3110e5749\" column=\"avg_orders\">88.8</citation-number> and a maximum of <citation-number id=\"query_3efdf7f3110e5749\" column=\"max_orders\">4687</citation-number>. There are zero one-time buyers, so the \"repeat customer\" filter keeps the entire population and the share is 100% for all 8 categories (Audio, Cell phones, Computers, Home Appliances, Games and Toys, TV and Video, Cameras and camcorders, Music/Movies/Audio Books).\n\nBecause the customer-level definition cannot discriminate here, two alternative framings may be more useful:\n\n**Repeat orders instead of repeat customers** — treating any order after a customer's first as a repeat order, meaning (ordered by date per customer):\n\n| Category | Repeat-order online sales | Total online sales | Share |\n|---|---|---|---|\n| Home Appliances | 833,817,335 | 833,911,779 | 99.99% |\n| Cell phones | 167,392,068 | 167,534,503 | 99.91% |\n| Computers | 600,862,479 | 601,874,531 | 99.83% |\n| Music, Movies and Audio Books | 30,294,987 | 30,345,766 | 99.83% |\n| Games and Toys | 33,360,728 | 33,424,983 | 99.81% |\n| Cameras and camcorders | 599,044,552 | 601,950,149 | 99.52% |\n| Audio | 36,609,768 | 36,856,719 | 99.33% |\n| TV and Video | 408,878,853 | 412,304,200 | 99.17% |\n\n**Repeat customers defined within each category** (2+ orders in that category): still 80.97% of buyers for Music/Movies/Audio Books and 99.2–100% for the other seven categories.\n\nSo this dataset simply has no single-purchase online customers; a repeat-vs-new comparison would need a time window (e.g. first 90 days) or a channel contrast with in-store sales to be meaningful."
+      }
+    ],
+    "linked_data": {
+      "query_1c4cf234b8fe5677": {
+        "sql": "WITH cust_orders AS (\n  SELECT CustomerKey, COUNT(DISTINCT SalesOrderNumber) AS order_cnt\n  FROM internal.retail.FactOnlineSales\n  GROUP BY CustomerKey\n),\ncust_flag AS (\n  SELECT CustomerKey, CASE WHEN order_cnt >= 2 THEN 1 ELSE 0 END AS is_repeat\n  FROM cust_orders\n),\nsales AS (\n  SELECT pcat.ProductCategoryName AS category,\n         CASE WHEN cf.is_repeat = 1 THEN 'Repeat' ELSE 'One-time' END AS cust_type,\n         f.SalesAmount\n  FROM internal.retail.FactOnlineSales f\n  JOIN internal.retail.DimProduct p ON f.ProductKey = p.ProductKey\n  JOIN internal.retail.DimProductSubcategory ps ON p.ProductSubcategoryKey = ps.ProductSubcategoryKey\n  JOIN internal.retail.DimProductCategory pcat ON ps.ProductCategoryKey = pcat.ProductCategoryKey\n  LEFT JOIN cust_flag cf ON f.CustomerKey = cf.CustomerKey\n)\nSELECT category,\n       SUM(CASE WHEN cust_type = 'Repeat' THEN SalesAmount ELSE 0 END) AS repeat_sales,\n       SUM(SalesAmount) AS total_sales,\n       SUM(CASE WHEN cust_type = 'Repeat' THEN SalesAmount ELSE 0 END) / SUM(SalesAmount) * 100 AS repeat_pct\nFROM sales\nGROUP BY category\nORDER BY repeat_pct DESC",
+        "rows": [
+          [
+            "Audio",
+            36856719.46169716,
+            36856719.46169716,
+            100
+          ],
+          [
+            "Cell phones",
+            167534502.8816008,
+            167534502.8816008,
+            100
+          ],
+          [
+            "Computers",
+            601874530.726624,
+            601874530.726624,
+            100
+          ],
+          [
+            "Home Appliances",
+            833911778.543342,
+            833911778.543342,
+            100
+          ],
+          [
+            "Games and Toys",
+            33424983.21770085,
+            33424983.21770085,
+            100
+          ],
+          [
+            "TV and Video",
+            412304199.81955636,
+            412304199.81955636,
+            100
+          ],
+          [
+            "Cameras and camcorders",
+            601950148.8545035,
+            601950148.8545035,
+            100
+          ],
+          [
+            "Music, Movies and Audio Books",
+            30345766.30339824,
+            30345766.30339824,
+            100
+          ]
+        ],
+        "columns": [
+          "category",
+          "repeat_sales",
+          "total_sales",
+          "repeat_pct"
+        ],
+        "row_count": 8
+      },
+      "query_3efdf7f3110e5749": {
+        "sql": "SELECT MIN(order_cnt) AS min_orders, MAX(order_cnt) AS max_orders,\n       AVG(order_cnt) AS avg_orders,\n       SUM(CASE WHEN order_cnt = 1 THEN 1 ELSE 0 END) AS one_order_customers,\n       COUNT(*) AS customers\nFROM (SELECT CustomerKey, COUNT(DISTINCT SalesOrderNumber) AS order_cnt\n      FROM internal.retail.FactOnlineSales GROUP BY CustomerKey) t",
+        "rows": [
+          [
+            2,
+            4687,
+            88.84169802321267,
+            0,
+            18869
+          ]
+        ],
+        "columns": [
+          "min_orders",
+          "max_orders",
+          "avg_orders",
+          "one_order_customers",
+          "customers"
+        ],
+        "row_count": 1
+      }
+    }
+  }
+}

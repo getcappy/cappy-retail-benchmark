@@ -1,0 +1,13 @@
+{
+  "question_id": 3,
+  "verdict": "pass",
+  "analytical_verdict": "pass",
+  "reason": "The candidate uses the equivalent distinct-customer count on FactOnlineSales and delivers the exact expected value of 18869.",
+  "skipped_judge": false,
+  "judge_tokens_in": 5019,
+  "judge_tokens_out": 93,
+  "judge_latency_ms": 2331,
+  "judge_model": "k3.2-flash",
+  "judge_protocol": "analytical-v10",
+  "system": "codex_gpt_6_3_astra_raw"
+}

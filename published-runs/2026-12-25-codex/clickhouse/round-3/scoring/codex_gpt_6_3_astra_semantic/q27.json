@@ -1,0 +1,13 @@
+{
+  "question_id": 27,
+  "verdict": "fail",
+  "analytical_verdict": "pass",
+  "reason": "The candidate answers the same top-10 question and differs only at the tie/rounding boundary, with the tenth product’s unrounded margin just above the reference cutoff.",
+  "skipped_judge": false,
+  "judge_tokens_in": 4450,
+  "judge_tokens_out": 692,
+  "judge_latency_ms": 5816,
+  "judge_model": "k3.2-flash",
+  "judge_protocol": "cube-4c37310-kimi",
+  "system": "codex_gpt_6_3_astra_semantic"
+}

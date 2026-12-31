@@ -1,0 +1,11 @@
+{
+  "question_id": 49,
+  "model": "gpt-6.3-astra",
+  "sql": "WITH RECURSIVE entity_hierarchy AS (\n    SELECT\n        EntityKey AS descendant_key,\n        EntityKey AS ancestor_key,\n        ParentEntityKey\n    FROM retail.DimEntity\n\n    UNION ALL\n\n    SELECT\n        h.descendant_key,\n        e.EntityKey AS ancestor_key,\n        e.ParentEntityKey\n    FROM entity_hierarchy AS h\n    INNER JOIN retail.DimEntity AS e\n        ON h.ParentEntityKey = e.EntityKey\n    WHERE h.ParentEntityKey IS NOT NULL\n),\nentity_sales AS (\n    SELECT\n        s.EntityKey,\n        sum(f.SalesAmount) AS direct_sales\n    FROM retail.FactOnlineSales AS f\n    INNER JOIN retail.DimStore AS s\n        ON f.StoreKey = s.StoreKey\n    WHERE s.EntityKey IS NOT NULL\n    GROUP BY s.EntityKey\n)\nSELECT\n    e.EntityKey,\n    e.EntityName,\n    e.EntityType,\n    e.ParentEntityKey,\n    sum(es.direct_sales) AS total_sales\nFROM entity_hierarchy AS h\nINNER JOIN entity_sales AS es\n    ON h.descendant_key = es.EntityKey\nINNER JOIN retail.DimEntity AS e\n    ON h.ancestor_key = e.EntityKey\nGROUP BY\n    e.EntityKey,\n    e.EntityName,\n    e.EntityType,\n    e.ParentEntityKey\nORDER BY total_sales DESC;",
+  "tokens_in": 15539,
+  "tokens_out": 302,
+  "latency_ms_gen": 12324,
+  "latency_ms_exec": 519,
+  "variant": "semantic",
+  "sql_error": "ClickHouse 306 (TOO_DEEP_RECURSION)"
+}

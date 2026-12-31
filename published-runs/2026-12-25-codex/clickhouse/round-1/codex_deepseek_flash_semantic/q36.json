@@ -1,0 +1,29 @@
+{
+  "question_id": 36,
+  "model": "deepseek-flash",
+  "sql": "WITH last_purchase AS (\n    SELECT\n        CustomerKey,\n        MAX(DateKey) AS last_purchase_date\n    FROM retail.FactOnlineSales\n    GROUP BY CustomerKey\n),\ncust_recency AS (\n    SELECT\n        c.CustomerKey AS CustomerKey,\n        dateDiff('month', lp.last_purchase_date, toDate('2009-12-31')) AS months_since_last_purchase\n    FROM retail.DimCustomer AS c\n    LEFT JOIN last_purchase AS lp ON c.CustomerKey = lp.CustomerKey\n)\nSELECT\n    multiIf(\n        months_since_last_purchase IS NULL OR months_since_last_purchase > 12, 'Churned',\n        months_since_last_purchase > 6, 'At Risk',\n        'Active'\n    ) AS RecencySegment,\n    countDistinct(CustomerKey) AS CustomerCount\nFROM cust_recency\nGROUP BY RecencySegment\nORDER BY CustomerCount DESC",
+  "tokens_in": 5932,
+  "tokens_out": 676,
+  "latency_ms_gen": 3755,
+  "latency_ms_exec": 25,
+  "variant": "semantic",
+  "rows": [
+    [
+      "Active",
+      16890
+    ],
+    [
+      "At Risk",
+      1841
+    ],
+    [
+      "Churned",
+      138
+    ]
+  ],
+  "columns": [
+    "RecencySegment",
+    "CustomerCount"
+  ],
+  "row_count": 3
+}

@@ -1,0 +1,23 @@
+{
+  "question_id": 46,
+  "model": "gpt-6.3-astra",
+  "sql": "WITH customer_profit AS\n(\n    SELECT\n        CustomerKey,\n        dateDiff('month', max(DateKey), toDate('2009-12-31')) AS months_since_purchase,\n        sum(SalesAmount) - sum(TotalCost) AS gross_profit\n    FROM retail.FactOnlineSales\n    GROUP BY CustomerKey\n)\nSELECT\n    multiIf(\n        months_since_purchase <= 6, 'Active',\n        months_since_purchase <= 12, 'At Risk',\n        'Churned'\n    ) AS customer_segment,\n    count() AS customer_count,\n    sum(gross_profit) AS total_gross_profit\nFROM customer_profit\nGROUP BY customer_segment\nORDER BY total_gross_profit DESC\nLIMIT 1;",
+  "tokens_in": 15535,
+  "tokens_out": 168,
+  "latency_ms_gen": 11531,
+  "latency_ms_exec": 48,
+  "variant": "semantic",
+  "rows": [
+    [
+      "Active",
+      16890,
+      638779495.6099867
+    ]
+  ],
+  "columns": [
+    "customer_segment",
+    "customer_count",
+    "total_gross_profit"
+  ],
+  "row_count": 1
+}

@@ -1,0 +1,13 @@
+{
+  "question_id": 5,
+  "verdict": "fail",
+  "analytical_verdict": "fail",
+  "reason": "The candidate’s per-category counts differ from the reference for six of the eight categories and do not form an acceptable aggregation or superset breakdown.",
+  "skipped_judge": false,
+  "judge_tokens_in": 4084,
+  "judge_tokens_out": 708,
+  "judge_latency_ms": 6229,
+  "judge_model": "k3.2-flash",
+  "judge_protocol": "cube-4c37310-kimi",
+  "system": "codex_deepseek_flash_raw"
+}

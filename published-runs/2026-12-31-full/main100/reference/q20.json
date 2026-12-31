@@ -1,0 +1,817 @@
+{
+  "question_id": 20,
+  "exec_ms": 206,
+  "error": null,
+  "sql": "/* Current = latest snapshot per store/product; below-safety is judged per store+product, */ /* never by summing OnHandQuantity/SafetyStockQuantity across stores before comparing. */ /* Product-level rollup answers \"Which products\"; shortfall units are summed only over short stores. */ WITH latest AS (SELECT StoreKey, ProductKey, MAX(DateKey) AS max_date FROM internal.retail.FactInventory GROUP BY StoreKey, ProductKey), short AS (SELECT i.StoreKey, i.ProductKey, i.DateKey, i.OnHandQuantity AS oh, i.SafetyStockQuantity AS ss FROM internal.retail.FactInventory AS i JOIN latest AS l ON i.StoreKey = l.StoreKey AND i.ProductKey = l.ProductKey AND i.DateKey = l.max_date WHERE i.OnHandQuantity < i.SafetyStockQuantity) SELECT s.ProductKey, p.ProductName, COUNT() AS stores_below, SUM(s.ss - s.oh) AS shortfall_units, MIN(s.DateKey) AS oldest_snapshot, MAX(s.DateKey) AS latest_snapshot FROM short AS s JOIN internal.retail.DimProduct AS p ON p.ProductKey = s.ProductKey GROUP BY s.ProductKey, p.ProductName ORDER BY shortfall_units DESC, CASE WHEN s.ProductKey IS NULL THEN 1 ELSE 0 END, s.ProductKey",
+  "rows": [
+    [
+      1656,
+      "Contoso DVD 9-Inch Player Portable M300 White",
+      288,
+      14059,
+      "2007-04-28",
+      "2009-12-26"
+    ],
+    [
+      1636,
+      "Contoso DVD 55DVD Storage Binder M56 Silver",
+      288,
+      14027,
+      "2007-01-06",
+      "2009-12-26"
+    ],
+    [
+      1641,
+      "Contoso DVD 55DVD Storage Binder M56 Red",
+      294,
+      13812,
+      "2007-02-24",
+      "2009-12-26"
+    ],
+    [
+      1596,
+      "SV DVD 55DVD Storage Binder M56 Red",
+      288,
+      13518,
+      "2007-03-24",
+      "2009-12-26"
+    ],
+    [
+      1612,
+      "SV DVD 12-Inch Player Portable M400 White",
+      289,
+      13507,
+      "2007-02-24",
+      "2009-12-26"
+    ],
+    [
+      1630,
+      "Contoso DVD 60 DVD Storage Binder L20 Black",
+      295,
+      13359,
+      "2007-02-17",
+      "2009-12-26"
+    ],
+    [
+      1615,
+      "SV DVD 15-Inch Player Portable L200 White",
+      293,
+      13228,
+      "2007-02-24",
+      "2009-12-26"
+    ],
+    [
+      1609,
+      "SV DVD 14-Inch Player Portable L100 Silver",
+      293,
+      13170,
+      "2007-02-17",
+      "2009-12-26"
+    ],
+    [
+      1611,
+      "SV DVD 9-Inch Player Portable M300 White",
+      294,
+      13159,
+      "2007-02-17",
+      "2009-12-26"
+    ],
+    [
+      1606,
+      "SV DVD 9-Inch Player Portable M300 Silver",
+      287,
+      13157,
+      "2007-02-24",
+      "2009-12-26"
+    ],
+    [
+      1595,
+      "SV DVD 60 DVD Storage Binder L20 Red",
+      295,
+      13156,
+      "2007-02-17",
+      "2009-12-26"
+    ],
+    [
+      1651,
+      "Contoso DVD 9-Inch Player Portable M300 Silver",
+      289,
+      13154,
+      "2007-04-28",
+      "2009-12-26"
+    ],
+    [
+      1592,
+      "SV DVD 48 DVD Storage Binder M50 Red",
+      290,
+      13067,
+      "2007-03-24",
+      "2009-12-26"
+    ],
+    [
+      1614,
+      "SV DVD 14-Inch Player Portable L100 White",
+      292,
+      13043,
+      "2007-03-17",
+      "2009-12-26"
+    ],
+    [
+      1603,
+      "SV DVD 7-Inch Player Portable E200 Black",
+      292,
+      13032,
+      "2007-04-21",
+      "2009-12-26"
+    ],
+    [
+      1647,
+      "Contoso DVD 12-Inch Player Portable M400 Black",
+      290,
+      13023,
+      "2007-03-24",
+      "2009-12-26"
+    ],
+    [
+      1632,
+      "Contoso DVD 48 DVD Storage Binder M50 Silver",
+      285,
+      12923,
+      "2007-02-17",
+      "2009-12-26"
+    ],
+    [
+      1646,
+      "Contoso DVD 9-Inch Player Portable M300 Black",
+      290,
+      12822,
+      "2007-03-24",
+      "2009-12-26"
+    ],
+    [
+      1588,
+      "SV DVD 58 DVD Storage Binder M55 Silver",
+      287,
+      12795,
+      "2007-02-17",
+      "2009-12-26"
+    ],
+    [
+      1583,
+      "SV DVD 58 DVD Storage Binder M55 Black",
+      286,
+      12731,
+      "2007-02-24",
+      "2009-12-26"
+    ],
+    [
+      1602,
+      "SV DVD 12-Inch Player Portable M400 Black",
+      291,
+      12711,
+      "2007-04-21",
+      "2009-12-26"
+    ],
+    [
+      1660,
+      "Contoso DVD 15-Inch Player Portable L200 White",
+      285,
+      12703,
+      "2007-02-24",
+      "2009-12-26"
+    ],
+    [
+      1610,
+      "SV DVD 15-Inch Player Portable L200 Silver",
+      288,
+      12702,
+      "2007-02-17",
+      "2009-12-26"
+    ],
+    [
+      1638,
+      "Contoso DVD 58 DVD Storage Binder M55 Red",
+      290,
+      12700,
+      "2007-02-24",
+      "2009-12-26"
+    ],
+    [
+      1633,
+      "Contoso DVD 58 DVD Storage Binder M55 Silver",
+      286,
+      12633,
+      "2007-02-24",
+      "2009-12-26"
+    ],
+    [
+      1621,
+      "Contoso DVD Movies E100 Yellow",
+      287,
+      12628,
+      "2007-02-24",
+      "2009-12-26"
+    ],
+    [
+      1585,
+      "SV DVD 60 DVD Storage Binder L20 Black",
+      292,
+      12624,
+      "2007-02-17",
+      "2009-12-26"
+    ],
+    [
+      1590,
+      "SV DVD 60 DVD Storage Binder L20 Silver",
+      289,
+      12593,
+      "2007-02-17",
+      "2009-12-26"
+    ],
+    [
+      1591,
+      "SV DVD 55DVD Storage Binder M56 Silver",
+      291,
+      12584,
+      "2007-02-24",
+      "2009-12-26"
+    ],
+    [
+      1582,
+      "SV DVD 48 DVD Storage Binder M50 Black",
+      295,
+      12569,
+      "2007-03-24",
+      "2009-12-26"
+    ],
+    [
+      1578,
+      "SV DVD Recorder L210 Silver",
+      258,
+      12507,
+      "2007-10-20",
+      "2009-12-26"
+    ],
+    [
+      1605,
+      "SV DVD 15-Inch Player Portable L200 Black",
+      292,
+      12501,
+      "2007-02-24",
+      "2009-12-26"
+    ],
+    [
+      1657,
+      "Contoso DVD 12-Inch Player Portable M400 White",
+      291,
+      12405,
+      "2007-02-17",
+      "2009-12-26"
+    ],
+    [
+      1659,
+      "Contoso DVD 14-Inch Player Portable L100 White",
+      287,
+      12389,
+      "2007-02-10",
+      "2009-12-26"
+    ],
+    [
+      1604,
+      "SV DVD 14-Inch Player Portable L100 Black",
+      293,
+      12382,
+      "2007-03-24",
+      "2009-12-26"
+    ],
+    [
+      1631,
+      "Contoso DVD 55DVD Storage Binder M56 Black",
+      290,
+      12306,
+      "2007-01-20",
+      "2009-12-26"
+    ],
+    [
+      1648,
+      "Contoso DVD 7-Inch Player Portable E200 Black",
+      281,
+      12300,
+      "2007-02-24",
+      "2009-12-26"
+    ],
+    [
+      1627,
+      "Contoso DVD 48 DVD Storage Binder M50 Black",
+      288,
+      12151,
+      "2007-03-24",
+      "2009-12-26"
+    ],
+    [
+      1587,
+      "SV DVD 48 DVD Storage Binder M50 Silver",
+      288,
+      12110,
+      "2007-02-17",
+      "2009-12-26"
+    ],
+    [
+      1628,
+      "Contoso DVD 58 DVD Storage Binder M55 Black",
+      290,
+      12104,
+      "2007-02-17",
+      "2009-12-26"
+    ],
+    [
+      1637,
+      "Contoso DVD 48 DVD Storage Binder M50 Red",
+      286,
+      12095,
+      "2007-02-24",
+      "2009-12-26"
+    ],
+    [
+      1593,
+      "SV DVD 58 DVD Storage Binder M55 Red",
+      287,
+      12094,
+      "2007-02-24",
+      "2009-12-26"
+    ],
+    [
+      1635,
+      "Contoso DVD 60 DVD Storage Binder L20 Silver",
+      290,
+      12092,
+      "2007-02-24",
+      "2009-12-26"
+    ],
+    [
+      1650,
+      "Contoso DVD 15-Inch Player Portable L200 Black",
+      290,
+      12058,
+      "2007-02-24",
+      "2009-12-26"
+    ],
+    [
+      1586,
+      "SV DVD 55DVD Storage Binder M56 Black",
+      286,
+      12044,
+      "2007-02-24",
+      "2009-12-26"
+    ],
+    [
+      1629,
+      "Contoso DVD 38 DVD Storage Binder E25 Black",
+      288,
+      12044,
+      "2007-02-17",
+      "2009-12-26"
+    ],
+    [
+      1607,
+      "SV DVD 12-Inch Player Portable M400 Silver",
+      291,
+      12021,
+      "2007-01-20",
+      "2009-12-26"
+    ],
+    [
+      1652,
+      "Contoso DVD 12-Inch Player Portable M400 Silver",
+      286,
+      12019,
+      "2007-02-17",
+      "2009-12-26"
+    ],
+    [
+      1601,
+      "SV DVD 9-Inch Player Portable M300 Black",
+      285,
+      11976,
+      "2007-01-20",
+      "2009-12-26"
+    ],
+    [
+      1654,
+      "Contoso DVD 14-Inch Player Portable L100 Silver",
+      287,
+      11943,
+      "2007-02-24",
+      "2009-12-26"
+    ],
+    [
+      1580,
+      "SV DVD Recorder L230 Grey",
+      266,
+      11934,
+      "2007-10-20",
+      "2009-12-26"
+    ],
+    [
+      1584,
+      "SV DVD 38 DVD Storage Binder E25 Black",
+      283,
+      11833,
+      "2007-03-24",
+      "2009-12-26"
+    ],
+    [
+      1639,
+      "Contoso DVD 38 DVD Storage Binder E25 Red",
+      288,
+      11827,
+      "2007-02-10",
+      "2009-12-26"
+    ],
+    [
+      1655,
+      "Contoso DVD 15-Inch Player Portable L200 Silver",
+      293,
+      11813,
+      "2007-02-17",
+      "2009-12-26"
+    ],
+    [
+      1640,
+      "Contoso DVD 60 DVD Storage Binder L20 Red",
+      287,
+      11802,
+      "2007-02-17",
+      "2009-12-26"
+    ],
+    [
+      1576,
+      "SV DVD Movies E100 Yellow",
+      289,
+      11801,
+      "2007-03-24",
+      "2009-12-26"
+    ],
+    [
+      1613,
+      "SV DVD 7-Inch Player Portable E200 White",
+      289,
+      11723,
+      "2007-03-24",
+      "2009-12-26"
+    ],
+    [
+      1594,
+      "SV DVD 38 DVD Storage Binder E25 Red",
+      287,
+      11684,
+      "2007-02-24",
+      "2009-12-26"
+    ],
+    [
+      1577,
+      "SV DVD Recorder L200 Black",
+      261,
+      11546,
+      "2007-10-20",
+      "2009-12-26"
+    ],
+    [
+      1622,
+      "Contoso DVD Recorder L200 Black",
+      261,
+      11544,
+      "2007-10-06",
+      "2009-12-26"
+    ],
+    [
+      1608,
+      "SV DVD 7-Inch Player Portable E200 Silver",
+      283,
+      11513,
+      "2007-02-24",
+      "2009-12-26"
+    ],
+    [
+      1581,
+      "SV DVD Recorder L240 Gold",
+      248,
+      11503,
+      "2007-10-20",
+      "2009-12-26"
+    ],
+    [
+      1589,
+      "SV DVD 38 DVD Storage Binder E25 Silver",
+      286,
+      11467,
+      "2007-02-17",
+      "2009-12-26"
+    ],
+    [
+      1658,
+      "Contoso DVD 7-Inch Player Portable E200 White",
+      281,
+      11421,
+      "2007-02-17",
+      "2009-12-26"
+    ],
+    [
+      1579,
+      "SV DVD Recorder L220 White",
+      246,
+      11407,
+      "2007-10-20",
+      "2009-12-26"
+    ],
+    [
+      1625,
+      "Contoso DVD Recorder L230 Grey",
+      258,
+      11392,
+      "2007-10-20",
+      "2009-12-26"
+    ],
+    [
+      1653,
+      "Contoso DVD 7-Inch Player Portable E200 Silver",
+      280,
+      11342,
+      "2007-03-17",
+      "2009-12-26"
+    ],
+    [
+      1626,
+      "Contoso DVD Recorder L240 Gold",
+      259,
+      11225,
+      "2007-10-13",
+      "2009-12-26"
+    ],
+    [
+      1649,
+      "Contoso DVD 14-Inch Player Portable L100 Black",
+      279,
+      11190,
+      "2007-02-24",
+      "2009-12-26"
+    ],
+    [
+      1634,
+      "Contoso DVD 38 DVD Storage Binder E25 Silver",
+      283,
+      11102,
+      "2007-02-17",
+      "2009-12-26"
+    ],
+    [
+      1624,
+      "Contoso DVD Recorder L220 White",
+      245,
+      10657,
+      "2007-10-20",
+      "2009-12-26"
+    ],
+    [
+      1623,
+      "Contoso DVD Recorder L210 Silver",
+      242,
+      10275,
+      "2007-10-27",
+      "2009-12-26"
+    ],
+    [
+      1695,
+      "SV Hand Games for 12-16 boys E60 Black",
+      207,
+      9832,
+      "2007-02-17",
+      "2009-12-26"
+    ],
+    [
+      1599,
+      "SV DVD External DVD Burner M200 Blue",
+      198,
+      9444,
+      "2008-07-19",
+      "2009-12-26"
+    ],
+    [
+      1645,
+      "Contoso DVD External DVD Burner M200 Silver",
+      191,
+      9395,
+      "2008-07-19",
+      "2009-12-26"
+    ],
+    [
+      1677,
+      "MGS Hand Games for 12-16 boys E600 Red",
+      193,
+      9275,
+      "2007-03-17",
+      "2009-12-26"
+    ],
+    [
+      1697,
+      "SV Hand Games for kids E30 Red",
+      183,
+      9137,
+      "2007-08-18",
+      "2009-12-26"
+    ],
+    [
+      1643,
+      "Contoso DVD External DVD Burner M200 Grey",
+      194,
+      8933,
+      "2008-06-21",
+      "2009-12-26"
+    ],
+    [
+      1597,
+      "SV DVD External DVD Burner M200 Black",
+      194,
+      8917,
+      "2008-07-26",
+      "2009-12-26"
+    ],
+    [
+      1644,
+      "Contoso DVD External DVD Burner M200 Blue",
+      187,
+      8897,
+      "2008-07-19",
+      "2009-12-26"
+    ],
+    [
+      1598,
+      "SV DVD External DVD Burner M200 Grey",
+      178,
+      8864,
+      "2008-07-12",
+      "2009-12-26"
+    ],
+    [
+      1698,
+      "SV Hand Games for students E40 Red",
+      204,
+      8850,
+      "2007-03-24",
+      "2009-12-26"
+    ],
+    [
+      1692,
+      "SV Hand Games for students E40 Black",
+      197,
+      8639,
+      "2007-03-24",
+      "2009-12-26"
+    ],
+    [
+      2502,
+      "Contoso Touch Stylus Pen E150 Black",
+      82,
+      8624,
+      "2007-08-18",
+      "2009-12-26"
+    ],
+    [
+      1704,
+      "SV Hand Games for students E40 Silver",
+      189,
+      8623,
+      "2007-03-17",
+      "2009-12-26"
+    ],
+    [
+      2510,
+      "Contoso Original K1m Li-Ion Standard Battery E170 White",
+      96,
+      8384,
+      "2007-05-19",
+      "2009-12-26"
+    ],
+    [
+      1642,
+      "Contoso DVD External DVD Burner M200 Black",
+      186,
+      8359,
+      "2008-07-26",
+      "2009-12-26"
+    ],
+    [
+      2490,
+      "Contoso Rubberized Skin BlackBerry E100 White",
+      76,
+      8345,
+      "2007-03-24",
+      "2009-12-26"
+    ],
+    [
+      1686,
+      "SV Hand Games for students E40 Yellow",
+      193,
+      8299,
+      "2007-03-24",
+      "2009-12-26"
+    ],
+    [
+      1600,
+      "SV DVD External DVD Burner M200 Silver",
+      184,
+      8261,
+      "2008-07-26",
+      "2009-12-26"
+    ],
+    [
+      1701,
+      "SV Hand Games for 12-16 boys E60 Red",
+      187,
+      8156,
+      "2007-02-24",
+      "2009-12-26"
+    ],
+    [
+      1662,
+      "MGS Hand Games for students E400 Yellow",
+      176,
+      8059,
+      "2007-03-17",
+      "2009-12-26"
+    ],
+    [
+      1691,
+      "SV Hand Games for kids E30 Black",
+      169,
+      8031,
+      "2007-08-25",
+      "2009-12-26"
+    ],
+    [
+      1674,
+      "MGS Hand Games for students E400 Red",
+      189,
+      8020,
+      "2007-02-24",
+      "2009-12-26"
+    ],
+    [
+      1680,
+      "MGS Hand Games for students E400 Silver",
+      202,
+      7980,
+      "2007-02-17",
+      "2009-12-26"
+    ],
+    [
+      1683,
+      "MGS Hand Games for 12-16 boys E600 Silver",
+      203,
+      7816,
+      "2007-02-24",
+      "2009-12-26"
+    ],
+    [
+      2515,
+      "Contoso In-Line Coupler E180 White",
+      84,
+      7734,
+      "2007-03-24",
+      "2009-12-26"
+    ],
+    [
+      2493,
+      "Cigarette Lighter Adapter for Contoso Phones E110 Red",
+      80,
+      7545,
+      "2007-03-24",
+      "2009-12-26"
+    ],
+    [
+      1689,
+      "SV Hand Games for 12-16 boys E60 Yellow",
+      190,
+      7501,
+      "2007-02-17",
+      "2009-12-26"
+    ],
+    [
+      2503,
+      "Contoso Touch Stylus Pen E150 Silver",
+      83,
+      7474,
+      "2007-08-25",
+      "2009-12-26"
+    ]
+  ],
+  "columns": [
+    "ProductKey",
+    "ProductName",
+    "stores_below",
+    "shortfall_units",
+    "oldest_snapshot",
+    "latest_snapshot"
+  ],
+  "row_count": 2416
+}

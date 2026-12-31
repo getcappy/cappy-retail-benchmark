@@ -1,0 +1,19 @@
+{
+  "question_id": 58,
+  "model": "deepseek-flash",
+  "sql": "SELECT max(SalesAmount) AS largest_single_online_sale FROM retail.FactOnlineSales",
+  "tokens_in": 5927,
+  "tokens_out": 37,
+  "latency_ms_gen": 1211,
+  "latency_ms_exec": 9,
+  "variant": "semantic",
+  "rows": [
+    [
+      3199.99
+    ]
+  ],
+  "columns": [
+    "largest_single_online_sale"
+  ],
+  "row_count": 1
+}

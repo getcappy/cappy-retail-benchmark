@@ -1,0 +1,13 @@
+{
+  "question_id": 45,
+  "verdict": "fail",
+  "analytical_verdict": "pass",
+  "reason": "The candidate matches the expected top 10 values and ranking but returns 100 stores rather than limiting to 10, making it an acceptable ranked superset analytically.",
+  "skipped_judge": false,
+  "judge_tokens_in": 4639,
+  "judge_tokens_out": 541,
+  "judge_latency_ms": 5180,
+  "judge_model": "k3.2-flash",
+  "judge_protocol": "cube-4c37310-kimi",
+  "system": "codex_deepseek_flash_semantic"
+}

@@ -1,0 +1,25 @@
+{
+  "question_id": 19,
+  "model": "gpt-6.3-astra",
+  "sql": "SELECT\n    c.Gender,\n    sum(s.SalesAmount) / nullIf(countDistinct(s.SalesOrderNumber), 0) AS average_order_value\nFROM retail.FactOnlineSales AS s\nINNER JOIN retail.DimCustomer AS c ON s.CustomerKey = c.CustomerKey\nGROUP BY c.Gender\nORDER BY c.Gender;",
+  "tokens_in": 15538,
+  "tokens_out": 75,
+  "latency_ms_gen": 13643,
+  "latency_ms_exec": 121,
+  "variant": "semantic",
+  "rows": [
+    [
+      "F",
+      1681.595941230799
+    ],
+    [
+      "M",
+      1565.3092513082324
+    ]
+  ],
+  "columns": [
+    "Gender",
+    "average_order_value"
+  ],
+  "row_count": 2
+}

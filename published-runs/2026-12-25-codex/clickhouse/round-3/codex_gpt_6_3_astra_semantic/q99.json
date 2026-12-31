@@ -1,0 +1,11 @@
+{
+  "question_id": 99,
+  "model": "gpt-6.3-astra",
+  "sql": "WITH daily_sales AS (\n    SELECT\n        pc.ProductCategoryKey,\n        pc.ProductCategoryName,\n        s.DateKey,\n        d.IsWorkDay,\n        sum(s.SalesAmount) AS daily_sales_amount\n    FROM retail.FactOnlineSales AS s\n    INNER JOIN retail.DimDate AS d ON s.DateKey = d.DateKey\n    INNER JOIN retail.DimProduct AS p ON s.ProductKey = p.ProductKey\n    INNER JOIN retail.DimProductSubcategory AS ps\n        ON p.ProductSubcategoryKey = ps.ProductSubcategoryKey\n    INNER JOIN retail.DimProductCategory AS pc\n        ON ps.ProductCategoryKey = pc.ProductCategoryKey\n    GROUP BY\n        pc.ProductCategoryKey,\n        pc.ProductCategoryName,\n        s.DateKey,\n        d.IsWorkDay\n)\nSELECT\n    ProductCategoryName,\n    avgIf(daily_sales_amount, IsWorkDay = 'WeekEnd') AS avg_weekend_sales,\n    avgIf(daily_sales_amount, IsWorkDay = 'WorkDay') AS avg_weekday_sales,\n    avg_weekend_sales - avg_weekday_sales AS sales_difference,\n    100.0 * (avg_weekend_sales - avg_weekday_sales)\n        / nullIf(avg_weekday_sales, 0) AS weekend_lift_pct\nFROM daily_sales\nGROUP BY ProductCategoryKey, ProductCategoryName\nORDER BY weekend_lift_pct DESC;",
+  "tokens_in": 15547,
+  "tokens_out": 292,
+  "latency_ms_gen": 11181,
+  "latency_ms_exec": 3,
+  "variant": "semantic",
+  "sql_error": "ClickHouse 47 (UNKNOWN_IDENTIFIER)"
+}

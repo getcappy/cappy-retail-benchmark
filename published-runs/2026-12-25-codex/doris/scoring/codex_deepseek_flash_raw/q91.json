@@ -1,0 +1,13 @@
+{
+  "question_id": 91,
+  "verdict": "pass",
+  "analytical_verdict": "pass",
+  "reason": "The candidate returns the same income–spending correlation and customer count as the reference.",
+  "skipped_judge": false,
+  "judge_tokens_in": 5189,
+  "judge_tokens_out": 104,
+  "judge_latency_ms": 2279,
+  "judge_model": "k3.2-flash",
+  "judge_protocol": "analytical-v10",
+  "system": "codex_deepseek_flash_raw"
+}

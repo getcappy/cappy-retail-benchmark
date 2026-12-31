@@ -1,0 +1,211 @@
+{
+  "question_id": 33,
+  "model": "deepseek-flash",
+  "context": "cappy",
+  "delivery": {
+    "outputs": [
+      {
+        "type": "text",
+        "text": "I'll start by consulting the project playbooks, then the table schemas for online sales and products."
+      },
+      {
+        "type": "text",
+        "text": "Playbooks confirm `FactOnlineSales` for online orders. Let me size up the order-basket structure before the self-join."
+      },
+      {
+        "type": "text",
+        "text": "Average basket ≈2 distinct products, so the pair space is manageable. Running the co-occurrence count."
+      },
+      {
+        "type": "text",
+        "text": "Let me check whether the cutoff is contested by an exact tie."
+      },
+      {
+        "type": "text",
+        "text": "No tie at the cutoff — exactly 20 pairs reach that level. Presenting the full result."
+      },
+      {
+        "type": "table",
+        "result_id": "query_9a3d57a4c685d002",
+        "config": {
+          "query_id": "query_9a3d57a4c685d002",
+          "chart_type": "table",
+          "title": "Top 20 product pairs by distinct online orders"
+        }
+      },
+      {
+        "type": "text",
+        "text": "**Answer:** The top pair is the **Adventure Works 26\" 720p LCD HDTV M140 Silver + SV 16xDVD M360 Black**, bought together in <citation-number id=\"query_9a3d57a4c685d002\" column=\"order_count\">269201</citation-number> distinct online orders — nearly 2.4× the runner-up.\n\nMethod: pairs are two distinct products appearing on the same `SalesOrderNumber` in `FactOnlineSales` (online orders, all dates, all channels of the online store). Products are deduplicated within an order, so a product bought on multiple lines of one order is still one co-occurrence. The full universe is <citation-number id=\"query_c533f35d71abf73f\">503303</citation-number> distinct product pairs across the 1.67M online orders, and the 20th rank has no tie.\n\nWhat the ranking shows:\n- **Electronics anchor pairs dominate.** The top 12 are tightly-knit bundles: HDTV/DVD/mouse/keyboard cluster (rank 1, 3–7) and the SLR camera + telephoto lens cluster with MP3 player and headphones (rank 2, 8–12).\n- **Accessory attachment patterns:** at ranks 3–7 nearly the same ~89.9K orders carry the mouse/keyboard/DVD/HDTV combination, suggesting a small set of recurring basket templates rather than organic cross-shopping.\n- **Discrete bundles repeat at fixed sizes:** 112,247 (camera+lens), 89,882 (4-item core), 73,5xx (camera cluster), 47,543 (portable HDD + USB cable), 37,4xx (HDTV/DVD with camera) — stepwise levels that say the same baskets recur.\n\nNote: this is association frequency (how often pairs co-occur), not a recommendation-strength measure — popularity alone drives most of it, so lift/confidence would be needed to identify genuinely preferential pairings.\n\nWant me to compute lift and confidence for these pairs, or restrict to a specific period or product category?"
+      }
+    ],
+    "linked_data": {
+      "query_9a3d57a4c685d002": {
+        "sql": "WITH order_products AS (\n  SELECT DISTINCT SalesOrderNumber, ProductKey\n  FROM internal.retail.FactOnlineSales\n),\npairs AS (\n  SELECT a.SalesOrderNumber, a.ProductKey AS product_key_1, b.ProductKey AS product_key_2\n  FROM order_products a\n  JOIN order_products b\n    ON a.SalesOrderNumber = b.SalesOrderNumber\n   AND a.ProductKey < b.ProductKey\n)\nSELECT p.product_key_1,\n       p1.ProductName AS product_1,\n       p.product_key_2,\n       p2.ProductName AS product_2,\n       COUNT(*) AS order_count\nFROM pairs p\nLEFT JOIN internal.retail.DimProduct p1 ON p.product_key_1 = p1.ProductKey\nLEFT JOIN internal.retail.DimProduct p2 ON p.product_key_2 = p2.ProductKey\nGROUP BY p.product_key_1, p1.ProductName, p.product_key_2, p2.ProductName\nORDER BY order_count DESC, p.product_key_1, p.product_key_2\nLIMIT 20",
+        "rows": [
+          [
+            153,
+            "Adventure Works 26\" 720p LCD HDTV M140 Silver",
+            176,
+            "SV 16xDVD M360 Black",
+            269201
+          ],
+          [
+            1052,
+            "A. Datum SLR Camera X137 Grey",
+            1293,
+            "Contoso Telephoto Conversion Lens X400 Silver",
+            112247
+          ],
+          [
+            176,
+            "SV 16xDVD M360 Black",
+            864,
+            "Contoso Optical USB Mouse M45 White",
+            89887
+          ],
+          [
+            153,
+            "Adventure Works 26\" 720p LCD HDTV M140 Silver",
+            864,
+            "Contoso Optical USB Mouse M45 White",
+            89883
+          ],
+          [
+            864,
+            "Contoso Optical USB Mouse M45 White",
+            896,
+            "SV Keyboard E90 White",
+            89882
+          ],
+          [
+            176,
+            "SV 16xDVD M360 Black",
+            896,
+            "SV Keyboard E90 White",
+            89819
+          ],
+          [
+            153,
+            "Adventure Works 26\" 720p LCD HDTV M140 Silver",
+            896,
+            "SV Keyboard E90 White",
+            89815
+          ],
+          [
+            66,
+            "NT Bluetooth Stereo Headphones E52 Blue",
+            1052,
+            "A. Datum SLR Camera X137 Grey",
+            73566
+          ],
+          [
+            8,
+            "Contoso 4G MP3 Player E400 Silver",
+            1052,
+            "A. Datum SLR Camera X137 Grey",
+            73550
+          ],
+          [
+            66,
+            "NT Bluetooth Stereo Headphones E52 Blue",
+            1293,
+            "Contoso Telephoto Conversion Lens X400 Silver",
+            73535
+          ],
+          [
+            8,
+            "Contoso 4G MP3 Player E400 Silver",
+            1293,
+            "Contoso Telephoto Conversion Lens X400 Silver",
+            73519
+          ],
+          [
+            8,
+            "Contoso 4G MP3 Player E400 Silver",
+            66,
+            "NT Bluetooth Stereo Headphones E52 Blue",
+            73505
+          ],
+          [
+            904,
+            "SV 40GB USB2.0 Portable Hard Disk E400 Silver",
+            1297,
+            "Contoso USB Cable M250 White",
+            47543
+          ],
+          [
+            176,
+            "SV 16xDVD M360 Black",
+            1052,
+            "A. Datum SLR Camera X137 Grey",
+            37572
+          ],
+          [
+            153,
+            "Adventure Works 26\" 720p LCD HDTV M140 Silver",
+            1052,
+            "A. Datum SLR Camera X137 Grey",
+            37569
+          ],
+          [
+            176,
+            "SV 16xDVD M360 Black",
+            1293,
+            "Contoso Telephoto Conversion Lens X400 Silver",
+            37455
+          ],
+          [
+            153,
+            "Adventure Works 26\" 720p LCD HDTV M140 Silver",
+            1293,
+            "Contoso Telephoto Conversion Lens X400 Silver",
+            37452
+          ],
+          [
+            66,
+            "NT Bluetooth Stereo Headphones E52 Blue",
+            153,
+            "Adventure Works 26\" 720p LCD HDTV M140 Silver",
+            24678
+          ],
+          [
+            66,
+            "NT Bluetooth Stereo Headphones E52 Blue",
+            176,
+            "SV 16xDVD M360 Black",
+            24677
+          ],
+          [
+            8,
+            "Contoso 4G MP3 Player E400 Silver",
+            153,
+            "Adventure Works 26\" 720p LCD HDTV M140 Silver",
+            24615
+          ]
+        ],
+        "columns": [
+          "product_key_1",
+          "product_1",
+          "product_key_2",
+          "product_2",
+          "order_count"
+        ],
+        "row_count": 20
+      },
+      "query_c533f35d71abf73f": {
+        "sql": "WITH order_products AS (\n  SELECT DISTINCT SalesOrderNumber, ProductKey\n  FROM internal.retail.FactOnlineSales\n),\npairs AS (\n  SELECT a.SalesOrderNumber, a.ProductKey AS product_key_1, b.ProductKey AS product_key_2\n  FROM order_products a\n  JOIN order_products b\n    ON a.SalesOrderNumber = b.SalesOrderNumber\n   AND a.ProductKey < b.ProductKey\n),\ncounted AS (\n  SELECT product_key_1, product_key_2, COUNT(*) AS order_count\n  FROM pairs\n  GROUP BY product_key_1, product_key_2\n)\nSELECT COUNT(*) AS distinct_pairs_in_data,\n       SUM(CASE WHEN order_count >= 24615 THEN 1 ELSE 0 END) AS pairs_at_or_above_rank20_count\nFROM counted",
+        "rows": [
+          [
+            503303,
+            20
+          ]
+        ],
+        "columns": [
+          "distinct_pairs_in_data",
+          "pairs_at_or_above_rank20_count"
+        ],
+        "row_count": 1
+      }
+    }
+  }
+}

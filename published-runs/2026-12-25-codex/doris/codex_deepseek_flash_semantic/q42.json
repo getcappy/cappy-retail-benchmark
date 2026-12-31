@@ -1,0 +1,33 @@
+{
+  "question_id": 42,
+  "model": "deepseek-flash",
+  "sql": "SELECT\n  SUM(f.SalesQuantity) AS UnitsSold,\n  ROUND(SUM(f.SalesAmount), 2) AS TotalSales,\n  ROUND(SUM(f.SalesAmount) - SUM(f.TotalCost), 2) AS GrossMargin,\n  ROUND(\n    (SUM(f.SalesAmount) - SUM(f.TotalCost)) * 100.0\n    / NULLIF(SUM(f.SalesAmount), 0),\n    2\n  ) AS GrossMarginPct,\n  SUM(f.ReturnQuantity) AS ReturnedUnits,\n  ROUND(\n    SUM(f.ReturnQuantity) * 100.0\n    / NULLIF(SUM(f.SalesQuantity), 0),\n    2\n  ) AS ReturnRatePct,\n  COUNT(DISTINCT f.SalesOrderNumber) AS TotalOrders,\n  ROUND(\n    SUM(f.SalesAmount)\n    / NULLIF(COUNT(DISTINCT f.SalesOrderNumber), 0),\n    2\n  ) AS AverageOrderValue\nFROM internal.retail.FactOnlineSales f\nJOIN internal.retail.DimProduct p\n  ON f.ProductKey = p.ProductKey\nJOIN internal.retail.DimProductSubcategory ps\n  ON p.ProductSubcategoryKey = ps.ProductSubcategoryKey\nJOIN internal.retail.DimProductCategory pc\n  ON ps.ProductCategoryKey = pc.ProductCategoryKey\nWHERE pc.ProductCategoryName = 'Cameras';",
+  "tokens_in": 67571,
+  "tokens_out": 1019,
+  "latency_ms_gen": 7004,
+  "latency_ms_exec": 17,
+  "variant": "semantic",
+  "rows": [
+    [
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      0,
+      null
+    ]
+  ],
+  "columns": [
+    "UnitsSold",
+    "TotalSales",
+    "GrossMargin",
+    "GrossMarginPct",
+    "ReturnedUnits",
+    "ReturnRatePct",
+    "TotalOrders",
+    "AverageOrderValue"
+  ],
+  "row_count": 1
+}

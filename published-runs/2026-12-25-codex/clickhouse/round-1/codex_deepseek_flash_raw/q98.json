@@ -1,0 +1,58 @@
+{
+  "question_id": 98,
+  "model": "deepseek-flash",
+  "sql": "WITH quarterly_sales AS\n(\n    SELECT\n        pc.ProductCategoryName AS ProductCategoryName,\n        toYear(fs.DateKey) AS sales_year,\n        toQuarter(fs.DateKey) AS sales_quarter,\n        sum(fs.SalesAmount) AS quarter_sales\n    FROM retail.FactSales AS fs\n    INNER JOIN retail.DimProduct AS p\n        ON fs.ProductKey = p.ProductKey\n    INNER JOIN retail.DimProductSubcategory AS ps\n        ON toInt32(p.ProductSubcategoryKey) = ps.ProductSubcategoryKey\n    INNER JOIN retail.DimProductCategory AS pc\n        ON ps.ProductCategoryKey = pc.ProductCategoryKey\n    WHERE p.ProductSubcategoryKey IS NOT NULL\n    GROUP BY ProductCategoryName, sales_year, sales_quarter\n),\nannual_sales AS\n(\n    SELECT\n        ProductCategoryName,\n        sales_year,\n        sum(quarter_sales) AS annual_sales\n    FROM quarterly_sales\n    GROUP BY ProductCategoryName, sales_year\n),\nquarter_shares AS\n(\n    SELECT\n        q.ProductCategoryName,\n        q.sales_year,\n        q.sales_quarter,\n        q.quarter_sales / a.annual_sales AS quarter_share\n    FROM quarterly_sales AS q\n    INNER JOIN annual_sales AS a\n        ON q.ProductCategoryName = a.ProductCategoryName\n       AND q.sales_year = a.sales_year\n    WHERE a.annual_sales <> 0\n),\ncategory_year_top AS\n(\n    SELECT\n        ProductCategoryName,\n        sales_year,\n        max(quarter_share) AS top_quarter_share\n    FROM quarter_shares\n    GROUP BY ProductCategoryName, sales_year\n)\nSELECT\n    ProductCategoryName,\n    avg(top_quarter_share) AS avg_top_quarter_share,\n    max(top_quarter_share) AS peak_top_quarter_share\nFROM category_year_top\nGROUP BY ProductCategoryName\nORDER BY avg_top_quarter_share DESC\nLIMIT 10;",
+  "tokens_in": 3409,
+  "tokens_out": 3100,
+  "latency_ms_gen": 13716,
+  "latency_ms_exec": 97,
+  "variant": "raw",
+  "rows": [
+    [
+      "Audio",
+      0.30009427355848833,
+      0.3382905579462819
+    ],
+    [
+      "TV and Video",
+      0.2848685578664898,
+      0.300434391511849
+    ],
+    [
+      "Games and Toys",
+      0.2794925854313049,
+      0.3055011814245977
+    ],
+    [
+      "Computers",
+      0.2793152816955033,
+      0.281493245685855
+    ],
+    [
+      "Cameras and camcorders",
+      0.2769450775044801,
+      0.30848129483445996
+    ],
+    [
+      "Music, Movies and Audio Books",
+      0.27607276925756347,
+      0.3011730417443959
+    ],
+    [
+      "Home Appliances",
+      0.2726902880051223,
+      0.28894032497604216
+    ],
+    [
+      "Cell phones",
+      0.27044096590258343,
+      0.2745860524066445
+    ]
+  ],
+  "columns": [
+    "ProductCategoryName",
+    "avg_top_quarter_share",
+    "peak_top_quarter_share"
+  ],
+  "row_count": 8
+}

@@ -1,0 +1,13 @@
+{
+  "question_id": 96,
+  "verdict": "fail",
+  "analytical_verdict": "pass",
+  "reason": "Candidate matches cohort sizes and returning customer counts exactly, expressing retention as a decimal fraction rather than a percentage, which is permitted analytically.",
+  "skipped_judge": false,
+  "judge_tokens_in": 4159,
+  "judge_tokens_out": 652,
+  "judge_latency_ms": 5807,
+  "judge_model": "k3.2-flash",
+  "judge_protocol": "cube-4c37310-kimi",
+  "system": "codex_gpt_6_3_astra_semantic"
+}

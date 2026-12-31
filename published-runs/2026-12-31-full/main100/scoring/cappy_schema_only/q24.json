@@ -1,0 +1,13 @@
+{
+  "question_id": 24,
+  "verdict": "fail",
+  "analytical_verdict": "fail",
+  "reason": "The candidate uses FactSales across all channels rather than the reference's FactOnlineSales, producing different return rates for every category.",
+  "skipped_judge": false,
+  "judge_tokens_in": 6471,
+  "judge_tokens_out": 379,
+  "judge_latency_ms": 3553,
+  "judge_model": "k3.2-flash",
+  "judge_protocol": "analytical-v10",
+  "system": "cappy_schema_only"
+}

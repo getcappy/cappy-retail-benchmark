@@ -1,0 +1,13 @@
+{
+  "question_id": 76,
+  "verdict": "pass",
+  "analytical_verdict": "pass",
+  "reason": "Candidate returns the same eight categories with matching 100.0 percentages; only tie ordering differs, which the question does not constrain.",
+  "skipped_judge": false,
+  "judge_tokens_in": 4330,
+  "judge_tokens_out": 171,
+  "judge_latency_ms": 2361,
+  "judge_model": "k3.2-flash",
+  "judge_protocol": "cube-4c37310-kimi",
+  "system": "codex_deepseek_flash_semantic"
+}

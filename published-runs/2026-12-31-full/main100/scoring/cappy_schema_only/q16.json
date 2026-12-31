@@ -1,0 +1,13 @@
+{
+  "question_id": 16,
+  "verdict": "pass",
+  "analytical_verdict": "pass",
+  "reason": "The candidate’s 2008 and 2009 gross online sales match the reference within negligible precision differences, and the additional metrics do not change the requested comparison.",
+  "skipped_judge": false,
+  "judge_tokens_in": 5995,
+  "judge_tokens_out": 309,
+  "judge_latency_ms": 2403,
+  "judge_model": "k3.2-flash",
+  "judge_protocol": "analytical-v10",
+  "system": "cappy_schema_only"
+}

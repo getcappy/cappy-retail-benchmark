@@ -1,0 +1,13 @@
+{
+  "question_id": 114,
+  "verdict": "pass",
+  "analytical_verdict": "pass",
+  "reason": "All ten rows and their required order match; percentages differ only in display precision.",
+  "skipped_judge": false,
+  "judge_tokens_in": 6724,
+  "judge_tokens_out": 257,
+  "judge_latency_ms": 2826,
+  "judge_model": "k3.2-flash",
+  "judge_protocol": "analytical-v10",
+  "system": "cappy_question_sql_pairs"
+}

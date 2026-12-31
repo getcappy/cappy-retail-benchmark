@@ -1,0 +1,63 @@
+{
+  "question_id": 38,
+  "exec_ms": 24,
+  "error": null,
+  "sql": "WITH actuals AS (SELECT ProductCategoryKey, SUM(Amount) AS actual FROM internal.retail.FactStrategyPlan WHERE ScenarioKey = 1 AND DateKey >= '2009-10-01' AND DateKey <= '2009-12-31' AND AccountKey = 4 GROUP BY ProductCategoryKey), forecasts AS (SELECT ProductCategoryKey, SUM(Amount) AS forecast FROM internal.retail.FactStrategyPlan WHERE ScenarioKey = 3 AND DateKey >= '2009-10-01' AND DateKey <= '2009-12-31' AND AccountKey = 4 GROUP BY ProductCategoryKey) SELECT pc.ProductCategoryName, a.actual, f.forecast, ROUND(ABS(a.actual - f.forecast) * 100.0 / NULLIF(a.actual, 0), 2) AS error_pct FROM actuals AS a JOIN forecasts AS f ON a.ProductCategoryKey = f.ProductCategoryKey JOIN internal.retail.DimProductCategory AS pc ON a.ProductCategoryKey = pc.ProductCategoryKey",
+  "rows": [
+    [
+      "Music, Movies and Audio Books",
+      9605471.937499998,
+      9678890.8436,
+      0.76
+    ],
+    [
+      "Audio",
+      18955899.801999982,
+      19052113.422300015,
+      0.51
+    ],
+    [
+      "Cameras and camcorders",
+      167792908.65349996,
+      168138998.18349996,
+      0.21
+    ],
+    [
+      "Cell phones",
+      72564974.64050014,
+      72805324.85890006,
+      0.33
+    ],
+    [
+      "Computers",
+      277376545.3195005,
+      278804660.9101,
+      0.51
+    ],
+    [
+      "TV and Video",
+      124024668.18500012,
+      124280165.86479986,
+      0.21
+    ],
+    [
+      "Games and Toys",
+      17357265.654099982,
+      17459025.16369998,
+      0.59
+    ],
+    [
+      "Home Appliances",
+      292059270.9649998,
+      295923451.96209997,
+      1.32
+    ]
+  ],
+  "columns": [
+    "ProductCategoryName",
+    "actual",
+    "forecast",
+    "error_pct"
+  ],
+  "row_count": 8
+}

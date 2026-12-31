@@ -1,0 +1,13 @@
+{
+  "question_id": 7,
+  "verdict": "fail",
+  "analytical_verdict": "pass",
+  "reason": "The candidate returns 10 products all tied at the maximum unit price, with differences explained by tie-breaking and tied items at the cutoff rather than a wrong top-10 result.",
+  "skipped_judge": false,
+  "judge_tokens_in": 5572,
+  "judge_tokens_out": 530,
+  "judge_latency_ms": 4324,
+  "judge_model": "k3.2-flash",
+  "judge_protocol": "analytical-v10",
+  "system": "codex_gpt_6_3_astra_semantic"
+}

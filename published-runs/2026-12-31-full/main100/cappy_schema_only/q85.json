@@ -1,0 +1,221 @@
+{
+  "question_id": 85,
+  "model": "deepseek-flash",
+  "context": "cappy_schema_only",
+  "delivery": {
+    "outputs": [
+      {
+        "type": "text",
+        "text": "I'll start by reading the relevant table docs."
+      },
+      {
+        "type": "table",
+        "result_id": "query_98a177ed1da90207",
+        "config": {
+          "query_id": "query_98a177ed1da90207",
+          "chart_type": "table",
+          "title": "Top 5 stores by 2009 quota attainment"
+        }
+      },
+      {
+        "type": "table",
+        "result_id": "query_a74c510e44b5d8d5",
+        "config": {
+          "query_id": "query_a74c510e44b5d8d5",
+          "chart_type": "table",
+          "title": "Bottom 5 stores by 2009 quota attainment"
+        }
+      },
+      {
+        "type": "text",
+        "text": "**Definition used:** attainment = Σ `FactSales.SalesAmount` (2009) ÷ Σ `FactSalesQuota.SalesAmountQuota` (2009), using the **Budget** scenario (`ScenarioKey = 2`) as the quota plan. All 306 stores had both actuals and quota for 2009, so no store was excluded.\n\nPortfolio-wide: actual <citation-number id=\"query_a98ec0ff5439c8d5\" column=\"total_actual\">3740483119.18</citation-number> vs quota <citation-number id=\"query_a98ec0ff5439c8d5\" column=\"total_quota\">3084785562.03</citation-number> → <citation-number id=\"query_a98ec0ff5439c8d5\" column=\"overall_att\">121.26</citation-number>% attainment. Every store beat quota.\n\nTop 5 by 2009 quota attainment:\n\n<table><caption>Top 5 stores by 2009 quota attainment</caption><thead><tr><th>Rank</th><th>Store</th><th>Type</th><th>Actual sales</th><th>Quota</th><th>Attainment</th></tr></thead><tbody><tr><td>1</td><td>Contoso New Delhi Store</td><td>Store</td><td>13,707,108.44</td><td>11,231,756.37</td><td>122.04%</td></tr><tr><td>2</td><td>Contoso Asia Online Store</td><td>Online</td><td>339,364,204.37</td><td>278,078,785.32</td><td>122.04%</td></tr><tr><td>3</td><td>Contoso Asia Reseller</td><td>Reseller</td><td>191,594,222.99</td><td>156,994,426.99</td><td>122.04%</td></tr><tr><td>4</td><td>Contoso Moscow No.2 Store</td><td>Store</td><td>13,260,170.95</td><td>10,865,530.85</td><td>122.04%</td></tr><tr><td>5</td><td>Contoso Singapore Store</td><td>Store</td><td>13,167,637.07</td><td>10,789,707.56</td><td>122.04%</td></tr></tbody></table>\n\nBottom 5 by 2009 quota attainment:\n\n<table><caption>Bottom 5 stores by 2009 quota attainment</caption><thead><tr><th>Rank</th><th>Store</th><th>Type</th><th>Actual sales</th><th>Quota</th><th>Attainment</th></tr></thead><tbody><tr><td>302</td><td>Contoso Venezia Store</td><td>Store</td><td>1,614,187.75</td><td>1,362,761.16</td><td>118.45%</td></tr><tr><td>303</td><td>Contoso Naples Store</td><td>Store</td><td>4,619,530.01</td><td>3,899,989.98</td><td>118.45%</td></tr><tr><td>304</td><td>Contoso Bucharest Store</td><td>Store</td><td>4,950,364.81</td><td>4,179,293.80</td><td>118.45%</td></tr><tr><td>305</td><td>Contoso Manchester Store</td><td>Store</td><td>4,993,712.18</td><td>4,215,889.37</td><td>118.45%</td></tr><tr><td>306</td><td>Contoso Marseille Store</td><td>Store</td><td>3,645,384.62</td><td>3,077,577.90</td><td>118.45%</td></tr></tbody></table>\n\nImportant caveat on the ranking: attainment is not a smooth distribution — it collapses into just three near-identical tiers, with ratios identical to ~9 decimal places inside each tier (suggesting the Budget quota is allocated pro-rata to actual sales). The spread is therefore structural, not performance-driven:\n\n- <citation-number id=\"query_3bc3fa3fe1589ef7\" column=\"quota_total\">3740483119.19</citation-number> — 55 stores at 118.45% (the \"bottom\" tier)\n- 209 stores at 121.83%\n- 42 stores at 122.04% (the \"top\" tier)\n\nSo the top 5 is a subset of 42 tied stores and the bottom 5 a subset of 55 tied stores; I broke ties deterministically by 2009 actual sales (largest first), then `StoreKey`. Because of that, the two lists are illustrative of the tiers rather than a genuine performance ordering — worth noting if you plan to use this for store-level incentives.\n\nAlternatives, if you meant a different quota scenario: the `Actual` scenario in `FactSalesQuota` reproduces actual sales exactly (ratio 100%), and the `Forecast` scenario totals <citation-number id=\"query_3bc3fa3fe1589ef7\" column=\"quota_total\">3309952199.54</citation-number>, giving roughly 113% attainment — with the same three-tier pattern.\n\nWant me to check whether the same three-tier pattern holds for 2008 and 2007, or measure attainment against the Forecast scenario instead?"
+      }
+    ],
+    "linked_data": {
+      "query_98a177ed1da90207": {
+        "sql": "WITH actual AS (\n  SELECT StoreKey, SUM(SalesAmount) AS actual_sales\n  FROM `internal`.`retail`.`FactSales`\n  WHERE DateKey BETWEEN '2009-01-01' AND '2009-12-31'\n  GROUP BY StoreKey\n), quota AS (\n  SELECT StoreKey, SUM(SalesAmountQuota) AS quota_amount\n  FROM `internal`.`retail`.`FactSalesQuota`\n  WHERE ScenarioKey = 2 AND DateKey BETWEEN '2009-01-01' AND '2009-12-31'\n  GROUP BY StoreKey\n)\nSELECT st.StoreKey, st.StoreName, st.StoreType,\n       ROUND(a.actual_sales, 2) AS actual_sales,\n       ROUND(q.quota_amount, 2) AS quota_amount,\n       ROUND(a.actual_sales / q.quota_amount * 100, 2) AS attainment_pct,\n       ROUND(a.actual_sales - q.quota_amount, 2) AS surplus_amount,\n       COUNT(*) OVER (PARTITION BY ROUND(a.actual_sales / q.quota_amount, 4)) AS stores_in_same_tier\nFROM `internal`.`retail`.`DimStore` st\nJOIN actual a ON st.StoreKey = a.StoreKey\nJOIN quota q ON st.StoreKey = q.StoreKey\nWHERE q.quota_amount <> 0\nORDER BY a.actual_sales / q.quota_amount DESC, a.actual_sales DESC, st.StoreKey ASC\nLIMIT 5",
+        "rows": [
+          [
+            255,
+            "Contoso New Delhi Store",
+            "Store",
+            13707108.44,
+            11231756.37,
+            122.04,
+            2475352.07,
+            42
+          ],
+          [
+            307,
+            "Contoso Asia Online Store",
+            "Online",
+            339364204.37,
+            278078785.32,
+            122.04,
+            61285419.04,
+            42
+          ],
+          [
+            310,
+            "Contoso Asia Reseller",
+            "Reseller",
+            191594222.99,
+            156994426.99,
+            122.04,
+            34599796,
+            42
+          ],
+          [
+            297,
+            "Contoso Moscow  No.2 Store",
+            "Store",
+            13260170.95,
+            10865530.85,
+            122.04,
+            2394640.1,
+            42
+          ],
+          [
+            251,
+            "Contoso Singapore Store",
+            "Store",
+            13167637.07,
+            10789707.56,
+            122.04,
+            2377929.51,
+            42
+          ]
+        ],
+        "columns": [
+          "StoreKey",
+          "StoreName",
+          "StoreType",
+          "actual_sales",
+          "quota_amount",
+          "attainment_pct",
+          "surplus_amount",
+          "stores_in_same_tier"
+        ],
+        "row_count": 5
+      },
+      "query_a74c510e44b5d8d5": {
+        "sql": "WITH actual AS (\n  SELECT StoreKey, SUM(SalesAmount) AS actual_sales\n  FROM `internal`.`retail`.`FactSales`\n  WHERE DateKey BETWEEN '2009-01-01' AND '2009-12-31'\n  GROUP BY StoreKey\n), quota AS (\n  SELECT StoreKey, SUM(SalesAmountQuota) AS quota_amount\n  FROM `internal`.`retail`.`FactSalesQuota`\n  WHERE ScenarioKey = 2 AND DateKey BETWEEN '2009-01-01' AND '2009-12-31'\n  GROUP BY StoreKey\n)\nSELECT st.StoreKey, st.StoreName, st.StoreType,\n       ROUND(a.actual_sales, 2) AS actual_sales,\n       ROUND(q.quota_amount, 2) AS quota_amount,\n       ROUND(a.actual_sales / q.quota_amount * 100, 2) AS attainment_pct,\n       ROUND(a.actual_sales - q.quota_amount, 2) AS surplus_amount,\n       COUNT(*) OVER (PARTITION BY ROUND(a.actual_sales / q.quota_amount, 4)) AS stores_in_same_tier\nFROM `internal`.`retail`.`DimStore` st\nJOIN actual a ON st.StoreKey = a.StoreKey\nJOIN quota q ON st.StoreKey = q.StoreKey\nWHERE q.quota_amount <> 0\nORDER BY a.actual_sales / q.quota_amount ASC, a.actual_sales DESC, st.StoreKey ASC\nLIMIT 5",
+        "rows": [
+          [
+            223,
+            "Contoso Venezia Store",
+            "Store",
+            1614187.75,
+            1362761.16,
+            118.45,
+            251426.6,
+            55
+          ],
+          [
+            227,
+            "Contoso Naples Store",
+            "Store",
+            4619530.01,
+            3899989.98,
+            118.45,
+            719540.03,
+            55
+          ],
+          [
+            245,
+            "Contoso Bucharest Store",
+            "Store",
+            4950364.81,
+            4179293.8,
+            118.45,
+            771071.01,
+            55
+          ],
+          [
+            206,
+            "Contoso Manchester Store",
+            "Store",
+            4993712.18,
+            4215889.37,
+            118.45,
+            777822.81,
+            55
+          ],
+          [
+            216,
+            "Contoso Marseille Store",
+            "Store",
+            3645384.62,
+            3077577.9,
+            118.45,
+            567806.72,
+            55
+          ]
+        ],
+        "columns": [
+          "StoreKey",
+          "StoreName",
+          "StoreType",
+          "actual_sales",
+          "quota_amount",
+          "attainment_pct",
+          "surplus_amount",
+          "stores_in_same_tier"
+        ],
+        "row_count": 5
+      },
+      "query_a98ec0ff5439c8d5": {
+        "sql": "WITH actual AS (\n  SELECT StoreKey, SUM(SalesAmount) AS actual_sales\n  FROM `internal`.`retail`.`FactSales`\n  WHERE DateKey BETWEEN '2009-01-01' AND '2009-12-31'\n  GROUP BY StoreKey\n), quota AS (\n  SELECT StoreKey, SUM(SalesAmountQuota) AS quota_amount\n  FROM `internal`.`retail`.`FactSalesQuota`\n  WHERE ScenarioKey = 2 AND DateKey BETWEEN '2009-01-01' AND '2009-12-31'\n  GROUP BY StoreKey\n)\nSELECT COUNT(*) AS stores,\n       MIN(a.actual_sales / q.quota_amount) AS min_att,\n       MAX(a.actual_sales / q.quota_amount) AS max_att,\n       AVG(a.actual_sales / q.quota_amount) AS avg_att,\n       STDDEV_POP(a.actual_sales / q.quota_amount) AS sd_att,\n       SUM(a.actual_sales) AS total_actual,\n       SUM(q.quota_amount) AS total_quota,\n       SUM(a.actual_sales) / SUM(q.quota_amount) AS overall_att\nFROM `internal`.`retail`.`DimStore` st\nJOIN actual a ON st.StoreKey = a.StoreKey\nJOIN quota q ON st.StoreKey = q.StoreKey\nWHERE q.quota_amount <> 0",
+        "rows": [
+          [
+            306,
+            1.1844979183763882,
+            1.220388689472109,
+            1.212510744874922,
+            0.013131988458777315,
+            3740483119.1823506,
+            3084785562.0254,
+            1.212558553576228
+          ]
+        ],
+        "columns": [
+          "stores",
+          "min_att",
+          "max_att",
+          "avg_att",
+          "sd_att",
+          "total_actual",
+          "total_quota",
+          "overall_att"
+        ],
+        "row_count": 1
+      },
+      "query_3bc3fa3fe1589ef7": {
+        "sql": "SELECT ScenarioKey, YEAR(DateKey) AS yr, SUM(SalesAmountQuota) AS quota_total\nFROM `internal`.`retail`.`FactSalesQuota`\nWHERE DateKey BETWEEN '2009-01-01' AND '2009-12-31'\nGROUP BY ScenarioKey, YEAR(DateKey) ORDER BY ScenarioKey",
+        "rows": [
+          [
+            1,
+            2009,
+            3740483119.185143
+          ],
+          [
+            2,
+            2009,
+            3084785562.0251427
+          ],
+          [
+            3,
+            2009,
+            3309952199.537906
+          ]
+        ],
+        "columns": [
+          "ScenarioKey",
+          "yr",
+          "quota_total"
+        ],
+        "row_count": 3
+      }
+    }
+  }
+}

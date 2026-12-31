@@ -1,0 +1,90 @@
+{
+  "question_id": 66,
+  "model": "deepseek-flash",
+  "context": "cappy",
+  "delivery": {
+    "outputs": [
+      {
+        "type": "chart",
+        "result_id": "query_ae946539ae61591c",
+        "config": {
+          "query_id": "query_ae946539ae61591c",
+          "chart_type": "bar",
+          "x_axis_key": "quarter",
+          "x_axis_type": "category",
+          "series": [
+            {
+              "data_key": "total_discount_amount",
+              "label": "Total discount amount",
+              "value_format": {
+                "d3_format": ",.0f",
+                "compact": "financial",
+                "prefix": "$"
+              }
+            }
+          ],
+          "y_axis_label": "Discount amount (USD)",
+          "title": "Quarterly discount amount in 2009 (no-discount transactions excluded)"
+        }
+      },
+      {
+        "type": "text",
+        "text": "Total discount amount by quarter in 2009, using `FactOnlineSales` (the default sales fact) with `PromotionKey = 1` (\"No Discount\") excluded. I verified that the excluded rows carry exactly zero discount, so the filter only removes non-discount transactions.\n\n| Quarter | Order lines (discounted) | Total discount amount |\n|---|---|---|\n| Q1 | 1,071,146 | $23,354,773.01 |\n| Q2 | 582,566 | $12,629,896.62 |\n| Q3 | 730,211 | $13,650,342.69 |\n| Q4 | 1,032,716 | $34,529,879.55 |\n\nQ4 was the heaviest discount quarter, nearly 2.7x Q2, with <citation-number id=\"query_ae946539ae61591c\" column=\"total_discount_amount\">34,529,879.55</citation-number> in discounts. Across 2009, discounted transactions totaled <citation-number id=\"query_5fe001fdad5aa556\" column=\"discount_sum\">84,164,891.87</citation-number>.\n\nLet me know if you'd like this split by promotion category, or switched to the all-channel `FactSales` table."
+      }
+    ],
+    "linked_data": {
+      "query_ae946539ae61591c": {
+        "sql": "SELECT d.CalendarQuarterLabel AS quarter,\n       COUNT(*) AS order_lines,\n       SUM(f.DiscountAmount) AS total_discount_amount\nFROM `internal`.`retail`.`FactOnlineSales` f\nJOIN `internal`.`retail`.`DimDate` d ON f.DateKey = d.DateKey\nWHERE d.CalendarYear = 2009\n  AND f.PromotionKey <> 1\nGROUP BY d.CalendarQuarterLabel\nORDER BY d.CalendarQuarterLabel",
+        "rows": [
+          [
+            "Q1",
+            1071146,
+            23354773.011000093
+          ],
+          [
+            "Q2",
+            582566,
+            12629896.617200132
+          ],
+          [
+            "Q3",
+            730211,
+            13650342.693199957
+          ],
+          [
+            "Q4",
+            1032716,
+            34529879.54879881
+          ]
+        ],
+        "columns": [
+          "quarter",
+          "order_lines",
+          "total_discount_amount"
+        ],
+        "row_count": 4
+      },
+      "query_5fe001fdad5aa556": {
+        "sql": "SELECT (f.PromotionKey = 1) AS is_no_discount_promo,\n       COUNT(*) AS row_count,\n       SUM(f.DiscountAmount) AS discount_sum\nFROM `internal`.`retail`.`FactOnlineSales` f\nJOIN `internal`.`retail`.`DimDate` d ON f.DateKey = d.DateKey\nWHERE d.CalendarYear = 2009\nGROUP BY (f.PromotionKey = 1)",
+        "rows": [
+          [
+            0,
+            3416639,
+            84164891.87001443
+          ],
+          [
+            1,
+            1584421,
+            0
+          ]
+        ],
+        "columns": [
+          "is_no_discount_promo",
+          "row_count",
+          "discount_sum"
+        ],
+        "row_count": 2
+      }
+    }
+  }
+}

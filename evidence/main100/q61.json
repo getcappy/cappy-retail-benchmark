@@ -1,0 +1,577 @@
+{
+  "question_id": 61,
+  "reference": {
+    "sql": "SELECT psc.ProductSubcategoryName, SUM(f.SalesAmount) AS total_sales FROM internal.retail.FactOnlineSales AS f JOIN internal.retail.DimProduct AS p ON f.ProductKey = p.ProductKey JOIN internal.retail.DimProductSubcategory AS psc ON p.ProductSubcategoryKey = psc.ProductSubcategoryKey WHERE YEAR(f.DateKey) = 2009 GROUP BY psc.ProductSubcategoryName HAVING total_sales > 1000000 ORDER BY total_sales DESC",
+    "columns": [
+      "ProductSubcategoryName",
+      "total_sales"
+    ],
+    "row_count": 32,
+    "rows": [
+      [
+        "Camcorders",
+        73068729.83000615
+      ],
+      [
+        "Projectors & Screens",
+        67523354.9400158
+      ],
+      [
+        "Laptops",
+        66922899.66851749
+      ],
+      [
+        "Washers & Dryers",
+        64400719.66199643
+      ],
+      [
+        "Refrigerators",
+        62920032.84799973
+      ],
+      [
+        "Home Theater System",
+        52866813.414012216
+      ],
+      [
+        "Digital SLR Cameras",
+        48962745.829004906
+      ],
+      [
+        "Coffee Machines",
+        39700534.952399954
+      ],
+      [
+        "Lamps",
+        39060917.81640068
+      ],
+      [
+        "Televisions",
+        31463974.33348477
+      ],
+      [
+        "Monitors",
+        25316411.50000619
+      ],
+      [
+        "Smart phones & PDAs",
+        24839157.879998382
+      ],
+      [
+        "Microwaves",
+        23792157.78956807
+      ],
+      [
+        "Desktops",
+        23568058.194997575
+      ],
+      [
+        "Air Conditioners",
+        22763070.66417672
+      ],
+      [
+        "Water Heaters",
+        22505275.69999908
+      ],
+      [
+        "Digital Cameras",
+        21999625.999994375
+      ],
+      [
+        "Car Video",
+        20935974.63000254
+      ],
+      [
+        "Touch Screen Phones",
+        19684686.73999741
+      ],
+      [
+        "Cell phones Accessories",
+        16348036.188046174
+      ],
+      [
+        "Printers, Scanners & Fax",
+        16265530.549999524
+      ],
+      [
+        "Download Games",
+        14545054.214602422
+      ],
+      [
+        "Computers Accessories",
+        11664022.77120545
+      ],
+      [
+        "Movie DVD",
+        8857910.869303104
+      ],
+      [
+        "Fans",
+        7068738.211403602
+      ],
+      [
+        "Cameras & Camcorders Accessories",
+        6548591.204203083
+      ],
+      [
+        "MP4&MP3",
+        6199726.4903003415
+      ],
+      [
+        "Bluetooth Headphones",
+        5476681.371202599
+      ],
+      [
+        "Recording Pen",
+        4419299.3850003285
+      ],
+      [
+        "VCD & DVD",
+        3261383.4199997536
+      ],
+      [
+        "Home & Office Phones",
+        2720716.3931018277
+      ],
+      [
+        "Boxed Games",
+        2057197.8849963334
+      ]
+    ]
+  },
+  "arms": {
+    "cappy-raw": {
+      "verdict": "pass",
+      "analytical_verdict": "pass",
+      "reason": "The delivered table contains all 32 expected subcategories with matching online sales amounts (within floating-point tolerance) and satisfies the $1 million filter.",
+      "skipped_judge": false,
+      "outputs": [
+        {
+          "type": "text",
+          "text": "All 32 product subcategories that had any online sales in 2009 cleared the $1M mark — the smallest (Boxed Games) still reached ~$2.06M. The remaining 12 subcategories had no online sales in 2009 at all."
+        },
+        {
+          "type": "table",
+          "result_id": "query_337496a93118f102",
+          "config": {
+            "query_id": "query_337496a93118f102",
+            "chart_type": "table",
+            "title": "Product subcategories with over $1M in online sales, 2009"
+          }
+        },
+        {
+          "type": "text",
+          "text": "**All 32 subcategories with 2009 online sales exceeded $1 million**, so the filter excludes none of them. Ranges: <citation-number id=\"query_bb129f238953fcaf\" column=\"min_sales\">2,057,197.88</citation-number> at the low end up to <citation-number id=\"query_337496a93118f102\" column=\"online_sales\">73,068,729.83</citation-number> for the top subcategory, Camcorders.\n\nTop 5 by online sales in 2009: Camcorders, Projectors & Screens, Laptops, Washers & Dryers, and Refrigerators. The 12 subcategories with zero 2009 online sales (Audio Accessories, Audio Books, Computer Setup & Service, Film Cameras, Games Accessories, Headphones, Music CD, Netbooks, Radio, Recorder, Speakers, TV & Video Accessories) are the only ones excluded.\n\nSales are measured as sum of `SalesAmount` (gross, before returns) on FactOnlineSales for DateKey in 2009.\n\nLet me know if you'd like this narrowed to net sales (after returns), the 2009 vs. 2008 comparison, or broken out by product category."
+        }
+      ],
+      "results": {
+        "query_337496a93118f102": {
+          "sql": "SELECT s.ProductSubcategoryName, SUM(f.SalesAmount) AS online_sales, COUNT(DISTINCT f.SalesOrderNumber) AS orders, SUM(f.SalesQuantity) AS units\nFROM internal.retail.FactOnlineSales f\nJOIN internal.retail.DimProduct p ON f.ProductKey = p.ProductKey\nJOIN internal.retail.DimProductSubcategory s ON p.ProductSubcategoryKey = s.ProductSubcategoryKey\nWHERE f.DateKey >= '2009-01-01' AND f.DateKey < '2010-01-01'\nGROUP BY s.ProductSubcategoryName\nHAVING SUM(f.SalesAmount) > 1000000\nORDER BY online_sales DESC",
+          "columns": [
+            "ProductSubcategoryName",
+            "online_sales",
+            "orders",
+            "units"
+          ],
+          "row_count": 32,
+          "rows": [
+            [
+              "Camcorders",
+              73068729.83000422,
+              1240,
+              127529
+            ],
+            [
+              "Projectors & Screens",
+              67523354.9400292,
+              1247,
+              129824
+            ],
+            [
+              "Laptops",
+              66922899.66851893,
+              1099,
+              127147
+            ],
+            [
+              "Washers & Dryers",
+              64400719.66199718,
+              16938,
+              42952
+            ],
+            [
+              "Refrigerators",
+              62920032.84798607,
+              2516,
+              102447
+            ],
+            [
+              "Home Theater System",
+              52866813.41401836,
+              22055,
+              125051
+            ],
+            [
+              "Digital SLR Cameras",
+              48962745.82901091,
+              1237,
+              129035
+            ],
+            [
+              "Coffee Machines",
+              39700534.952395976,
+              1570,
+              115746
+            ],
+            [
+              "Lamps",
+              39060917.81638504,
+              1642,
+              249009
+            ],
+            [
+              "Televisions",
+              31463974.333485007,
+              2535,
+              65432
+            ],
+            [
+              "Monitors",
+              25316411.50001281,
+              2496,
+              116967
+            ],
+            [
+              "Smart phones & PDAs",
+              24839157.880002774,
+              1228,
+              102002
+            ],
+            [
+              "Microwaves",
+              23792157.78958952,
+              2525,
+              143082
+            ],
+            [
+              "Desktops",
+              23568058.19499406,
+              2399,
+              65328
+            ],
+            [
+              "Air Conditioners",
+              22763070.664188005,
+              1185,
+              81098
+            ],
+            [
+              "Water Heaters",
+              22505275.69999823,
+              1035,
+              37750
+            ],
+            [
+              "Digital Cameras",
+              21999625.999997284,
+              1425,
+              125410
+            ],
+            [
+              "Car Video",
+              20935974.63000056,
+              1638,
+              63670
+            ],
+            [
+              "Touch Screen Phones",
+              19684686.739996847,
+              1887,
+              80049
+            ],
+            [
+              "Cell phones Accessories",
+              16348036.188076584,
+              2337,
+              1146380
+            ],
+            [
+              "Printers, Scanners & Fax",
+              16265530.549998544,
+              1232,
+              124184
+            ],
+            [
+              "Download Games",
+              14545054.214605412,
+              156882,
+              348100
+            ],
+            [
+              "Computers Accessories",
+              11664022.771207422,
+              1482,
+              332454
+            ],
+            [
+              "Movie DVD",
+              8857910.869305428,
+              1446,
+              103667
+            ],
+            [
+              "Fans",
+              7068738.211406167,
+              5698,
+              146182
+            ],
+            [
+              "Cameras & Camcorders Accessories",
+              6548591.204205037,
+              2491,
+              118856
+            ],
+            [
+              "MP4&MP3",
+              6199726.490300377,
+              2530,
+              60481
+            ],
+            [
+              "Bluetooth Headphones",
+              5476681.371202901,
+              6444,
+              73359
+            ],
+            [
+              "Recording Pen",
+              4419299.385000088,
+              4714,
+              26307
+            ],
+            [
+              "VCD & DVD",
+              3261383.41999973,
+              1984,
+              37412
+            ],
+            [
+              "Home & Office Phones",
+              2720716.3931019763,
+              1222,
+              109515
+            ],
+            [
+              "Boxed Games",
+              2057197.8849956084,
+              150830,
+              312585
+            ]
+          ]
+        },
+        "query_bb129f238953fcaf": {
+          "sql": "SELECT COUNT(*) AS subcats_with_2009_sales, MIN(online_sales) AS min_sales, MAX(online_sales) AS max_sales\nFROM (\n  SELECT s.ProductSubcategoryName, SUM(f.SalesAmount) AS online_sales\n  FROM internal.retail.FactOnlineSales f\n  JOIN internal.retail.DimProduct p ON f.ProductKey = p.ProductKey\n  JOIN internal.retail.DimProductSubcategory s ON p.ProductSubcategoryKey = s.ProductSubcategoryKey\n  WHERE f.DateKey >= '2009-01-01' AND f.DateKey < '2010-01-01'\n  GROUP BY s.ProductSubcategoryName\n) t\nCROSS JOIN (SELECT 1) x",
+          "columns": [
+            "subcats_with_2009_sales",
+            "min_sales",
+            "max_sales"
+          ],
+          "row_count": 1,
+          "rows": [
+            [
+              32,
+              2057197.8849958333,
+              73068729.83000475
+            ]
+          ]
+        }
+      }
+    },
+    "cappy-sem": {
+      "verdict": "pass",
+      "analytical_verdict": "pass",
+      "reason": "The candidate returns all 32 qualifying subcategories with matching sales amounts within tiny floating-point tolerance, and its SQL applies the correct year and threshold filters.",
+      "skipped_judge": false,
+      "outputs": [
+        {
+          "type": "table",
+          "result_id": "query_ce6da48ed7972182",
+          "config": {
+            "query_id": "query_ce6da48ed7972182",
+            "chart_type": "table",
+            "title": "2009 年线上销售额超过 100 万美元的产品子类别",
+            "conditional_formats": {
+              "online_sales": {
+                "type": "color-scale",
+                "color": "#2E7D32"
+              }
+            }
+          }
+        },
+        {
+          "type": "text",
+          "text": "**All 32 product subcategories with 2009 online sales cleared the $1 million mark** — the smallest, Boxed Games, still brought in <citation-number id=\"query_6afae6271ee43fa5\" column=\"min_sales\">2057197.88</citation-number>, so the threshold excludes no subcategory that had sales that year.\n\n- Online sales (FactOnlineSales, `SalesAmount`, Jan–Dec 2009; product hierarchy via DimProduct → DimProductSubcategory): <citation-number id=\"query_6afae6271ee43fa5\" column=\"total_online_sales\">857,728,031</citation-number> across the qualifying subcategories.\n- Top three: Camcorders <citation-number id=\"query_ce6da48ed7972182\" column=\"online_sales\">73,068,729.83</citation-number>, Projectors & Screens <citation-number id=\"query_ce6da48ed7972182\" column=\"online_sales\">67,523,354.94</citation-number>, Laptops <citation-number id=\"query_ce6da48ed7972182\" column=\"online_sales\">66,922,899.67</citation-number>.\n\nThe full list of 32 qualifying subcategories is in the table above. Note that sales are reported as gross `SalesAmount` (returns not netted out).\n\nHappy to net out returns, split by product category, or rank the subcategories in another way if you'd like."
+        }
+      ],
+      "results": {
+        "query_ce6da48ed7972182": {
+          "sql": "SELECT sc.ProductSubcategoryName AS subcategory,\n       SUM(f.SalesAmount) AS online_sales\nFROM internal.retail.FactOnlineSales f\nJOIN internal.retail.DimProduct p ON p.ProductKey = f.ProductKey\nJOIN internal.retail.DimProductSubcategory sc ON sc.ProductSubcategoryKey = p.ProductSubcategoryKey\nWHERE YEAR(f.DateKey) = 2009\nGROUP BY sc.ProductSubcategoryName\nHAVING SUM(f.SalesAmount) > 1000000\nORDER BY online_sales DESC",
+          "columns": [
+            "subcategory",
+            "online_sales"
+          ],
+          "row_count": 32,
+          "rows": [
+            [
+              "Camcorders",
+              73068729.83000557
+            ],
+            [
+              "Projectors & Screens",
+              67523354.9400312
+            ],
+            [
+              "Laptops",
+              66922899.668520726
+            ],
+            [
+              "Washers & Dryers",
+              64400719.66199907
+            ],
+            [
+              "Refrigerators",
+              62920032.84799586
+            ],
+            [
+              "Home Theater System",
+              52866813.41402536
+            ],
+            [
+              "Digital SLR Cameras",
+              48962745.829001695
+            ],
+            [
+              "Coffee Machines",
+              39700534.95240157
+            ],
+            [
+              "Lamps",
+              39060917.81639421
+            ],
+            [
+              "Televisions",
+              31463974.333485596
+            ],
+            [
+              "Monitors",
+              25316411.49999933
+            ],
+            [
+              "Smart phones & PDAs",
+              24839157.87999604
+            ],
+            [
+              "Microwaves",
+              23792157.789581917
+            ],
+            [
+              "Desktops",
+              23568058.194998216
+            ],
+            [
+              "Air Conditioners",
+              22763070.664185323
+            ],
+            [
+              "Water Heaters",
+              22505275.699999385
+            ],
+            [
+              "Digital Cameras",
+              21999625.99999496
+            ],
+            [
+              "Car Video",
+              20935974.62999859
+            ],
+            [
+              "Touch Screen Phones",
+              19684686.739995904
+            ],
+            [
+              "Cell phones Accessories",
+              16348036.188083725
+            ],
+            [
+              "Printers, Scanners & Fax",
+              16265530.54999825
+            ],
+            [
+              "Download Games",
+              14545054.214602774
+            ],
+            [
+              "Computers Accessories",
+              11664022.7712058
+            ],
+            [
+              "Movie DVD",
+              8857910.869303385
+            ],
+            [
+              "Fans",
+              7068738.211403495
+            ],
+            [
+              "Cameras & Camcorders Accessories",
+              6548591.2042026995
+            ],
+            [
+              "MP4&MP3",
+              6199726.490300122
+            ],
+            [
+              "Bluetooth Headphones",
+              5476681.371202309
+            ],
+            [
+              "Recording Pen",
+              4419299.385000133
+            ],
+            [
+              "VCD & DVD",
+              3261383.4199997503
+            ],
+            [
+              "Home & Office Phones",
+              2720716.393101782
+            ],
+            [
+              "Boxed Games",
+              2057197.88499655
+            ]
+          ]
+        },
+        "query_6afae6271ee43fa5": {
+          "sql": "SELECT COUNT(*) AS subcats_with_2009_sales,\n       SUM(CASE WHEN online_sales > 1000000 THEN 1 ELSE 0 END) AS over_1m,\n       SUM(CASE WHEN online_sales <= 1000000 THEN 1 ELSE 0 END) AS at_or_below_1m,\n       MIN(online_sales) AS min_sales,\n       SUM(online_sales) AS total_online_sales\nFROM (\n  SELECT sc.ProductSubcategoryKey, SUM(f.SalesAmount) AS online_sales\n  FROM internal.retail.FactOnlineSales f\n  JOIN internal.retail.DimProduct p ON p.ProductKey = f.ProductKey\n  JOIN internal.retail.DimProductSubcategory sc ON sc.ProductSubcategoryKey = p.ProductSubcategoryKey\n  WHERE YEAR(f.DateKey) = 2009\n  GROUP BY sc.ProductSubcategoryKey\n) t",
+          "columns": [
+            "subcats_with_2009_sales",
+            "over_1m",
+            "at_or_below_1m",
+            "min_sales",
+            "total_online_sales"
+          ],
+          "row_count": 1,
+          "rows": [
+            [
+              32,
+              32,
+              0,
+              2057197.8849963334,
+              857728031.345943
+            ]
+          ]
+        }
+      }
+    }
+  }
+}

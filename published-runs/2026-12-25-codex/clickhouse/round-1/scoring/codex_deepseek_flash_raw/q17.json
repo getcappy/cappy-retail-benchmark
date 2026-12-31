@@ -1,0 +1,13 @@
+{
+  "question_id": 17,
+  "verdict": "fail",
+  "analytical_verdict": "fail",
+  "reason": "The candidate queries FactSales instead of the reference's FactOnlineSales and uses different weekend classification and labels, yielding different sales totals rather than an OLAP equivalent of the expected rows.",
+  "skipped_judge": false,
+  "judge_tokens_in": 4044,
+  "judge_tokens_out": 480,
+  "judge_latency_ms": 5245,
+  "judge_model": "k3.2-flash",
+  "judge_protocol": "cube-4c37310-kimi",
+  "system": "codex_deepseek_flash_raw"
+}

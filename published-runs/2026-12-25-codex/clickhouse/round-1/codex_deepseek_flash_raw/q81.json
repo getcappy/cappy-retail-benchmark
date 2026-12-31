@@ -1,0 +1,28 @@
+{
+  "question_id": 81,
+  "model": "deepseek-flash",
+  "sql": "SELECT\n    cohort_year,\n    round(avg(clv), 2) AS avg_customer_ltv,\n    count() AS customer_count\nFROM\n(\n    SELECT\n        CustomerKey,\n        min(toYear(DateKey)) AS cohort_year,\n        sum(SalesAmount) AS clv\n    FROM retail.FactOnlineSales\n    GROUP BY CustomerKey\n)\nGROUP BY cohort_year\nORDER BY cohort_year",
+  "tokens_in": 3422,
+  "tokens_out": 359,
+  "latency_ms_gen": 4280,
+  "latency_ms_exec": 32,
+  "variant": "raw",
+  "rows": [
+    [
+      2007,
+      144060.93,
+      18868
+    ],
+    [
+      2009,
+      60931.88,
+      1
+    ]
+  ],
+  "columns": [
+    "cohort_year",
+    "avg_customer_ltv",
+    "customer_count"
+  ],
+  "row_count": 2
+}

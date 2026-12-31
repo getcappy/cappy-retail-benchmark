@@ -1,0 +1,1193 @@
+{
+  "question_id": 43,
+  "reference": {
+    "sql": "/* Interpreting gross margin as (SalesAmount - TotalCost), region as continent */ SELECT g.ContinentName AS region, SUM(s.SalesAmount) - SUM(s.TotalCost) AS gross_margin FROM internal.retail.FactOnlineSales AS s JOIN internal.retail.DimCustomer AS c ON s.CustomerKey = c.CustomerKey JOIN internal.retail.DimGeography AS g ON c.GeographyKey = g.GeographyKey GROUP BY g.ContinentName",
+    "columns": [
+      "region",
+      "gross_margin"
+    ],
+    "row_count": 3,
+    "rows": [
+      [
+        "Asia",
+        429716989.9383045
+      ],
+      [
+        "Europe",
+        419881695.01577526
+      ],
+      [
+        "North America",
+        524349037.17320657
+      ]
+    ]
+  },
+  "arms": {
+    "cappy-raw": {
+      "verdict": "fail",
+      "analytical_verdict": "fail",
+      "reason": "The candidate uses total FactSales by store territories rather than the reference’s FactOnlineSales by customer continent, producing gross margins on a different scope that do not match or aggregate to the expected values.",
+      "skipped_judge": false,
+      "outputs": [
+        {
+          "type": "text",
+          "text": "I'll start by checking the sales fact table and the geography hierarchy for region definitions."
+        },
+        {
+          "type": "text",
+          "text": "FactSales has no territory key, so I need to trace the chain through Store. Let me check those tables."
+        },
+        {
+          "type": "text",
+          "text": "Now let me check whether there are metrics/playbooks definitions, and explore the region values."
+        },
+        {
+          "type": "text",
+          "text": "Metrics and playbooks directories are empty, so no metric is pre-defined. Let me inspect the region values and the join path from sales to territory."
+        },
+        {
+          "type": "text",
+          "text": "Let me verify the online sales geography path and the currency situation before computing margin."
+        },
+        {
+          "type": "text",
+          "text": "Online sales map only to 3 macro-region online stores, so FactSales is the consolidated fact that carries store-level geography. Let me verify measure semantics and then compute margin."
+        },
+        {
+          "type": "text",
+          "text": "SalesAmount is net revenue (net of discounts/returns) and TotalCost is COGS. Now computing gross margin by region."
+        },
+        {
+          "type": "chart",
+          "result_id": "query_5e9c416aa847a196",
+          "config": {
+            "query_id": "query_5e9c416aa847a196",
+            "chart_type": "mixed",
+            "x_axis_key": "region_group",
+            "x_axis_type": "category",
+            "series": [
+              {
+                "data_key": "gross_margin",
+                "label": "Gross margin",
+                "value_format": {
+                  "d3_format": ",.0f",
+                  "compact": "financial",
+                  "prefix": "$"
+                },
+                "series_type": "bar",
+                "y_axis": "left"
+              },
+              {
+                "data_key": "gross_margin_pct",
+                "label": "Gross margin %",
+                "value_format": {
+                  "d3_format": ".2f",
+                  "suffix": "%"
+                },
+                "series_type": "line",
+                "y_axis": "right"
+              }
+            ],
+            "y_axis_label": "Gross margin",
+            "y_axis_right_min": 56,
+            "y_axis_right_max": 57.5,
+            "y_axis_right_label": "Gross margin %",
+            "title": "Gross margin by sales territory group"
+          }
+        },
+        {
+          "type": "table",
+          "result_id": "query_fb26b85d8ac57108",
+          "config": {
+            "query_id": "query_fb26b85d8ac57108",
+            "chart_type": "table",
+            "title": "Gross margin by sales territory region",
+            "conditional_formats": {
+              "gross_margin": {
+                "type": "color-scale",
+                "color": "#2E7D32"
+              },
+              "gross_margin_pct": {
+                "type": "color-scale",
+                "color": "#1565C0"
+              }
+            }
+          }
+        },
+        {
+          "type": "text",
+          "text": "## Gross margin by region\n\nCompany total: revenue <citation-number id=\"query_29ddbaf878defd8f\" column=\"revenue\">12413657608.88</citation-number>, COGS <citation-number id=\"query_29ddbaf878defd8f\" column=\"cogs\">5364896601.78</citation-number>, gross margin <citation-number id=\"query_29ddbaf878defd8f\" column=\"gross_margin\">7048761007.10</citation-number> — a margin rate of <citation-number id=\"query_29ddbaf878defd8f\" column=\"gross_margin_pct\">56.78</citation-number>% over all of 2007–2009.\n\nThe chart above rolls the 80 sales territories up into their three territory groups: North America <citation-number id=\"query_5e9c416aa847a196\" column=\"gross_margin\">4160096385.79</citation-number>, Asia <citation-number id=\"query_5e9c416aa847a196\" column=\"gross_margin\">1527018805.49</citation-number>, Europe <citation-number id=\"query_5e9c416aa847a196\" column=\"gross_margin\">1361645815.82</citation-number>.\n\nThe notable finding: **margin rate is essentially flat everywhere.** Across all 78 regions with sales, gross margin % sits in a narrow band of roughly 56.4%–57.4% (group level 56.55%–56.91%). So the ranking of gross margin dollars is driven almost entirely by revenue scale, not by regional profitability differences. Maryland is the largest single contributor at <citation-number id=\"query_fb26b85d8ac57108\" column=\"gross_margin\">1287582582</citation-number>, ahead of Beijing <citation-number id=\"query_fb26b85d8ac57108\" column=\"gross_margin\">830021919</citation-number> and Washington <citation-number id=\"query_fb26b85d8ac57108\" column=\"gross_margin\">602039545</citation-number>.\n\nThe full 78-region detail is in the table above, sorted by gross margin dollars.\n\n**Assumptions I made**\n\n- **\"Region\"** = `DimSalesTerritory.SalesTerritoryRegion`, reached through `FactSales.StoreKey` → `DimStore.GeographyKey` → `DimSalesTerritory`. All 306 stores map to a territory (no unmapped stores), and the region totals tie exactly to the company total, so nothing is lost in the join. The group-level chart is the roll-up in case you meant the coarser grouping.\n- **Gross margin** = `SalesAmount` − `TotalCost`. I verified `SalesAmount` is net revenue (quantity × unit price, less discounts and returns), and `TotalCost` is COGS. Margin % = margin ÷ revenue.\n- **Source** = `FactSales` only, which is the consolidated daily fact covering all four channels (Store, Online, Reseller, Catalog). I deliberately excluded `FactOnlineSales`: it is a duplicate line-level feed of the online channel whose `StoreKey` resolves to only three regional online stores, so including it would double count online revenue and misattribute it geographically.\n- **Currency** = USD. All 3.4M rows share `CurrencyKey = 1`, so no conversion was needed.\n- **Period** = all history (2007-01-01 to 2009-12-31), since no period was specified.\n- Two territories — **Tohoku** (Japan) and **Saar** (Germany) — have no sales rows, so they appear in the dimension but not in the results.\n\nWant me to scope this to a single year, or break margin down by product category within each region?"
+        }
+      ],
+      "results": {
+        "query_5e9c416aa847a196": {
+          "sql": "SELECT\n  t.SalesTerritoryGroup AS region_group,\n  COUNT(DISTINCT st.StoreKey) AS stores,\n  SUM(f.SalesAmount) AS revenue,\n  SUM(f.TotalCost) AS cogs,\n  SUM(f.SalesAmount) - SUM(f.TotalCost) AS gross_margin,\n  (SUM(f.SalesAmount) - SUM(f.TotalCost)) / SUM(f.SalesAmount) * 100 AS gross_margin_pct\nFROM `internal`.`retail`.`FactSales` f\nJOIN `internal`.`retail`.`DimStore` st ON f.StoreKey = st.StoreKey\nJOIN `internal`.`retail`.`DimSalesTerritory` t ON st.GeographyKey = t.GeographyKey\nGROUP BY t.SalesTerritoryGroup\nORDER BY gross_margin DESC",
+          "columns": [
+            "region_group",
+            "stores",
+            "revenue",
+            "cogs",
+            "gross_margin",
+            "gross_margin_pct"
+          ],
+          "row_count": 3,
+          "rows": [
+            [
+              "North America",
+              210,
+              7309491105.089544,
+              3149394719.3,
+              4160096385.789544,
+              56.91362539442588
+            ],
+            [
+              "Asia",
+              41,
+              2700203986.1528563,
+              1173185180.6600013,
+              1527018805.492855,
+              56.55197952909072
+            ],
+            [
+              "Europe",
+              55,
+              2403962517.6445494,
+              1042316701.8200091,
+              1361645815.8245401,
+              56.64172406309845
+            ]
+          ]
+        },
+        "query_fb26b85d8ac57108": {
+          "sql": "SELECT\n  t.SalesTerritoryRegion AS region,\n  t.SalesTerritoryGroup AS region_group,\n  COUNT(DISTINCT st.StoreKey) AS stores,\n  ROUND(SUM(f.SalesAmount), 0) AS revenue,\n  ROUND(SUM(f.TotalCost), 0) AS cogs,\n  ROUND(SUM(f.SalesAmount) - SUM(f.TotalCost), 0) AS gross_margin,\n  ROUND((SUM(f.SalesAmount) - SUM(f.TotalCost)) / SUM(f.SalesAmount) * 100, 1) AS gross_margin_pct\nFROM `internal`.`retail`.`FactSales` f\nJOIN `internal`.`retail`.`DimStore` st ON f.StoreKey = st.StoreKey\nJOIN `internal`.`retail`.`DimSalesTerritory` t ON st.GeographyKey = t.GeographyKey\nGROUP BY t.SalesTerritoryRegion, t.SalesTerritoryGroup\nORDER BY gross_margin DESC",
+          "columns": [
+            "region",
+            "region_group",
+            "stores",
+            "revenue",
+            "cogs",
+            "gross_margin",
+            "gross_margin_pct"
+          ],
+          "row_count": 78,
+          "rows": [
+            [
+              "Maryland",
+              "North America",
+              11,
+              2268325224,
+              980742642,
+              1287582582,
+              56.8
+            ],
+            [
+              "Beijing",
+              "Asia",
+              3,
+              1470422138,
+              640400219,
+              830021919,
+              56.4
+            ],
+            [
+              "Washington",
+              "North America",
+              20,
+              1058348464,
+              456308919,
+              602039545,
+              56.9
+            ],
+            [
+              "Berlin",
+              "Europe",
+              2,
+              811384621,
+              352076534,
+              459308086,
+              56.6
+            ],
+            [
+              "Texas",
+              "North America",
+              35,
+              769424995,
+              330633942,
+              438791053,
+              57
+            ],
+            [
+              "Ile-del-France",
+              "Europe",
+              2,
+              544295276,
+              236377184,
+              307918093,
+              56.6
+            ],
+            [
+              "Colorado",
+              "North America",
+              22,
+              501582080,
+              215652974,
+              285929106,
+              57
+            ],
+            [
+              "Wisconsin",
+              "North America",
+              22,
+              465269259,
+              200015153,
+              265254106,
+              57
+            ],
+            [
+              "Massachusetts",
+              "North America",
+              20,
+              454137650,
+              195253817,
+              258883832,
+              57
+            ],
+            [
+              "New Jersey",
+              "North America",
+              18,
+              391396628,
+              168381037,
+              223015592,
+              57
+            ],
+            [
+              "New York",
+              "North America",
+              14,
+              317099888,
+              136286503,
+              180813385,
+              57
+            ],
+            [
+              "Florida",
+              "North America",
+              13,
+              291138194,
+              125157971,
+              165980223,
+              57
+            ],
+            [
+              "England",
+              "Europe",
+              12,
+              256899954,
+              111257995,
+              145641960,
+              56.7
+            ],
+            [
+              "Connecticut",
+              "North America",
+              8,
+              179553290,
+              77212471,
+              102340819,
+              57
+            ],
+            [
+              "Virginia",
+              "North America",
+              8,
+              178943326,
+              77010590,
+              101932736,
+              57
+            ],
+            [
+              "Maine",
+              "North America",
+              6,
+              136784555,
+              58778180,
+              78006375,
+              57
+            ],
+            [
+              "Ontario",
+              "North America",
+              5,
+              113325266,
+              48803572,
+              64521694,
+              56.9
+            ],
+            [
+              "Kanto",
+              "Asia",
+              3,
+              110764402,
+              48040378,
+              62724024,
+              56.6
+            ],
+            [
+              "Kansai",
+              "Asia",
+              3,
+              76265025,
+              32994781,
+              43270245,
+              56.7
+            ],
+            [
+              "New South Wales",
+              "Asia",
+              2,
+              75648672,
+              32659458,
+              42989214,
+              56.8
+            ],
+            [
+              "Tehran",
+              "Asia",
+              2,
+              75216959,
+              32435996,
+              42780963,
+              56.9
+            ],
+            [
+              "Ahal Province",
+              "Asia",
+              2,
+              73812485,
+              32002378,
+              41810107,
+              56.6
+            ],
+            [
+              "Shanghai",
+              "Asia",
+              2,
+              73616965,
+              31998573,
+              41618392,
+              56.5
+            ],
+            [
+              "Hong Kong",
+              "Asia",
+              2,
+              72581950,
+              31513844,
+              41068106,
+              56.6
+            ],
+            [
+              "Damascus",
+              "Asia",
+              2,
+              66716074,
+              28930752,
+              37785322,
+              56.6
+            ],
+            [
+              "Rhineland-Palatinate",
+              "Europe",
+              3,
+              64824810,
+              28123308,
+              36701503,
+              56.6
+            ],
+            [
+              "Bavaria",
+              "Europe",
+              3,
+              64303873,
+              27787470,
+              36516403,
+              56.8
+            ],
+            [
+              "Islamabad Capital Territory",
+              "Asia",
+              2,
+              64315958,
+              27903966,
+              36411992,
+              56.6
+            ],
+            [
+              "Moskovskaya oblast",
+              "Europe",
+              2,
+              58870902,
+              25376593,
+              33494309,
+              56.9
+            ],
+            [
+              "North Rhine-Westphalia",
+              "Europe",
+              3,
+              55643733,
+              24088003,
+              31555729,
+              56.7
+            ],
+            [
+              "Krung Thep",
+              "Asia",
+              2,
+              52876128,
+              22893534,
+              29982593,
+              56.7
+            ],
+            [
+              "British Columbia",
+              "North America",
+              2,
+              46498731,
+              19892096,
+              26606635,
+              57.2
+            ],
+            [
+              "South Carolina",
+              "North America",
+              2,
+              46289982,
+              19875612,
+              26414370,
+              57.1
+            ],
+            [
+              "Quebec",
+              "North America",
+              2,
+              45093523,
+              19462844,
+              25630679,
+              56.8
+            ],
+            [
+              "Thimphu District",
+              "Asia",
+              2,
+              43873813,
+              18929082,
+              24944731,
+              56.9
+            ],
+            [
+              "Taiwan",
+              "Asia",
+              1,
+              37610056,
+              16260178,
+              21349879,
+              56.8
+            ],
+            [
+              "West Bengal",
+              "Asia",
+              1,
+              37649289,
+              16310511,
+              21338778,
+              56.7
+            ],
+            [
+              "Chuy Province",
+              "Asia",
+              1,
+              37599401,
+              16267636,
+              21331765,
+              56.7
+            ],
+            [
+              "Xinjiang",
+              "Asia",
+              1,
+              37523590,
+              16260523,
+              21263066,
+              56.7
+            ],
+            [
+              "India Capital Territory",
+              "Asia",
+              1,
+              37417079,
+              16263580,
+              21153499,
+              56.5
+            ],
+            [
+              "Armenia",
+              "Asia",
+              1,
+              37267993,
+              16157932,
+              21110062,
+              56.6
+            ],
+            [
+              "Molonglo",
+              "Asia",
+              1,
+              36913604,
+              15976336,
+              20937268,
+              56.7
+            ],
+            [
+              "Maharashtra",
+              "Asia",
+              1,
+              36852710,
+              16000287,
+              20852423,
+              56.6
+            ],
+            [
+              "Yeongnam",
+              "Asia",
+              1,
+              36573180,
+              15895561,
+              20677619,
+              56.5
+            ],
+            [
+              "Singapore",
+              "Asia",
+              1,
+              36263091,
+              15749439,
+              20513653,
+              56.6
+            ],
+            [
+              "Scotland",
+              "Europe",
+              2,
+              34969613,
+              15098574,
+              19871040,
+              56.8
+            ],
+            [
+              "Hokkaido",
+              "Asia",
+              1,
+              31217723,
+              13499571,
+              17718152,
+              56.8
+            ],
+            [
+              "Alberta",
+              "North America",
+              1,
+              23493114,
+              10152608,
+              13340506,
+              56.8
+            ],
+            [
+              "Alaska",
+              "North America",
+              1,
+              22786936,
+              9773790,
+              13013146,
+              57.1
+            ],
+            [
+              "Bucuresti",
+              "Europe",
+              1,
+              21677572,
+              9378642,
+              12298930,
+              56.7
+            ],
+            [
+              "Bas-Rhin",
+              "Europe",
+              1,
+              21587409,
+              9295415,
+              12291994,
+              56.9
+            ],
+            [
+              "Province of Florence",
+              "Europe",
+              1,
+              21694876,
+              9429381,
+              12265495,
+              56.5
+            ],
+            [
+              "Province of Turin",
+              "Europe",
+              1,
+              21583682,
+              9351171,
+              12232512,
+              56.7
+            ],
+            [
+              "Staden Kobenhavn",
+              "Europe",
+              1,
+              21535957,
+              9323571,
+              12212386,
+              56.7
+            ],
+            [
+              "Alpes-Maritimes",
+              "Europe",
+              1,
+              21484388,
+              9279233,
+              12205155,
+              56.8
+            ],
+            [
+              "Central Greece and Evvoia",
+              "Europe",
+              1,
+              21456076,
+              9255269,
+              12200807,
+              56.9
+            ],
+            [
+              "Lisboa Region",
+              "Europe",
+              1,
+              21451250,
+              9300092,
+              12151158,
+              56.6
+            ],
+            [
+              "Madrid",
+              "Europe",
+              1,
+              21386047,
+              9237937,
+              12148110,
+              56.8
+            ],
+            [
+              "Midi-Pyrenees",
+              "Europe",
+              1,
+              21377469,
+              9235474,
+              12141996,
+              56.8
+            ],
+            [
+              "Noord-Holland",
+              "Europe",
+              1,
+              21398002,
+              9256087,
+              12141916,
+              56.7
+            ],
+            [
+              "Leinster",
+              "Europe",
+              1,
+              21449079,
+              9307537,
+              12141542,
+              56.6
+            ],
+            [
+              "Nizhny Novgorod Oblast",
+              "Europe",
+              1,
+              21349251,
+              9225125,
+              12124127,
+              56.8
+            ],
+            [
+              "Warszawa",
+              "Europe",
+              1,
+              21450382,
+              9332869,
+              12117513,
+              56.5
+            ],
+            [
+              "Pays de la Loire",
+              "Europe",
+              1,
+              21409974,
+              9325183,
+              12084791,
+              56.4
+            ],
+            [
+              "Valletta",
+              "Europe",
+              1,
+              21276135,
+              9221476,
+              12054659,
+              56.7
+            ],
+            [
+              "Rhone-Alpes",
+              "Europe",
+              1,
+              21253120,
+              9220065,
+              12033055,
+              56.6
+            ],
+            [
+              "Hesse",
+              "Europe",
+              1,
+              21161395,
+              9154951,
+              12006444,
+              56.7
+            ],
+            [
+              "Lombardia",
+              "Europe",
+              1,
+              21174936,
+              9169225,
+              12005711,
+              56.7
+            ],
+            [
+              "Northwestern",
+              "Europe",
+              1,
+              21129080,
+              9146687,
+              11982393,
+              56.7
+            ],
+            [
+              "Ljubljana",
+              "Europe",
+              1,
+              21116856,
+              9167903,
+              11948953,
+              56.6
+            ],
+            [
+              "Stockholms",
+              "Europe",
+              1,
+              21017382,
+              9160162,
+              11857220,
+              56.4
+            ],
+            [
+              "Bern",
+              "Europe",
+              1,
+              20797431,
+              9039054,
+              11758377,
+              56.5
+            ],
+            [
+              "Chubu",
+              "Asia",
+              1,
+              18177348,
+              7878492,
+              10298856,
+              56.7
+            ],
+            [
+              "Seoul-jikhalsi",
+              "Asia",
+              1,
+              16567668,
+              7209810,
+              9357857,
+              56.5
+            ],
+            [
+              "Roma",
+              "Europe",
+              1,
+              12264100,
+              5302328,
+              6961772,
+              56.8
+            ],
+            [
+              "Provence-Alpes-Cote d'Azur",
+              "Europe",
+              1,
+              7514886,
+              3248954,
+              4265932,
+              56.8
+            ],
+            [
+              "GuangDong",
+              "Asia",
+              1,
+              6460685,
+              2752365,
+              3708320,
+              57.4
+            ],
+            [
+              "Venice",
+              "Europe",
+              1,
+              1773000,
+              767255,
+              1005746,
+              56.7
+            ]
+          ]
+        },
+        "query_29ddbaf878defd8f": {
+          "sql": "SELECT\n  COUNT(*) AS total_rows,\n  SUM(f.SalesAmount) AS revenue,\n  SUM(f.TotalCost) AS cogs,\n  SUM(f.SalesAmount) - SUM(f.TotalCost) AS gross_margin,\n  (SUM(f.SalesAmount) - SUM(f.TotalCost)) / SUM(f.SalesAmount) * 100 AS gross_margin_pct\nFROM `internal`.`retail`.`FactSales` f",
+          "columns": [
+            "total_rows",
+            "revenue",
+            "cogs",
+            "gross_margin",
+            "gross_margin_pct"
+          ],
+          "row_count": 1,
+          "rows": [
+            [
+              3406089,
+              12413657608.876574,
+              5364896601.779232,
+              7048761007.097342,
+              56.78230566031577
+            ]
+          ]
+        }
+      }
+    },
+    "cappy-sem": {
+      "verdict": "pass",
+      "analytical_verdict": "pass",
+      "reason": "The candidate matches all three regions and gross margin values, with only negligible floating-point differences and permissible extra columns.",
+      "skipped_judge": false,
+      "outputs": [
+        {
+          "type": "table",
+          "result_id": "query_30352cf7fa2286fb",
+          "config": {
+            "query_id": "query_30352cf7fa2286fb",
+            "chart_type": "table",
+            "title": "Gross margin by region — online sales, all dates",
+            "conditional_formats": {
+              "gross_margin": {
+                "type": "color-scale",
+                "color": "#2E7D32"
+              },
+              "gross_margin_pct": {
+                "type": "color-scale",
+                "color": "#1565C0"
+              }
+            }
+          }
+        },
+        {
+          "type": "table",
+          "result_id": "query_470fdb3f712de06d",
+          "config": {
+            "query_id": "query_470fdb3f712de06d",
+            "chart_type": "table",
+            "title": "Gross margin by country within region"
+          }
+        },
+        {
+          "type": "text",
+          "text": "**Gross margin by region** — online sales, all years, customer geography (region = continent).\n\n| Region | Revenue | Gross margin | Margin % |\n|---|---|---|---|\n| North America | 1,031.8M | 524.3M | 50.8% |\n| Asia | 849.6M | 429.7M | 50.6% |\n| Europe | 836.7M | 419.9M | 50.2% |\n\nNorth America leads on margin dollars (<citation-number id=\"query_30352cf7fa2286fb\" column=\"gross_margin\">524349037</citation-number>), but the margin rate is nearly flat across the three regions — Asia is at <citation-number id=\"query_30352cf7fa2286fb\" column=\"gross_margin_pct\">50.6</citation-number>% and Europe at <citation-number id=\"query_30352cf7fa2286fb\" column=\"gross_margin_pct\">50.2</citation-number>%, so the region gap is driven by volume, not pricing.\n\nAssumptions applied:\n- **Fact table:** `FactOnlineSales` (default for an unqualified sales/margin question).\n- **Region:** `DimGeography.ContinentName` — the only three values in the dimension, with full coverage (no unmatched rows). Country-level detail is shown in the second table; note the standout spreads there: India 56.3%, Portugal 57.3% vs. France 45.1%.\n- No date filter, so all 3 years of data are included.\n\nLet me know if you'd rather see this on `FactSales` (all channels, in-store included) or sliced by year/quarter."
+        }
+      ],
+      "results": {
+        "query_30352cf7fa2286fb": {
+          "sql": "SELECT g.ContinentName AS region,\n       SUM(f.SalesAmount) AS revenue,\n       SUM(f.TotalCost) AS total_cost,\n       SUM(f.SalesAmount) - SUM(f.TotalCost) AS gross_margin,\n       (SUM(f.SalesAmount) - SUM(f.TotalCost)) / NULLIF(SUM(f.SalesAmount), 0) * 100 AS gross_margin_pct\nFROM internal.retail.FactOnlineSales f\nJOIN internal.retail.DimCustomer c ON f.CustomerKey = c.CustomerKey\nJOIN internal.retail.DimGeography g ON c.GeographyKey = g.GeographyKey\nGROUP BY g.ContinentName\nORDER BY gross_margin DESC",
+          "columns": [
+            "region",
+            "revenue",
+            "total_cost",
+            "gross_margin",
+            "gross_margin_pct"
+          ],
+          "row_count": 3,
+          "rows": [
+            [
+              "North America",
+              1031817655.7990385,
+              507468618.6400188,
+              524349037.1590197,
+              50.81799426595045
+            ],
+            [
+              "Asia",
+              849639649.1761539,
+              419922659.2499985,
+              429716989.9261554,
+              50.57638145098654
+            ],
+            [
+              "Europe",
+              836745324.8330889,
+              416863629.82999206,
+              419881695.0030968,
+              50.18034550558779
+            ]
+          ]
+        },
+        "query_470fdb3f712de06d": {
+          "sql": "SELECT g.ContinentName AS region,\n       g.RegionCountryName AS country,\n       SUM(f.SalesAmount) AS revenue,\n       SUM(f.SalesAmount) - SUM(f.TotalCost) AS gross_margin,\n       (SUM(f.SalesAmount) - SUM(f.TotalCost)) / NULLIF(SUM(f.SalesAmount), 0) * 100 AS gross_margin_pct\nFROM internal.retail.FactOnlineSales f\nJOIN internal.retail.DimCustomer c ON f.CustomerKey = c.CustomerKey\nJOIN internal.retail.DimGeography g ON c.GeographyKey = g.GeographyKey\nGROUP BY g.ContinentName, g.RegionCountryName\nORDER BY gross_margin DESC",
+          "columns": [
+            "region",
+            "country",
+            "revenue",
+            "gross_margin",
+            "gross_margin_pct"
+          ],
+          "row_count": 29,
+          "rows": [
+            [
+              "North America",
+              "United States",
+              953619327.9235436,
+              487286320.0835242,
+              51.09862036296651
+            ],
+            [
+              "Asia",
+              "Australia",
+              597895913.4902221,
+              297744642.4002235,
+              49.79874183486835
+            ],
+            [
+              "Europe",
+              "United Kingdom",
+              344840923.73749614,
+              175314924.7675117,
+              50.83936177510271
+            ],
+            [
+              "Europe",
+              "Germany",
+              245542232.75631565,
+              124880482.26629105,
+              50.85906439167499
+            ],
+            [
+              "Europe",
+              "France",
+              120282308.43229344,
+              54227832.71230258,
+              45.083797791283054
+            ],
+            [
+              "North America",
+              "Canada",
+              78198327.87550217,
+              37062717.07549932,
+              47.39579231733197
+            ],
+            [
+              "Asia",
+              "Japan",
+              65383370.2920138,
+              35541222.24201569,
+              54.3581985500017
+            ],
+            [
+              "Asia",
+              "China",
+              46976106.777503595,
+              24065082.09750401,
+              51.228345106343596
+            ],
+            [
+              "Asia",
+              "India",
+              29501320.34801224,
+              16618375.418012168,
+              56.330954757189
+            ],
+            [
+              "Europe",
+              "Russia",
+              23635814.671998642,
+              11587937.961997654,
+              49.02703005082321
+            ],
+            [
+              "Asia",
+              "South Korea",
+              21359978.45060409,
+              11509890.900604643,
+              53.88531138840699
+            ],
+            [
+              "Europe",
+              "Spain",
+              13624008.93600553,
+              7730718.126006087,
+              56.7433430374179
+            ],
+            [
+              "Europe",
+              "Portugal",
+              13020482.359004417,
+              7459042.639004514,
+              57.286991628587046
+            ],
+            [
+              "Europe",
+              "Ireland",
+              12886836.462006938,
+              7217944.252007078,
+              56.010210677283546
+            ],
+            [
+              "Europe",
+              "Switzerland",
+              13504432.46020322,
+              6997879.370202887,
+              51.81912968816151
+            ],
+            [
+              "Europe",
+              "Italy",
+              12933040.402004613,
+              6868263.70200631,
+              53.106334539415286
+            ],
+            [
+              "Europe",
+              "Greece",
+              13096318.10469993,
+              6771797.824700079,
+              51.70764615338609
+            ],
+            [
+              "Asia",
+              "Singapore",
+              11235199.702004854,
+              6451386.382005001,
+              57.42119902731938
+            ],
+            [
+              "Europe",
+              "the Netherlands",
+              11803685.799096653,
+              5478107.919096833,
+              46.4101469010305
+            ],
+            [
+              "Europe",
+              "Poland",
+              11575240.711999172,
+              5346763.461999353,
+              46.19138033524236
+            ],
+            [
+              "Asia",
+              "Pakistan",
+              9423419.85900214,
+              4859592.329002319,
+              51.569307127496586
+            ],
+            [
+              "Asia",
+              "Taiwan",
+              8921717.028098272,
+              4688027.798098209,
+              52.54625071982916
+            ],
+            [
+              "Asia",
+              "Syria",
+              8432194.825601352,
+              4282090.98560147,
+              50.78263814067042
+            ],
+            [
+              "Asia",
+              "Kyrgyzstan",
+              8787155.089998968,
+              4129688.2099994114,
+              46.99687404743298
+            ],
+            [
+              "Asia",
+              "Iran",
+              8356473.265998568,
+              4124117.825999112,
+              49.352372642411545
+            ],
+            [
+              "Asia",
+              "Bhutan",
+              8522927.499996673,
+              4112908.2999969684,
+              48.256990335756974
+            ],
+            [
+              "Asia",
+              "Turkmenistan",
+              8808346.209198482,
+              4080068.3291992387,
+              46.32048096541048
+            ],
+            [
+              "Asia",
+              "Thailand",
+              8554068.063898575,
+              3949977.6938988157,
+              46.176598834526764
+            ],
+            [
+              "Asia",
+              "Armenia",
+              7481458.273998163,
+              3559919.013998253,
+              47.58322353237958
+            ]
+          ]
+        }
+      }
+    }
+  }
+}

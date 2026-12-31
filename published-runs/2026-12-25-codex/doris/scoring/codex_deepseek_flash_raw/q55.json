@@ -1,0 +1,13 @@
+{
+  "question_id": 55,
+  "verdict": "pass",
+  "analytical_verdict": "pass",
+  "reason": "The candidate returns the exact expected female customer count of 9344 using the same filter.",
+  "skipped_judge": false,
+  "judge_tokens_in": 5017,
+  "judge_tokens_out": 77,
+  "judge_latency_ms": 1933,
+  "judge_model": "k3.2-flash",
+  "judge_protocol": "analytical-v10",
+  "system": "codex_deepseek_flash_raw"
+}

@@ -1,0 +1,99 @@
+{
+  "question_id": 98,
+  "model": "deepseek-flash",
+  "context": "cappy_schema_only",
+  "delivery": {
+    "outputs": [
+      {
+        "type": "table",
+        "result_id": "query_4c57b36fe39c8ea5",
+        "config": {
+          "query_id": "query_4c57b36fe39c8ea5",
+          "chart_type": "table",
+          "title": "2009年各类别峰值季度依赖度（峰值季度占全年销售额比重）",
+          "conditional_formats": {
+            "peak_quarter_share_pct": {
+              "type": "color-scale",
+              "color": "#d64545"
+            }
+          }
+        }
+      },
+      {
+        "type": "text",
+        "text": "## 结论\n\n**Computers 类对单一季度的依赖最重**。它在 2009 年的峰值季度是 Q2，占全年销售额的 <citation-number id=\"query_4c57b36fe39c8ea5\" column=\"peak_quarter_share_pct\">27.7</citation-number>%；紧随其后的是 Audio（Q4，27.49%）和 TV and Video（Q3，27.48%）。\n\n不过要说明一点：所有类别的峰值季度占比都落在 25.88%–27.70% 之间，距离\"平均分布\"的 25% 只有 1–3 个百分点。也就是说，**没有任何类别真正高度依赖某个季度**，季度分布整体相当均衡；Computers 只是相对最集中的那个。另外，各大类的峰值季度并不一致，Q2 和 Q3 各有 3 个类别，Q4 有 2 个，Q1 一次也没成为任何类别的峰值季度。\n\n（口径：FactSales 线下门店销售，按 DimDate.CalendarYear = 2009、CalendarQuarterLabel 分组，指标为 SalesAmount 合计。）\n\n需要我把季度分布改成按子类别或门店来看，或者把线上销售（FactOnlineSales）一起纳入对比吗？"
+      }
+    ],
+    "linked_data": {
+      "query_4c57b36fe39c8ea5": {
+        "sql": "WITH q AS (\n  SELECT pc.ProductCategoryName AS category,\n         d.CalendarQuarterLabel AS quarter_label,\n         SUM(f.SalesAmount) AS sales_amount\n  FROM internal.retail.FactSales f\n  JOIN internal.retail.DimDate d ON f.DateKey = d.DateKey\n  JOIN internal.retail.DimProduct p ON f.ProductKey = p.ProductKey\n  JOIN internal.retail.DimProductSubcategory ps ON p.ProductSubcategoryKey = ps.ProductSubcategoryKey\n  JOIN internal.retail.DimProductCategory pc ON ps.ProductCategoryKey = pc.ProductCategoryKey\n  WHERE d.CalendarYear = 2009\n  GROUP BY pc.ProductCategoryName, d.CalendarQuarterLabel\n),\nt AS (\n  SELECT category, quarter_label, sales_amount,\n         SUM(sales_amount) OVER (PARTITION BY category) AS annual_sales\n  FROM q\n),\nr AS (\n  SELECT category, quarter_label, sales_amount, annual_sales,\n         sales_amount / annual_sales AS share,\n         ROW_NUMBER() OVER (PARTITION BY category ORDER BY sales_amount DESC) AS rn\n  FROM t\n)\nSELECT category AS product_category,\n       quarter_label AS peak_quarter,\n       ROUND(annual_sales, 2) AS annual_sales_2009,\n       ROUND(sales_amount, 2) AS peak_quarter_sales,\n       ROUND(share * 100, 2) AS peak_quarter_share_pct\nFROM r\nWHERE rn = 1\nORDER BY share DESC",
+        "rows": [
+          [
+            "Computers",
+            "Q2",
+            1072783640.15,
+            297168106,
+            27.7
+          ],
+          [
+            "Audio",
+            "Q4",
+            68947296.35,
+            18955899.8,
+            27.49
+          ],
+          [
+            "TV and Video",
+            "Q3",
+            460183910.9,
+            126474203.87,
+            27.48
+          ],
+          [
+            "Cell phones",
+            "Q3",
+            273552011.15,
+            72787060.93,
+            26.61
+          ],
+          [
+            "Games and Toys",
+            "Q4",
+            65337761.59,
+            17357265.65,
+            26.57
+          ],
+          [
+            "Cameras and camcorders",
+            "Q3",
+            641426024.41,
+            168992917.6,
+            26.35
+          ],
+          [
+            "Home Appliances",
+            "Q2",
+            1120727501.92,
+            292162568.99,
+            26.07
+          ],
+          [
+            "Music, Movies and Audio Books",
+            "Q2",
+            37524972.71,
+            9709643.06,
+            25.88
+          ]
+        ],
+        "columns": [
+          "product_category",
+          "peak_quarter",
+          "annual_sales_2009",
+          "peak_quarter_sales",
+          "peak_quarter_share_pct"
+        ],
+        "row_count": 8
+      }
+    }
+  }
+}

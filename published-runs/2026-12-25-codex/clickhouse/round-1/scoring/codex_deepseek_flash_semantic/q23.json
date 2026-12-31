@@ -1,0 +1,13 @@
+{
+  "question_id": 23,
+  "verdict": "pass",
+  "analytical_verdict": "pass",
+  "reason": "The candidate's month numbers, monthly sales, and cumulative sales match the expected values after ignoring the extra month-label column, with only negligible floating-point drift.",
+  "skipped_judge": false,
+  "judge_tokens_in": 4409,
+  "judge_tokens_out": 175,
+  "judge_latency_ms": 2436,
+  "judge_model": "k3.2-flash",
+  "judge_protocol": "cube-4c37310-kimi",
+  "system": "codex_deepseek_flash_semantic"
+}

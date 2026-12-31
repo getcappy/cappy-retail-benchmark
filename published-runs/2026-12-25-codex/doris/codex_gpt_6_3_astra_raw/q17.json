@@ -1,0 +1,21 @@
+{
+  "question_id": 17,
+  "model": "gpt-6.3-astra",
+  "sql": "SELECT\n    ROUND(100.0 * SUM(CASE WHEN DAYOFWEEK(`DateKey`) IN (1, 7) THEN `SalesAmount` ELSE 0 END) / NULLIF(SUM(`SalesAmount`), 0), 2) AS `WeekendSalesPercentage`,\n    ROUND(100.0 * SUM(CASE WHEN DAYOFWEEK(`DateKey`) BETWEEN 2 AND 6 THEN `SalesAmount` ELSE 0 END) / NULLIF(SUM(`SalesAmount`), 0), 2) AS `WeekdaySalesPercentage`\nFROM internal.retail.`FactSales`;",
+  "tokens_in": 18785,
+  "tokens_out": 130,
+  "latency_ms_gen": 8727,
+  "latency_ms_exec": 49,
+  "variant": "raw",
+  "rows": [
+    [
+      28.5,
+      71.5
+    ]
+  ],
+  "columns": [
+    "WeekendSalesPercentage",
+    "WeekdaySalesPercentage"
+  ],
+  "row_count": 1
+}

@@ -1,0 +1,19 @@
+{
+  "question_id": 41,
+  "model": "deepseek-flash",
+  "sql": "SELECT SUM(f.SalesAmount) AS SalesAmount\nFROM internal.retail.FactOnlineSales f\nJOIN internal.retail.DimDate d\n  ON f.DateKey = d.DateKey\nWHERE d.CalendarYear = 2009\n  AND d.CalendarQuarterLabel = 'Q4';",
+  "tokens_in": 67570,
+  "tokens_out": 197,
+  "latency_ms_gen": 4213,
+  "latency_ms_exec": 32,
+  "variant": "semantic",
+  "rows": [
+    [
+      210717984.69815356
+    ]
+  ],
+  "columns": [
+    "SalesAmount"
+  ],
+  "row_count": 1
+}

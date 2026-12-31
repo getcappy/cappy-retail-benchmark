@@ -1,0 +1,13 @@
+{
+  "question_id": 43,
+  "verdict": "fail",
+  "analytical_verdict": "pass",
+  "reason": "The candidate drills down to countries instead of continents, but uses the same gross-margin measure and its values aggregate to the reference regional totals.",
+  "skipped_judge": false,
+  "judge_tokens_in": 4255,
+  "judge_tokens_out": 594,
+  "judge_latency_ms": 5611,
+  "judge_model": "k3.2-flash",
+  "judge_protocol": "cube-4c37310-kimi",
+  "system": "codex_deepseek_flash_semantic"
+}

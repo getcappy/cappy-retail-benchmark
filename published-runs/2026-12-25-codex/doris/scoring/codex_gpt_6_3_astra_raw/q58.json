@@ -1,0 +1,13 @@
+{
+  "question_id": 58,
+  "verdict": "pass",
+  "analytical_verdict": "pass",
+  "reason": "The candidate returns the exact maximum online order line sales amount of 3199.99, matching the reference.",
+  "skipped_judge": false,
+  "judge_tokens_in": 5028,
+  "judge_tokens_out": 107,
+  "judge_latency_ms": 1844,
+  "judge_model": "k3.2-flash",
+  "judge_protocol": "analytical-v10",
+  "system": "codex_gpt_6_3_astra_raw"
+}

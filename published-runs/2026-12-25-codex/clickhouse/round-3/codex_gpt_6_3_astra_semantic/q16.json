@@ -1,0 +1,25 @@
+{
+  "question_id": 16,
+  "model": "gpt-6.3-astra",
+  "sql": "SELECT\n    sumIf(SalesAmount, toYear(DateKey) = 2008) AS sales_2008,\n    sumIf(SalesAmount, toYear(DateKey) = 2009) AS sales_2009,\n    sales_2009 - sales_2008 AS sales_difference,\n    (sales_2009 - sales_2008) * 100.0 / nullIf(sales_2008, 0) AS growth_percentage\nFROM retail.FactOnlineSales\nWHERE DateKey >= '2008-01-01'\n  AND DateKey < '2010-01-01';",
+  "tokens_in": 15537,
+  "tokens_out": 144,
+  "latency_ms_gen": 9156,
+  "latency_ms_exec": 16,
+  "variant": "semantic",
+  "rows": [
+    [
+      849671203.423994,
+      857728031.3458965,
+      8056827.921902537,
+      0.948228901889959
+    ]
+  ],
+  "columns": [
+    "sales_2008",
+    "sales_2009",
+    "sales_difference",
+    "growth_percentage"
+  ],
+  "row_count": 1
+}

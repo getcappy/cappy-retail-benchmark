@@ -1,0 +1,265 @@
+{
+  "question_id": 30,
+  "model": "deepseek-flash",
+  "context": "cappy",
+  "delivery": {
+    "outputs": [
+      {
+        "type": "chart",
+        "result_id": "query_ef7ae942e0a86b08",
+        "config": {
+          "query_id": "query_ef7ae942e0a86b08",
+          "chart_type": "mixed",
+          "x_axis_key": "sales_date",
+          "x_axis_type": "date",
+          "x_axis_label": "Date",
+          "series": [
+            {
+              "data_key": "daily_sales",
+              "label": "Daily online sales",
+              "value_format": {
+                "d3_format": ",.2f",
+                "compact": "financial",
+                "prefix": "$"
+              },
+              "series_type": "bar",
+              "y_axis": "left"
+            },
+            {
+              "data_key": "ma7",
+              "label": "7-day moving average",
+              "value_format": {
+                "d3_format": ",.2f",
+                "compact": "financial",
+                "prefix": "$"
+              },
+              "series_type": "line",
+              "y_axis": "left"
+            }
+          ],
+          "y_axis_label": "Sales (USD)",
+          "title": "Daily online sales vs 7-day moving average — December 2009"
+        }
+      },
+      {
+        "type": "table",
+        "result_id": "query_ef7ae942e0a86b08",
+        "config": {
+          "query_id": "query_ef7ae942e0a86b08",
+          "chart_type": "table",
+          "title": "7-day moving average of daily online sales — December 2009",
+          "conditional_formats": {
+            "ma7": {
+              "type": "color-scale",
+              "color": "#2563eb"
+            }
+          }
+        }
+      },
+      {
+        "type": "text",
+        "text": "Here is the 7-day trailing moving average of daily online sales for December 2009 (source: `FactOnlineSales`, measure = `SalesAmount`; the 7-day window for Dec 1–6 pulls in the last six days of November, so every day shown has a full 7-day window).\n\n**What it shows**\n- Daily sales hovered in a narrow band, from a low of <citation-number id=\"query_ef7ae942e0a86b08\" column=\"daily_sales\">2220000</citation-number>... more precisely the trough on Dec 26 at <citation-number id=\"query_ef7ae942e0a86b08\" column=\"daily_sales\">2006558.25</citation-number>, up to the month's peak on Dec 6 at <citation-number id=\"query_ef7ae942e0a86b08\" column=\"daily_sales\">2437238.4</citation-number> (with a secondary spike of <citation-number id=\"query_ef7ae942e0a86b08\" column=\"daily_sales\">2431747.1</citation-number> on Dec 24).\n- The moving average peaked at <citation-number id=\"query_ef7ae942e0a86b08\" column=\"ma7\">2264843.54</citation-number> on Dec 8, then drifted down to <citation-number id=\"query_ef7ae942e0a86b08\" column=\"ma7\">2133407.71</citation-number> by Dec 27 — a mild softening through the second half of the month — before recovering to <citation-number id=\"query_ef7ae942e0a86b08\" column=\"ma7\">2166819.22</citation-number> on Dec 31.\n\nThe full 31-row result is displayed above; let me know if you want it exported to a file."
+      }
+    ],
+    "linked_data": {
+      "query_ef7ae942e0a86b08": {
+        "sql": "WITH daily AS (\n  SELECT `DateKey` AS sales_date,\n         SUM(`SalesAmount`) AS daily_sales\n  FROM `internal`.`retail`.`FactOnlineSales`\n  WHERE `DateKey` BETWEEN '2009-11-25' AND '2009-12-31'\n  GROUP BY `DateKey`\n),\nma AS (\n  SELECT sales_date,\n         daily_sales,\n         AVG(daily_sales) OVER (ORDER BY sales_date ROWS BETWEEN 6 PRECEDING AND CURRENT ROW) AS ma7,\n         COUNT(*) OVER (ORDER BY sales_date ROWS BETWEEN 6 PRECEDING AND CURRENT ROW) AS days_in_window\n  FROM daily\n)\nSELECT sales_date,\n       ROUND(daily_sales, 2) AS daily_sales,\n       ROUND(ma7, 2) AS ma7,\n       days_in_window\nFROM ma\nWHERE sales_date >= '2009-12-01'\nORDER BY sales_date",
+        "rows": [
+          [
+            "2009-12-01",
+            2044409.89,
+            2208205.41,
+            7
+          ],
+          [
+            "2009-12-02",
+            2175320.36,
+            2188243.15,
+            7
+          ],
+          [
+            "2009-12-03",
+            2261676.81,
+            2206839.13,
+            7
+          ],
+          [
+            "2009-12-04",
+            2311293.01,
+            2191527.08,
+            7
+          ],
+          [
+            "2009-12-05",
+            2246250.14,
+            2177422.91,
+            7
+          ],
+          [
+            "2009-12-06",
+            2437238.4,
+            2221527.47,
+            7
+          ],
+          [
+            "2009-12-07",
+            2173865.21,
+            2235721.98,
+            7
+          ],
+          [
+            "2009-12-08",
+            2248260.82,
+            2264843.54,
+            7
+          ],
+          [
+            "2009-12-09",
+            2151026.84,
+            2261373.03,
+            7
+          ],
+          [
+            "2009-12-10",
+            2241552.04,
+            2258498.07,
+            7
+          ],
+          [
+            "2009-12-11",
+            2197312.93,
+            2242215.2,
+            7
+          ],
+          [
+            "2009-12-12",
+            2228124.78,
+            2239625.86,
+            7
+          ],
+          [
+            "2009-12-13",
+            2169369.57,
+            2201358.88,
+            7
+          ],
+          [
+            "2009-12-14",
+            2195942.25,
+            2204512.75,
+            7
+          ],
+          [
+            "2009-12-15",
+            2261705.12,
+            2206433.36,
+            7
+          ],
+          [
+            "2009-12-16",
+            2219276.22,
+            2216183.27,
+            7
+          ],
+          [
+            "2009-12-17",
+            2262752.67,
+            2219211.93,
+            7
+          ],
+          [
+            "2009-12-18",
+            2338434.29,
+            2239372.13,
+            7
+          ],
+          [
+            "2009-12-19",
+            2232152.09,
+            2239947.46,
+            7
+          ],
+          [
+            "2009-12-20",
+            2228191.35,
+            2248350.57,
+            7
+          ],
+          [
+            "2009-12-21",
+            2051242.37,
+            2227679.16,
+            7
+          ],
+          [
+            "2009-12-22",
+            2020782.89,
+            2193261.7,
+            7
+          ],
+          [
+            "2009-12-23",
+            2033900.62,
+            2166779.47,
+            7
+          ],
+          [
+            "2009-12-24",
+            2431747.1,
+            2190921.53,
+            7
+          ],
+          [
+            "2009-12-25",
+            2192743.6,
+            2170108.58,
+            7
+          ],
+          [
+            "2009-12-26",
+            2006558.25,
+            2137880.88,
+            7
+          ],
+          [
+            "2009-12-27",
+            2196879.16,
+            2133407.71,
+            7
+          ],
+          [
+            "2009-12-28",
+            2229919.61,
+            2158933.03,
+            7
+          ],
+          [
+            "2009-12-29",
+            2183484.23,
+            2182176.08,
+            7
+          ],
+          [
+            "2009-12-30",
+            2163180.39,
+            2200644.62,
+            7
+          ],
+          [
+            "2009-12-31",
+            2194969.32,
+            2166819.22,
+            7
+          ]
+        ],
+        "columns": [
+          "sales_date",
+          "daily_sales",
+          "ma7",
+          "days_in_window"
+        ],
+        "row_count": 31
+      }
+    }
+  }
+}

@@ -1,0 +1,13 @@
+{
+  "question_id": 42,
+  "verdict": "fail",
+  "analytical_verdict": "fail",
+  "reason": "The candidate filters on the nonmatching category name 'Cameras' instead of 'Cameras and camcorders' and returns no meaningful metrics, so it does not answer the reference performance analysis.",
+  "skipped_judge": false,
+  "judge_tokens_in": 5544,
+  "judge_tokens_out": 179,
+  "judge_latency_ms": 6173,
+  "judge_model": "k3.2-flash",
+  "judge_protocol": "analytical-v10",
+  "system": "codex_deepseek_flash_semantic"
+}

@@ -1,0 +1,13 @@
+{
+  "question_id": 100,
+  "verdict": "fail",
+  "analytical_verdict": "pass",
+  "reason": "The candidate answers the same top-decile customer question and returns a broader qualifying-customer list instead of the reference’s lifetime-value-ranked top 30, with equivalent customer metrics.",
+  "skipped_judge": false,
+  "judge_tokens_in": 4722,
+  "judge_tokens_out": 2438,
+  "judge_latency_ms": 19564,
+  "judge_model": "k3.2-flash",
+  "judge_protocol": "cube-4c37310-kimi",
+  "system": "codex_gpt_6_3_astra_semantic"
+}

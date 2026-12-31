@@ -1,0 +1,333 @@
+{
+  "question_id": 52,
+  "reference": {
+    "sql": "SELECT MAX(UnitPrice) AS max_unit_price FROM internal.retail.DimProduct",
+    "columns": [
+      "max_unit_price"
+    ],
+    "row_count": 1,
+    "rows": [
+      [
+        3199.99
+      ]
+    ]
+  },
+  "arms": {
+    "cappy-raw": {
+      "verdict": "pass",
+      "analytical_verdict": "pass",
+      "reason": "The answer explicitly states the correct maximum unit price of 3199.99, with the tied-product listing serving only as additional supporting detail.",
+      "skipped_judge": false,
+      "outputs": [
+        {
+          "type": "table",
+          "result_id": "query_fd2ccc2c58b54c3b",
+          "config": {
+            "query_id": "query_fd2ccc2c58b54c3b",
+            "chart_type": "table",
+            "title": "Products at the highest unit price (3199.99)"
+          }
+        },
+        {
+          "type": "text",
+          "text": "The highest unit price in the catalog is **3,199.99** <citation-number id=\"query_695c42837278ee20\" column=\"max_unit_price\">3199.99</citation-number> — and it is not a unique product: **14 of the 2,517 products** <citation-number id=\"query_695c42837278ee20\" column=\"products_at_max\">14</citation-number> share that ceiling. All of them are full-size refrigerators (Fabrikam 24.7CuFt X9800 and X980 variants, Litware 24.7CuFt X980 / L1200) with identical unit cost of 1060.22, all currently `On` status, differing only by brand and colour.\n\nThe tied set is listed in the table above.\n\nAnything else you'd like to check — say, how these premium models actually sell?"
+        }
+      ],
+      "results": {
+        "query_fd2ccc2c58b54c3b": {
+          "sql": "SELECT ProductKey, ProductName, BrandName, ColorName, UnitPrice, UnitCost, Status FROM `internal`.`retail`.`DimProduct` WHERE UnitPrice = (SELECT MAX(UnitPrice) FROM `internal`.`retail`.`DimProduct`) ORDER BY ProductKey",
+          "columns": [
+            "ProductKey",
+            "ProductName",
+            "BrandName",
+            "ColorName",
+            "UnitPrice",
+            "UnitCost",
+            "Status"
+          ],
+          "row_count": 14,
+          "rows": [
+            [
+              1897,
+              "Fabrikam Refrigerator 24.7CuFt X9800 White",
+              "Fabrikam",
+              "White",
+              3199.99,
+              1060.22,
+              "On"
+            ],
+            [
+              1903,
+              "Fabrikam Refrigerator 24.7CuFt X9800 Brown",
+              "Fabrikam",
+              "Brown",
+              3199.99,
+              1060.22,
+              "On"
+            ],
+            [
+              1909,
+              "Fabrikam Refrigerator 24.7CuFt X9800 Silver",
+              "Fabrikam",
+              "Silver",
+              3199.99,
+              1060.22,
+              "On"
+            ],
+            [
+              1915,
+              "Fabrikam Refrigerator 24.7CuFt X9800 Green",
+              "Fabrikam",
+              "Green",
+              3199.99,
+              1060.22,
+              "On"
+            ],
+            [
+              1921,
+              "Fabrikam Refrigerator 24.7CuFt X9800 Blue",
+              "Fabrikam",
+              "Blue",
+              3199.99,
+              1060.22,
+              "On"
+            ],
+            [
+              1927,
+              "Fabrikam Refrigerator 24.7CuFt X9800 Grey",
+              "Fabrikam",
+              "Grey",
+              3199.99,
+              1060.22,
+              "On"
+            ],
+            [
+              1933,
+              "Fabrikam Refrigerator 24.7CuFt X9800 Orange",
+              "Fabrikam",
+              "Orange",
+              3199.99,
+              1060.22,
+              "On"
+            ],
+            [
+              1939,
+              "Litware Refrigerator 24.7CuFt X980 White",
+              "Litware",
+              "White",
+              3199.99,
+              1060.22,
+              "On"
+            ],
+            [
+              1945,
+              "Litware Refrigerator 24.7CuFt X980 Brown",
+              "Litware",
+              "Brown",
+              3199.99,
+              1060.22,
+              "On"
+            ],
+            [
+              1951,
+              "Litware Refrigerator 24.7CuFt X980 Silver",
+              "Litware",
+              "Silver",
+              3199.99,
+              1060.22,
+              "On"
+            ],
+            [
+              1957,
+              "Litware Refrigerator 24.7CuFt X980 Green",
+              "Litware",
+              "Green",
+              3199.99,
+              1060.22,
+              "On"
+            ],
+            [
+              1963,
+              "Litware Refrigerator 24.7CuFt X980 Blue",
+              "Litware",
+              "Blue",
+              3199.99,
+              1060.22,
+              "On"
+            ],
+            [
+              1969,
+              "Litware Refrigerator 24.7CuFt X980 Grey",
+              "Litware",
+              "Grey",
+              3199.99,
+              1060.22,
+              "On"
+            ],
+            [
+              1975,
+              "Litware Refrigerator L1200 Orange",
+              "Litware",
+              "Orange",
+              3199.99,
+              1060.22,
+              "On"
+            ]
+          ]
+        },
+        "query_695c42837278ee20": {
+          "sql": "SELECT MAX(UnitPrice) AS max_unit_price, COUNT(*) AS products_at_max, (SELECT COUNT(*) FROM `internal`.`retail`.`DimProduct`) AS total_products, MIN(UnitPrice) AS min_unit_price FROM `internal`.`retail`.`DimProduct` WHERE UnitPrice = (SELECT MAX(UnitPrice) FROM `internal`.`retail`.`DimProduct`)",
+          "columns": [
+            "max_unit_price",
+            "products_at_max",
+            "total_products",
+            "min_unit_price"
+          ],
+          "row_count": 1,
+          "rows": [
+            [
+              3199.99,
+              14,
+              2517,
+              3199.99
+            ]
+          ]
+        }
+      }
+    },
+    "cappy-sem": {
+      "verdict": "fail",
+      "analytical_verdict": "pass",
+      "reason": "The candidate explicitly states the correct maximum unit price of $3,199.99 and provides a complete supporting list of products tied at that price, though its table is not the reference scalar row.",
+      "skipped_judge": false,
+      "outputs": [
+        {
+          "type": "table",
+          "result_id": "query_02273b9bc3056c62",
+          "config": {
+            "query_id": "query_02273b9bc3056c62",
+            "chart_type": "table",
+            "title": "Products at the highest catalog unit price ($3,199.99)"
+          }
+        },
+        {
+          "type": "text",
+          "text": "The highest catalog list unit price is **$3,199.99**, and it is not unique — 14 products share that top price, all refrigerators from the Fabrikam X9800 / Litware X980 lines, each with a unit cost of $1,060.22.\n\nSince the maximum is a tie, here is the full set of products at that price:"
+        }
+      ],
+      "results": {
+        "query_02273b9bc3056c62": {
+          "sql": "SELECT ProductKey, ProductName, BrandName, UnitPrice, UnitCost FROM `internal`.`retail`.`DimProduct` WHERE UnitPrice = (SELECT MAX(UnitPrice) FROM `internal`.`retail`.`DimProduct`) ORDER BY ProductKey",
+          "columns": [
+            "ProductKey",
+            "ProductName",
+            "BrandName",
+            "UnitPrice",
+            "UnitCost"
+          ],
+          "row_count": 14,
+          "rows": [
+            [
+              1897,
+              "Fabrikam Refrigerator 24.7CuFt X9800 White",
+              "Fabrikam",
+              3199.99,
+              1060.22
+            ],
+            [
+              1903,
+              "Fabrikam Refrigerator 24.7CuFt X9800 Brown",
+              "Fabrikam",
+              3199.99,
+              1060.22
+            ],
+            [
+              1909,
+              "Fabrikam Refrigerator 24.7CuFt X9800 Silver",
+              "Fabrikam",
+              3199.99,
+              1060.22
+            ],
+            [
+              1915,
+              "Fabrikam Refrigerator 24.7CuFt X9800 Green",
+              "Fabrikam",
+              3199.99,
+              1060.22
+            ],
+            [
+              1921,
+              "Fabrikam Refrigerator 24.7CuFt X9800 Blue",
+              "Fabrikam",
+              3199.99,
+              1060.22
+            ],
+            [
+              1927,
+              "Fabrikam Refrigerator 24.7CuFt X9800 Grey",
+              "Fabrikam",
+              3199.99,
+              1060.22
+            ],
+            [
+              1933,
+              "Fabrikam Refrigerator 24.7CuFt X9800 Orange",
+              "Fabrikam",
+              3199.99,
+              1060.22
+            ],
+            [
+              1939,
+              "Litware Refrigerator 24.7CuFt X980 White",
+              "Litware",
+              3199.99,
+              1060.22
+            ],
+            [
+              1945,
+              "Litware Refrigerator 24.7CuFt X980 Brown",
+              "Litware",
+              3199.99,
+              1060.22
+            ],
+            [
+              1951,
+              "Litware Refrigerator 24.7CuFt X980 Silver",
+              "Litware",
+              3199.99,
+              1060.22
+            ],
+            [
+              1957,
+              "Litware Refrigerator 24.7CuFt X980 Green",
+              "Litware",
+              3199.99,
+              1060.22
+            ],
+            [
+              1963,
+              "Litware Refrigerator 24.7CuFt X980 Blue",
+              "Litware",
+              3199.99,
+              1060.22
+            ],
+            [
+              1969,
+              "Litware Refrigerator 24.7CuFt X980 Grey",
+              "Litware",
+              3199.99,
+              1060.22
+            ],
+            [
+              1975,
+              "Litware Refrigerator L1200 Orange",
+              "Litware",
+              3199.99,
+              1060.22
+            ]
+          ]
+        }
+      }
+    }
+  }
+}

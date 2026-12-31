@@ -1,0 +1,13 @@
+{
+  "question_id": 2,
+  "verdict": "pass",
+  "analytical_verdict": "pass",
+  "reason": "Both queries compute the same total online sales and their values differ only by negligible floating-point precision.",
+  "skipped_judge": false,
+  "judge_tokens_in": 5027,
+  "judge_tokens_out": 125,
+  "judge_latency_ms": 2013,
+  "judge_model": "k3.2-flash",
+  "judge_protocol": "analytical-v10",
+  "system": "codex_gpt_6_3_astra_raw"
+}

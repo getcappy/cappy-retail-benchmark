@@ -1,0 +1,87 @@
+{
+  "question_id": 72,
+  "exec_ms": 82,
+  "error": null,
+  "sql": "SELECT YEAR(DateKey) AS year, QUARTER(DateKey) AS quarter, ROUND(SUM(SalesAmount), 2) AS quarterly_sales, ROUND(SUM(SUM(SalesAmount)) OVER (ORDER BY YEAR(DateKey), QUARTER(DateKey) ROWS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW), 2) AS cumulative_sales FROM internal.retail.FactOnlineSales GROUP BY year, quarter ORDER BY CASE WHEN year IS NULL THEN 1 ELSE 0 END, year, CASE WHEN quarter IS NULL THEN 1 ELSE 0 END, quarter",
+  "rows": [
+    [
+      2007,
+      1,
+      245958338.87,
+      245958338.87
+    ],
+    [
+      2007,
+      2,
+      273913970.9,
+      519872309.76
+    ],
+    [
+      2007,
+      3,
+      260994081.98,
+      780866391.74
+    ],
+    [
+      2007,
+      4,
+      229937003.3,
+      1010803395.04
+    ],
+    [
+      2008,
+      1,
+      177970951.07,
+      1188774346.11
+    ],
+    [
+      2008,
+      2,
+      229982830.93,
+      1418757177.04
+    ],
+    [
+      2008,
+      3,
+      231094485.09,
+      1649851662.13
+    ],
+    [
+      2008,
+      4,
+      210622936.34,
+      1860474598.47
+    ],
+    [
+      2009,
+      1,
+      178152181.59,
+      2038626780.05
+    ],
+    [
+      2009,
+      2,
+      233793837.51,
+      2272420617.57
+    ],
+    [
+      2009,
+      3,
+      235064027.55,
+      2507484645.11
+    ],
+    [
+      2009,
+      4,
+      210717984.7,
+      2718202629.81
+    ]
+  ],
+  "columns": [
+    "year",
+    "quarter",
+    "quarterly_sales",
+    "cumulative_sales"
+  ],
+  "row_count": 12
+}

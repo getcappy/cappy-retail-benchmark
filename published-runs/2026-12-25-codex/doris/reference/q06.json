@@ -1,0 +1,15 @@
+{
+  "question_id": 6,
+  "exec_ms": 53,
+  "error": null,
+  "sql": "SELECT SUM(SalesAmount) FROM internal.retail.FactOnlineSales WHERE YEAR(DateKey) = 2009",
+  "rows": [
+    [
+      857728031.3458607
+    ]
+  ],
+  "columns": [
+    "SUM(SalesAmount)"
+  ],
+  "row_count": 1
+}

@@ -1,0 +1,13 @@
+{
+  "question_id": 37,
+  "verdict": "fail",
+  "analytical_verdict": "pass",
+  "reason": "Sales values and store ordering match; the candidate expresses percentile ranks as unrounded decimals rather than rounded percentages, which is an equivalent ratio representation for analytical use.",
+  "skipped_judge": false,
+  "judge_tokens_in": 4498,
+  "judge_tokens_out": 220,
+  "judge_latency_ms": 4644,
+  "judge_model": "k3.2-flash",
+  "judge_protocol": "cube-4c37310-kimi",
+  "system": "codex_deepseek_flash_raw"
+}

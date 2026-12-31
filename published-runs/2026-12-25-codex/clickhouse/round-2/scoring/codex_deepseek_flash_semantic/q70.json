@@ -1,0 +1,13 @@
+{
+  "question_id": 70,
+  "verdict": "fail",
+  "analytical_verdict": "fail",
+  "reason": "Sales totals match, but average selling area differs substantially because the candidate averages over DimStore rather than the sales-joined rows, and this is not an allowed aggregation or breakdown equivalence.",
+  "skipped_judge": false,
+  "judge_tokens_in": 4187,
+  "judge_tokens_out": 249,
+  "judge_latency_ms": 3382,
+  "judge_model": "k3.2-flash",
+  "judge_protocol": "cube-4c37310-kimi",
+  "system": "codex_deepseek_flash_semantic"
+}

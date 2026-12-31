@@ -1,0 +1,13 @@
+{
+  "question_id": 14,
+  "verdict": "pass",
+  "analytical_verdict": "pass",
+  "reason": "The candidate uses the same customer-level aggregation and spending threshold, and coverage confirms all mapped names and totals match despite the extra CustomerKey column and different row order.",
+  "skipped_judge": false,
+  "judge_tokens_in": 8891,
+  "judge_tokens_out": 379,
+  "judge_latency_ms": 4282,
+  "judge_model": "k3.2-flash",
+  "judge_protocol": "analytical-v10",
+  "system": "codex_gpt_6_3_astra_raw"
+}

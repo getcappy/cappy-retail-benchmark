@@ -1,0 +1,44 @@
+{
+  "question_id": 32,
+  "model": "deepseek-flash",
+  "context": "cappy",
+  "delivery": {
+    "outputs": [
+      {
+        "type": "table",
+        "result_id": "query_6c08284c218af2c7",
+        "config": {
+          "query_id": "query_6c08284c218af2c7",
+          "chart_type": "table",
+          "title": "Lifetime value of customers active in all 3 years (2007–2009)"
+        }
+      },
+      {
+        "type": "text",
+        "text": "**Total lifetime value = $1,191,133,222** for the <citation-number id=\"query_6c08284c218af2c7\" column=\"customers_all_3_years\">17,671</citation-number> customers who purchased in all three years (2007, 2008 and 2009).\n\nThat is <citation-number id=\"query_6c08284c218af2c7\" column=\"avg_ltv_per_customer\">67,406</citation-number> per customer on average. These 17,671 customers are 93.6% of all 18,869 online customers, and they account for 43.8% of the $2.72B three-year online sales.\n\nAssumptions: online sales fact (`FactOnlineSales`, the project default for unqualified sales questions); lifetime value = gross `SalesAmount` over all their order lines across 2007–2009. Net of returns the figure is $1,179,643,738 (returns of <citation-number id=\"query_6c08284c218af2c7\" column=\"total_return_amount\">11,489,484</citation-number>)."
+      }
+    ],
+    "linked_data": {
+      "query_6c08284c218af2c7": {
+        "sql": "WITH cust_years AS (\n  SELECT CustomerKey\n  FROM internal.retail.FactOnlineSales\n  GROUP BY CustomerKey\n  HAVING COUNT(DISTINCT YEAR(DateKey)) = 3\n)\nSELECT COUNT(DISTINCT f.CustomerKey) AS customers_all_3_years,\n       SUM(f.SalesAmount) AS total_lifetime_value,\n       SUM(f.SalesAmount) / COUNT(DISTINCT f.CustomerKey) AS avg_ltv_per_customer,\n       SUM(f.SalesQuantity) AS total_units,\n       SUM(f.ReturnAmount) AS total_return_amount\nFROM internal.retail.FactOnlineSales f\nJOIN cust_years c ON c.CustomerKey = f.CustomerKey",
+        "rows": [
+          [
+            17671,
+            1191133222.280207,
+            67406.1016513048,
+            5187707,
+            11489483.911600104
+          ]
+        ],
+        "columns": [
+          "customers_all_3_years",
+          "total_lifetime_value",
+          "avg_ltv_per_customer",
+          "total_units",
+          "total_return_amount"
+        ],
+        "row_count": 1
+      }
+    }
+  }
+}

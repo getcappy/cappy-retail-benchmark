@@ -1,0 +1,78 @@
+{
+  "question_id": 77,
+  "model": "deepseek-flash",
+  "sql": "WITH monthly AS (\n  SELECT\n    toStartOfMonth(DateKey) AS month,\n    sum(SalesAmount) AS sales\n  FROM retail.FactOnlineSales\n  WHERE toYear(DateKey) = 2009\n  GROUP BY month\n)\nSELECT\n  month,\n  sales,\n  round((sales - prev) * 100.0 / nullIf(prev, 0), 2) AS mom_growth_pct\nFROM (\n  SELECT\n    month,\n    sales,\n    lagInFrame(sales) OVER (ORDER BY month) AS prev\n  FROM monthly\n)\nORDER BY month",
+  "tokens_in": 5936,
+  "tokens_out": 659,
+  "latency_ms_gen": 3312,
+  "latency_ms_exec": 14,
+  "variant": "semantic",
+  "rows": [
+    [
+      "2009-01-01",
+      57453262.78114931,
+      null
+    ],
+    [
+      "2009-02-01",
+      59891424.711604655,
+      4.24
+    ],
+    [
+      "2009-03-01",
+      60807494.09501542,
+      1.53
+    ],
+    [
+      "2009-04-01",
+      69888328.73784854,
+      14.93
+    ],
+    [
+      "2009-05-01",
+      82082708.71231455,
+      17.45
+    ],
+    [
+      "2009-06-01",
+      81822800.06187512,
+      -0.32
+    ],
+    [
+      "2009-07-01",
+      82779485.68639031,
+      1.17
+    ],
+    [
+      "2009-08-01",
+      77599793.89819814,
+      -6.26
+    ],
+    [
+      "2009-09-01",
+      74684747.9629358,
+      -3.76
+    ],
+    [
+      "2009-10-01",
+      75213262.40723044,
+      0.71
+    ],
+    [
+      "2009-11-01",
+      67175159.95186922,
+      -10.69
+    ],
+    [
+      "2009-12-01",
+      68329562.33907215,
+      1.72
+    ]
+  ],
+  "columns": [
+    "month",
+    "sales",
+    "mom_growth_pct"
+  ],
+  "row_count": 12
+}

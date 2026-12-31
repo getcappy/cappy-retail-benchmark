@@ -1,0 +1,19 @@
+{
+  "question_id": 3,
+  "model": "gpt-6.3-astra",
+  "sql": "SELECT COUNT(DISTINCT CustomerKey) AS unique_customers\nFROM internal.retail.FactOnlineSales;",
+  "tokens_in": 21164,
+  "tokens_out": 26,
+  "latency_ms_gen": 10762,
+  "latency_ms_exec": 76,
+  "variant": "semantic",
+  "rows": [
+    [
+      18869
+    ]
+  ],
+  "columns": [
+    "unique_customers"
+  ],
+  "row_count": 1
+}

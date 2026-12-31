@@ -1,0 +1,60 @@
+{
+  "question_id": 1,
+  "reference": {
+    "sql": "SELECT COUNT() FROM internal.retail.DimProduct",
+    "columns": [
+      "COUNT()"
+    ],
+    "row_count": 1,
+    "rows": [
+      [
+        2517
+      ]
+    ]
+  },
+  "arms": {
+    "cappy-raw": {
+      "verdict": "pass",
+      "analytical_verdict": "pass",
+      "reason": "The candidate correctly reports 2,517 products, matching the reference count, and its extra diagnostic columns are ignored.",
+      "skipped_judge": false,
+      "outputs": [
+        {
+          "type": "text",
+          "text": "The catalog contains **2,517 products** — <citation-number id=\"query_4bc6a5a2ca3b2208\" column=\"product_count\">2517</citation-number> rows in `DimProduct`, each with a unique ProductKey and a unique product name, so there are no duplicates.\n\nWant me to break them down by subcategory, brand, or status?"
+        }
+      ],
+      "results": {
+        "query_4bc6a5a2ca3b2208": {
+          "sql": "SELECT COUNT(*) AS product_count, COUNT(DISTINCT `ProductKey`) AS distinct_product_keys, COUNT(DISTINCT `ProductName`) AS distinct_product_names FROM `internal`.`retail`.`DimProduct`",
+          "columns": [
+            "product_count",
+            "distinct_product_keys",
+            "distinct_product_names"
+          ],
+          "row_count": 1,
+          "rows": [
+            [
+              2517,
+              2517,
+              2517
+            ]
+          ]
+        }
+      }
+    },
+    "cappy-sem": {
+      "verdict": "pass",
+      "analytical_verdict": "pass",
+      "reason": "The answer states the exact catalog total of 2,517 products, and the additional status breakdown sums to that total.",
+      "skipped_judge": false,
+      "outputs": [
+        {
+          "type": "text",
+          "text": "There are **2,517 products** in the catalog (DimProduct, one row per ProductKey, all names unique).\n\nBy status: 2,222 are **On** sale and 295 are **Off**.\n\n<table><caption>Catalog products by status</caption><thead><tr><th>Status</th><th>Products</th></tr></thead><tbody><tr><td>On</td><td>2,222</td></tr><tr><td>Off</td><td>295</td></tr><tr><td><b>Total</b></td><td><b>2,517</b></td></tr></tbody></table>\n\nWant me to break the catalog down by category, subcategory, or brand next?"
+        }
+      ],
+      "results": {}
+    }
+  }
+}

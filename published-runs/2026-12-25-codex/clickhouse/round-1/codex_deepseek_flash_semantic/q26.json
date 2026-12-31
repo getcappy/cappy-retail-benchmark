@@ -1,0 +1,25 @@
+{
+  "question_id": 26,
+  "model": "deepseek-flash",
+  "sql": "SELECT\n    d.CalendarQuarterLabel AS quarter,\n    count() AS new_customers\nFROM (\n    SELECT CustomerKey, MIN(DateKey) AS first_purchase_date\n    FROM retail.FactOnlineSales\n    GROUP BY CustomerKey\n) f\nINNER JOIN retail.DimDate d ON d.DateKey = f.first_purchase_date\nWHERE d.CalendarYear = 2007\nGROUP BY d.CalendarQuarterLabel\nORDER BY d.CalendarQuarterLabel",
+  "tokens_in": 5931,
+  "tokens_out": 211,
+  "latency_ms_gen": 2298,
+  "latency_ms_exec": 26,
+  "variant": "semantic",
+  "rows": [
+    [
+      "Q1",
+      18015
+    ],
+    [
+      "Q2",
+      853
+    ]
+  ],
+  "columns": [
+    "quarter",
+    "new_customers"
+  ],
+  "row_count": 2
+}

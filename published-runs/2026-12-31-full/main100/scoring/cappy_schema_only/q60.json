@@ -1,0 +1,13 @@
+{
+  "question_id": 60,
+  "verdict": "pass",
+  "analytical_verdict": "pass",
+  "reason": "The final answer explicitly states 176 employees, which is confirmed by the Production row (176) in the linked department breakdown.",
+  "skipped_judge": false,
+  "judge_tokens_in": 5301,
+  "judge_tokens_out": 1386,
+  "judge_latency_ms": 10629,
+  "judge_model": "k3.2-flash",
+  "judge_protocol": "analytical-v10",
+  "system": "cappy_schema_only"
+}

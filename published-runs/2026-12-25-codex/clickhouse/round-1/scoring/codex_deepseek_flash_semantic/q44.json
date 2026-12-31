@@ -1,0 +1,13 @@
+{
+  "question_id": 44,
+  "verdict": "fail",
+  "analytical_verdict": "pass",
+  "reason": "Both queries correctly show online sales trends; they differ only in representing undefined 2007 growth as null versus Infinity.",
+  "skipped_judge": false,
+  "judge_tokens_in": 4114,
+  "judge_tokens_out": 271,
+  "judge_latency_ms": 3740,
+  "judge_model": "k3.2-flash",
+  "judge_protocol": "cube-4c37310-kimi",
+  "system": "codex_deepseek_flash_semantic"
+}

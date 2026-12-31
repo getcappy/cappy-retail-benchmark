@@ -1,0 +1,23 @@
+{
+  "question_id": 93,
+  "model": "deepseek-flash",
+  "sql": "SELECT\n    corr(discountPct, avgUnits) AS correlation_discount_vs_units,\n    count() AS promotions_analyzed,\n    sum(totalUnits) AS total_units_sold\nFROM (\n    SELECT\n        p.PromotionKey AS PromotionKey,\n        any(p.DiscountPercent) AS discountPct,\n        avg(f.SalesQuantity) AS avgUnits,\n        sum(f.SalesQuantity) AS totalUnits,\n        count() AS lines\n    FROM retail.FactSales AS f\n    INNER JOIN retail.DimPromotion AS p\n        ON f.PromotionKey = p.PromotionKey\n    WHERE p.DiscountPercent IS NOT NULL\n    GROUP BY p.PromotionKey\n    HAVING count() >= 10\n)",
+  "tokens_in": 3413,
+  "tokens_out": 805,
+  "latency_ms_gen": 4272,
+  "latency_ms_exec": 21,
+  "variant": "raw",
+  "rows": [
+    [
+      0.03224866408834209,
+      28,
+      53320454
+    ]
+  ],
+  "columns": [
+    "correlation_discount_vs_units",
+    "promotions_analyzed",
+    "total_units_sold"
+  ],
+  "row_count": 1
+}

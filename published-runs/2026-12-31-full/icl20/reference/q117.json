@@ -1,0 +1,79 @@
+{
+  "question_id": 117,
+  "exec_ms": 20,
+  "error": null,
+  "sql": "WITH events AS (SELECT m.MachineType, COALESCE(o.OutageSubType, 'Unspecified') AS outage_subtype, SUM(i.DownTime) AS downtime_minutes FROM internal.retail.FactITSLA AS i JOIN internal.retail.DimMachine AS m ON i.MachineKey = m.MachineKey JOIN internal.retail.DimOutage AS o ON i.OutageKey = o.OutageKey WHERE NOT i.DownTime IS NULL GROUP BY m.MachineType, outage_subtype), totals AS (SELECT MachineType, COUNT() AS subtype_count, SUM(downtime_minutes) AS total_downtime FROM events GROUP BY MachineType), ranked AS (SELECT *, ROW_NUMBER() OVER (PARTITION BY MachineType ORDER BY downtime_minutes DESC, CASE WHEN outage_subtype IS NULL THEN 1 ELSE 0 END, outage_subtype) AS rn FROM events) SELECT t.MachineType, t.subtype_count, r.outage_subtype AS dominant_subtype, ROUND(r.downtime_minutes, 2) AS dominant_downtime_minutes, ROUND(r.downtime_minutes * 100.0 / NULLIF(t.total_downtime, 0), 4) AS dominant_downtime_pct FROM totals AS t JOIN ranked AS r ON t.MachineType = r.MachineType AND r.rn = 1 ORDER BY CASE WHEN t.MachineType IS NULL THEN 1 ELSE 0 END, t.MachineType",
+  "rows": [
+    [
+      "HUB01",
+      5,
+      "Change Hub",
+      16330.0,
+      33.8895
+    ],
+    [
+      "MSR01",
+      54,
+      "Change Network Adapter",
+      660.0,
+      18.6125
+    ],
+    [
+      "POS01",
+      152,
+      "Change Network Adapter",
+      31664.0,
+      12.4887
+    ],
+    [
+      "POS02",
+      147,
+      "Network unavailable",
+      6603.0,
+      10.6035
+    ],
+    [
+      "POS03",
+      29,
+      "Change new Disk",
+      2223.0,
+      47.7448
+    ],
+    [
+      "POS04",
+      1,
+      "Compatability",
+      22.0,
+      100.0
+    ],
+    [
+      "RUT01",
+      66,
+      "Network unavailable",
+      1283.0,
+      18.8096
+    ],
+    [
+      "WSR01",
+      89,
+      "Virus",
+      1756.0,
+      19.0435
+    ],
+    [
+      "WSR02",
+      86,
+      "Change new Server",
+      1698.0,
+      20.1328
+    ]
+  ],
+  "columns": [
+    "MachineType",
+    "subtype_count",
+    "dominant_subtype",
+    "dominant_downtime_minutes",
+    "dominant_downtime_pct"
+  ],
+  "row_count": 9
+}

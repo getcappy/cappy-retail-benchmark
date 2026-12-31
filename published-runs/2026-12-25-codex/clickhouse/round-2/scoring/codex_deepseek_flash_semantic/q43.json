@@ -1,0 +1,13 @@
+{
+  "question_id": 43,
+  "verdict": "fail",
+  "analytical_verdict": "pass",
+  "reason": "Candidate groups by country rather than continent, returning different rows, but it computes the same gross margin measure as a finer-grained geographic breakdown whose values roll up cleanly to the reference continent totals (e.g., US + Canada matches North America exactly).",
+  "skipped_judge": false,
+  "judge_tokens_in": 4133,
+  "judge_tokens_out": 1123,
+  "judge_latency_ms": 7720,
+  "judge_model": "k3.2-flash",
+  "judge_protocol": "cube-4c37310-kimi",
+  "system": "codex_deepseek_flash_semantic"
+}

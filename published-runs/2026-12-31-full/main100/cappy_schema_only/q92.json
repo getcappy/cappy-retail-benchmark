@@ -1,0 +1,135 @@
+{
+  "question_id": 92,
+  "model": "deepseek-flash",
+  "context": "cappy_schema_only",
+  "delivery": {
+    "outputs": [
+      {
+        "type": "table",
+        "result_id": "query_13d430931cc3ff13",
+        "config": {
+          "query_id": "query_13d430931cc3ff13",
+          "chart_type": "table",
+          "title": "2009 年 Q4 品牌毛利 TOP 10",
+          "conditional_formats": {
+            "gross_profit": {
+              "type": "color-scale",
+              "color": "hsl(210, 70%, 55%)"
+            }
+          }
+        }
+      },
+      {
+        "type": "text",
+        "text": "**Assumption:** sales data ends on 2009-12-31, so the most recent quarter with data is **2009 Q4 (Oct–Dec 2009)** — that's what I treat as \"last quarter\". Profit is measured as **gross profit = (SalesAmount − ReturnAmount) − TotalCost**; TotalCost is already net of returned units in this table, so returns are deducted once."
+      }
+    ],
+    "linked_data": {
+      "query_13d430931cc3ff13": {
+        "sql": "SELECT\n  ROW_NUMBER() OVER (ORDER BY SUM(f.SalesAmount - f.ReturnAmount - f.TotalCost) DESC, p.BrandName ASC) AS rank_no,\n  p.BrandName AS brand,\n  ROUND(SUM(f.SalesAmount - f.ReturnAmount - f.TotalCost), 0) AS gross_profit,\n  ROUND(SUM(f.SalesAmount - f.ReturnAmount), 0) AS net_revenue,\n  ROUND(SUM(f.TotalCost), 0) AS total_cost,\n  ROUND(100.0 * SUM(f.SalesAmount - f.ReturnAmount - f.TotalCost) / NULLIF(SUM(f.SalesAmount - f.ReturnAmount), 0), 1) AS margin_pct,\n  SUM(f.SalesQuantity - f.ReturnQuantity) AS net_units\nFROM internal.retail.FactSales f\nJOIN internal.retail.DimDate d ON f.DateKey = d.DateKey\nJOIN internal.retail.DimProduct p ON f.ProductKey = p.ProductKey\nWHERE d.CalendarYear = 2009 AND d.CalendarQuarterLabel = 'Q4'\nGROUP BY p.BrandName\nORDER BY gross_profit DESC, brand ASC\nLIMIT 10",
+        "rows": [
+          [
+            1,
+            "Contoso",
+            112063680,
+            204418997,
+            92355317,
+            54.8,
+            2209890
+          ],
+          [
+            2,
+            "Fabrikam",
+            108275180,
+            190113899,
+            81838719,
+            57,
+            388468
+          ],
+          [
+            3,
+            "Adventure Works",
+            71033882,
+            127328529,
+            56294647,
+            55.8,
+            323365
+          ],
+          [
+            4,
+            "Litware",
+            59788666,
+            109608193,
+            49819527,
+            54.5,
+            399436
+          ],
+          [
+            5,
+            "Wide World Importers",
+            50827787,
+            90691471,
+            39863684,
+            56,
+            276839
+          ],
+          [
+            6,
+            "Proseware",
+            47918914,
+            86377406,
+            38458492,
+            55.5,
+            353155
+          ],
+          [
+            7,
+            "The Phone Company",
+            25031194,
+            45897073,
+            20865878,
+            54.5,
+            175690
+          ],
+          [
+            8,
+            "A. Datum",
+            24429148,
+            42135577,
+            17706429,
+            58,
+            171578
+          ],
+          [
+            9,
+            "Southridge Video",
+            20692468,
+            39134672,
+            18442204,
+            52.9,
+            448063
+          ],
+          [
+            10,
+            "Northwind Traders",
+            8202298,
+            16084679,
+            7882380,
+            51,
+            58093
+          ]
+        ],
+        "columns": [
+          "rank_no",
+          "brand",
+          "gross_profit",
+          "net_revenue",
+          "total_cost",
+          "margin_pct",
+          "net_units"
+        ],
+        "row_count": 10
+      }
+    }
+  }
+}

@@ -1,0 +1,28 @@
+{
+  "question_id": 17,
+  "model": "deepseek-flash",
+  "sql": "WITH day_sales AS (\n  SELECT\n    CASE WHEN d.IsWorkDay = 'WeekEnd' THEN 'Weekend' ELSE 'Weekday' END AS day_type,\n    SUM(f.SalesAmount) AS total_sales\n  FROM internal.retail.FactOnlineSales f\n  JOIN internal.retail.DimDate d\n    ON f.DateKey = d.DateKey\n  GROUP BY\n    CASE WHEN d.IsWorkDay = 'WeekEnd' THEN 'Weekend' ELSE 'Weekday' END\n)\nSELECT\n  day_type,\n  total_sales,\n  total_sales * 100.0 / NULLIF(SUM(total_sales) OVER (), 0) AS sales_percentage\nFROM day_sales\nORDER BY day_type;",
+  "tokens_in": 68003,
+  "tokens_out": 491,
+  "latency_ms_gen": 5623,
+  "latency_ms_exec": 75,
+  "variant": "semantic",
+  "rows": [
+    [
+      "Weekday",
+      1944262271.8125262,
+      71.52749579782758
+    ],
+    [
+      "Weekend",
+      773940357.9957113,
+      28.472504202172406
+    ]
+  ],
+  "columns": [
+    "day_type",
+    "total_sales",
+    "sales_percentage"
+  ],
+  "row_count": 2
+}

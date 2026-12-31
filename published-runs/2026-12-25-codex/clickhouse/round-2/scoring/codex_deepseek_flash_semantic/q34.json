@@ -1,0 +1,13 @@
+{
+  "question_id": 34,
+  "verdict": "fail",
+  "analytical_verdict": "fail",
+  "reason": "The candidate uses store sales and daily aggregated inventory valued at product unit cost instead of online-sales cost and average inventory value, producing different turnover ratios.",
+  "skipped_judge": false,
+  "judge_tokens_in": 4956,
+  "judge_tokens_out": 163,
+  "judge_latency_ms": 2436,
+  "judge_model": "k3.2-flash",
+  "judge_protocol": "cube-4c37310-kimi",
+  "system": "codex_deepseek_flash_semantic"
+}

@@ -1,0 +1,13 @@
+{
+  "question_id": 51,
+  "verdict": "pass",
+  "analytical_verdict": "pass",
+  "reason": "The candidate reports the exact expected total of 306 stores, with additional status breakdowns that are consistent and non-contradictory.",
+  "skipped_judge": false,
+  "judge_tokens_in": 5212,
+  "judge_tokens_out": 115,
+  "judge_latency_ms": 1753,
+  "judge_model": "k3.2-flash",
+  "judge_protocol": "analytical-v10",
+  "system": "cappy"
+}

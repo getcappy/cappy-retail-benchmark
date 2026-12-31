@@ -1,0 +1,33 @@
+{
+  "question_id": 66,
+  "model": "deepseek-flash",
+  "sql": "SELECT\n    d.CalendarQuarterLabel AS quarter,\n    sum(f.DiscountAmount) AS total_discount_amount\nFROM retail.FactOnlineSales f\nJOIN retail.DimDate d ON f.DateKey = d.DateKey\nWHERE d.CalendarYear = 2009\n  AND f.PromotionKey != 1\nGROUP BY d.CalendarQuarterLabel\nORDER BY quarter",
+  "tokens_in": 5937,
+  "tokens_out": 108,
+  "latency_ms_gen": 1284,
+  "latency_ms_exec": 34,
+  "variant": "semantic",
+  "rows": [
+    [
+      "Q1",
+      23354773.010999717
+    ],
+    [
+      "Q2",
+      12629896.617194833
+    ],
+    [
+      "Q3",
+      13650342.693198722
+    ],
+    [
+      "Q4",
+      34529879.54879588
+    ]
+  ],
+  "columns": [
+    "quarter",
+    "total_discount_amount"
+  ],
+  "row_count": 4
+}

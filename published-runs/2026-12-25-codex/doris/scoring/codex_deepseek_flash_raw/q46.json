@@ -1,0 +1,13 @@
+{
+  "question_id": 46,
+  "verdict": "pass",
+  "analytical_verdict": "pass",
+  "reason": "The candidate identifies the same most profitable education segment with an equivalent profit value within negligible floating-point differences.",
+  "skipped_judge": false,
+  "judge_tokens_in": 5154,
+  "judge_tokens_out": 93,
+  "judge_latency_ms": 2120,
+  "judge_model": "k3.2-flash",
+  "judge_protocol": "analytical-v10",
+  "system": "codex_deepseek_flash_raw"
+}

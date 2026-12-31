@@ -1,0 +1,143 @@
+{
+  "question_id": 92,
+  "model": "deepseek-flash",
+  "context": "cappy",
+  "delivery": {
+    "outputs": [
+      {
+        "type": "table",
+        "result_id": "query_4ea1178c4fa8af03",
+        "config": {
+          "query_id": "query_4ea1178c4fa8af03",
+          "chart_type": "table",
+          "title": "Top 10 品牌毛利排名 — 2009 年 Q4（线上销售）",
+          "conditional_formats": {
+            "gross_margin": {
+              "type": "color-scale",
+              "color": "#2a78d6"
+            }
+          }
+        }
+      },
+      {
+        "type": "text",
+        "text": "**Last quarter in this dataset is Q4 2009** (data ends 2009-12-31), and unqualified sales questions default to the online fact, so the numbers below come from `FactOnlineSales`, with gross margin computed as SalesAmount minus TotalCost."
+      },
+      {
+        "type": "table",
+        "result_id": "query_4ea1178c4fa8af03",
+        "config": {
+          "query_id": "query_4ea1178c4fa8af03",
+          "chart_type": "table",
+          "title": "2009 Q4 top 10 brands by gross margin",
+          "conditional_formats": {
+            "gross_margin": {
+              "type": "color-scale",
+              "color": "#2a78d6"
+            }
+          }
+        }
+      },
+      {
+        "type": "text",
+        "text": "Contoso led the quarter with <citation-number id=\"query_4ea1178c4fa8af03\" column=\"gross_margin\">23547071</citation-number> in gross margin, followed by Fabrikam at <citation-number id=\"query_4ea1178c4fa8af03\" column=\"gross_margin\">20332737</citation-number> — together roughly a third of the top-10 total.\n\nNotes:\n- The 10 brands shown are the complete top 10 of 11 brand groups; Northwind Traders ranks 10th at <citation-number id=\"query_4ea1178c4fa8af03\" column=\"gross_margin\">2345101</citation-number>, with Tailspin Toys 11th at ~1.68M — no tie at the cutoff.\n- Margin *rate* is fairly uniform (46–52%), so the ranking is driven by volume, not by pricing. A. Datum has the highest rate at <citation-number id=\"query_4ea1178c4fa8af03\" column=\"gross_margin_pct\">52.05</citation-number>%, Southridge Video the lowest among the top 10 at <citation-number id=\"query_4ea1178c4fa8af03\" column=\"gross_margin_pct\">45.85</citation-number>%.\n\nIf you meant all channels (in-store + online + catalog + reseller) or last calendar quarter of today's date (Q4 2026), say the word and I'll rerun it on `FactSales`.\n\nThat's the full ranking — let me know if you'd like it sliced another way."
+      }
+    ],
+    "linked_data": {
+      "query_4ea1178c4fa8af03": {
+        "sql": "SELECT p.BrandName,\n       SUM(f.SalesAmount) AS revenue,\n       SUM(f.TotalCost) AS total_cost,\n       SUM(f.SalesAmount) - SUM(f.TotalCost) AS gross_margin,\n       (SUM(f.SalesAmount) - SUM(f.TotalCost)) / SUM(f.SalesAmount) * 100 AS gross_margin_pct,\n       SUM(f.SalesQuantity) AS units_sold\nFROM internal.retail.FactOnlineSales f\nJOIN internal.retail.DimProduct p ON f.ProductKey = p.ProductKey\nJOIN internal.retail.DimDate d ON f.DateKey = d.DateKey\nWHERE d.CalendarYear = 2009 AND d.MonthNumber IN (10, 11, 12)\nGROUP BY p.BrandName\nORDER BY gross_margin DESC\nLIMIT 10",
+        "rows": [
+          [
+            "Contoso",
+            48209934.59100061,
+            24662863.380000003,
+            23547071.211000606,
+            48.84277776098904,
+            545043
+          ],
+          [
+            "Fabrikam",
+            39588159.284499876,
+            19255422.5900001,
+            20332736.694499776,
+            51.36065192720577,
+            91326
+          ],
+          [
+            "Litware",
+            25655528.507999804,
+            13163484.91000002,
+            12492043.597999783,
+            48.69142958448337,
+            99298
+          ],
+          [
+            "Adventure Works",
+            24111395.690499872,
+            12079570.370000003,
+            12031825.320499869,
+            49.900990697276505,
+            71324
+          ],
+          [
+            "Wide World Importers",
+            17799671.105999842,
+            8948719.62999999,
+            8850951.475999853,
+            49.72536527945401,
+            64967
+          ],
+          [
+            "Proseware",
+            17878095.906499755,
+            9064073.489999965,
+            8814022.41649979,
+            49.300677558706724,
+            85237
+          ],
+          [
+            "The Phone Company",
+            10319758.800000025,
+            5354089.600000023,
+            4965669.200000002,
+            48.11807423251007,
+            44476
+          ],
+          [
+            "A. Datum",
+            9281605.10000005,
+            4450127.479999994,
+            4831477.620000056,
+            52.05433292998028,
+            43053
+          ],
+          [
+            "Southridge Video",
+            9062325.953499997,
+            4907444.740000002,
+            4154881.213499995,
+            45.84784562836566,
+            118461
+          ],
+          [
+            "Northwind Traders",
+            4996094.433000001,
+            2650993.8200000003,
+            2345100.613000001,
+            46.93867668934032,
+            15603
+          ]
+        ],
+        "columns": [
+          "BrandName",
+          "revenue",
+          "total_cost",
+          "gross_margin",
+          "gross_margin_pct",
+          "units_sold"
+        ],
+        "row_count": 10
+      }
+    }
+  }
+}

@@ -1,0 +1,31 @@
+{
+  "question_id": 28,
+  "model": "deepseek-flash",
+  "sql": "SELECT\n    c.ChannelName AS channel,\n    round(avg(f.SalesAmount), 2) AS avg_transaction_value,\n    count() AS transaction_count,\n    round(sum(f.SalesAmount), 2) AS total_sales\nFROM retail.FactSales AS f\nINNER JOIN retail.DimChannel AS c ON f.channelKey = c.ChannelKey\nWHERE c.ChannelName IN ('Store', 'Online')\nGROUP BY c.ChannelName\nORDER BY c.ChannelName",
+  "tokens_in": 3403,
+  "tokens_out": 869,
+  "latency_ms_gen": 4814,
+  "latency_ms_exec": 17,
+  "variant": "raw",
+  "rows": [
+    [
+      "Online",
+      4255.41,
+      629223,
+      2677599035.07
+    ],
+    [
+      "Store",
+      3193.77,
+      2173872,
+      6942853195.14
+    ]
+  ],
+  "columns": [
+    "channel",
+    "avg_transaction_value",
+    "transaction_count",
+    "total_sales"
+  ],
+  "row_count": 2
+}

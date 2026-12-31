@@ -1,0 +1,13 @@
+{
+  "question_id": 71,
+  "verdict": "pass",
+  "analytical_verdict": "pass",
+  "reason": "The candidate returns all eight correct winning subcategories in the required descending sales order, with amounts matching within minor precision and only additional non-conflicting columns.",
+  "skipped_judge": false,
+  "judge_tokens_in": 6401,
+  "judge_tokens_out": 142,
+  "judge_latency_ms": 2241,
+  "judge_model": "k3.2-flash",
+  "judge_protocol": "analytical-v10",
+  "system": "cappy_schema_only"
+}

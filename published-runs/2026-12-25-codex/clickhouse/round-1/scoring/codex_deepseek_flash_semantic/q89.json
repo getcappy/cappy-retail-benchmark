@@ -1,0 +1,13 @@
+{
+  "question_id": 89,
+  "verdict": "pass",
+  "analytical_verdict": "pass",
+  "reason": "Both queries use identical segmentation and produce matching customers, spend, and product-variety values, differing only in rounding precision.",
+  "skipped_judge": false,
+  "judge_tokens_in": 4381,
+  "judge_tokens_out": 190,
+  "judge_latency_ms": 3095,
+  "judge_model": "k3.2-flash",
+  "judge_protocol": "cube-4c37310-kimi",
+  "system": "codex_deepseek_flash_semantic"
+}

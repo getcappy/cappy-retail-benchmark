@@ -1,0 +1,33 @@
+{
+  "question_id": 42,
+  "model": "deepseek-flash",
+  "sql": "SELECT\n    sum(f.SalesQuantity) AS total_units_sold,\n    sum(f.SalesAmount) AS total_sales_amount,\n    sum(f.TotalCost) AS total_cost,\n    sum(f.SalesAmount) - sum(f.TotalCost) AS gross_margin,\n    (sum(f.SalesAmount) - sum(f.TotalCost)) * 100.0 / nullif(sum(f.SalesAmount), 0) AS gross_margin_pct,\n    sum(f.ReturnQuantity) * 100.0 / nullif(sum(f.SalesQuantity), 0) AS return_rate_pct,\n    sum(f.DiscountAmount) AS total_discount_amount,\n    countDistinct(f.SalesOrderNumber) AS order_count\nFROM retail.FactOnlineSales AS f\nINNER JOIN retail.DimProduct AS p ON f.ProductKey = p.ProductKey\nLEFT JOIN retail.DimProductSubcategory AS sc ON p.ProductSubcategoryKey = sc.ProductSubcategoryKey\nLEFT JOIN retail.DimProductCategory AS c ON sc.ProductCategoryKey = c.ProductCategoryKey\nWHERE sc.ProductSubcategoryName = 'Cameras'\n   OR c.ProductCategoryName = 'Cameras'",
+  "tokens_in": 5924,
+  "tokens_out": 720,
+  "latency_ms_gen": 3306,
+  "latency_ms_exec": 81,
+  "variant": "semantic",
+  "rows": [
+    [
+      0,
+      0.0,
+      0.0,
+      0.0,
+      null,
+      null,
+      0.0,
+      0
+    ]
+  ],
+  "columns": [
+    "total_units_sold",
+    "total_sales_amount",
+    "total_cost",
+    "gross_margin",
+    "gross_margin_pct",
+    "return_rate_pct",
+    "total_discount_amount",
+    "order_count"
+  ],
+  "row_count": 1
+}

@@ -1,0 +1,13 @@
+{
+  "question_id": 36,
+  "verdict": "pass",
+  "analytical_verdict": "pass",
+  "reason": "The candidate returns the same three recency segments with identical customer counts, only in a different row order.",
+  "skipped_judge": false,
+  "judge_tokens_in": 4122,
+  "judge_tokens_out": 120,
+  "judge_latency_ms": 2252,
+  "judge_model": "k3.2-flash",
+  "judge_protocol": "cube-4c37310-kimi",
+  "system": "codex_deepseek_flash_semantic"
+}

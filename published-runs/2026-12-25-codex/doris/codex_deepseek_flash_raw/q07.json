@@ -1,0 +1,68 @@
+{
+  "question_id": 7,
+  "model": "deepseek-flash",
+  "sql": "SELECT `ProductKey`, `ProductName`, `UnitPrice`\nFROM internal.retail.`DimProduct`\nORDER BY `UnitPrice` DESC\nLIMIT 10;",
+  "tokens_in": 64999,
+  "tokens_out": 101,
+  "latency_ms_gen": 6478,
+  "latency_ms_exec": 13,
+  "variant": "raw",
+  "rows": [
+    [
+      1927,
+      "Fabrikam Refrigerator 24.7CuFt X9800 Grey",
+      3199.99
+    ],
+    [
+      1921,
+      "Fabrikam Refrigerator 24.7CuFt X9800 Blue",
+      3199.99
+    ],
+    [
+      1939,
+      "Litware Refrigerator 24.7CuFt X980 White",
+      3199.99
+    ],
+    [
+      1945,
+      "Litware Refrigerator 24.7CuFt X980 Brown",
+      3199.99
+    ],
+    [
+      1969,
+      "Litware Refrigerator 24.7CuFt X980 Grey",
+      3199.99
+    ],
+    [
+      1933,
+      "Fabrikam Refrigerator 24.7CuFt X9800 Orange",
+      3199.99
+    ],
+    [
+      1975,
+      "Litware Refrigerator L1200 Orange",
+      3199.99
+    ],
+    [
+      1915,
+      "Fabrikam Refrigerator 24.7CuFt X9800 Green",
+      3199.99
+    ],
+    [
+      1951,
+      "Litware Refrigerator 24.7CuFt X980 Silver",
+      3199.99
+    ],
+    [
+      1909,
+      "Fabrikam Refrigerator 24.7CuFt X9800 Silver",
+      3199.99
+    ]
+  ],
+  "columns": [
+    "ProductKey",
+    "ProductName",
+    "UnitPrice"
+  ],
+  "row_count": 10
+}

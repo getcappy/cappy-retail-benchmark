@@ -1,0 +1,19 @@
+{
+  "question_id": 51,
+  "model": "gpt-6.3-astra",
+  "sql": "SELECT count() AS total_stores\nFROM retail.DimStore;",
+  "tokens_in": 15536,
+  "tokens_out": 18,
+  "latency_ms_gen": 7215,
+  "latency_ms_exec": 3,
+  "variant": "semantic",
+  "rows": [
+    [
+      306
+    ]
+  ],
+  "columns": [
+    "total_stores"
+  ],
+  "row_count": 1
+}

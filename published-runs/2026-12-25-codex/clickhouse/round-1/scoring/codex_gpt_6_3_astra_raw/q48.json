@@ -1,0 +1,13 @@
+{
+  "question_id": 48,
+  "verdict": "fail",
+  "analytical_verdict": "fail",
+  "reason": "Candidate computes daily store-level correlations and averages on a different grain and basis than the reference's high/low total-downtime store groups, so its results cannot be aggregated or reconciled to the expected rows.",
+  "skipped_judge": false,
+  "judge_tokens_in": 4300,
+  "judge_tokens_out": 244,
+  "judge_latency_ms": 3617,
+  "judge_model": "k3.2-flash",
+  "judge_protocol": "cube-4c37310-kimi",
+  "system": "codex_gpt_6_3_astra_raw"
+}

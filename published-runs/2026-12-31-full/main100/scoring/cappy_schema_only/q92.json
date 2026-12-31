@@ -1,0 +1,13 @@
+{
+  "question_id": 92,
+  "verdict": "fail",
+  "analytical_verdict": "fail",
+  "reason": "The candidate uses FactSales and a different return-adjusted profit measure instead of the reference’s online-sales gross margin, producing different values and a different required ranking.",
+  "skipped_judge": false,
+  "judge_tokens_in": 6245,
+  "judge_tokens_out": 574,
+  "judge_latency_ms": 4924,
+  "judge_model": "k3.2-flash",
+  "judge_protocol": "analytical-v10",
+  "system": "cappy_schema_only"
+}

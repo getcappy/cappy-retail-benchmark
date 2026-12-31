@@ -1,0 +1,15 @@
+{
+  "question_id": 40,
+  "exec_ms": 131,
+  "error": null,
+  "sql": "/* Convert each source currency to USD, then USD to EUR, using the latest rates on or before each sale date */ WITH sales AS (SELECT DateKey, CurrencyKey, SUM(SalesAmount) AS sales_source FROM internal.retail.FactOnlineSales GROUP BY DateKey, CurrencyKey), source_as_of AS (SELECT s.DateKey, s.CurrencyKey, s.sales_source, MAX(r.DateKey) AS source_rate_date, MAX_BY(r.EndOfDayRate, r.DateKey) AS source_rate FROM sales AS s CROSS JOIN internal.retail.FactExchangeRate AS r WHERE r.CurrencyKey = s.CurrencyKey AND r.DateKey <= s.DateKey GROUP BY s.DateKey, s.CurrencyKey, s.sales_source), converted AS (SELECT s.DateKey, s.CurrencyKey, s.sales_source, s.source_rate, MAX(e.DateKey) AS eur_rate_date, MAX_BY(e.EndOfDayRate, e.DateKey) AS eur_rate FROM source_as_of AS s CROSS JOIN internal.retail.FactExchangeRate AS e WHERE e.CurrencyKey = (SELECT CurrencyKey FROM internal.retail.DimCurrency WHERE CurrencyName = 'EUR') AND e.DateKey <= s.DateKey GROUP BY s.DateKey, s.CurrencyKey, s.sales_source, s.source_rate) SELECT SUM(sales_source / NULLIF(source_rate, 0) * eur_rate) AS sales_eur FROM converted",
+  "rows": [
+    [
+      1935245135.5096173
+    ]
+  ],
+  "columns": [
+    "sales_eur"
+  ],
+  "row_count": 1
+}

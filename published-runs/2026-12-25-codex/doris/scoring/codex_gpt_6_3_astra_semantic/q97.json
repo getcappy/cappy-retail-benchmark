@@ -1,0 +1,13 @@
+{
+  "question_id": 97,
+  "verdict": "pass",
+  "analytical_verdict": "pass",
+  "reason": "The candidate returns the same 15 products, sales values, percentage increases, and descending ranking as the reference.",
+  "skipped_judge": false,
+  "judge_tokens_in": 6609,
+  "judge_tokens_out": 155,
+  "judge_latency_ms": 2387,
+  "judge_model": "k3.2-flash",
+  "judge_protocol": "analytical-v10",
+  "system": "codex_gpt_6_3_astra_semantic"
+}

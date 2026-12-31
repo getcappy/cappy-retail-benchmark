@@ -1,0 +1,37 @@
+{
+  "question_id": 89,
+  "model": "gpt-6.3-astra",
+  "sql": "WITH customer_metrics AS (\n    SELECT\n        CustomerKey,\n        TIMESTAMPDIFF(MONTH, MAX(DateKey), CAST('2009-12-31' AS DATE)) AS months_since_last_purchase,\n        SUM(SalesAmount) AS total_spend,\n        COUNT(DISTINCT ProductKey) AS product_variety\n    FROM internal.retail.FactOnlineSales\n    GROUP BY CustomerKey\n),\ncustomer_segments AS (\n    SELECT\n        CustomerKey,\n        CASE\n            WHEN months_since_last_purchase <= 6 THEN 'Active'\n            WHEN months_since_last_purchase <= 12 THEN 'At Risk'\n            ELSE 'Churned'\n        END AS recency_segment,\n        total_spend,\n        product_variety\n    FROM customer_metrics\n)\nSELECT\n    recency_segment,\n    COUNT(*) AS customer_count,\n    AVG(total_spend) AS average_spend,\n    AVG(product_variety) AS average_product_variety\nFROM customer_segments\nGROUP BY recency_segment\nORDER BY CASE recency_segment\n    WHEN 'Active' THEN 1\n    WHEN 'At Risk' THEN 2\n    WHEN 'Churned' THEN 3\nEND;",
+  "tokens_in": 21193,
+  "tokens_out": 245,
+  "latency_ms_gen": 15887,
+  "latency_ms_exec": 260,
+  "variant": "semantic",
+  "rows": [
+    [
+      "Active",
+      16890,
+      76861.7851426822,
+      74.97377146240379
+    ],
+    [
+      "At Risk",
+      1841,
+      344026.729740141,
+      138.58229223248236
+    ],
+    [
+      "Churned",
+      138,
+      5700390.357222463,
+      780.3623188405797
+    ]
+  ],
+  "columns": [
+    "recency_segment",
+    "customer_count",
+    "average_spend",
+    "average_product_variety"
+  ],
+  "row_count": 3
+}

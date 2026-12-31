@@ -1,0 +1,49 @@
+{
+  "question_id": 76,
+  "model": "deepseek-flash",
+  "sql": "WITH repeat_customers AS (\n    SELECT CustomerKey, 1 AS is_repeat\n    FROM retail.FactOnlineSales\n    GROUP BY CustomerKey\n    HAVING countDistinct(SalesOrderNumber) >= 2\n)\nSELECT\n    pc.ProductCategoryName AS ProductCategory,\n    round(\n        100.0 * sumIf(f.SalesAmount, ifNull(rc.is_repeat, 0) = 1)\n        / nullIf(sum(f.SalesAmount), 0),\n        2\n    ) AS RepeatCustomerSalesPct\nFROM retail.FactOnlineSales f\nJOIN retail.DimProduct p\n    ON f.ProductKey = p.ProductKey\nJOIN retail.DimProductSubcategory ps\n    ON p.ProductSubcategoryKey = toFloat64(ps.ProductSubcategoryKey)\nJOIN retail.DimProductCategory pc\n    ON ps.ProductCategoryKey = pc.ProductCategoryKey\nLEFT JOIN repeat_customers rc\n    ON f.CustomerKey = rc.CustomerKey\nGROUP BY pc.ProductCategoryName\nORDER BY pc.ProductCategoryName",
+  "tokens_in": 5940,
+  "tokens_out": 1853,
+  "latency_ms_gen": 14299,
+  "latency_ms_exec": 156,
+  "variant": "semantic",
+  "rows": [
+    [
+      "Audio",
+      100.0
+    ],
+    [
+      "Cameras and camcorders",
+      100.0
+    ],
+    [
+      "Cell phones",
+      100.0
+    ],
+    [
+      "Computers",
+      100.0
+    ],
+    [
+      "Games and Toys",
+      100.0
+    ],
+    [
+      "Home Appliances",
+      100.0
+    ],
+    [
+      "Music, Movies and Audio Books",
+      100.0
+    ],
+    [
+      "TV and Video",
+      100.0
+    ]
+  ],
+  "columns": [
+    "ProductCategory",
+    "RepeatCustomerSalesPct"
+  ],
+  "row_count": 8
+}

@@ -1,0 +1,78 @@
+{
+  "question_id": 12,
+  "model": "deepseek-flash",
+  "sql": "SELECT d.MonthNumber AS MonthNumber, d.CalendarMonthLabel AS MonthName, SUM(f.SalesAmount) AS TotalOnlineSales\nFROM internal.retail.FactOnlineSales f\nJOIN internal.retail.DimDate d ON f.DateKey = d.DateKey\nWHERE d.CalendarYear = 2008\nGROUP BY d.MonthNumber, d.CalendarMonthLabel\nORDER BY d.MonthNumber;",
+  "tokens_in": 68005,
+  "tokens_out": 269,
+  "latency_ms_gen": 8996,
+  "latency_ms_exec": 75,
+  "variant": "semantic",
+  "rows": [
+    [
+      1,
+      "January",
+      56738060.407199845
+    ],
+    [
+      2,
+      "February",
+      60673391.766301095
+    ],
+    [
+      3,
+      "March",
+      60559498.89930036
+    ],
+    [
+      4,
+      "April",
+      75567228.14840053
+    ],
+    [
+      5,
+      "May",
+      77899819.79760242
+    ],
+    [
+      6,
+      "June",
+      76515782.97920251
+    ],
+    [
+      7,
+      "July",
+      84399362.09040505
+    ],
+    [
+      8,
+      "August",
+      74672334.95440078
+    ],
+    [
+      9,
+      "September",
+      72022788.04579929
+    ],
+    [
+      10,
+      "October",
+      69434585.45279962
+    ],
+    [
+      11,
+      "November",
+      69174095.2225008
+    ],
+    [
+      12,
+      "December",
+      72014255.66009992
+    ]
+  ],
+  "columns": [
+    "MonthNumber",
+    "MonthName",
+    "TotalOnlineSales"
+  ],
+  "row_count": 12
+}

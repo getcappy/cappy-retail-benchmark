@@ -1,0 +1,145 @@
+{
+  "question_id": 61,
+  "model": "gpt-6.3-astra",
+  "sql": "SELECT\n    sc.ProductSubcategoryName,\n    SUM(os.SalesAmount) AS TotalOnlineSales\nFROM internal.retail.FactOnlineSales os\nJOIN internal.retail.DimProduct p\n    ON os.ProductKey = p.ProductKey\nJOIN internal.retail.DimProductSubcategory sc\n    ON p.ProductSubcategoryKey = sc.ProductSubcategoryKey\nWHERE YEAR(os.DateKey) = 2009\nGROUP BY sc.ProductSubcategoryKey, sc.ProductSubcategoryName\nHAVING SUM(os.SalesAmount) > 1000000\nORDER BY TotalOnlineSales DESC;",
+  "tokens_in": 18795,
+  "tokens_out": 125,
+  "latency_ms_gen": 7547,
+  "latency_ms_exec": 503,
+  "variant": "raw",
+  "rows": [
+    [
+      "Camcorders",
+      73068729.82999949
+    ],
+    [
+      "Projectors & Screens",
+      67523354.93999538
+    ],
+    [
+      "Laptops",
+      66922899.668495856
+    ],
+    [
+      "Washers & Dryers",
+      64400719.662000075
+    ],
+    [
+      "Refrigerators",
+      62920032.84800316
+    ],
+    [
+      "Home Theater System",
+      52866813.41399733
+    ],
+    [
+      "Digital SLR Cameras",
+      48962745.82899781
+    ],
+    [
+      "Coffee Machines",
+      39700534.952401854
+    ],
+    [
+      "Lamps",
+      39060917.81641154
+    ],
+    [
+      "Televisions",
+      31463974.3335028
+    ],
+    [
+      "Monitors",
+      25316411.499998264
+    ],
+    [
+      "Smart phones & PDAs",
+      24839157.87999986
+    ],
+    [
+      "Microwaves",
+      23792157.789610263
+    ],
+    [
+      "Desktops",
+      23568058.195001766
+    ],
+    [
+      "Air Conditioners",
+      22763070.66420544
+    ],
+    [
+      "Water Heaters",
+      22505275.70000023
+    ],
+    [
+      "Digital Cameras",
+      21999626.000001505
+    ],
+    [
+      "Car Video",
+      20935974.630000047
+    ],
+    [
+      "Touch Screen Phones",
+      19684686.74000044
+    ],
+    [
+      "Cell phones Accessories",
+      16348036.188038379
+    ],
+    [
+      "Printers, Scanners & Fax",
+      16265530.550000176
+    ],
+    [
+      "Download Games",
+      14545054.214600828
+    ],
+    [
+      "Computers Accessories",
+      11664022.771200988
+    ],
+    [
+      "Movie DVD",
+      8857910.869299708
+    ],
+    [
+      "Fans",
+      7068738.211399887
+    ],
+    [
+      "Cameras & Camcorders Accessories",
+      6548591.204199262
+    ],
+    [
+      "MP4&MP3",
+      6199726.490299947
+    ],
+    [
+      "Bluetooth Headphones",
+      5476681.371199778
+    ],
+    [
+      "Recording Pen",
+      4419299.38499991
+    ],
+    [
+      "VCD & DVD",
+      3261383.420000025
+    ],
+    [
+      "Home & Office Phones",
+      2720716.3930998016
+    ],
+    [
+      "Boxed Games",
+      2057197.885000307
+    ]
+  ],
+  "columns": [
+    "ProductSubcategoryName",
+    "TotalOnlineSales"
+  ],
+  "row_count": 32
+}

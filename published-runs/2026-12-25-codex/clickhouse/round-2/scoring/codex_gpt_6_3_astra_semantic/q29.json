@@ -1,0 +1,13 @@
+{
+  "question_id": 29,
+  "verdict": "pass",
+  "analytical_verdict": "pass",
+  "reason": "The candidate computes the same holiday-versus-regular daily average sales percentage, differing only by omitting the reference's two-decimal rounding (0.02628 rounds to 0.03).",
+  "skipped_judge": false,
+  "judge_tokens_in": 4080,
+  "judge_tokens_out": 521,
+  "judge_latency_ms": 5675,
+  "judge_model": "k3.2-flash",
+  "judge_protocol": "cube-4c37310-kimi",
+  "system": "codex_gpt_6_3_astra_semantic"
+}

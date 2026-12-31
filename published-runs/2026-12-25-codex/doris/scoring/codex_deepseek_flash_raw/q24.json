@@ -1,0 +1,13 @@
+{
+  "question_id": 24,
+  "verdict": "fail",
+  "analytical_verdict": "fail",
+  "reason": "The candidate uses FactSales instead of FactOnlineSales and returns materially different return rates, so the percentage-format difference does not explain the mismatch.",
+  "skipped_judge": false,
+  "judge_tokens_in": 5485,
+  "judge_tokens_out": 248,
+  "judge_latency_ms": 4324,
+  "judge_model": "k3.2-flash",
+  "judge_protocol": "analytical-v10",
+  "system": "codex_deepseek_flash_raw"
+}

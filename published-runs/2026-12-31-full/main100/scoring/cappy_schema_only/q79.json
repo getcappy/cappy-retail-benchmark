@@ -1,0 +1,13 @@
+{
+  "question_id": 79,
+  "verdict": "pass",
+  "analytical_verdict": "pass",
+  "reason": "The candidate returns the same 10 stores in the required order, with sales, quota, and attainment values differing only by display rounding and with extra columns ignored.",
+  "skipped_judge": false,
+  "judge_tokens_in": 7388,
+  "judge_tokens_out": 210,
+  "judge_latency_ms": 2648,
+  "judge_model": "k3.2-flash",
+  "judge_protocol": "analytical-v10",
+  "system": "cappy_schema_only"
+}

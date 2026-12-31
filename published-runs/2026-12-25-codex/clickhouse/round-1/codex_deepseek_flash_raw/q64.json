@@ -1,0 +1,104 @@
+{
+  "question_id": 64,
+  "model": "deepseek-flash",
+  "sql": "SELECT\n    d.CalendarYear AS Year,\n    d.MonthNumber AS MonthNumber,\n    d.CalendarMonthLabel AS MonthLabel,\n    sum(f.SalesAmount) - sum(f.TotalCost) AS GrossMarginDollars,\n    (sum(f.SalesAmount) - sum(f.TotalCost)) / nullIf(sum(f.SalesAmount), 0) AS GrossMarginPct\nFROM retail.FactOnlineSales AS f\nINNER JOIN retail.DimDate AS d ON f.DateKey = d.DateKey\nWHERE d.CalendarYear = 2009\nGROUP BY d.CalendarYear, d.MonthNumber, d.CalendarMonthLabel\nORDER BY d.MonthNumber;",
+  "tokens_in": 3408,
+  "tokens_out": 1122,
+  "latency_ms_gen": 5145,
+  "latency_ms_exec": 46,
+  "variant": "raw",
+  "rows": [
+    [
+      2009,
+      1,
+      "January",
+      28206957.481197592,
+      0.4909548407828322
+    ],
+    [
+      2009,
+      2,
+      "February",
+      30544338.521591805,
+      0.5099951899404643
+    ],
+    [
+      2009,
+      3,
+      "March",
+      31120046.544987757,
+      0.5117797897800991
+    ],
+    [
+      2009,
+      4,
+      "April",
+      36688677.44787998,
+      0.5249614364865376
+    ],
+    [
+      2009,
+      5,
+      "May",
+      45285640.81242272,
+      0.5517074365940143
+    ],
+    [
+      2009,
+      6,
+      "June",
+      45351636.23201247,
+      0.5542664904848394
+    ],
+    [
+      2009,
+      7,
+      "July",
+      45300954.786415845,
+      0.5472485653997108
+    ],
+    [
+      2009,
+      8,
+      "August",
+      41652536.388229184,
+      0.5367609151495825
+    ],
+    [
+      2009,
+      9,
+      "September",
+      40088287.28299578,
+      0.5367667211364004
+    ],
+    [
+      2009,
+      10,
+      "October",
+      41266728.757214926,
+      0.5486629277399632
+    ],
+    [
+      2009,
+      11,
+      "November",
+      31166470.44188273,
+      0.46395826171768967
+    ],
+    [
+      2009,
+      12,
+      "December",
+      31611047.89908728,
+      0.46262623112112
+    ]
+  ],
+  "columns": [
+    "Year",
+    "MonthNumber",
+    "MonthLabel",
+    "GrossMarginDollars",
+    "GrossMarginPct"
+  ],
+  "row_count": 12
+}

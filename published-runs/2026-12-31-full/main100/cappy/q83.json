@@ -1,0 +1,46 @@
+{
+  "question_id": 83,
+  "model": "deepseek-flash",
+  "context": "cappy",
+  "delivery": {
+    "outputs": [
+      {
+        "type": "table",
+        "result_id": "query_0d77db49a03ea8c2",
+        "config": {
+          "query_id": "query_0d77db49a03ea8c2",
+          "chart_type": "table",
+          "title": "2007 新客群（按首次购买年份）逐年留存"
+        }
+      },
+      {
+        "type": "text",
+        "text": "**Answer** — Cohort of customers whose first online purchase was in 2007 (18,868 customers):\n\n- **Came back in 2008:** 18,723 — 99.23% retention\n- **Of those, came back again in 2009:** 17,671 — 94.38% year-over-year retention (93.66% of the original 2007 cohort still active in 2009)\n\nThe table above shows the full chain with rates.\n\nNotes on method: cohort = `MIN(DateKey)` per `CustomerKey` falling in 2007; \"came back\" = at least one order line in that calendar year. Source is `FactOnlineSales` (the project default for unqualified sales/customer-purchase questions); the 2009 figure counts only customers who bought in **both** 2008 and 2009, as asked. For reference, 17,809 cohort customers bought in 2009 regardless of 2008 — 138 of them skipped 2008 and returned later.\n\nLet me know if you'd like the same retention grid for the 2008 cohort, or a breakdown by category or geography."
+      }
+    ],
+    "linked_data": {
+      "query_0d77db49a03ea8c2": {
+        "sql": "SELECT cohort_2007, retained_2008,\n       ROUND(100.0 * retained_2008 / cohort_2007, 2) AS retention_2007_to_2008_pct,\n       retained_2009_after_2008,\n       ROUND(100.0 * retained_2009_after_2008 / retained_2008, 2) AS retention_2008_to_2009_pct,\n       ROUND(100.0 * retained_2009_after_2008 / cohort_2007, 2) AS survival_2007_to_2009_pct\nFROM query_6d89824e5abef090",
+        "rows": [
+          [
+            18868,
+            18723,
+            99.23,
+            17671,
+            94.38,
+            93.66
+          ]
+        ],
+        "columns": [
+          "cohort_2007",
+          "retained_2008",
+          "retention_2007_to_2008_pct",
+          "retained_2009_after_2008",
+          "retention_2008_to_2009_pct",
+          "survival_2007_to_2009_pct"
+        ],
+        "row_count": 1
+      }
+    }
+  }
+}

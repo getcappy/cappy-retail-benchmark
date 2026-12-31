@@ -1,0 +1,13 @@
+{
+  "question_id": 94,
+  "verdict": "fail",
+  "analytical_verdict": "pass",
+  "reason": "The candidate omits the reference LIMIT 20 and returns 99 stores, but its top 20 match the expected stores and values and the extra rows are also valid declining stores in the same ranking, making it an acceptable superset analytically.",
+  "skipped_judge": false,
+  "judge_tokens_in": 5022,
+  "judge_tokens_out": 404,
+  "judge_latency_ms": 6724,
+  "judge_model": "k3.2-flash",
+  "judge_protocol": "cube-4c37310-kimi",
+  "system": "codex_deepseek_flash_semantic"
+}

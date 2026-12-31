@@ -1,0 +1,13 @@
+{
+  "question_id": 50,
+  "verdict": "pass",
+  "analytical_verdict": "pass",
+  "reason": "The candidate reports the same -9.54% growth and matching 2008 and 2009 sales totals within tiny floating-point differences; only the sales columns are ordered differently.",
+  "skipped_judge": false,
+  "judge_tokens_in": 5485,
+  "judge_tokens_out": 296,
+  "judge_latency_ms": 3517,
+  "judge_model": "k3.2-flash",
+  "judge_protocol": "analytical-v10",
+  "system": "codex_gpt_6_3_astra_raw"
+}

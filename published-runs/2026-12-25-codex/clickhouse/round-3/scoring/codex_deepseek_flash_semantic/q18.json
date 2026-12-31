@@ -1,0 +1,13 @@
+{
+  "question_id": 18,
+  "verdict": "pass",
+  "analytical_verdict": "pass",
+  "reason": "The candidate returns the same promotion type and discount total, with negligible numeric precision drift.",
+  "skipped_judge": false,
+  "judge_tokens_in": 3961,
+  "judge_tokens_out": 102,
+  "judge_latency_ms": 2155,
+  "judge_model": "k3.2-flash",
+  "judge_protocol": "cube-4c37310-kimi",
+  "system": "codex_deepseek_flash_semantic"
+}

@@ -1,0 +1,19 @@
+{
+  "question_id": 56,
+  "model": "gpt-6.3-astra",
+  "sql": "SELECT AVG(YearlyIncome) AS AverageYearlyIncome\nFROM internal.retail.DimCustomer;",
+  "tokens_in": 21165,
+  "tokens_out": 25,
+  "latency_ms_gen": 20601,
+  "latency_ms_exec": 39,
+  "variant": "semantic",
+  "rows": [
+    [
+      260174.8900312682
+    ]
+  ],
+  "columns": [
+    "AverageYearlyIncome"
+  ],
+  "row_count": 1
+}

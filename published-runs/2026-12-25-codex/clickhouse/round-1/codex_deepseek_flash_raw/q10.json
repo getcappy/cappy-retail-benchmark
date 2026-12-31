@@ -1,0 +1,19 @@
+{
+  "question_id": 10,
+  "model": "deepseek-flash",
+  "sql": "SELECT count() AS OpenStores\nFROM retail.DimStore\nWHERE Status = 'On' AND CloseDate IS NULL;",
+  "tokens_in": 3401,
+  "tokens_out": 664,
+  "latency_ms_gen": 4860,
+  "latency_ms_exec": 4,
+  "variant": "raw",
+  "rows": [
+    [
+      0
+    ]
+  ],
+  "columns": [
+    "OpenStores"
+  ],
+  "row_count": 1
+}

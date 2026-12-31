@@ -1,0 +1,514 @@
+{
+  "question_id": 21,
+  "exec_ms": 2300,
+  "error": null,
+  "sql": "WITH latest AS (SELECT StoreKey, ProductKey, MAX(DateKey) AS max_date FROM internal.retail.FactInventory GROUP BY StoreKey, ProductKey) SELECT s.StoreName, p.ProductName, i.OnHandQuantity FROM internal.retail.FactInventory AS i JOIN latest AS l ON i.StoreKey = l.StoreKey AND i.ProductKey = l.ProductKey AND i.DateKey = l.max_date JOIN internal.retail.DimStore AS s ON i.StoreKey = s.StoreKey JOIN internal.retail.DimProduct AS p ON i.ProductKey = p.ProductKey",
+  "rows": [
+    [
+      "Contoso Oshkosh Store",
+      "Litware 14\" High Velocity Floor Fan E801 Silver",
+      6
+    ],
+    [
+      "Contoso North America Reseller",
+      "The Phone Company PDA Phone Unlocked 4.7 inches L550 White",
+      15
+    ],
+    [
+      "Contoso Denver No.3 Store",
+      "Contoso 2-Line Corded Cordless Telephone M202 White",
+      20
+    ],
+    [
+      "Contoso Hingham Store",
+      "Contoso Touch Stylus Pen E150 White",
+      4
+    ],
+    [
+      "Contoso Liverpool Store",
+      "Fabrikam Social Videographer 1/2\" 3mm E300 Orange",
+      11
+    ],
+    [
+      "Contoso Mumbai Store",
+      "NT Washer & Dryer 15.5in E1550 White",
+      4
+    ],
+    [
+      "Contoso Hillsboro Store",
+      "Adventure Works 52\" LCD HDTV X590 Black",
+      16
+    ],
+    [
+      "Contoso Morristown Store",
+      "Contoso SLR Camera 35\" X358 Blue",
+      38
+    ],
+    [
+      "Contoso Stockport Store",
+      "Contoso DVD Recorder L240 Gold",
+      16
+    ],
+    [
+      "Contoso Old Saybrook Store",
+      "The Phone Company PDA Wifi 4.7-inch L290 Silver",
+      13
+    ],
+    [
+      "Contoso Damascus No.2 Store",
+      "Litware Floor Lamp X1015 Blue",
+      10
+    ],
+    [
+      "Contoso Busan Store",
+      "Fabrikam SLR Camera X147 Silver",
+      6
+    ],
+    [
+      "Contoso Damascus No.2 Store",
+      "Litware Home Theater System 5.1 Channel M516 Brown",
+      10
+    ],
+    [
+      "Contoso Nantucket Store",
+      "SV DVD 7-Inch Player Portable E200 Black",
+      13
+    ],
+    [
+      "Contoso Bucharest Store",
+      "Contoso Wireless Notebook Optical Mouse M35 Orange",
+      11
+    ],
+    [
+      "Contoso Tokyo No.2 Store",
+      "Contoso Home Theater System 5.1 Channel M1540 Black",
+      10
+    ],
+    [
+      "Contoso Greenville Store",
+      "Fabrikam Social Videographer 2/3\" 17mm E100 Blue",
+      20
+    ],
+    [
+      "Contoso Europe Reseller",
+      "Contoso Enhanced Capacity Battery M800 Grey",
+      18
+    ],
+    [
+      "Contoso Spring Store",
+      "SV Car Video LCD7W M7082 Black",
+      26
+    ],
+    [
+      "Contoso Ashgabat No.1 Store",
+      "Adventure Works LCD20 M210 Black",
+      8
+    ],
+    [
+      "Contoso Baltimore Store",
+      "SV Car Video TFT6.2W E6281 Silver",
+      5
+    ],
+    [
+      "Contoso Madrid Store",
+      "The Phone Company Finger Touch Screen Phones M30 Gold",
+      12
+    ],
+    [
+      "Contoso Toronto No.2 Store",
+      "Proseware Desk Lamp E0120 White",
+      19
+    ],
+    [
+      "Contoso New Brunswick Store",
+      "Proseware Photo Ink Jet Printer M100 White",
+      14
+    ],
+    [
+      "Contoso Virginia Beach Store",
+      "Litware Refrigerator 9.7CuFt M560 Orange",
+      18
+    ],
+    [
+      "Contoso Montreal No.1 Store",
+      "Contoso Coffee Maker 5C E0900 Black",
+      13
+    ],
+    [
+      "Contoso Port Washington Store",
+      "Adventure Works 26\" 720p LCD HDTV M140 Black",
+      10
+    ],
+    [
+      "Contoso Waukesha No.2 Store",
+      "Adventure Works LCD17 E200 White",
+      37
+    ],
+    [
+      "Contoso Ottawa No.2 Store",
+      "Fabrikam Microwave 1.0CuFt E1100 Grey",
+      12
+    ],
+    [
+      "Contoso Jersey City Store",
+      "Fabrikam Business Videographer 1'' 25mm M600 Grey",
+      19
+    ],
+    [
+      "Contoso Osaka No.2 Store",
+      "WWI Wall Lamp E315 White",
+      16
+    ],
+    [
+      "Contoso Greeley No.2 Store",
+      "Litware USB Durable Desk Soft Fan E1401 Red",
+      18
+    ],
+    [
+      "Contoso North Harford Store",
+      "Contoso Home Theater System 2.1 Channel E1220 Black",
+      18
+    ],
+    [
+      "Contoso Sydney  No.2 Store",
+      "WWI Projector 1080p LCD86 Silver",
+      7
+    ],
+    [
+      "Contoso Boulder Store",
+      "Fabrikam SLR Camera 35\" M358 Grey",
+      6
+    ],
+    [
+      "Contoso Liverpool Store",
+      "Contoso Water Heater 2.6GPM E0900 Blue",
+      10
+    ],
+    [
+      "Contoso Madison Store",
+      "Contoso Connectivity Starter Kit Smart Buy M680 White",
+      26
+    ],
+    [
+      "Contoso Poestenkill Store",
+      "Litware Home Theater System 5.1 Channel M515 Black",
+      19
+    ],
+    [
+      "Contoso Lancashire Store",
+      "Fabrikam Refrigerator 4.6CuFt E2800 Silver",
+      14
+    ],
+    [
+      "Contoso Bar Harbor Store",
+      "Litware Microwave 1.0CuFt E110 Grey",
+      12
+    ],
+    [
+      "Contoso obamberg Store",
+      "MGS Hand Games women M400 Black",
+      59
+    ],
+    [
+      "Contoso Stoughton Store",
+      "The Phone Company Smart phones 4 GB of Memory M300 Gold",
+      30
+    ],
+    [
+      "Contoso Denton Store",
+      "Contoso Microwave 1.6CuFt M0125 Black",
+      15
+    ],
+    [
+      "Contoso Desoto Store",
+      "Adventure Works Desktop PC1.80 ED180 Brown",
+      19
+    ],
+    [
+      "Contoso Albany Store",
+      "WWI Desktop PC2.30 M2300 Silver",
+      28
+    ],
+    [
+      "Contoso Grand Prairie Store",
+      "Adventure Works Laptop15.4W M1548 Silver",
+      16
+    ],
+    [
+      "Contoso New Castle Store",
+      "MGS Hand Games for students E400 Silver",
+      74
+    ],
+    [
+      "Contoso Somerville Store",
+      "Fabrikam Trendsetter 1/3'' 8.5mm X200 Black",
+      12
+    ],
+    [
+      "Contoso Fort Atkinson Store",
+      "Contoso 4GB Flash MP3 Player E401 Silver",
+      22
+    ],
+    [
+      "Contoso Litchfield County Store",
+      "Contoso SLR Camera X144 Gold",
+      15
+    ],
+    [
+      "Contoso Mumbai Store",
+      "Contoso Air conditioner 25000BTU L1672 White",
+      6
+    ],
+    [
+      "Contoso Somerville Store",
+      "Litware Desk Lamp E1020 White",
+      14
+    ],
+    [
+      "Contoso Catalog Store",
+      "SV DVD Player M100 Black",
+      16
+    ],
+    [
+      "Contoso Marseille Store",
+      "Litware Floor Lamp X1015 White",
+      12
+    ],
+    [
+      "Contoso Virginia Beach Store",
+      "Proseware Laser Jet All in one X300 White",
+      15
+    ],
+    [
+      "Contoso Framingham Store",
+      "Litware 20'' Weather-Shield Performance Box Fan E1601 Black",
+      21
+    ],
+    [
+      "Contoso Veradale Store",
+      "The Phone Company Smart phones 160x160 M26 Pink",
+      13
+    ],
+    [
+      "Contoso Torino Store",
+      "NT Bluetooth Stereo Headphones E52 Yellow",
+      4
+    ],
+    [
+      "Contoso Stockport Store",
+      "The Phone Company PDA GPS Phone 3.7 inch M930 Silver",
+      20
+    ],
+    [
+      "Contoso Mumbai Store",
+      "Contoso Air conditioner 12000BTU M0640 Blue",
+      7
+    ],
+    [
+      "Contoso Tokyo No.2 Store",
+      "Litware Refrigerator 19CuFt M760 Green",
+      10
+    ],
+    [
+      "Contoso Granger Store",
+      "SV PCI Network Adapter E905 Silver",
+      5
+    ],
+    [
+      "Contoso Martinsville Store",
+      "A. Datum SLR Camera 35\" M358 Blue",
+      9
+    ],
+    [
+      "Contoso Tampa Store",
+      "Litware Desktop Wind Tower Oscillating Fan E1201 Purple",
+      13
+    ],
+    [
+      "Contoso Bayonne Store",
+      "Contoso Microwave 1.0CuFt E0110 Silver",
+      10
+    ],
+    [
+      "Contoso Europe Online Store",
+      "The Phone Company Smart phones Unlocked M300 Pink",
+      20
+    ],
+    [
+      "Contoso Fort Collins Store",
+      "Proseware Laptop19 X910 Black",
+      12
+    ],
+    [
+      "Contoso Plano Store",
+      "Contoso Home Theater System 7.1 Channel M1700 Silver",
+      15
+    ],
+    [
+      "Contoso East Orange Store",
+      "Fabrikam Refrigerator 3.2CuFt E1600 Blue",
+      12
+    ],
+    [
+      "Contoso Urumqi Store",
+      "Adventure Works Laptop19W X1980 Silver",
+      7
+    ],
+    [
+      "Contoso Bangkok No.2 Store",
+      "MGS Hand Games women M400 Red",
+      17
+    ],
+    [
+      "Contoso North America Online Store",
+      "Litware Microwave 0.9CuFt E090 Black",
+      102
+    ],
+    [
+      "Contoso Denver No.1 Store",
+      "SV Hand Games for Office worker L28 Red",
+      53
+    ],
+    [
+      "Contoso Guangzhou Store",
+      "SV DVD 7-Inch Player Portable E200 Silver",
+      14
+    ],
+    [
+      "Contoso Landstuhl Store",
+      "The Phone Company PDA Phone Unlocked 3.7 inches M510 Black",
+      16
+    ],
+    [
+      "Contoso Bangkok No.1 Store",
+      "Contoso Education Supplies Bundle E200 Grey",
+      12
+    ],
+    [
+      "Contoso Loveland Store",
+      "Adventure Works Desktop PC1.60 ED160 White",
+      6
+    ],
+    [
+      "Contoso Giebelstadt Store",
+      "Adventure Works Coffee Maker 4C E080 Grey",
+      11
+    ],
+    [
+      "Contoso Grand Prairie Store",
+      "Adventure Works 19\" Color Digital TV E35 Silver",
+      52
+    ],
+    [
+      "Contoso New Bedford Store",
+      "Contoso Touch Stylus Pen E150 White",
+      58
+    ],
+    [
+      "Contoso Shanghai No.1 Store",
+      "Fabrikam Refrigerator 4.6CuFt E2800 Grey",
+      10
+    ],
+    [
+      "Contoso Parkville Store",
+      "Contoso Reserve Pen - Tablet Pen E200 White",
+      57
+    ],
+    [
+      "Contoso Shanghai No.1 Store",
+      "NT Washer & Dryer 21in E2100 Green",
+      6
+    ],
+    [
+      "Contoso Falmouth Store",
+      "Adventure Works 20\" Analog CRT TV E45 White",
+      40
+    ],
+    [
+      "Contoso Falmouth Store",
+      "Contoso Optical USB Mouse M45 Black",
+      15
+    ],
+    [
+      "Contoso Atlantic City Store",
+      "WWI Laptop12 M0120 White",
+      19
+    ],
+    [
+      "Contoso Oregon Store",
+      "Adventure Works Desktop PC1.60 ED160 Silver",
+      15
+    ],
+    [
+      "Contoso Tallahassee No.1 Store",
+      "Litware 14\" High Velocity Floor Fan E801 Pink",
+      5
+    ],
+    [
+      "Contoso Toronto No.3 Store",
+      "Fabrikam Business Videographer 1\" 25mm M600 Blue",
+      12
+    ],
+    [
+      "Contoso obamberg Store",
+      "Contoso Desktop Alternative Bundle E200 Grey",
+      11
+    ],
+    [
+      "Contoso Hillsboro Store",
+      "Proseware Projector 1080p LCD86 White",
+      13
+    ],
+    [
+      "Contoso Trenton No.1 Store",
+      "Litware 80mm Dual Ball Bearing Case Fan E1001 Black",
+      44
+    ],
+    [
+      "Contoso Mumbai Store",
+      "Fabrikam Laptop16W M6080 Black",
+      12
+    ],
+    [
+      "Contoso Castle Rock Store",
+      "Litware Microwave 1.0CuFt E110 Black",
+      10
+    ],
+    [
+      "Contoso Loveland Store",
+      "A. Datum All in One Digital Camera M200 Grey",
+      18
+    ],
+    [
+      "Contoso Tokyo No.2 Store",
+      "Fabrikam Business Videographer 1/2'' 3mm M500 Black",
+      8
+    ],
+    [
+      "Contoso Baytown Store",
+      "Adventure Works Desktop PC1.60 ED160 Black",
+      20
+    ],
+    [
+      "Contoso Queen Anne's County Store",
+      "SV 22xDVD M600 Silver",
+      22
+    ],
+    [
+      "Contoso Paterson Store",
+      "NT Wireless Transmitter and Bluetooth Headphones M150 Black",
+      22
+    ],
+    [
+      "Contoso Arlington Store",
+      "Fabrikam Laptop15.4W M5480 White",
+      24
+    ]
+  ],
+  "columns": [
+    "StoreName",
+    "ProductName",
+    "OnHandQuantity"
+  ],
+  "row_count": 600241
+}

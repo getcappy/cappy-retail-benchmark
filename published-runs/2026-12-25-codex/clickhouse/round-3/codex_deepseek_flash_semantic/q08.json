@@ -1,0 +1,103 @@
+{
+  "question_id": 8,
+  "model": "deepseek-flash",
+  "sql": "SELECT EmployeeKey, FirstName, LastName\nFROM retail.DimEmployee\nWHERE IsSalesPerson = 'Yes'",
+  "tokens_in": 5923,
+  "tokens_out": 38,
+  "latency_ms_gen": 1244,
+  "latency_ms_exec": 3,
+  "variant": "semantic",
+  "rows": [
+    [
+      272,
+      "Dean",
+      "Halstead"
+    ],
+    [
+      281,
+      "Inbar",
+      "Gazit"
+    ],
+    [
+      282,
+      "Seth",
+      "Grossman"
+    ],
+    [
+      283,
+      "Christa",
+      "Geller"
+    ],
+    [
+      284,
+      "Carlos",
+      "Grilo"
+    ],
+    [
+      285,
+      "Tom",
+      "Getzinger"
+    ],
+    [
+      286,
+      "Kirk",
+      "Gregersen"
+    ],
+    [
+      287,
+      "Leo",
+      "Giakoumakis"
+    ],
+    [
+      288,
+      "Nikolay",
+      "Grachev"
+    ],
+    [
+      289,
+      "Enrique",
+      "Gil"
+    ],
+    [
+      290,
+      "Mojca",
+      "Gostincar"
+    ],
+    [
+      291,
+      "Eric",
+      "Gilmore"
+    ],
+    [
+      292,
+      "Nuria",
+      "Gonzalez"
+    ],
+    [
+      293,
+      "Stuart",
+      "Glasson"
+    ],
+    [
+      294,
+      "Daniel",
+      "Goldschmidt"
+    ],
+    [
+      295,
+      "Gerhard",
+      "Goeschl"
+    ],
+    [
+      296,
+      "Jossef",
+      "Goldberg"
+    ]
+  ],
+  "columns": [
+    "EmployeeKey",
+    "FirstName",
+    "LastName"
+  ],
+  "row_count": 17
+}

@@ -1,0 +1,21 @@
+{
+  "question_id": 19,
+  "exec_ms": 411,
+  "error": null,
+  "sql": "SELECT c.Gender AS gender, SUM(s.SalesAmount) / NULLIF(COUNT(DISTINCT s.SalesOrderNumber), 0) AS average_order_value FROM internal.retail.FactOnlineSales AS s JOIN internal.retail.DimCustomer AS c ON s.CustomerKey = c.CustomerKey GROUP BY c.Gender ORDER BY average_order_value DESC",
+  "rows": [
+    [
+      "F",
+      1681.595941256723
+    ],
+    [
+      "M",
+      1565.3092513265256
+    ]
+  ],
+  "columns": [
+    "gender",
+    "average_order_value"
+  ],
+  "row_count": 2
+}

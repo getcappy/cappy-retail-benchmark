@@ -1,0 +1,13 @@
+{
+  "question_id": 86,
+  "verdict": "fail",
+  "analytical_verdict": "fail",
+  "reason": "The candidate uses FactSales instead of the reference's FactOnlineSales, yielding different correlations and row ordering and omitting the observation counts rather than providing an acceptable breakdown of the reference.",
+  "skipped_judge": false,
+  "judge_tokens_in": 6313,
+  "judge_tokens_out": 295,
+  "judge_latency_ms": 3767,
+  "judge_model": "k3.2-flash",
+  "judge_protocol": "analytical-v10",
+  "system": "codex_gpt_6_3_astra_raw"
+}

@@ -1,0 +1,13 @@
+{
+  "question_id": 113,
+  "verdict": "fail",
+  "analytical_verdict": "pass",
+  "reason": "All 28 combinations and values match, with percentages merely display-rounded, but the candidate is ordered by parent key rather than the reference parent-name order required for strict matching.",
+  "skipped_judge": false,
+  "judge_tokens_in": 7761,
+  "judge_tokens_out": 915,
+  "judge_latency_ms": 6719,
+  "judge_model": "k3.2-flash",
+  "judge_protocol": "analytical-v10",
+  "system": "cappy_semantic"
+}

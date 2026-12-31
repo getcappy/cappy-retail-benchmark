@@ -1,0 +1,13 @@
+{
+  "question_id": 32,
+  "verdict": "fail",
+  "analytical_verdict": "pass",
+  "reason": "The candidate computes the correct lifetime-value total for customers purchasing in all three years, but omits the reference's customer_count column.",
+  "skipped_judge": false,
+  "judge_tokens_in": 3945,
+  "judge_tokens_out": 630,
+  "judge_latency_ms": 5630,
+  "judge_model": "k3.2-flash",
+  "judge_protocol": "cube-4c37310-kimi",
+  "system": "codex_deepseek_flash_semantic"
+}

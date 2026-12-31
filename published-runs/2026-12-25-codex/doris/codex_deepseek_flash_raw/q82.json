@@ -1,0 +1,85 @@
+{
+  "question_id": 82,
+  "model": "deepseek-flash",
+  "sql": "SELECT\n  m.EmployeeKey,\n  CONCAT(m.FirstName, ' ', m.LastName) AS ManagerName,\n  COUNT(*) AS DirectReports,\n  AVG(\n    CASE\n      WHEN e.HireDate IS NOT NULL\n      THEN DATEDIFF(CURDATE(), CAST(e.HireDate AS DATE)) / 365.0\n    END\n  ) AS AvgTeamHireTenureYears\nFROM internal.retail.DimEmployee e\nJOIN internal.retail.DimEmployee m\n  ON e.ParentEmployeeKey = m.EmployeeKey\nGROUP BY m.EmployeeKey, m.FirstName, m.LastName\nHAVING COUNT(*) > 0;",
+  "tokens_in": 65010,
+  "tokens_out": 795,
+  "latency_ms_gen": 8917,
+  "latency_ms_exec": 14,
+  "variant": "raw",
+  "rows": [
+    [
+      3,
+      "Luka Abrus",
+      5,
+      "28.3539"
+    ],
+    [
+      4,
+      "Kirk Nason",
+      3,
+      "28.5488"
+    ],
+    [
+      5,
+      "Humberto Acevedo",
+      3,
+      "28.5323"
+    ],
+    [
+      7,
+      "Pilar Ackerman",
+      33,
+      "26.5283"
+    ],
+    [
+      18,
+      "Pieter Uittenbogaard",
+      5,
+      "29.4602"
+    ],
+    [
+      1,
+      "Kim Abercrombie",
+      7,
+      "28.5858"
+    ],
+    [
+      10,
+      "David Probst",
+      44,
+      "27.4413"
+    ],
+    [
+      2,
+      "Sagiv Hadaya",
+      6,
+      "28.4328"
+    ],
+    [
+      8,
+      "Aaron Painter",
+      33,
+      "27.9301"
+    ],
+    [
+      9,
+      "Terry Adams",
+      89,
+      "27.8340"
+    ],
+    [
+      6,
+      "Yoichiro Okada",
+      65,
+      "26.9906"
+    ]
+  ],
+  "columns": [
+    "EmployeeKey",
+    "ManagerName",
+    "DirectReports",
+    "AvgTeamHireTenureYears"
+  ],
+  "row_count": 11
+}

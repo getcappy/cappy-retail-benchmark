@@ -1,13 +1,16 @@
 [project]
 name = "semantic-layer-benchmark"
 version = "0.1.0"
-description = "Text-to-SQL benchmark: raw DDL vs raw DDL + semantic-layer markdown, across Claude (Opus/Sonnet) and GPT-5.4"
+description = "Cappy Retail Benchmark for single-query SQL and multi-step analysis on Contoso"
 requires-python = ">=3.11,<3.12"
 readme = "README.md"
 dependencies = [
     "clickhouse-connect>=0.7",
+    "mysql-connector-python>=9.2",
+    "pyarrow>=19",
     "python-dotenv>=1.0",
     "rich>=13.7",
+    "sqlglot>=26",
 ]
 
 [dependency-groups]
@@ -31,4 +34,3 @@ target-version = "py311"
 
 [tool.ruff.lint]
 select = ["E", "F", "I", "UP", "B", "SIM"]
-

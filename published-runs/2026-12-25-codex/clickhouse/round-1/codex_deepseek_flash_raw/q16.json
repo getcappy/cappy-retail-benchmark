@@ -1,0 +1,21 @@
+{
+  "question_id": 16,
+  "model": "deepseek-flash",
+  "sql": "SELECT\n    sumIf(f.SalesAmount, toYear(f.DateKey) = 2008) AS TotalOnlineSales2008,\n    sumIf(f.SalesAmount, toYear(f.DateKey) = 2009) AS TotalOnlineSales2009\nFROM retail.FactOnlineSales AS f\nWHERE toYear(f.DateKey) IN (2008, 2009)",
+  "tokens_in": 3406,
+  "tokens_out": 349,
+  "latency_ms_gen": 2299,
+  "latency_ms_exec": 11,
+  "variant": "raw",
+  "rows": [
+    [
+      849671203.4239941,
+      857728031.3458964
+    ]
+  ],
+  "columns": [
+    "TotalOnlineSales2008",
+    "TotalOnlineSales2009"
+  ],
+  "row_count": 1
+}

@@ -1,0 +1,13 @@
+{
+  "question_id": 11,
+  "verdict": "fail",
+  "analytical_verdict": "fail",
+  "reason": "The candidate aggregates FactSales instead of FactOnlineSales, producing different sales totals and a different category ordering.",
+  "skipped_judge": false,
+  "judge_tokens_in": 4222,
+  "judge_tokens_out": 90,
+  "judge_latency_ms": 2093,
+  "judge_model": "k3.2-flash",
+  "judge_protocol": "cube-4c37310-kimi",
+  "system": "codex_gpt_6_3_astra_raw"
+}

@@ -1,0 +1,110 @@
+{
+  "question_id": 31,
+  "model": "deepseek-flash",
+  "context": "cappy_schema_only",
+  "delivery": {
+    "outputs": [
+      {
+        "type": "table",
+        "result_id": "query_3b865564b5eb6641",
+        "config": {
+          "query_id": "query_3b865564b5eb6641",
+          "chart_type": "table",
+          "title": "2009年各产品类别实际销售收入与预算对比",
+          "conditional_formats": {
+            "variance_pct": {
+              "type": "color-scale",
+              "color": "#1b7f3b",
+              "minColor": "#f6d6d6",
+              "maxColor": "#b7e4c7"
+            }
+          }
+        }
+      },
+      {
+        "type": "text",
+        "text": "**Every product category came in above budget in 2009** — actual sale revenue of <citation-number id=\"query_3b865564b5eb6641\" column=\"actual_revenue\">3,740,483,119</citation-number> against a budget of <citation-number id=\"query_3b865564b5eb6641\" column=\"budget_revenue\">3,600,379,562</citation-number>, i.e. +3.9%. All eight categories beat plan, with over-achievement tightly clustered between 3.3% and 4.2%.\n\nDisplayed above: **Actual vs budget sale revenue by product category, 2009** (variance % shaded green-to-red). Key points:\n\n- **Biggest dollar over-achievement:** Computers (+<citation-number id=\"query_3b865564b5eb6641\" column=\"variance\">40,862,532</citation-number>, +3.96%) and Home Appliances (+<citation-number id=\"query_3b865564b5eb6641\" column=\"variance\">38,218,397</citation-number>, +3.53%) — the two largest categories, together ~59% of 2009 revenue.\n- **Biggest percentage over-achievement:** TV and Video at +<citation-number id=\"query_3b865564b5eb6641\" column=\"variance_pct\">4.2</citation-number>%, with Cameras and camcorders just behind at <citation-number id=\"query_3b865564b5eb6641\" column=\"variance_pct\">4.2</citation-number>%.\n- **Smallest gap:** Games and Toys at +<citation-number id=\"query_3b865564b5eb6641\" column=\"variance_pct\">3.3</citation-number>%.\n- Nothing missed budget, so no category needs remediation.\n\nMethod and assumptions:\n- **Actual** = sum of `FactSales.SalesAmount` for calendar year 2009, attributed to category via `DimProduct → DimProductSubcategory → DimProductCategory`. All 2009 sales mapped to a category (no unassigned rows), and the total ties exactly to the `FactStrategyPlan` \"Actual\" scenario for account \"Sale Revenue\", so the two sources are consistent.\n- **Budget** = `FactStrategyPlan` with Scenario = Budget (ScenarioKey 2) and Account = Sale Revenue (AccountKey 4), grouped by `ProductCategoryKey`, calendar year 2009. Single currency (CurrencyKey 1), so amounts are directly comparable.\n\nWant me to drill the same comparison down to subcategory, or add the Forecast scenario as a third column?"
+      }
+    ],
+    "linked_data": {
+      "query_3b865564b5eb6641": {
+        "sql": "WITH actual AS (\n  SELECT pc.ProductCategoryKey,\n         SUM(s.SalesAmount) AS actual_revenue\n  FROM internal.retail.FactSales s\n  JOIN internal.retail.DimDate d ON d.DateKey = s.DateKey\n  LEFT JOIN internal.retail.DimProduct p ON p.ProductKey = s.ProductKey\n  LEFT JOIN internal.retail.DimProductSubcategory sc ON sc.ProductSubcategoryKey = p.ProductSubcategoryKey\n  LEFT JOIN internal.retail.DimProductCategory pc ON pc.ProductCategoryKey = sc.ProductCategoryKey\n  WHERE d.CalendarYear = 2009\n  GROUP BY pc.ProductCategoryKey\n),\nbudget AS (\n  SELECT f.ProductCategoryKey,\n         SUM(f.Amount) AS budget_revenue\n  FROM internal.retail.FactStrategyPlan f\n  JOIN internal.retail.DimDate d ON d.DateKey = f.DateKey\n  WHERE d.CalendarYear = 2009\n    AND f.ScenarioKey = 2\n    AND f.AccountKey = 4\n  GROUP BY f.ProductCategoryKey\n)\nSELECT IFNULL(a.ProductCategoryKey, b.ProductCategoryKey) AS category_key,\n       IFNULL(pc.ProductCategoryName, 'Unassigned') AS category_name,\n       IFNULL(a.actual_revenue, 0) AS actual_revenue,\n       IFNULL(b.budget_revenue, 0) AS budget_revenue,\n       IFNULL(a.actual_revenue, 0) - IFNULL(b.budget_revenue, 0) AS variance,\n       CASE WHEN IFNULL(b.budget_revenue,0) = 0 THEN NULL\n            ELSE (IFNULL(a.actual_revenue,0) - b.budget_revenue) / b.budget_revenue * 100 END AS variance_pct\nFROM actual a\nFULL OUTER JOIN budget b ON b.ProductCategoryKey = a.ProductCategoryKey\nLEFT JOIN internal.retail.DimProductCategory pc ON pc.ProductCategoryKey = IFNULL(a.ProductCategoryKey, b.ProductCategoryKey)\nORDER BY actual_revenue DESC",
+        "rows": [
+          [
+            8,
+            "Home Appliances",
+            1120727501.9225657,
+            1082509104.5186987,
+            38218397.40386701,
+            3.530538195414027
+          ],
+          [
+            3,
+            "Computers",
+            1072783640.1496122,
+            1031921108.2870997,
+            40862531.86251247,
+            3.9598503736725332
+          ],
+          [
+            4,
+            "Cameras and camcorders",
+            641426024.4091178,
+            615357780.6781995,
+            26068243.73091829,
+            4.236274334938594
+          ],
+          [
+            2,
+            "TV and Video",
+            460183910.89768994,
+            441435583.43269986,
+            18748327.46499008,
+            4.247126459357665
+          ],
+          [
+            5,
+            "Cell phones",
+            273552011.1491155,
+            263473631.9115996,
+            10078379.237515897,
+            3.8251946368953473
+          ],
+          [
+            1,
+            "Audio",
+            68947296.3516968,
+            66382110.11659989,
+            2565186.2350969166,
+            3.8642734173276176
+          ],
+          [
+            7,
+            "Games and Toys",
+            65337761.59040061,
+            63224134.39450001,
+            2113627.1959005967,
+            3.3430701996047656
+          ],
+          [
+            6,
+            "Music, Movies and Audio Books",
+            37524972.71169749,
+            36076108.56010005,
+            1448864.1515974402,
+            4.016132031490433
+          ]
+        ],
+        "columns": [
+          "category_key",
+          "category_name",
+          "actual_revenue",
+          "budget_revenue",
+          "variance",
+          "variance_pct"
+        ],
+        "row_count": 8
+      }
+    }
+  }
+}

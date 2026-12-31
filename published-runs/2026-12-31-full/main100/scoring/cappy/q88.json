@@ -1,0 +1,13 @@
+{
+  "question_id": 88,
+  "verdict": "fail",
+  "analytical_verdict": "fail",
+  "reason": "The candidate excludes the reference's highest-ranked qualifying customer, shifting and changing the top-20 membership, and also does not preserve the required ranking order.",
+  "skipped_judge": false,
+  "judge_tokens_in": 7319,
+  "judge_tokens_out": 1033,
+  "judge_latency_ms": 8328,
+  "judge_model": "k3.2-flash",
+  "judge_protocol": "analytical-v10",
+  "system": "cappy"
+}

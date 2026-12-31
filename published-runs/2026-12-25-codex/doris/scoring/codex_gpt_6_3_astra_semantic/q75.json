@@ -1,0 +1,13 @@
+{
+  "question_id": 75,
+  "verdict": "pass",
+  "analytical_verdict": "pass",
+  "reason": "The candidate uses an equivalent growth filter and returns the same complete result set, with only an extra customer key and harmless unrounded amounts.",
+  "skipped_judge": false,
+  "judge_tokens_in": 11508,
+  "judge_tokens_out": 501,
+  "judge_latency_ms": 4538,
+  "judge_model": "k3.2-flash",
+  "judge_protocol": "analytical-v10",
+  "system": "codex_gpt_6_3_astra_semantic"
+}

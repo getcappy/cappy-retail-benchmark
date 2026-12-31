@@ -1,0 +1,13 @@
+{
+  "question_id": 67,
+  "verdict": "pass",
+  "analytical_verdict": "pass",
+  "reason": "Candidate returns the same qualifying color groups, unit totals, and realized average prices with only negligible floating-point differences; column order and extra ordering differences do not affect the result.",
+  "skipped_judge": false,
+  "judge_tokens_in": 4327,
+  "judge_tokens_out": 154,
+  "judge_latency_ms": 2196,
+  "judge_model": "k3.2-flash",
+  "judge_protocol": "cube-4c37310-kimi",
+  "system": "codex_gpt_6_3_astra_raw"
+}

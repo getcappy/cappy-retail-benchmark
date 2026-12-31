@@ -1,0 +1,44 @@
+{
+  "question_id": 118,
+  "exec_ms": 75,
+  "error": null,
+  "sql": "WITH sales AS (SELECT DateKey, SUM(SalesAmount) AS revenue FROM internal.retail.FactOnlineSales WHERE DateKey BETWEEN '2009-01-01' AND '2009-12-31' GROUP BY DateKey), daily AS (SELECT d.NorthAmericaSeason AS season, COALESCE(s.revenue, 0) AS revenue FROM internal.retail.DimDate AS d LEFT JOIN sales AS s ON d.DateKey = s.DateKey WHERE d.DateKey BETWEEN '2009-01-01' AND '2009-12-31') SELECT season, COUNT() AS calendar_days, ROUND(AVG(revenue), 2) AS avg_daily_revenue, ROUND(STDDEV_POP(revenue), 2) AS stddev_daily_revenue, ROUND(STDDEV_POP(revenue) / NULLIF(AVG(revenue), 0), 6) AS population_coefficient_of_variation FROM daily GROUP BY season ORDER BY population_coefficient_of_variation DESC, CASE WHEN season IS NULL THEN 1 ELSE 0 END, season",
+  "rows": [
+    [
+      "No Season",
+      122,
+      2532845.08,
+      209967.34,
+      0.082898
+    ],
+    [
+      "Spring/Back to Business",
+      90,
+      1979468.68,
+      149904.18,
+      0.07573
+    ],
+    [
+      "Back to School",
+      92,
+      2555043.78,
+      147119.13,
+      0.05758
+    ],
+    [
+      "Holiday",
+      61,
+      2221388.89,
+      101185.37,
+      0.04555
+    ]
+  ],
+  "columns": [
+    "season",
+    "calendar_days",
+    "avg_daily_revenue",
+    "stddev_daily_revenue",
+    "population_coefficient_of_variation"
+  ],
+  "row_count": 4
+}

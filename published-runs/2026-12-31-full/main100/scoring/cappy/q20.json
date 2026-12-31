@@ -1,0 +1,13 @@
+{
+  "question_id": 20,
+  "verdict": "fail",
+  "analytical_verdict": "fail",
+  "reason": "The candidate sums inventory across stores before comparing to safety stock, returning 429 products and all-store shortfalls instead of the reference's 2,416 products below safety stock at individual store snapshots with short-store-only shortfalls.",
+  "skipped_judge": false,
+  "judge_tokens_in": 16099,
+  "judge_tokens_out": 626,
+  "judge_latency_ms": 5960,
+  "judge_model": "k3.2-flash",
+  "judge_protocol": "analytical-v10",
+  "system": "cappy"
+}

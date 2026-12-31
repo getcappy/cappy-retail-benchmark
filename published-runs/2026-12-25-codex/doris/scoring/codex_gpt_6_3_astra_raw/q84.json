@@ -1,0 +1,13 @@
+{
+  "question_id": 84,
+  "verdict": "fail",
+  "analytical_verdict": "fail",
+  "reason": "The candidate uses FactSales instead of FactOnlineSales and returns different product-class counts that do not reconcile with the expected results.",
+  "skipped_judge": false,
+  "judge_tokens_in": 5561,
+  "judge_tokens_out": 262,
+  "judge_latency_ms": 6024,
+  "judge_model": "k3.2-flash",
+  "judge_protocol": "analytical-v10",
+  "system": "codex_gpt_6_3_astra_raw"
+}

@@ -1,0 +1,13 @@
+{
+  "question_id": 39,
+  "verdict": "fail",
+  "analytical_verdict": "pass",
+  "reason": "The candidate uses different windows and sales scope from the reference, but delivers a complete, data-supported subcategory-level pre/post and control-group analysis that directly addresses the open-ended launch-impact question.",
+  "skipped_judge": false,
+  "judge_tokens_in": 14323,
+  "judge_tokens_out": 1824,
+  "judge_latency_ms": 14194,
+  "judge_model": "k3.2-flash",
+  "judge_protocol": "analytical-v10",
+  "system": "cappy_schema_only"
+}

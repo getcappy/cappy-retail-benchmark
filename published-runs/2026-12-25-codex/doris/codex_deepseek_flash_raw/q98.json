@@ -1,0 +1,76 @@
+{
+  "question_id": 98,
+  "model": "deepseek-flash",
+  "sql": "WITH quarterly_sales AS (\n  SELECT\n    c.ProductCategoryName,\n    QUARTER(d.DateKey) AS QuarterNumber,\n    SUM(f.SalesAmount) AS QuarterlySales\n  FROM internal.retail.FactSales f\n  JOIN internal.retail.DimDate d\n    ON f.DateKey = d.DateKey\n  JOIN internal.retail.DimProduct p\n    ON f.ProductKey = p.ProductKey\n  JOIN internal.retail.DimProductSubcategory s\n    ON p.ProductSubcategoryKey = s.ProductSubcategoryKey\n  JOIN internal.retail.DimProductCategory c\n    ON s.ProductCategoryKey = c.ProductCategoryKey\n  WHERE YEAR(d.DateKey) = 2009\n  GROUP BY c.ProductCategoryName, QUARTER(d.DateKey)\n),\ncategory_annual AS (\n  SELECT\n    ProductCategoryName,\n    SUM(QuarterlySales) AS AnnualSales\n  FROM quarterly_sales\n  GROUP BY ProductCategoryName\n),\nranked_quarters AS (\n  SELECT\n    q.ProductCategoryName,\n    q.QuarterNumber AS PeakQuarter,\n    q.QuarterlySales AS PeakQuarterSales,\n    a.AnnualSales,\n    ROUND(q.QuarterlySales * 100.0 / NULLIF(a.AnnualSales, 0), 2) AS PeakQuarterSharePct,\n    ROW_NUMBER() OVER (\n      PARTITION BY q.ProductCategoryName\n      ORDER BY q.QuarterlySales DESC\n    ) AS rn\n  FROM quarterly_sales q\n  JOIN category_annual a\n    ON q.ProductCategoryName = a.ProductCategoryName\n)\nSELECT\n  ProductCategoryName,\n  PeakQuarter,\n  ROUND(PeakQuarterSales, 2) AS PeakQuarterSales,\n  ROUND(AnnualSales, 2) AS AnnualSales,\n  PeakQuarterSharePct\nFROM ranked_quarters\nWHERE rn = 1\nORDER BY PeakQuarterSharePct DESC;",
+  "tokens_in": 65004,
+  "tokens_out": 1840,
+  "latency_ms_gen": 11030,
+  "latency_ms_exec": 90,
+  "variant": "raw",
+  "rows": [
+    [
+      "Computers",
+      2,
+      297168106.0,
+      1072783640.15,
+      27.7
+    ],
+    [
+      "Audio",
+      4,
+      18955899.8,
+      68947296.35,
+      27.49
+    ],
+    [
+      "TV and Video",
+      3,
+      126474203.87,
+      460183910.9,
+      27.48
+    ],
+    [
+      "Cell phones",
+      3,
+      72787060.93,
+      273552011.15,
+      26.61
+    ],
+    [
+      "Games and Toys",
+      4,
+      17357265.65,
+      65337761.59,
+      26.57
+    ],
+    [
+      "Cameras and camcorders",
+      3,
+      168992917.59,
+      641426024.41,
+      26.35
+    ],
+    [
+      "Home Appliances",
+      2,
+      292162568.99,
+      1120727501.92,
+      26.07
+    ],
+    [
+      "Music, Movies and Audio Books",
+      2,
+      9709643.06,
+      37524972.71,
+      25.88
+    ]
+  ],
+  "columns": [
+    "ProductCategoryName",
+    "PeakQuarter",
+    "PeakQuarterSales",
+    "AnnualSales",
+    "PeakQuarterSharePct"
+  ],
+  "row_count": 8
+}

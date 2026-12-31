@@ -1,0 +1,28 @@
+{
+  "question_id": 68,
+  "model": "gpt-6.3-astra",
+  "sql": "SELECT\n    if(d.IsHoliday = 'Yes', 'Holiday', 'Non-Holiday') AS day_type,\n    countDistinct(s.SalesOrderNumber) AS order_count,\n    sum(s.SalesAmount) AS revenue\nFROM retail.FactOnlineSales AS s\nINNER JOIN retail.DimDate AS d ON s.DateKey = d.DateKey\nWHERE d.CalendarYear = 2009\nGROUP BY d.IsHoliday\nORDER BY d.IsHoliday DESC;",
+  "tokens_in": 15548,
+  "tokens_out": 98,
+  "latency_ms_gen": 8123,
+  "latency_ms_exec": 62,
+  "variant": "semantic",
+  "rows": [
+    [
+      "Holiday",
+      106571,
+      243875865.30889043
+    ],
+    [
+      "Non-Holiday",
+      271499,
+      613852166.0363812
+    ]
+  ],
+  "columns": [
+    "day_type",
+    "order_count",
+    "revenue"
+  ],
+  "row_count": 2
+}

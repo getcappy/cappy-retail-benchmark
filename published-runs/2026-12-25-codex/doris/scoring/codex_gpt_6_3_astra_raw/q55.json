@@ -1,0 +1,13 @@
+{
+  "question_id": 55,
+  "verdict": "pass",
+  "analytical_verdict": "pass",
+  "reason": "Both queries return the exact expected count of 9,344 female customers.",
+  "skipped_judge": false,
+  "judge_tokens_in": 5023,
+  "judge_tokens_out": 87,
+  "judge_latency_ms": 7543,
+  "judge_model": "k3.2-flash",
+  "judge_protocol": "analytical-v10",
+  "system": "codex_gpt_6_3_astra_raw"
+}

@@ -1,0 +1,78 @@
+{
+  "question_id": 64,
+  "model": "gpt-6.3-astra",
+  "sql": "SELECT\n    MONTH(`DateKey`) AS `Month`,\n    ROUND(SUM(`SalesAmount`) - SUM(`TotalCost`), 2) AS `GrossMarginDollars`,\n    ROUND(100.0 * (SUM(`SalesAmount`) - SUM(`TotalCost`)) / NULLIF(SUM(`SalesAmount`), 0), 2) AS `MarginPercent`\nFROM internal.retail.`FactOnlineSales`\nWHERE `DateKey` >= '2009-01-01'\n  AND `DateKey` < '2010-01-01'\nGROUP BY MONTH(`DateKey`)\nORDER BY MONTH(`DateKey`);",
+  "tokens_in": 19137,
+  "tokens_out": 135,
+  "latency_ms_gen": 8004,
+  "latency_ms_exec": 66,
+  "variant": "raw",
+  "rows": [
+    [
+      1,
+      28206957.48,
+      49.1
+    ],
+    [
+      2,
+      30544338.52,
+      51.0
+    ],
+    [
+      3,
+      31120046.55,
+      51.18
+    ],
+    [
+      4,
+      36688677.45,
+      52.5
+    ],
+    [
+      5,
+      45285640.81,
+      55.17
+    ],
+    [
+      6,
+      45351636.23,
+      55.43
+    ],
+    [
+      7,
+      45300954.79,
+      54.72
+    ],
+    [
+      8,
+      41652536.39,
+      53.68
+    ],
+    [
+      9,
+      40088287.28,
+      53.68
+    ],
+    [
+      10,
+      41266728.76,
+      54.87
+    ],
+    [
+      11,
+      31166470.44,
+      46.4
+    ],
+    [
+      12,
+      31611047.9,
+      46.26
+    ]
+  ],
+  "columns": [
+    "Month",
+    "GrossMarginDollars",
+    "MarginPercent"
+  ],
+  "row_count": 12
+}

@@ -1,0 +1,68 @@
+{
+  "question_id": 106,
+  "model": "deepseek-flash",
+  "context": "cappy_schema_only",
+  "delivery": {
+    "outputs": [
+      {
+        "type": "table",
+        "result_id": "query_84d20c4315692e4b",
+        "config": {
+          "query_id": "query_84d20c4315692e4b",
+          "chart_type": "table",
+          "title": "Online customers and lifetime revenue by number of active calendar years (2007–2009)",
+          "conditional_formats": {
+            "customer_count": {
+              "type": "color-scale",
+              "color": "#4C78A8"
+            },
+            "lifetime_revenue": {
+              "type": "color-scale",
+              "color": "#54A24B"
+            }
+          }
+        }
+      },
+      {
+        "type": "text",
+        "text": "**Assumption:** \"active calendar years\" = number of distinct calendar years (2007, 2008, 2009) in which a customer placed at least one online order in `FactOnlineSales`; \"gross lifetime revenue\" = sum of `SalesAmount` (not netted against `ReturnAmount`); the customer percentage base is all online customers. Every one of the 18,869 customers in `DimCustomer` has online sales, so the base is unambiguous.\n\n| Years active | Customers | Customer % | Lifetime revenue | Revenue % |\n|---|---|---|---|---|\n| 1 | 8 | 0.04% | $88,286,158 | 3.25% |\n| 2 | 1,190 | 6.31% | $1,438,783,249 | 52.93% |\n| 3 | 17,671 | 93.65% | $1,191,133,222 | 43.82% |\n\nKey reads:\n- The vast majority of online customers are active in all three years — <citation-number id=\"query_84d20c4315692e4b\" column=\"customer_count\">17671</citation-number>, or <citation-number id=\"query_84d20c4315692e4b\" column=\"customer_pct\">93.65</citation-number>% of the base.\n- Revenue is very unevenly distributed: 3-year customers generate only <citation-number id=\"query_84d20c4315692e4b\" column=\"revenue_pct\">43.82</citation-number>% of gross lifetime revenue, while the <citation-number id=\"query_84d20c4315692e4b\" column=\"customer_count\">1190</citation-number> customers active in 2 years account for <citation-number id=\"query_84d20c4315692e4b\" column=\"revenue_pct\">52.93</citation-number>% ($1.44B).\n- That gap comes from extreme concentration, not typical behaviour: average lifetime revenue is ~$1.21M for the 2-year group vs ~$67k for the 3-year group, driven by a few accounts with 66k+ order lines each (e.g. CustomerKey 19040 alone at $18.6M). Only 8 customers are active in a single calendar year, yet they hold <citation-number id=\"query_84d20c4315692e4b\" column=\"revenue_pct\">3.25</citation-number>% of revenue.\n\nHappy to slice this by year, product category, or geography if you want to dig into the 2-year cohort — just click a suggestion below."
+      }
+    ],
+    "linked_data": {
+      "query_84d20c4315692e4b": {
+        "sql": "WITH cust AS (\n  SELECT CustomerKey,\n         COUNT(DISTINCT YEAR(DateKey)) AS active_years,\n         SUM(SalesAmount) AS lifetime_revenue\n  FROM internal.retail.FactOnlineSales\n  GROUP BY CustomerKey\n)\nSELECT active_years,\n       COUNT(*) AS customer_count,\n       COUNT(*) * 100.0 / SUM(COUNT(*)) OVER () AS customer_pct,\n       SUM(lifetime_revenue) AS lifetime_revenue,\n       SUM(lifetime_revenue) * 100.0 / SUM(SUM(lifetime_revenue)) OVER () AS revenue_pct\nFROM cust\nGROUP BY active_years\nORDER BY active_years",
+        "rows": [
+          [
+            1,
+            8,
+            "0.04239",
+            88286158.27730352,
+            3.247960888167071
+          ],
+          [
+            2,
+            1190,
+            "6.30664",
+            1438783249.2541122,
+            52.93141995656014
+          ],
+          [
+            3,
+            17671,
+            "93.65096",
+            1191133222.27692,
+            43.82061915527277
+          ]
+        ],
+        "columns": [
+          "active_years",
+          "customer_count",
+          "customer_pct",
+          "lifetime_revenue",
+          "revenue_pct"
+        ],
+        "row_count": 3
+      }
+    }
+  }
+}

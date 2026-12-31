@@ -1,6 +1,17 @@
 # Secrets
 .env
-.env.local
+.env.*
+!.env.example
+*.env
+auth.json
+
+# Local drafts, development notes and export archives
+/CAPPY_*.md
+/Cappy *.md
+/OPTIMIZATION_LOG*.md
+/QUESTION_GOLD_REVIEW*.md
+/ORBSTACK_CN.md
+/dist/
 
 # Runtime outputs
 runs/

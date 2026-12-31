@@ -1,0 +1,518 @@
+{
+  "question_id": 34,
+  "model": "deepseek-flash",
+  "sql": "WITH cogs AS (\n    SELECT\n        ProductKey,\n        SUM(TotalCost) AS cogs_amount\n    FROM internal.retail.`FactSales`\n    WHERE YEAR(DateKey) = 2009\n    GROUP BY ProductKey\n),\ndaily_inventory AS (\n    SELECT\n        ProductKey,\n        DateKey,\n        SUM(OnHandQuantity * UnitCost) AS inventory_value\n    FROM internal.retail.`FactInventory`\n    WHERE YEAR(DateKey) = 2009\n    GROUP BY ProductKey, DateKey\n),\navg_inventory AS (\n    SELECT\n        ProductKey,\n        AVG(inventory_value) AS avg_inventory_value\n    FROM daily_inventory\n    GROUP BY ProductKey\n)\nSELECT\n    p.ProductKey,\n    p.ProductName,\n    ROUND(\n        c.cogs_amount / NULLIF(a.avg_inventory_value, 0),\n        2\n    ) AS inventory_turnover_ratio\nFROM cogs c\nJOIN avg_inventory a\n    ON c.ProductKey = a.ProductKey\nJOIN internal.retail.`DimProduct` p\n    ON p.ProductKey = c.ProductKey\nORDER BY p.ProductKey;",
+  "tokens_in": 64998,
+  "tokens_out": 1064,
+  "latency_ms_gen": 7813,
+  "latency_ms_exec": 89,
+  "variant": "raw",
+  "rows": [
+    [
+      1,
+      "Contoso 512MB MP3 Player E51 Silver",
+      21.8
+    ],
+    [
+      2,
+      "Contoso 512MB MP3 Player E51 Blue",
+      29.71
+    ],
+    [
+      3,
+      "Contoso 1G MP3 Player E100 White",
+      25.04
+    ],
+    [
+      4,
+      "Contoso 2G MP3 Player E200 Silver",
+      25.72
+    ],
+    [
+      5,
+      "Contoso 2G MP3 Player E200 Red",
+      23.88
+    ],
+    [
+      6,
+      "Contoso 2G MP3 Player E200 Black",
+      25.73
+    ],
+    [
+      7,
+      "Contoso 2G MP3 Player E200 Blue",
+      26.02
+    ],
+    [
+      8,
+      "Contoso 4G MP3 Player E400 Silver",
+      25.08
+    ],
+    [
+      9,
+      "Contoso 4G MP3 Player E400 Black",
+      25.54
+    ],
+    [
+      10,
+      "Contoso 4G MP3 Player E400 Green",
+      28.48
+    ],
+    [
+      11,
+      "Contoso 4G MP3 Player E400 Orange",
+      27.46
+    ],
+    [
+      12,
+      "Contoso 4GB Flash MP3 Player E401 Blue",
+      24.75
+    ],
+    [
+      13,
+      "Contoso 4GB Flash MP3 Player E401 Black",
+      23.64
+    ],
+    [
+      14,
+      "Contoso 4GB Flash MP3 Player E401 Silver",
+      19.86
+    ],
+    [
+      15,
+      "Contoso 4GB Flash MP3 Player E401 White",
+      26.11
+    ],
+    [
+      16,
+      "Contoso 8GB Super-Slim MP3/Video Player M800 White",
+      19.18
+    ],
+    [
+      17,
+      "Contoso 8GB Super-Slim MP3/Video Player M800 Red",
+      19.44
+    ],
+    [
+      18,
+      "Contoso 8GB Super-Slim MP3/Video Player M800 Green",
+      16.26
+    ],
+    [
+      19,
+      "Contoso 8GB Super-Slim MP3/Video Player M800 Pink",
+      19.98
+    ],
+    [
+      20,
+      "Contoso 8GB MP3 Player new model M820 Black",
+      19.99
+    ],
+    [
+      21,
+      "Contoso 8GB MP3 Player new model M820 Blue",
+      18.71
+    ],
+    [
+      22,
+      "Contoso 8GB MP3 Player new model M820 Yellow",
+      22.32
+    ],
+    [
+      23,
+      "Contoso 8GB MP3 Player new model M820 White",
+      19.71
+    ],
+    [
+      24,
+      "Contoso 16GB Mp5 Player M1600 Blue",
+      18.64
+    ],
+    [
+      25,
+      "Contoso 16GB Mp5 Player M1600 Black",
+      15.81
+    ],
+    [
+      26,
+      "Contoso 16GB Mp5 Player M1600 Green",
+      17.38
+    ],
+    [
+      27,
+      "Contoso 16GB Mp5 Player M1600 White",
+      17.03
+    ],
+    [
+      28,
+      "Contoso 16GB Mp5 Player M1600 Red",
+      16.88
+    ],
+    [
+      29,
+      "Contoso 32GB Video MP3 Player M3200 White",
+      19.33
+    ],
+    [
+      30,
+      "Contoso 32GB Video MP3 Player M3200 Red",
+      22.44
+    ],
+    [
+      31,
+      "Contoso 32GB Video MP3 Player M3200 Orange",
+      18.59
+    ],
+    [
+      32,
+      "Contoso 32GB Video MP3 Player M3200 Pink",
+      20.19
+    ],
+    [
+      33,
+      "Contoso 32GB Video MP3 Player M3200 Black",
+      19.6
+    ],
+    [
+      34,
+      "Contoso 4GB Portable MP3 Player M450 Black",
+      19.11
+    ],
+    [
+      35,
+      "Contoso 4GB Portable MP3 Player M450 White",
+      18.49
+    ],
+    [
+      36,
+      "Contoso 4GB Portable MP3 Player M450 Yellow",
+      20.98
+    ],
+    [
+      37,
+      "Contoso 8GB Clock & Radio MP3 Player X850 Silver",
+      17.06
+    ],
+    [
+      38,
+      "Contoso 8GB Clock & Radio MP3 Player X850 Black",
+      15.81
+    ],
+    [
+      39,
+      "Contoso 8GB Clock & Radio MP3 Player X850 Green",
+      17.3
+    ],
+    [
+      40,
+      "Contoso 8GB Clock & Radio MP3 Player X850 Blue",
+      16.19
+    ],
+    [
+      41,
+      "Contoso 16GB New Generation MP5 Player M1650 Silver",
+      17.11
+    ],
+    [
+      42,
+      "Contoso 16GB New Generation MP5 Player M1650 White",
+      14.32
+    ],
+    [
+      43,
+      "Contoso 16GB New Generation MP5 Player M1650 Black",
+      15.35
+    ],
+    [
+      44,
+      "Contoso 16GB New Generation MP5 Player M1650 blue",
+      14.43
+    ],
+    [
+      45,
+      "Contoso 16GB New Generation MP5 Player M1650 Pink",
+      14.54
+    ],
+    [
+      46,
+      "WWI 1GB Pulse Smart pen E50 White",
+      25.44
+    ],
+    [
+      47,
+      "WWI 1GBPulse Smart pen E50 Black",
+      23.04
+    ],
+    [
+      48,
+      "WWI 1GB Pulse Smart pen E50 Silver",
+      24.86
+    ],
+    [
+      49,
+      "WWI 2GB Pulse Smart pen M100 White",
+      18.64
+    ],
+    [
+      50,
+      "WWI 2GB Pulse Smart pen M100 Black",
+      17.74
+    ],
+    [
+      51,
+      "WWI 2GB Pulse Smart pen M100 Blue",
+      19.48
+    ],
+    [
+      52,
+      "WWI 2GB Pulse Smart pen M100 Silver",
+      17.39
+    ],
+    [
+      53,
+      "WWI 4GB Video Recording Pen X200 Black",
+      15.83
+    ],
+    [
+      54,
+      "WWI 4GB Video Recording Pen X200 Red",
+      17.55
+    ],
+    [
+      55,
+      "WWI 4GB Video Recording Pen X200 Pink",
+      15.6
+    ],
+    [
+      56,
+      "WWI 4GB Video Recording Pen X200 Yellow",
+      16.06
+    ],
+    [
+      57,
+      "WWI 1GB Digital Voice Recorder Pen E100 Black",
+      24.95
+    ],
+    [
+      58,
+      "WWI 1GB Digital Voice Recorder Pen E100 Red",
+      23.37
+    ],
+    [
+      59,
+      "WWI 1GB Digital Voice Recorder Pen E100 Pink",
+      22.75
+    ],
+    [
+      60,
+      "WWI 1GB Digital Voice Recorder Pen E100 White",
+      23.84
+    ],
+    [
+      61,
+      "WWI 2GB Spy Video Recorder Pen M300 Black",
+      19.65
+    ],
+    [
+      62,
+      "WWI 2GB Spy Video Recorder Pen M300 White",
+      19.06
+    ],
+    [
+      63,
+      "WWI 2GB Spy Video Recorder Pen M300 Blue",
+      20.77
+    ],
+    [
+      64,
+      "WWI 2GB Spy Video Recorder Pen M300 Silver",
+      17.5
+    ],
+    [
+      65,
+      "WWI 2GB Spy Video Recorder Pen M300 Purple",
+      18.41
+    ],
+    [
+      66,
+      "NT Bluetooth Stereo Headphones E52 Blue",
+      27.43
+    ],
+    [
+      67,
+      "NT Bluetooth Stereo Headphones E52 Black",
+      26.39
+    ],
+    [
+      68,
+      "NT Bluetooth Stereo Headphones E52 Yellow",
+      25.55
+    ],
+    [
+      69,
+      "NT Bluetooth Stereo Headphones E52 Pink",
+      24.78
+    ],
+    [
+      70,
+      "NT Wireless Bluetooth Stereo Headphones E102 Silver",
+      27.15
+    ],
+    [
+      71,
+      "NT Wireless Bluetooth Stereo Headphones E102 Black",
+      25.94
+    ],
+    [
+      72,
+      "NT Wireless Bluetooth Stereo Headphones E102 Blue",
+      24.83
+    ],
+    [
+      73,
+      "NT Wireless Bluetooth Stereo Headphones E102 White",
+      25.79
+    ],
+    [
+      74,
+      "NT Bluetooth Active Headphones E202 Black",
+      24.26
+    ],
+    [
+      75,
+      "NT Bluetooth Active Headphones E202 White",
+      25.69
+    ],
+    [
+      76,
+      "NT Bluetooth Active Headphones E202 Red",
+      23.59
+    ],
+    [
+      77,
+      "NT Bluetooth Active Headphones E202 Silver",
+      22.75
+    ],
+    [
+      78,
+      "NT Wireless Bluetooth Stereo Headphones E302 Silver",
+      25.34
+    ],
+    [
+      79,
+      "NT Wireless Bluetooth Stereo Headphones E302 White",
+      25.59
+    ],
+    [
+      80,
+      "NT Wireless Bluetooth Stereo Headphones E302 Yellow",
+      23.65
+    ],
+    [
+      81,
+      "NT Wireless Bluetooth Stereo Headphones E302 Black",
+      23.33
+    ],
+    [
+      82,
+      "NT Wireless Bluetooth Stereo Headphones E302 Pink",
+      25.37
+    ],
+    [
+      83,
+      "NT Wireless Bluetooth Stereo Headphones M402 Silver",
+      20.06
+    ],
+    [
+      84,
+      "NT Wireless Bluetooth Stereo Headphones M402 Red",
+      18.98
+    ],
+    [
+      85,
+      "NT Wireless Bluetooth Stereo Headphones M402 Green",
+      20.5
+    ],
+    [
+      86,
+      "NT Wireless Bluetooth Stereo Headphones M402 Black",
+      19.9
+    ],
+    [
+      87,
+      "NT Wireless Bluetooth Stereo Headphones M402 Purple",
+      19.45
+    ],
+    [
+      88,
+      "NT Wireless Transmitter and Bluetooth Headphones M150 Black",
+      17.34
+    ],
+    [
+      89,
+      "NT Wireless Transmitter and Bluetooth Headphones M150 Blue",
+      20.01
+    ],
+    [
+      90,
+      "NT Wireless Transmitter and Bluetooth Headphones M150 Silver",
+      17.36
+    ],
+    [
+      91,
+      "NT Wireless Transmitter and Bluetooth Headphones M150 Green",
+      22.56
+    ],
+    [
+      92,
+      "NT Wireless Transmitter and Bluetooth Headphones M150 Red",
+      16.92
+    ],
+    [
+      93,
+      "WWI Stereo Bluetooth Headphones E1000 Blue",
+      22.29
+    ],
+    [
+      94,
+      "WWI Stereo Bluetooth Headphones E1000 Black",
+      27.68
+    ],
+    [
+      95,
+      "WWI Stereo Bluetooth Headphones E1000 Silver",
+      26.68
+    ],
+    [
+      96,
+      "WWI Stereo Bluetooth Headphones E1000 White",
+      24.76
+    ],
+    [
+      97,
+      "WWI Stereo Bluetooth Headphones E1000 Green",
+      23.43
+    ],
+    [
+      98,
+      "WWI Wireless Bluetooth Stereo Headphones M170 Silver",
+      19.91
+    ],
+    [
+      99,
+      "WWI Wireless Bluetooth Stereo Headphones M170 Black",
+      23.58
+    ],
+    [
+      100,
+      "WWI Wireless Bluetooth Stereo Headphones M170 White",
+      20.5
+    ]
+  ],
+  "columns": [
+    "ProductKey",
+    "ProductName",
+    "inventory_turnover_ratio"
+  ],
+  "row_count": 2504
+}

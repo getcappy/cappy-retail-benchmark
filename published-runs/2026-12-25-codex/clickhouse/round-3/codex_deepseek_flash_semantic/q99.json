@@ -1,0 +1,11 @@
+{
+  "question_id": 99,
+  "model": "deepseek-flash",
+  "sql": "WITH daily AS (\n    SELECT\n        pc.ProductCategoryName AS ProductCategoryName,\n        f.DateKey AS DateKey,\n        d.IsWorkDay AS IsWorkDay,\n        sum(f.SalesAmount) AS daily_sales\n    FROM retail.FactOnlineSales AS f\n    INNER JOIN retail.DimDate AS d\n        ON f.DateKey = d.DateKey\n    INNER JOIN retail.DimProduct AS p\n        ON f.ProductKey = p.ProductKey\n    INNER JOIN retail.DimProductSubcategory AS ps\n        ON toInt32OrNull(p.ProductSubcategoryKey) = ps.ProductSubcategoryKey\n    INNER JOIN retail.DimProductCategory AS pc\n        ON ps.ProductCategoryKey = pc.ProductCategoryKey\n    GROUP BY\n        pc.ProductCategoryName,\n        f.DateKey,\n        d.IsWorkDay\n),\nagg AS (\n    SELECT\n        ProductCategoryName,\n        avgIf(daily_sales, IsWorkDay = 'WorkDay') AS avg_weekday_day_sales,\n        avgIf(daily_sales, IsWorkDay = 'WeekEnd') AS avg_weekend_day_sales\n    FROM daily\n    GROUP BY ProductCategoryName\n)\nSELECT\n    ProductCategoryName,\n    avg_weekday_day_sales,\n    avg_weekend_day_sales,\n    avg_weekend_day_sales - avg_weekday_day_sales AS weekend_minus_weekday,\n    (avg_weekend_day_sales - avg_weekday_day_sales) * 100.0 / nullIf(avg_weekday_day_sales, 0) AS pct_bigger_vs_weekday,\n    avg_weekend_day_sales / nullIf(avg_weekday_day_sales, 0) AS weekend_to_weekday_ratio\nFROM agg\nORDER BY pct_bigger_vs_weekday DESC;",
+  "tokens_in": 5935,
+  "tokens_out": 2758,
+  "latency_ms_gen": 11285,
+  "latency_ms_exec": 7,
+  "variant": "semantic",
+  "sql_error": "ClickHouse 43 (ILLEGAL_TYPE_OF_ARGUMENT)"
+}

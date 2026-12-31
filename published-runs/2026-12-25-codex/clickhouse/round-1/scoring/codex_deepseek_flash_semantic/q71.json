@@ -1,0 +1,13 @@
+{
+  "question_id": 71,
+  "verdict": "pass",
+  "analytical_verdict": "pass",
+  "reason": "Candidate returns the same winning subcategories and amounts for all eight categories, with only rounding and row-order differences.",
+  "skipped_judge": false,
+  "judge_tokens_in": 4494,
+  "judge_tokens_out": 116,
+  "judge_latency_ms": 2026,
+  "judge_model": "k3.2-flash",
+  "judge_protocol": "cube-4c37310-kimi",
+  "system": "codex_deepseek_flash_semantic"
+}

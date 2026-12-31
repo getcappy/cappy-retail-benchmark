@@ -1,0 +1,78 @@
+{
+  "question_id": 23,
+  "model": "gpt-6.3-astra",
+  "sql": "SELECT\n    toStartOfMonth(DateKey) AS month,\n    sum(SalesAmount) AS monthly_sales,\n    sum(sum(SalesAmount)) OVER (\n        ORDER BY toStartOfMonth(DateKey)\n        ROWS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW\n    ) AS cumulative_sales\nFROM retail.FactOnlineSales\nWHERE toYear(DateKey) = 2009\nGROUP BY month\nORDER BY month;",
+  "tokens_in": 15539,
+  "tokens_out": 93,
+  "latency_ms_gen": 8319,
+  "latency_ms_exec": 17,
+  "variant": "semantic",
+  "rows": [
+    [
+      "2009-01-01",
+      57453262.78114931,
+      57453262.78114931
+    ],
+    [
+      "2009-02-01",
+      59891424.71158629,
+      117344687.4927356
+    ],
+    [
+      "2009-03-01",
+      60807494.09500077,
+      178152181.58773637
+    ],
+    [
+      "2009-04-01",
+      69888328.73784854,
+      248040510.3255849
+    ],
+    [
+      "2009-05-01",
+      82082708.71231455,
+      330123219.03789943
+    ],
+    [
+      "2009-06-01",
+      81822800.06200847,
+      411946019.0999079
+    ],
+    [
+      "2009-07-01",
+      82779485.68639031,
+      494725504.78629816
+    ],
+    [
+      "2009-08-01",
+      77599793.8981876,
+      572325298.6844858
+    ],
+    [
+      "2009-09-01",
+      74684747.9629358,
+      647010046.6474216
+    ],
+    [
+      "2009-10-01",
+      75213262.40723044,
+      722223309.054652
+    ],
+    [
+      "2009-11-01",
+      67175159.95186028,
+      789398469.0065123
+    ],
+    [
+      "2009-12-01",
+      68329562.33903098,
+      857728031.3455433
+    ]
+  ],
+  "columns": [
+    "month",
+    "monthly_sales",
+    "cumulative_sales"
+  ],
+  "row_count": 12
+}

@@ -1,0 +1,13 @@
+{
+  "question_id": 104,
+  "verdict": "pass",
+  "analytical_verdict": "pass",
+  "reason": "The candidate returns the same store count and growth values, differing only by allowed rounding to two decimal places.",
+  "skipped_judge": false,
+  "judge_tokens_in": 6433,
+  "judge_tokens_out": 223,
+  "judge_latency_ms": 2466,
+  "judge_model": "k3.2-flash",
+  "judge_protocol": "analytical-v10",
+  "system": "cappy_semantic"
+}

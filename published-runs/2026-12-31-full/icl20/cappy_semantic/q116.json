@@ -1,0 +1,111 @@
+{
+  "question_id": 116,
+  "model": "deepseek-flash",
+  "context": "cappy_semantic",
+  "delivery": {
+    "outputs": [
+      {
+        "type": "text",
+        "text": "I'll start by reading the relevant playbooks and table docs."
+      },
+      {
+        "type": "table",
+        "result_id": "query_9faaf4d182b8ec25",
+        "config": {
+          "query_id": "query_9faaf4d182b8ec25",
+          "chart_type": "table",
+          "title": "Top 10 outage subtypes by affected-machine percentage"
+        }
+      },
+      {
+        "type": "text",
+        "text": "**Top 10 outage subtypes by share of registered machines affected**\n\nDenominator is all 7,816 registered machines in `DimMachine` (all carry `Status = 'Used'`); events are rows in `FactITSLA` over the full history (4,925 rows, none unmatched to `DimOutage`).\n\n| Outage subtype | Affected machines | % of all registered machines | Outage events | Avg events per affected machine |\n|---|---|---|---|---|\n| Upgrade | 210 | 2.69% | 224 | 1.07 |\n| Other | 197 | 2.52% | 203 | 1.03 |\n| Install/Update Software | 156 | 2.00% | 159 | 1.02 |\n| Memory | 144 | 1.84% | 148 | 1.03 |\n| Vulnerability | 135 | 1.73% | 142 | 1.05 |\n| Power Supply | 106 | 1.36% | 108 | 1.02 |\n| NIC | 82 | 1.05% | 86 | 1.05 |\n| Decommission | 78 | 1.00% | 78 | 1.00 |\n| General | 71 | 0.91% | 72 | 1.01 |\n| Add Account | 68 | 0.87% | 71 | 1.04 |\n\nUpgrade is the broadest subtype — <citation-number id=\"query_9faaf4d182b8ec25\" column=\"affected_machines\">210</citation-number> machines, <citation-number id=\"query_9faaf4d182b8ec25\" column=\"pct_of_all_machines\">2.69</citation-number> of the fleet. Even the top subtype touches under 3% of machines, and events per affected machine hover near 1.0 throughout, so outages in this dataset are overwhelmingly one-off per machine rather than recurring."
+      }
+    ],
+    "linked_data": {
+      "query_9faaf4d182b8ec25": {
+        "sql": "SELECT o.OutageSubType,\n       COUNT(DISTINCT f.MachineKey) AS affected_machines,\n       ROUND(100.0 * COUNT(DISTINCT f.MachineKey) / (SELECT COUNT(DISTINCT MachineKey) FROM internal.retail.DimMachine), 2) AS pct_of_all_machines,\n       COUNT(*) AS outage_events,\n       ROUND(COUNT(*) * 1.0 / COUNT(DISTINCT f.MachineKey), 2) AS avg_events_per_affected_machine\nFROM internal.retail.FactITSLA f\nJOIN internal.retail.DimOutage o ON f.OutageKey = o.OutageKey\nWHERE o.OutageSubType IS NOT NULL AND TRIM(o.OutageSubType) <> ''\nGROUP BY o.OutageSubType\nORDER BY pct_of_all_machines DESC, o.OutageSubType ASC\nLIMIT 10",
+        "rows": [
+          [
+            "Upgrade",
+            210,
+            "2.69",
+            224,
+            "1.07"
+          ],
+          [
+            "Other",
+            197,
+            "2.52",
+            203,
+            "1.03"
+          ],
+          [
+            "Install/Update Software",
+            156,
+            "2.00",
+            159,
+            "1.02"
+          ],
+          [
+            "Memory",
+            144,
+            "1.84",
+            148,
+            "1.03"
+          ],
+          [
+            "Vulnerability",
+            135,
+            "1.73",
+            142,
+            "1.05"
+          ],
+          [
+            "Power Supply",
+            106,
+            "1.36",
+            108,
+            "1.02"
+          ],
+          [
+            "NIC",
+            82,
+            "1.05",
+            86,
+            "1.05"
+          ],
+          [
+            "Decommission",
+            78,
+            "1.00",
+            78,
+            "1.00"
+          ],
+          [
+            "General",
+            71,
+            "0.91",
+            72,
+            "1.01"
+          ],
+          [
+            "Add Account",
+            68,
+            "0.87",
+            71,
+            "1.04"
+          ]
+        ],
+        "columns": [
+          "OutageSubType",
+          "affected_machines",
+          "pct_of_all_machines",
+          "outage_events",
+          "avg_events_per_affected_machine"
+        ],
+        "row_count": 10
+      }
+    }
+  }
+}

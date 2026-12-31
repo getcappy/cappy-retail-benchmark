@@ -1,0 +1,13 @@
+{
+  "question_id": 27,
+  "verdict": "fail",
+  "analytical_verdict": "pass",
+  "reason": "The candidate answers the same top-10 question with essentially matching margins, differing only in the 10th row because it orders by unrounded margin rather than the reference's rounded values.",
+  "skipped_judge": false,
+  "judge_tokens_in": 4442,
+  "judge_tokens_out": 439,
+  "judge_latency_ms": 4376,
+  "judge_model": "k3.2-flash",
+  "judge_protocol": "cube-4c37310-kimi",
+  "system": "codex_deepseek_flash_semantic"
+}

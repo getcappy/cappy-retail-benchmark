@@ -1,0 +1,121 @@
+{
+  "question_id": 102,
+  "model": "deepseek-flash",
+  "context": "cappy_semantic",
+  "delivery": {
+    "outputs": [
+      {
+        "type": "table",
+        "result_id": "query_22db45d54d070e34",
+        "config": {
+          "query_id": "query_22db45d54d070e34",
+          "chart_type": "table",
+          "title": "Category snapshot age and 90+ day inventory value (latest snapshot per store-product, ref 2009-12-26)",
+          "conditional_formats": {
+            "over90_pct": {
+              "type": "color-scale",
+              "color": "#d64545"
+            },
+            "weighted_avg_age_days": {
+              "type": "color-scale",
+              "color": "#4a7fd6"
+            }
+          }
+        }
+      },
+      {
+        "type": "text",
+        "text": "Here is the summary by product category, using each store-product pair's latest `FactInventory` snapshot and measuring age against the dataset's final snapshot date (2009-12-26).\n\n**Assumptions:** inventory value = `OnHandQuantity × DimProduct.UnitCost` (catalog unit cost; the fact table's own `UnitCost` was not used). All 600,241 latest snapshots are in USD (`CurrencyKey = 1`), one row per store-product pair, so no duplication or currency mixing.\n\n- **Music, Movies and Audio Books** is the stalest category: weighted average snapshot age <citation-number id=\"query_22db45d54d070e34\" column=\"weighted_avg_age_days\">361.05</citation-number> days, with <citation-number id=\"query_22db45d54d070e34\" column=\"over90_pct\">79.8</citation-number>% of its <citation-number id=\"query_22db45d54d070e34\" column=\"catalog_cost_value\">15,126,455.66</citation-number> in catalog-cost inventory value sitting in snapshots older than 90 days.\n- **Cameras and camcorders** and **Home Appliances** follow, both with roughly 77–79% aged value; Home Appliances carries the largest absolute exposure at <citation-number id=\"query_22db45d54d070e34\" column=\"over90_value\">332,935,028.2</citation-number>.\n- **Games and Toys** is the freshest, with a weighted average age of <citation-number id=\"query_22db45d54d070e34\" column=\"weighted_avg_age_days\">199.52</citation-number> days and only <citation-number id=\"query_22db45d54d070e34\" column=\"over90_pct\">46.8</citation-number>% over 90 days.\n\nNote that even the freshest category exceeds 90 days on average — the snapshot dates per pair vary widely, which is expected for a snapshot table where each pair's last observation can be many months old.\n\nWant me to drill into which stores or products drive the aged inventory in a specific category?"
+      }
+    ],
+    "linked_data": {
+      "query_22db45d54d070e34": {
+        "sql": "WITH latest AS (\n  SELECT StoreKey, ProductKey, MAX(DateKey) AS snap_date\n  FROM internal.retail.FactInventory\n  GROUP BY StoreKey, ProductKey\n),\nref AS (\n  SELECT MAX(DateKey) AS ref_date FROM internal.retail.FactInventory\n),\npairs AS (\n  SELECT i.StoreKey,\n         i.ProductKey,\n         i.DateKey AS snapshot_date,\n         DATEDIFF(r.ref_date, i.DateKey) AS snapshot_age_days,\n         i.OnHandQuantity,\n         i.OnHandQuantity * p.UnitCost AS inv_value,\n         p.ProductSubcategoryKey\n  FROM internal.retail.FactInventory i\n  JOIN latest l ON i.StoreKey = l.StoreKey AND i.ProductKey = l.ProductKey AND i.DateKey = l.snap_date\n  CROSS JOIN ref r\n  JOIN internal.retail.DimProduct p ON i.ProductKey = p.ProductKey\n)\nSELECT c.ProductCategoryName AS category,\n       COUNT(*) AS store_product_pairs,\n       ROUND(SUM(x.inv_value), 2) AS catalog_cost_value,\n       ROUND(SUM(CASE WHEN x.snapshot_age_days > 90 THEN x.inv_value ELSE 0 END), 2) AS over90_value,\n       ROUND(SUM(CASE WHEN x.snapshot_age_days > 90 THEN 1 ELSE 0 END)) AS over90_pairs,\n       ROUND(SUM(x.snapshot_age_days * x.inv_value) / SUM(x.inv_value), 2) AS weighted_avg_age_days,\n       ROUND(SUM(CASE WHEN x.snapshot_age_days > 90 THEN x.inv_value ELSE 0 END) * 100.0 / SUM(x.inv_value), 4) AS over90_pct\nFROM pairs x\nJOIN internal.retail.DimProductSubcategory sc ON x.ProductSubcategoryKey = sc.ProductSubcategoryKey\nJOIN internal.retail.DimProductCategory c ON sc.ProductCategoryKey = c.ProductCategoryKey\nGROUP BY c.ProductCategoryName\nORDER BY over90_pct DESC, category ASC",
+        "rows": [
+          [
+            "Music, Movies and Audio Books",
+            23151,
+            15126455.66,
+            12070655.75,
+            "19120",
+            361.05,
+            79.7983
+          ],
+          [
+            "Cameras and camcorders",
+            97007,
+            243973075.56,
+            191868498.9,
+            "80387",
+            353.37,
+            78.6433
+          ],
+          [
+            "Home Appliances",
+            168902,
+            431126114.66,
+            332935028.2,
+            "138941",
+            328.62,
+            77.2245
+          ],
+          [
+            "TV and Video",
+            54740,
+            167272326.97,
+            126061129.46,
+            "44878",
+            311.51,
+            75.3628
+          ],
+          [
+            "Cell phones",
+            70624,
+            92137413.57,
+            69163874.34,
+            "57769",
+            321.57,
+            75.066
+          ],
+          [
+            "Computers",
+            149413,
+            317650100.76,
+            224529716.76,
+            "118305",
+            283.13,
+            70.6846
+          ],
+          [
+            "Audio",
+            24095,
+            20595564.16,
+            14436216.07,
+            "18900",
+            254.08,
+            70.0938
+          ],
+          [
+            "Games and Toys",
+            12309,
+            3415410.11,
+            1599294.43,
+            "9426",
+            199.52,
+            46.8258
+          ]
+        ],
+        "columns": [
+          "category",
+          "store_product_pairs",
+          "catalog_cost_value",
+          "over90_value",
+          "over90_pairs",
+          "weighted_avg_age_days",
+          "over90_pct"
+        ],
+        "row_count": 8
+      }
+    }
+  }
+}

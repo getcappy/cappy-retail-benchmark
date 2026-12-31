@@ -1,0 +1,237 @@
+{
+  "question_id": 11,
+  "reference": {
+    "sql": "SELECT pc.ProductCategoryName, SUM(s.SalesAmount) AS total_sales FROM internal.retail.FactOnlineSales AS s JOIN internal.retail.DimProduct AS p ON s.ProductKey = p.ProductKey JOIN internal.retail.DimProductSubcategory AS ps ON p.ProductSubcategoryKey = ps.ProductSubcategoryKey JOIN internal.retail.DimProductCategory AS pc ON ps.ProductCategoryKey = pc.ProductCategoryKey GROUP BY pc.ProductCategoryName ORDER BY total_sales DESC",
+    "columns": [
+      "ProductCategoryName",
+      "total_sales"
+    ],
+    "row_count": 8,
+    "rows": [
+      [
+        "Home Appliances",
+        833911778.5499526
+      ],
+      [
+        "Cameras and camcorders",
+        601950148.8537668
+      ],
+      [
+        "Computers",
+        601874530.7278332
+      ],
+      [
+        "TV and Video",
+        412304199.8193892
+      ],
+      [
+        "Cell phones",
+        167534502.8816901
+      ],
+      [
+        "Audio",
+        36856719.461587
+      ],
+      [
+        "Games and Toys",
+        33424983.217587948
+      ],
+      [
+        "Music, Movies and Audio Books",
+        30345766.30335513
+      ]
+    ]
+  },
+  "arms": {
+    "cappy-raw": {
+      "verdict": "fail",
+      "analytical_verdict": "fail",
+      "reason": "The candidate sums FactSales store sales and explicitly excludes FactOnlineSales, producing a different measure and values rather than the reference online-sales totals.",
+      "skipped_judge": false,
+      "outputs": [
+        {
+          "type": "text",
+          "text": "All 3,406,089 FactSales rows map cleanly to a product category (no unmapped rows), so the breakdown is complete and totals about $12.41B."
+        },
+        {
+          "type": "chart",
+          "result_id": "query_2b00cd74d2377b1a",
+          "config": {
+            "query_id": "query_2b00cd74d2377b1a",
+            "chart_type": "horizontal_bar",
+            "x_axis_key": "product_category",
+            "x_axis_type": "category",
+            "series": [
+              {
+                "data_key": "total_sales_amount",
+                "label": "Total sales amount",
+                "value_format": {
+                  "d3_format": ",.0f",
+                  "compact": "financial",
+                  "prefix": "$"
+                }
+              }
+            ],
+            "title": "Total sales amount by product category (all periods)"
+          }
+        },
+        {
+          "type": "text",
+          "text": "Home Appliances leads with <citation-number id=\"query_2b00cd74d2377b1a\" column=\"total_sales_amount\">3922736787.19</citation-number>, followed by Computers at <citation-number id=\"query_2b00cd74d2377b1a\" column=\"total_sales_amount\">3209427141.42</citation-number> and Cameras and camcorders at <citation-number id=\"query_2b00cd74d2377b1a\" column=\"total_sales_amount\">2562023774.06</citation-number>. Games and Toys, Audio and Music/Movies are the three smallest categories, each under $170M.\n\nNote on the measure: this sums `FactSales.SalesAmount` (the daily-aggregated store sales fact, net of the returns/discount columns already embedded in that field) across all dates, stores and channels, and only joins to product categories through DimProduct → DimProductSubcategory → DimProductCategory. It does not include `FactOnlineSales`, so let me know if you want the online channel folded in."
+        }
+      ],
+      "results": {
+        "query_2b00cd74d2377b1a": {
+          "sql": "SELECT IFNULL(c.ProductCategoryName, 'Unmapped / no category') AS product_category,\n       SUM(f.SalesAmount) AS total_sales_amount,\n       SUM(f.SalesQuantity) AS total_sales_quantity,\n       COUNT(*) AS row_count\nFROM `internal`.`retail`.`FactSales` f\nJOIN `internal`.`retail`.`DimProduct` p ON f.ProductKey = p.ProductKey\nLEFT JOIN `internal`.`retail`.`DimProductSubcategory` s ON p.ProductSubcategoryKey = s.ProductSubcategoryKey\nLEFT JOIN `internal`.`retail`.`DimProductCategory` c ON s.ProductCategoryKey = c.ProductCategoryKey\nGROUP BY 1\nORDER BY total_sales_amount DESC",
+          "columns": [
+            "product_category",
+            "total_sales_amount",
+            "total_sales_quantity",
+            "row_count"
+          ],
+          "row_count": 8,
+          "rows": [
+            [
+              "Home Appliances",
+              3922736787.1903076,
+              10379472,
+              917585
+            ],
+            [
+              "Computers",
+              3209427141.4172134,
+              10563676,
+              819438
+            ],
+            [
+              "Cameras and camcorders",
+              2562023774.060598,
+              6551189,
+              538384
+            ],
+            [
+              "TV and Video",
+              1360121114.7641828,
+              3449196,
+              289098
+            ],
+            [
+              "Cell phones",
+              892233264.2983855,
+              13459636,
+              395080
+            ],
+            [
+              "Music, Movies and Audio Books",
+              165804705.98116693,
+              1523415,
+              129567
+            ],
+            [
+              "Audio",
+              151614364.31089655,
+              1353298,
+              110915
+            ],
+            [
+              "Games and Toys",
+              149696456.8641968,
+              6040572,
+              206022
+            ]
+          ]
+        }
+      }
+    },
+    "cappy-sem": {
+      "verdict": "pass",
+      "analytical_verdict": "pass",
+      "reason": "The candidate returns all eight product categories with matching total sales values, allowing negligible floating-point and display-rounding differences.",
+      "skipped_judge": false,
+      "outputs": [
+        {
+          "type": "text",
+          "text": "I'll start by consulting the project playbooks to pick the right fact table and sales conventions."
+        },
+        {
+          "type": "text",
+          "text": "Now the relevant table schemas and relationship path."
+        },
+        {
+          "type": "text",
+          "text": "Applying the documented default (unqualified sales → `FactOnlineSales`), I'll join up the product hierarchy and total `SalesAmount` per category across the full period."
+        },
+        {
+          "type": "chart",
+          "result_id": "query_85f4042328d4be11",
+          "config": {
+            "query_id": "query_85f4042328d4be11",
+            "chart_type": "bar",
+            "x_axis_key": "product_category",
+            "x_axis_type": "category",
+            "series": [
+              {
+                "data_key": "total_sales_amount",
+                "label": "Total sales amount",
+                "value_format": {
+                  "d3_format": ",.0f",
+                  "compact": "financial",
+                  "prefix": "$"
+                }
+              }
+            ],
+            "title": "Total sales amount by product category"
+          }
+        },
+        {
+          "type": "text",
+          "text": "Total sales amount by product category — based on online sales (`FactOnlineSales`, the documented default for unqualified sales questions), full period, all 8 categories:\n\n| Product category | Total sales amount |\n|---|---|\n| Home Appliances | $833,911,778.55 |\n| Cameras and camcorders | $601,950,148.86 |\n| Computers | $601,874,530.73 |\n| TV and Video | $412,304,199.82 |\n| Cell phones | $167,534,502.88 |\n| Audio | $36,856,719.46 |\n| Games and Toys | $33,424,983.22 |\n| Music, Movies and Audio Books | $30,345,766.30 |\n\nHome Appliances leads with <citation-number id=\"query_85f4042328d4be11\" column=\"total_sales_amount\">833911778.55</citation-number>, roughly 39% more than the two runner-ups, which are effectively tied at <citation-number id=\"query_85f4042328d4be11\" column=\"total_sales_amount\">601950148.86</citation-number> (Cameras and camcorders) and <citation-number id=\"query_85f4042328d4be11\" column=\"total_sales_amount\">601874530.73</citation-number> (Computers).\n\nNote: this reflects the online channel only. If you want in-store and all-channel figures, I can rerun it against `FactSales`.\n\nLet me know if you'd like to slice this by year, add return amounts, or compare channels."
+        }
+      ],
+      "results": {
+        "query_85f4042328d4be11": {
+          "sql": "SELECT\n  pc.ProductCategoryName AS product_category,\n  SUM(f.SalesAmount) AS total_sales_amount\nFROM `internal`.`retail`.`FactOnlineSales` f\nJOIN `internal`.`retail`.`DimProduct` p\n  ON f.ProductKey = p.ProductKey\nJOIN `internal`.`retail`.`DimProductSubcategory` ps\n  ON CAST(p.ProductSubcategoryKey AS INT) = ps.ProductSubcategoryKey\nJOIN `internal`.`retail`.`DimProductCategory` pc\n  ON ps.ProductCategoryKey = pc.ProductCategoryKey\nGROUP BY pc.ProductCategoryName\nORDER BY total_sales_amount DESC",
+          "columns": [
+            "product_category",
+            "total_sales_amount"
+          ],
+          "row_count": 8,
+          "rows": [
+            [
+              "Home Appliances",
+              833911778.5503461
+            ],
+            [
+              "Cameras and camcorders",
+              601950148.8555703
+            ],
+            [
+              "Computers",
+              601874530.7274734
+            ],
+            [
+              "TV and Video",
+              412304199.8218622
+            ],
+            [
+              "Cell phones",
+              167534502.88149276
+            ],
+            [
+              "Audio",
+              36856719.46164637
+            ],
+            [
+              "Games and Toys",
+              33424983.217580717
+            ],
+            [
+              "Music, Movies and Audio Books",
+              30345766.303352118
+            ]
+          ]
+        }
+      }
+    }
+  }
+}

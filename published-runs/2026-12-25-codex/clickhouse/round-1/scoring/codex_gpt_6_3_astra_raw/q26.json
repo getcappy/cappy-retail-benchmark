@@ -1,0 +1,13 @@
+{
+  "question_id": 26,
+  "verdict": "pass",
+  "analytical_verdict": "pass",
+  "reason": "The candidate is semantically equivalent to the reference and returns identical quarterly customer counts.",
+  "skipped_judge": false,
+  "judge_tokens_in": 3972,
+  "judge_tokens_out": 73,
+  "judge_latency_ms": 1583,
+  "judge_model": "k3.2-flash",
+  "judge_protocol": "cube-4c37310-kimi",
+  "system": "codex_gpt_6_3_astra_raw"
+}

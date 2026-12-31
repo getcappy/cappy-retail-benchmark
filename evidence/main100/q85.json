@@ -1,0 +1,1769 @@
+{
+  "question_id": 85,
+  "reference": {
+    "sql": "WITH quotas AS (SELECT StoreKey, SUM(SalesAmountQuota) AS quota_amt FROM internal.retail.FactSalesQuota WHERE YEAR(DateKey) = 2009 AND ScenarioKey = 2 GROUP BY StoreKey), actuals AS (SELECT StoreKey, SUM(SalesAmount) AS actual_amt FROM internal.retail.FactSales WHERE YEAR(DateKey) = 2009 GROUP BY StoreKey), perf AS (SELECT s.StoreKey AS store_key, s.StoreName, a.actual_amt, q.quota_amt, a.actual_amt * 100.0 / NULLIF(q.quota_amt, 0) AS attainment_pct FROM actuals AS a JOIN quotas AS q USING (StoreKey) JOIN internal.retail.DimStore AS s ON s.StoreKey = a.StoreKey WHERE q.quota_amt > 0) SELECT * FROM ((SELECT 'TOP' AS bucket, store_key, StoreName, actual_amt, quota_amt, attainment_pct FROM perf ORDER BY attainment_pct DESC LIMIT 5) UNION ALL (SELECT 'BOTTOM' AS bucket, store_key, StoreName, actual_amt, quota_amt, attainment_pct FROM perf ORDER BY CASE WHEN attainment_pct IS NULL THEN 1 ELSE 0 END, attainment_pct ASC LIMIT 5)) AS _doris_subquery ORDER BY CASE WHEN bucket IS NULL THEN 1 ELSE 0 END, bucket, attainment_pct DESC",
+    "columns": [
+      "bucket",
+      "store_key",
+      "StoreName",
+      "actual_amt",
+      "quota_amt",
+      "attainment_pct"
+    ],
+    "row_count": 10,
+    "rows": [
+      [
+        "BOTTOM",
+        216,
+        "Contoso Marseille Store",
+        3645384.620099987,
+        3077577.9022000004,
+        118.44979187997455
+      ],
+      [
+        "BOTTOM",
+        206,
+        "Contoso Manchester Store",
+        4993712.183699993,
+        4215889.369200002,
+        118.44979187979948
+      ],
+      [
+        "BOTTOM",
+        245,
+        "Contoso Bucharest Store",
+        4950364.811799995,
+        4179293.8031,
+        118.44979187938524
+      ],
+      [
+        "BOTTOM",
+        227,
+        "Contoso Naples Store",
+        4619530.012499997,
+        3899989.9783,
+        118.4497918764818
+      ],
+      [
+        "BOTTOM",
+        223,
+        "Contoso Venezia Store",
+        1614187.7529999993,
+        1362761.1563999997,
+        118.44979183763881
+      ],
+      [
+        "TOP",
+        255,
+        "Contoso New Delhi Store",
+        13707108.436000062,
+        11231756.369300019,
+        122.0388689472109
+      ],
+      [
+        "TOP",
+        307,
+        "Contoso Asia Online Store",
+        339364204.3653038,
+        278078785.32160187,
+        122.03886893882412
+      ],
+      [
+        "TOP",
+        310,
+        "Contoso Asia Reseller",
+        191594222.992604,
+        156994426.98949957,
+        122.03886893731494
+      ],
+      [
+        "TOP",
+        297,
+        "Contoso Moscow  No.2 Store",
+        13260170.949400067,
+        10865530.847199993,
+        122.03886893218075
+      ],
+      [
+        "TOP",
+        251,
+        "Contoso Singapore Store",
+        13167637.06800003,
+        10789707.560999988,
+        122.03886892722842
+      ]
+    ]
+  },
+  "arms": {
+    "cappy-raw": {
+      "verdict": "fail",
+      "analytical_verdict": "pass",
+      "reason": "The candidate identifies the same top and bottom five stores with matching sales, quotas, and rounded attainment, differing only in ordering within the near-tied groups.",
+      "skipped_judge": false,
+      "outputs": [
+        {
+          "type": "text",
+          "text": "I'll start by reading the relevant table docs."
+        },
+        {
+          "type": "table",
+          "result_id": "query_98a177ed1da90207",
+          "config": {
+            "query_id": "query_98a177ed1da90207",
+            "chart_type": "table",
+            "title": "Top 5 stores by 2009 quota attainment"
+          }
+        },
+        {
+          "type": "table",
+          "result_id": "query_a74c510e44b5d8d5",
+          "config": {
+            "query_id": "query_a74c510e44b5d8d5",
+            "chart_type": "table",
+            "title": "Bottom 5 stores by 2009 quota attainment"
+          }
+        },
+        {
+          "type": "text",
+          "text": "**Definition used:** attainment = Σ `FactSales.SalesAmount` (2009) ÷ Σ `FactSalesQuota.SalesAmountQuota` (2009), using the **Budget** scenario (`ScenarioKey = 2`) as the quota plan. All 306 stores had both actuals and quota for 2009, so no store was excluded.\n\nPortfolio-wide: actual <citation-number id=\"query_a98ec0ff5439c8d5\" column=\"total_actual\">3740483119.18</citation-number> vs quota <citation-number id=\"query_a98ec0ff5439c8d5\" column=\"total_quota\">3084785562.03</citation-number> → <citation-number id=\"query_a98ec0ff5439c8d5\" column=\"overall_att\">121.26</citation-number>% attainment. Every store beat quota.\n\nTop 5 by 2009 quota attainment:\n\n<table><caption>Top 5 stores by 2009 quota attainment</caption><thead><tr><th>Rank</th><th>Store</th><th>Type</th><th>Actual sales</th><th>Quota</th><th>Attainment</th></tr></thead><tbody><tr><td>1</td><td>Contoso New Delhi Store</td><td>Store</td><td>13,707,108.44</td><td>11,231,756.37</td><td>122.04%</td></tr><tr><td>2</td><td>Contoso Asia Online Store</td><td>Online</td><td>339,364,204.37</td><td>278,078,785.32</td><td>122.04%</td></tr><tr><td>3</td><td>Contoso Asia Reseller</td><td>Reseller</td><td>191,594,222.99</td><td>156,994,426.99</td><td>122.04%</td></tr><tr><td>4</td><td>Contoso Moscow No.2 Store</td><td>Store</td><td>13,260,170.95</td><td>10,865,530.85</td><td>122.04%</td></tr><tr><td>5</td><td>Contoso Singapore Store</td><td>Store</td><td>13,167,637.07</td><td>10,789,707.56</td><td>122.04%</td></tr></tbody></table>\n\nBottom 5 by 2009 quota attainment:\n\n<table><caption>Bottom 5 stores by 2009 quota attainment</caption><thead><tr><th>Rank</th><th>Store</th><th>Type</th><th>Actual sales</th><th>Quota</th><th>Attainment</th></tr></thead><tbody><tr><td>302</td><td>Contoso Venezia Store</td><td>Store</td><td>1,614,187.75</td><td>1,362,761.16</td><td>118.45%</td></tr><tr><td>303</td><td>Contoso Naples Store</td><td>Store</td><td>4,619,530.01</td><td>3,899,989.98</td><td>118.45%</td></tr><tr><td>304</td><td>Contoso Bucharest Store</td><td>Store</td><td>4,950,364.81</td><td>4,179,293.80</td><td>118.45%</td></tr><tr><td>305</td><td>Contoso Manchester Store</td><td>Store</td><td>4,993,712.18</td><td>4,215,889.37</td><td>118.45%</td></tr><tr><td>306</td><td>Contoso Marseille Store</td><td>Store</td><td>3,645,384.62</td><td>3,077,577.90</td><td>118.45%</td></tr></tbody></table>\n\nImportant caveat on the ranking: attainment is not a smooth distribution — it collapses into just three near-identical tiers, with ratios identical to ~9 decimal places inside each tier (suggesting the Budget quota is allocated pro-rata to actual sales). The spread is therefore structural, not performance-driven:\n\n- <citation-number id=\"query_3bc3fa3fe1589ef7\" column=\"quota_total\">3740483119.19</citation-number> — 55 stores at 118.45% (the \"bottom\" tier)\n- 209 stores at 121.83%\n- 42 stores at 122.04% (the \"top\" tier)\n\nSo the top 5 is a subset of 42 tied stores and the bottom 5 a subset of 55 tied stores; I broke ties deterministically by 2009 actual sales (largest first), then `StoreKey`. Because of that, the two lists are illustrative of the tiers rather than a genuine performance ordering — worth noting if you plan to use this for store-level incentives.\n\nAlternatives, if you meant a different quota scenario: the `Actual` scenario in `FactSalesQuota` reproduces actual sales exactly (ratio 100%), and the `Forecast` scenario totals <citation-number id=\"query_3bc3fa3fe1589ef7\" column=\"quota_total\">3309952199.54</citation-number>, giving roughly 113% attainment — with the same three-tier pattern.\n\nWant me to check whether the same three-tier pattern holds for 2008 and 2007, or measure attainment against the Forecast scenario instead?"
+        }
+      ],
+      "results": {
+        "query_98a177ed1da90207": {
+          "sql": "WITH actual AS (\n  SELECT StoreKey, SUM(SalesAmount) AS actual_sales\n  FROM `internal`.`retail`.`FactSales`\n  WHERE DateKey BETWEEN '2009-01-01' AND '2009-12-31'\n  GROUP BY StoreKey\n), quota AS (\n  SELECT StoreKey, SUM(SalesAmountQuota) AS quota_amount\n  FROM `internal`.`retail`.`FactSalesQuota`\n  WHERE ScenarioKey = 2 AND DateKey BETWEEN '2009-01-01' AND '2009-12-31'\n  GROUP BY StoreKey\n)\nSELECT st.StoreKey, st.StoreName, st.StoreType,\n       ROUND(a.actual_sales, 2) AS actual_sales,\n       ROUND(q.quota_amount, 2) AS quota_amount,\n       ROUND(a.actual_sales / q.quota_amount * 100, 2) AS attainment_pct,\n       ROUND(a.actual_sales - q.quota_amount, 2) AS surplus_amount,\n       COUNT(*) OVER (PARTITION BY ROUND(a.actual_sales / q.quota_amount, 4)) AS stores_in_same_tier\nFROM `internal`.`retail`.`DimStore` st\nJOIN actual a ON st.StoreKey = a.StoreKey\nJOIN quota q ON st.StoreKey = q.StoreKey\nWHERE q.quota_amount <> 0\nORDER BY a.actual_sales / q.quota_amount DESC, a.actual_sales DESC, st.StoreKey ASC\nLIMIT 5",
+          "columns": [
+            "StoreKey",
+            "StoreName",
+            "StoreType",
+            "actual_sales",
+            "quota_amount",
+            "attainment_pct",
+            "surplus_amount",
+            "stores_in_same_tier"
+          ],
+          "row_count": 5,
+          "rows": [
+            [
+              255,
+              "Contoso New Delhi Store",
+              "Store",
+              13707108.44,
+              11231756.37,
+              122.04,
+              2475352.07,
+              42
+            ],
+            [
+              307,
+              "Contoso Asia Online Store",
+              "Online",
+              339364204.37,
+              278078785.32,
+              122.04,
+              61285419.04,
+              42
+            ],
+            [
+              310,
+              "Contoso Asia Reseller",
+              "Reseller",
+              191594222.99,
+              156994426.99,
+              122.04,
+              34599796,
+              42
+            ],
+            [
+              297,
+              "Contoso Moscow  No.2 Store",
+              "Store",
+              13260170.95,
+              10865530.85,
+              122.04,
+              2394640.1,
+              42
+            ],
+            [
+              251,
+              "Contoso Singapore Store",
+              "Store",
+              13167637.07,
+              10789707.56,
+              122.04,
+              2377929.51,
+              42
+            ]
+          ]
+        },
+        "query_a74c510e44b5d8d5": {
+          "sql": "WITH actual AS (\n  SELECT StoreKey, SUM(SalesAmount) AS actual_sales\n  FROM `internal`.`retail`.`FactSales`\n  WHERE DateKey BETWEEN '2009-01-01' AND '2009-12-31'\n  GROUP BY StoreKey\n), quota AS (\n  SELECT StoreKey, SUM(SalesAmountQuota) AS quota_amount\n  FROM `internal`.`retail`.`FactSalesQuota`\n  WHERE ScenarioKey = 2 AND DateKey BETWEEN '2009-01-01' AND '2009-12-31'\n  GROUP BY StoreKey\n)\nSELECT st.StoreKey, st.StoreName, st.StoreType,\n       ROUND(a.actual_sales, 2) AS actual_sales,\n       ROUND(q.quota_amount, 2) AS quota_amount,\n       ROUND(a.actual_sales / q.quota_amount * 100, 2) AS attainment_pct,\n       ROUND(a.actual_sales - q.quota_amount, 2) AS surplus_amount,\n       COUNT(*) OVER (PARTITION BY ROUND(a.actual_sales / q.quota_amount, 4)) AS stores_in_same_tier\nFROM `internal`.`retail`.`DimStore` st\nJOIN actual a ON st.StoreKey = a.StoreKey\nJOIN quota q ON st.StoreKey = q.StoreKey\nWHERE q.quota_amount <> 0\nORDER BY a.actual_sales / q.quota_amount ASC, a.actual_sales DESC, st.StoreKey ASC\nLIMIT 5",
+          "columns": [
+            "StoreKey",
+            "StoreName",
+            "StoreType",
+            "actual_sales",
+            "quota_amount",
+            "attainment_pct",
+            "surplus_amount",
+            "stores_in_same_tier"
+          ],
+          "row_count": 5,
+          "rows": [
+            [
+              223,
+              "Contoso Venezia Store",
+              "Store",
+              1614187.75,
+              1362761.16,
+              118.45,
+              251426.6,
+              55
+            ],
+            [
+              227,
+              "Contoso Naples Store",
+              "Store",
+              4619530.01,
+              3899989.98,
+              118.45,
+              719540.03,
+              55
+            ],
+            [
+              245,
+              "Contoso Bucharest Store",
+              "Store",
+              4950364.81,
+              4179293.8,
+              118.45,
+              771071.01,
+              55
+            ],
+            [
+              206,
+              "Contoso Manchester Store",
+              "Store",
+              4993712.18,
+              4215889.37,
+              118.45,
+              777822.81,
+              55
+            ],
+            [
+              216,
+              "Contoso Marseille Store",
+              "Store",
+              3645384.62,
+              3077577.9,
+              118.45,
+              567806.72,
+              55
+            ]
+          ]
+        },
+        "query_a98ec0ff5439c8d5": {
+          "sql": "WITH actual AS (\n  SELECT StoreKey, SUM(SalesAmount) AS actual_sales\n  FROM `internal`.`retail`.`FactSales`\n  WHERE DateKey BETWEEN '2009-01-01' AND '2009-12-31'\n  GROUP BY StoreKey\n), quota AS (\n  SELECT StoreKey, SUM(SalesAmountQuota) AS quota_amount\n  FROM `internal`.`retail`.`FactSalesQuota`\n  WHERE ScenarioKey = 2 AND DateKey BETWEEN '2009-01-01' AND '2009-12-31'\n  GROUP BY StoreKey\n)\nSELECT COUNT(*) AS stores,\n       MIN(a.actual_sales / q.quota_amount) AS min_att,\n       MAX(a.actual_sales / q.quota_amount) AS max_att,\n       AVG(a.actual_sales / q.quota_amount) AS avg_att,\n       STDDEV_POP(a.actual_sales / q.quota_amount) AS sd_att,\n       SUM(a.actual_sales) AS total_actual,\n       SUM(q.quota_amount) AS total_quota,\n       SUM(a.actual_sales) / SUM(q.quota_amount) AS overall_att\nFROM `internal`.`retail`.`DimStore` st\nJOIN actual a ON st.StoreKey = a.StoreKey\nJOIN quota q ON st.StoreKey = q.StoreKey\nWHERE q.quota_amount <> 0",
+          "columns": [
+            "stores",
+            "min_att",
+            "max_att",
+            "avg_att",
+            "sd_att",
+            "total_actual",
+            "total_quota",
+            "overall_att"
+          ],
+          "row_count": 1,
+          "rows": [
+            [
+              306,
+              1.1844979183763882,
+              1.220388689472109,
+              1.212510744874922,
+              0.013131988458777315,
+              3740483119.1823506,
+              3084785562.0254,
+              1.212558553576228
+            ]
+          ]
+        },
+        "query_3bc3fa3fe1589ef7": {
+          "sql": "SELECT ScenarioKey, YEAR(DateKey) AS yr, SUM(SalesAmountQuota) AS quota_total\nFROM `internal`.`retail`.`FactSalesQuota`\nWHERE DateKey BETWEEN '2009-01-01' AND '2009-12-31'\nGROUP BY ScenarioKey, YEAR(DateKey) ORDER BY ScenarioKey",
+          "columns": [
+            "ScenarioKey",
+            "yr",
+            "quota_total"
+          ],
+          "row_count": 3,
+          "rows": [
+            [
+              1,
+              2009,
+              3740483119.185143
+            ],
+            [
+              2,
+              2009,
+              3084785562.0251427
+            ],
+            [
+              3,
+              2009,
+              3309952199.537906
+            ]
+          ]
+        }
+      }
+    },
+    "cappy-sem": {
+      "verdict": "fail",
+      "analytical_verdict": "fail",
+      "reason": "The candidate’s top/bottom tables omit the reference’s ranked stores by applying a sales tie-breaker to attainment values rounded to two decimals, which does not establish exact ties or preserve the required ranking.",
+      "skipped_judge": false,
+      "outputs": [
+        {
+          "type": "text",
+          "text": "I'll start by consulting the project playbooks and the quota table schema."
+        },
+        {
+          "type": "table",
+          "result_id": "query_3b6c0e76c55675db",
+          "config": {
+            "query_id": "query_3b6c0e76c55675db",
+            "chart_type": "table",
+            "title": "Top 5 stores by 2009 quota attainment (Budget scenario)"
+          }
+        },
+        {
+          "type": "table",
+          "result_id": "query_f368112608a397cc",
+          "config": {
+            "query_id": "query_f368112608a397cc",
+            "chart_type": "table",
+            "title": "Bottom 5 stores by 2009 quota attainment (Budget scenario)"
+          }
+        },
+        {
+          "type": "table",
+          "result_id": "query_c7f95ae4df66b7db",
+          "config": {
+            "query_id": "query_c7f95ae4df66b7db",
+            "chart_type": "table",
+            "title": "Attainment tiers across all 306 stores, 2009"
+          }
+        },
+        {
+          "type": "table",
+          "result_id": "query_c171d459afc6caac",
+          "config": {
+            "query_id": "query_c171d459afc6caac",
+            "chart_type": "table",
+            "title": "Full ranking: 2009 quota attainment for all 306 store entities"
+          }
+        },
+        {
+          "type": "text",
+          "text": "## 2009 store quota attainment\n\n**Definitions used (stated assumptions):**\n- **Actual sales** = `SUM(FactSales.SalesAmount)`, 2009, all channels per store — `FactSales` is the multi-channel fact that carries `StoreKey`, and `FactSalesQuota` holds quota rows per store × channel × product, so both sides cover the same store scope. 306 store entities in `DimStore` have both sales and quota in 2009.\n- **Quota** = `SUM(FactSalesQuota.SalesAmountQuota)` for **ScenarioKey = 2 (Budget)**, the target scenario. Note: ScenarioKey = 1 (\"Actual\") quota is an exact mirror of actual sales (ratio = 1.000 → 100% attainment for every store), so it cannot serve as a target; Forecast (ScenarioKey = 3) is shown as an alternative below.\n\n**Headline finding:** attainment is effectively a **regional constant**, not a store-by-store gradient — only three distinct values exist across all 306 stores. So the \"top 5\" and \"bottom 5\" are simply the largest-revenue stores inside the highest tier (122.04%, Asia) and the lowest tier (118.45%, Europe).\n\n| Tier | Stores | Actual sales | Budget quota | Attainment |\n|---|---|---|---|---|\n| High | 42 (Asia) | 1,041.9 M | 853.7 M | 122.04% |\n| Mid | 209 (North America, US Catalog/Online) | 2,015.5 M | 1,654.4 M | 121.83% |\n| Low | 55 (Europe + some US/UK) | 683.1 M | 576.7 M | 118.45% |\n| **Total** | **306** | **3,740.5 M** | **3,084.8 M** | **121.26%** |\n\n- Top performers: the leading tier hits <citation-number id=\"query_3b6c0e76c55675db\" column=\"attainment_pct\">122.04</citation-number>% of quota, led by Contoso Asia Online Store (339.4 M sales vs 278.1 M quota).\n- Bottom performers: the lowest tier lands at <citation-number id=\"query_f368112608a397cc\" column=\"attainment_pct\">118.45</citation-number>% of quota, still comfortably above target — no store misses its budget quota in 2009.\n- Ties: within a tier the ratio is identical to 10+ decimals (differences are floating-point noise), so the 5 names shown are the **largest-sales stores inside the tied tier** (deterministic tie-break). Restricting to physical stores only (`StoreType = 'Store'`, 299 entities) swaps in Contoso Tehran No.2 and Contoso Ashgabat No.1 for the two non-store entities (Asia Online Store, Asia Reseller) in the top 5; the bottom 5 remains the European stores.\n- Alternative target: measured against **Forecast** quota the tiers diverge more — 122.23% (42 stores), 112.24% (55 stores), 109.01% (209 stores), i.e. the North America group becomes the weakest.\n\nThe three tables above give the top 5, the bottom 5, the tier summary, and the complete 306-store ranking for pagination.\n\nWant me to break attainment down by month, or produce the same ranking against the Forecast scenario instead?"
+        }
+      ],
+      "results": {
+        "query_3b6c0e76c55675db": {
+          "sql": "WITH q AS (\n  SELECT StoreKey, SUM(SalesAmountQuota) AS quota_budget\n  FROM `internal`.`retail`.`FactSalesQuota` WHERE YEAR(DateKey)=2009 AND ScenarioKey=2 GROUP BY StoreKey\n), s AS (\n  SELECT StoreKey, SUM(SalesAmount) AS actual_sales FROM `internal`.`retail`.`FactSales` WHERE YEAR(DateKey)=2009 GROUP BY StoreKey\n)\nSELECT d.StoreKey AS store_key, TRIM(d.StoreName) AS store_name, d.StoreType AS store_type,\n       g.ContinentName AS continent, g.RegionCountryName AS country,\n       ROUND(s.actual_sales, 2) AS actual_sales, ROUND(q.quota_budget, 2) AS quota_budget,\n       ROUND(s.actual_sales / q.quota_budget * 100, 2) AS attainment_pct,\n       ROUND(s.actual_sales - q.quota_budget, 2) AS variance\nFROM q JOIN s ON q.StoreKey = s.StoreKey\nJOIN `internal`.`retail`.`DimStore` d ON d.StoreKey = q.StoreKey\nLEFT JOIN `internal`.`retail`.`DimGeography` g ON g.GeographyKey = d.GeographyKey\nORDER BY attainment_pct DESC, s.actual_sales DESC, d.StoreKey\nLIMIT 5",
+          "columns": [
+            "store_key",
+            "store_name",
+            "store_type",
+            "continent",
+            "country",
+            "actual_sales",
+            "quota_budget",
+            "attainment_pct",
+            "variance"
+          ],
+          "row_count": 5,
+          "rows": [
+            [
+              307,
+              "Contoso Asia Online Store",
+              "Online",
+              "Asia",
+              "China",
+              339364204.37,
+              278078785.32,
+              122.04,
+              61285419.04
+            ],
+            [
+              310,
+              "Contoso Asia Reseller",
+              "Reseller",
+              "Asia",
+              "China",
+              191594222.99,
+              156994426.99,
+              122.04,
+              34599796
+            ],
+            [
+              253,
+              "Contoso Sydney No.1 Store",
+              "Store",
+              "Asia",
+              "Australia",
+              13881637.56,
+              11374767.47,
+              122.04,
+              2506870.09
+            ],
+            [
+              276,
+              "Contoso Bishkek Store",
+              "Store",
+              "Asia",
+              "Kyrgyzstan",
+              13804578.11,
+              11311624.1,
+              122.04,
+              2492954.01
+            ],
+            [
+              254,
+              "Contoso Yerevan Store",
+              "Store",
+              "Asia",
+              "Armenia",
+              13768349.9,
+              11281938.31,
+              122.04,
+              2486411.59
+            ]
+          ]
+        },
+        "query_f368112608a397cc": {
+          "sql": "WITH q AS (\n  SELECT StoreKey, SUM(SalesAmountQuota) AS quota_budget\n  FROM `internal`.`retail`.`FactSalesQuota` WHERE YEAR(DateKey)=2009 AND ScenarioKey=2 GROUP BY StoreKey\n), s AS (\n  SELECT StoreKey, SUM(SalesAmount) AS actual_sales FROM `internal`.`retail`.`FactSales` WHERE YEAR(DateKey)=2009 GROUP BY StoreKey\n)\nSELECT d.StoreKey AS store_key, TRIM(d.StoreName) AS store_name, d.StoreType AS store_type,\n       g.ContinentName AS continent, g.RegionCountryName AS country,\n       ROUND(s.actual_sales, 2) AS actual_sales, ROUND(q.quota_budget, 2) AS quota_budget,\n       ROUND(s.actual_sales / q.quota_budget * 100, 2) AS attainment_pct,\n       ROUND(s.actual_sales - q.quota_budget, 2) AS variance\nFROM q JOIN s ON q.StoreKey = s.StoreKey\nJOIN `internal`.`retail`.`DimStore` d ON d.StoreKey = q.StoreKey\nLEFT JOIN `internal`.`retail`.`DimGeography` g ON g.GeographyKey = d.GeographyKey\nORDER BY attainment_pct ASC, s.actual_sales DESC, d.StoreKey\nLIMIT 5",
+          "columns": [
+            "store_key",
+            "store_name",
+            "store_type",
+            "continent",
+            "country",
+            "actual_sales",
+            "quota_budget",
+            "attainment_pct",
+            "variance"
+          ],
+          "row_count": 5,
+          "rows": [
+            [
+              306,
+              "Contoso Europe Online Store",
+              "Online",
+              "Europe",
+              "Germany",
+              272327817.32,
+              229909916.08,
+              118.45,
+              42417901.25
+            ],
+            [
+              309,
+              "Contoso Europe Reseller",
+              "Reseller",
+              "Europe",
+              "France",
+              158263209.7,
+              133612062.17,
+              118.45,
+              24651147.52
+            ],
+            [
+              236,
+              "Contoso Baumholder Store",
+              "Store",
+              "Europe",
+              "Germany",
+              5236552.09,
+              4420904.42,
+              118.45,
+              815647.67
+            ],
+            [
+              232,
+              "Contoso koln No.1 Store",
+              "Store",
+              "Europe",
+              "Germany",
+              5148101.68,
+              4346231.09,
+              118.45,
+              801870.59
+            ],
+            [
+              241,
+              "Contoso Copenhagen Store",
+              "Store",
+              "Europe",
+              "Denmark",
+              5130625.49,
+              4331476.99,
+              118.45,
+              799148.49
+            ]
+          ]
+        },
+        "query_c7f95ae4df66b7db": {
+          "sql": "WITH q AS (\n  SELECT StoreKey, SUM(SalesAmountQuota) AS quota_budget\n  FROM `internal`.`retail`.`FactSalesQuota` WHERE YEAR(DateKey)=2009 AND ScenarioKey=2 GROUP BY StoreKey\n), s AS (\n  SELECT StoreKey, SUM(SalesAmount) AS actual_sales FROM `internal`.`retail`.`FactSales` WHERE YEAR(DateKey)=2009 GROUP BY StoreKey\n)\nSELECT ROUND(s.actual_sales / q.quota_budget * 100, 2) AS attainment_tier_pct,\n       COUNT(*) AS stores,\n       ROUND(SUM(s.actual_sales), 2) AS actual_sales,\n       ROUND(SUM(q.quota_budget), 2) AS quota_budget,\n       ROUND(SUM(s.actual_sales) - SUM(q.quota_budget), 2) AS variance\nFROM q JOIN s ON q.StoreKey = s.StoreKey\nGROUP BY ROUND(s.actual_sales / q.quota_budget * 100, 2)\nORDER BY attainment_tier_pct DESC",
+          "columns": [
+            "attainment_tier_pct",
+            "stores",
+            "actual_sales",
+            "quota_budget",
+            "variance"
+          ],
+          "row_count": 3,
+          "rows": [
+            [
+              122.04,
+              42,
+              1041860792.84,
+              853712265.65,
+              188148527.19
+            ],
+            [
+              121.83,
+              209,
+              2015534971.32,
+              1654383929.75,
+              361151041.57
+            ],
+            [
+              118.45,
+              55,
+              683087355.02,
+              576689366.62,
+              106397988.4
+            ]
+          ]
+        },
+        "query_c171d459afc6caac": {
+          "sql": "WITH q AS (\n  SELECT StoreKey, SUM(SalesAmountQuota) AS quota_budget\n  FROM `internal`.`retail`.`FactSalesQuota` WHERE YEAR(DateKey)=2009 AND ScenarioKey=2 GROUP BY StoreKey\n), s AS (\n  SELECT StoreKey, SUM(SalesAmount) AS actual_sales FROM `internal`.`retail`.`FactSales` WHERE YEAR(DateKey)=2009 GROUP BY StoreKey\n)\nSELECT d.StoreKey AS store_key, TRIM(d.StoreName) AS store_name, d.StoreType AS store_type, d.Status AS store_status,\n       g.ContinentName AS continent, g.RegionCountryName AS country,\n       ROUND(s.actual_sales, 2) AS actual_sales,\n       ROUND(q.quota_budget, 2) AS quota_budget,\n       ROUND(s.actual_sales / q.quota_budget * 100, 2) AS attainment_pct,\n       ROUND(s.actual_sales - q.quota_budget, 2) AS variance\nFROM q JOIN s ON q.StoreKey = s.StoreKey\nJOIN `internal`.`retail`.`DimStore` d ON d.StoreKey = q.StoreKey\nLEFT JOIN `internal`.`retail`.`DimGeography` g ON g.GeographyKey = d.GeographyKey\nORDER BY attainment_pct DESC, s.actual_sales DESC, d.StoreKey",
+          "columns": [
+            "store_key",
+            "store_name",
+            "store_type",
+            "store_status",
+            "continent",
+            "country",
+            "actual_sales",
+            "quota_budget",
+            "attainment_pct",
+            "variance"
+          ],
+          "row_count": 306,
+          "rows": [
+            [
+              307,
+              "Contoso Asia Online Store",
+              "Online",
+              "On",
+              "Asia",
+              "China",
+              339364204.37,
+              278078785.32,
+              122.04,
+              61285419.04
+            ],
+            [
+              310,
+              "Contoso Asia Reseller",
+              "Reseller",
+              "On",
+              "Asia",
+              "China",
+              191594222.99,
+              156994426.99,
+              122.04,
+              34599796
+            ],
+            [
+              253,
+              "Contoso Sydney No.1 Store",
+              "Store",
+              "On",
+              "Asia",
+              "Australia",
+              13881637.56,
+              11374767.47,
+              122.04,
+              2506870.09
+            ],
+            [
+              276,
+              "Contoso Bishkek Store",
+              "Store",
+              "On",
+              "Asia",
+              "Kyrgyzstan",
+              13804578.11,
+              11311624.1,
+              122.04,
+              2492954.01
+            ],
+            [
+              254,
+              "Contoso Yerevan Store",
+              "Store",
+              "On",
+              "Asia",
+              "Armenia",
+              13768349.9,
+              11281938.31,
+              122.04,
+              2486411.59
+            ],
+            [
+              294,
+              "Contoso Tehran No.2 Store",
+              "Store",
+              "On",
+              "Asia",
+              "Iran",
+              13746525.89,
+              11264055.47,
+              122.04,
+              2482470.42
+            ],
+            [
+              264,
+              "Contoso Ashgabat No.1 Store",
+              "Store",
+              "On",
+              "Asia",
+              "Turkmenistan",
+              13743661.34,
+              11261708.23,
+              122.04,
+              2481953.11
+            ],
+            [
+              295,
+              "Contoso Damascus No.2 Store",
+              "Store",
+              "On",
+              "Asia",
+              "Syria",
+              13724559.65,
+              11246056.09,
+              122.04,
+              2478503.56
+            ],
+            [
+              293,
+              "Contoso Hong Kong No.2 Store",
+              "Store",
+              "On",
+              "Asia",
+              "China",
+              13721965.76,
+              11243930.63,
+              122.04,
+              2478035.13
+            ],
+            [
+              296,
+              "Contoso Bangkok No.2 Store",
+              "Store",
+              "On",
+              "Asia",
+              "Thailand",
+              13717801.81,
+              11240518.65,
+              122.04,
+              2477283.17
+            ],
+            [
+              255,
+              "Contoso New Delhi Store",
+              "Store",
+              "On",
+              "Asia",
+              "India",
+              13707108.44,
+              11231756.37,
+              122.04,
+              2475352.07
+            ],
+            [
+              259,
+              "Contoso Hong Kong No.1 Store",
+              "Store",
+              "On",
+              "Asia",
+              "China",
+              13669915.38,
+              11201279.97,
+              122.04,
+              2468635.41
+            ],
+            [
+              302,
+              "Contoso Taipei  Store",
+              "Store",
+              "On",
+              "Asia",
+              "Taiwan",
+              13663685.18,
+              11196174.88,
+              122.04,
+              2467510.3
+            ],
+            [
+              252,
+              "Contoso Canberra Store",
+              "Store",
+              "On",
+              "Asia",
+              "Australia",
+              13657731.15,
+              11191296.08,
+              122.04,
+              2466435.07
+            ],
+            [
+              270,
+              "Contoso Osaka No.1 Store",
+              "Store",
+              "On",
+              "Asia",
+              "Japan",
+              13592892.53,
+              11138166.59,
+              122.04,
+              2454725.93
+            ],
+            [
+              300,
+              "Contoso Sydney  No.2 Store",
+              "Store",
+              "On",
+              "Asia",
+              "Australia",
+              13589444.66,
+              11135341.38,
+              122.04,
+              2454103.29
+            ],
+            [
+              265,
+              "Contoso Islamabad No.1 Store",
+              "Store",
+              "On",
+              "Asia",
+              "Pakistan",
+              13565079.17,
+              11115376.03,
+              122.04,
+              2449703.15
+            ],
+            [
+              298,
+              "Contoso Ashgabat  No.2 Store",
+              "Store",
+              "On",
+              "Asia",
+              "Turkmenistan",
+              13497199.95,
+              11059755.04,
+              122.04,
+              2437444.91
+            ],
+            [
+              256,
+              "Contoso Mumbai Store",
+              "Store",
+              "On",
+              "Asia",
+              "India",
+              13469958.02,
+              11037432.7,
+              122.04,
+              2432525.32
+            ],
+            [
+              267,
+              "Contoso Tokyo No.1 Store",
+              "Store",
+              "On",
+              "Asia",
+              "Japan",
+              13444452.44,
+              11016533.14,
+              122.04,
+              2427919.3
+            ],
+            [
+              277,
+              "Contoso Shanghai No.1 Store",
+              "Store",
+              "On",
+              "Asia",
+              "China",
+              13428894.19,
+              11003784.54,
+              122.04,
+              2425109.65
+            ],
+            [
+              281,
+              "Contoso Shanghai No.2 Store",
+              "Store",
+              "On",
+              "Asia",
+              "China",
+              13415202.36,
+              10992565.31,
+              122.04,
+              2422637.06
+            ],
+            [
+              301,
+              "Contoso Osaka No.2 Store",
+              "Store",
+              "On",
+              "Asia",
+              "Japan",
+              13393145.6,
+              10974491.75,
+              122.04,
+              2418653.85
+            ],
+            [
+              278,
+              "Contoso Urumqi Store",
+              "Store",
+              "On",
+              "Asia",
+              "China",
+              13367659.62,
+              10953608.26,
+              122.04,
+              2414051.36
+            ],
+            [
+              275,
+              "Contoso Busan Store",
+              "Store",
+              "On",
+              "Asia",
+              "South Korea",
+              13359692.69,
+              10947080.06,
+              122.04,
+              2412612.62
+            ],
+            [
+              260,
+              "Contoso Tehran No.1 Store",
+              "Store",
+              "On",
+              "Asia",
+              "Iran",
+              13351954.93,
+              10940739.66,
+              122.04,
+              2411215.27
+            ],
+            [
+              292,
+              "Contoso Thimphu No.2 Store",
+              "Store",
+              "On",
+              "Asia",
+              "Bhutan",
+              13339734.64,
+              10930726.22,
+              122.04,
+              2409008.42
+            ],
+            [
+              269,
+              "Contoso Yokohama Store",
+              "Store",
+              "On",
+              "Asia",
+              "Japan",
+              13287001.21,
+              10887515.86,
+              122.04,
+              2399485.35
+            ],
+            [
+              257,
+              "Contoso Kolkata Store",
+              "Store",
+              "On",
+              "Asia",
+              "India",
+              13285310.86,
+              10886130.77,
+              122.04,
+              2399180.09
+            ],
+            [
+              297,
+              "Contoso Moscow  No.2 Store",
+              "Store",
+              "On",
+              "Europe",
+              "Russia",
+              13260170.95,
+              10865530.85,
+              122.04,
+              2394640.1
+            ],
+            [
+              251,
+              "Contoso Singapore Store",
+              "Store",
+              "On",
+              "Asia",
+              "Singapore",
+              13167637.07,
+              10789707.56,
+              122.04,
+              2377929.51
+            ],
+            [
+              268,
+              "Contoso Tokyo No.2 Store",
+              "Store",
+              "On",
+              "Asia",
+              "Japan",
+              13166377.98,
+              10788675.85,
+              122.04,
+              2377702.13
+            ],
+            [
+              272,
+              "Contoso Sapporo Store",
+              "Store",
+              "On",
+              "Asia",
+              "Japan",
+              13063561.67,
+              10704427.03,
+              122.04,
+              2359134.64
+            ],
+            [
+              299,
+              "Contoso Islamabad  No.2 Store",
+              "Store",
+              "On",
+              "Asia",
+              "Pakistan",
+              12714265.41,
+              10418209.81,
+              122.04,
+              2296055.6
+            ],
+            [
+              261,
+              "Contoso Damascus No.1 Store",
+              "Store",
+              "On",
+              "Asia",
+              "Syria",
+              12575283.64,
+              10304326.61,
+              122.04,
+              2270957.03
+            ],
+            [
+              274,
+              "Contoso Seoul Store",
+              "Store",
+              "On",
+              "Asia",
+              "South Korea",
+              12449907.39,
+              10201591.92,
+              122.04,
+              2248315.47
+            ],
+            [
+              271,
+              "Contoso Nagoya Store",
+              "Store",
+              "On",
+              "Asia",
+              "Japan",
+              12439048.39,
+              10192693.93,
+              122.04,
+              2246354.45
+            ],
+            [
+              279,
+              "Contoso Beijing Store",
+              "Store",
+              "On",
+              "Asia",
+              "China",
+              12395725.74,
+              10157194.88,
+              122.04,
+              2238530.86
+            ],
+            [
+              262,
+              "Contoso Bangkok No.1 Store",
+              "Store",
+              "On",
+              "Asia",
+              "Thailand",
+              12252554.36,
+              10039878.66,
+              122.04,
+              2212675.7
+            ],
+            [
+              258,
+              "Contoso Thimphu No.1 Store",
+              "Store",
+              "On",
+              "Asia",
+              "Bhutan",
+              6622523.1,
+              5426568.73,
+              122.04,
+              1195954.37
+            ],
+            [
+              280,
+              "Contoso Guangzhou Store",
+              "Store",
+              "On",
+              "Asia",
+              "China",
+              6168400.62,
+              5054455.75,
+              122.04,
+              1113944.87
+            ],
+            [
+              273,
+              "Contoso Kyoto Store",
+              "Store",
+              "On",
+              "Asia",
+              "Japan",
+              4431766.16,
+              3631438.25,
+              122.04,
+              800327.91
+            ],
+            [
+              199,
+              "Contoso North America Online Store",
+              "Online",
+              "On",
+              "North America",
+              "United States",
+              339458077.24,
+              278632718.27,
+              121.83,
+              60825358.97
+            ],
+            [
+              200,
+              "Contoso Catalog Store",
+              "Catalog",
+              "On",
+              "North America",
+              "United States",
+              314303239.23,
+              257985217.56,
+              121.83,
+              56318021.67
+            ],
+            [
+              308,
+              "Contoso North America Reseller",
+              "Reseller",
+              "On",
+              "North America",
+              "United States",
+              193960348.98,
+              159205813.31,
+              121.83,
+              34754535.67
+            ],
+            [
+              73,
+              "Contoso Shreveport Store",
+              "Store",
+              "On",
+              "North America",
+              "United States",
+              6252821.38,
+              5132417.62,
+              121.83,
+              1120403.76
+            ],
+            [
+              157,
+              "Contoso Somerville Store",
+              "Store",
+              "On",
+              "North America",
+              "United States",
+              6131759.15,
+              5033047.78,
+              121.83,
+              1098711.38
+            ],
+            [
+              78,
+              "Contoso Beaumont No.2 Store",
+              "Store",
+              "On",
+              "North America",
+              "United States",
+              6124637.53,
+              5027202.23,
+              121.83,
+              1097435.3
+            ],
+            [
+              38,
+              "Contoso Thornton Store",
+              "Store",
+              "On",
+              "North America",
+              "United States",
+              6064612.73,
+              4977932.9,
+              121.83,
+              1086679.83
+            ],
+            [
+              58,
+              "Contoso Sheboygan Store",
+              "Store",
+              "On",
+              "North America",
+              "United States",
+              6060185.37,
+              4974298.85,
+              121.83,
+              1085886.52
+            ],
+            [
+              170,
+              "Contoso Orono Store",
+              "Store",
+              "On",
+              "North America",
+              "United States",
+              6040208.8,
+              4957901.75,
+              121.83,
+              1082307.05
+            ],
+            [
+              28,
+              "Contoso Castle Rock Store",
+              "Store",
+              "On",
+              "North America",
+              "United States",
+              5998183.69,
+              4923406.86,
+              121.83,
+              1074776.83
+            ],
+            [
+              129,
+              "Contoso Trenton No.2 Store",
+              "Store",
+              "Off",
+              "North America",
+              "United States",
+              5996555.57,
+              4922070.47,
+              121.83,
+              1074485.1
+            ],
+            [
+              109,
+              "Contoso Fort Lauderdale Store",
+              "Store",
+              "On",
+              "North America",
+              "United States",
+              5991119.55,
+              4917608.5,
+              121.83,
+              1073511.05
+            ],
+            [
+              198,
+              "Contoso North Harford Store",
+              "Store",
+              "On",
+              "North America",
+              "United States",
+              5984509.67,
+              4912183,
+              121.83,
+              1072326.67
+            ],
+            [
+              66,
+              "Contoso Houston No.1 Store",
+              "Store",
+              "On",
+              "North America",
+              "United States",
+              5975830.54,
+              4905059.03,
+              121.83,
+              1070771.51
+            ],
+            [
+              289,
+              "Contoso Vancouver  No.1 Store",
+              "Store",
+              "On",
+              "North America",
+              "Canada",
+              5974631.76,
+              4904075.06,
+              121.83,
+              1070556.71
+            ],
+            [
+              68,
+              "Contoso Houston No.3 Store",
+              "Store",
+              "On",
+              "North America",
+              "United States",
+              5970957.52,
+              4901059.18,
+              121.83,
+              1069898.34
+            ],
+            [
+              33,
+              "Contoso Berthoud Store",
+              "Store",
+              "On",
+              "North America",
+              "United States",
+              5967438.36,
+              4898170.59,
+              121.83,
+              1069267.77
+            ],
+            [
+              98,
+              "Contoso Denton Store",
+              "Store",
+              "On",
+              "North America",
+              "United States",
+              5966959.55,
+              4897777.57,
+              121.83,
+              1069181.97
+            ],
+            [
+              139,
+              "Contoso New Brunswick Store",
+              "Store",
+              "On",
+              "North America",
+              "United States",
+              5957681.09,
+              4890161.67,
+              121.83,
+              1067519.42
+            ],
+            [
+              29,
+              "Contoso Sedalia Store",
+              "Store",
+              "Off",
+              "North America",
+              "United States",
+              5953730.76,
+              4886919.17,
+              121.83,
+              1066811.59
+            ],
+            [
+              74,
+              "Contoso Marshall Store",
+              "Store",
+              "On",
+              "North America",
+              "United States",
+              5941574.31,
+              4876940.96,
+              121.83,
+              1064633.35
+            ],
+            [
+              11,
+              "Contoso Cle Elum Store",
+              "Store",
+              "On",
+              "North America",
+              "United States",
+              5938246.98,
+              4874209.84,
+              121.83,
+              1064037.15
+            ],
+            [
+              103,
+              "Contoso Jacksonville Store",
+              "Store",
+              "On",
+              "North America",
+              "United States",
+              5934711.02,
+              4871307.46,
+              121.83,
+              1063403.56
+            ],
+            [
+              88,
+              "Contoso Cedar Park Store",
+              "Store",
+              "On",
+              "North America",
+              "United States",
+              5931400.95,
+              4868590.5,
+              121.83,
+              1062810.45
+            ],
+            [
+              145,
+              "Contoso Cape May Store",
+              "Store",
+              "On",
+              "North America",
+              "United States",
+              5928576.57,
+              4866272.2,
+              121.83,
+              1062304.37
+            ],
+            [
+              290,
+              "Contoso Vancouver  No.2 Store",
+              "Store",
+              "On",
+              "North America",
+              "Canada",
+              5915059.76,
+              4855177.38,
+              121.83,
+              1059882.38
+            ],
+            [
+              10,
+              "Contoso Wapato Store",
+              "Store",
+              "On",
+              "North America",
+              "United States",
+              5911069.28,
+              4851901.93,
+              121.83,
+              1059167.35
+            ],
+            [
+              130,
+              "Contoso Newark No.1 Store",
+              "Store",
+              "On",
+              "North America",
+              "United States",
+              5910298.62,
+              4851269.37,
+              121.83,
+              1059029.26
+            ],
+            [
+              194,
+              "Contoso Ridgely Store",
+              "Store",
+              "On",
+              "North America",
+              "United States",
+              5908587.92,
+              4849865.19,
+              121.83,
+              1058722.73
+            ],
+            [
+              35,
+              "Contoso Denver No.2 Store",
+              "Store",
+              "On",
+              "North America",
+              "United States",
+              5908100.99,
+              4849465.51,
+              121.83,
+              1058635.48
+            ],
+            [
+              164,
+              "Contoso Provincetown Store",
+              "Store",
+              "On",
+              "North America",
+              "United States",
+              5904117.78,
+              4846196.03,
+              121.83,
+              1057921.75
+            ],
+            [
+              189,
+              "Contoso Greenville Store",
+              "Store",
+              "On",
+              "North America",
+              "United States",
+              5902714.09,
+              4845043.86,
+              121.83,
+              1057670.23
+            ],
+            [
+              183,
+              "Contoso Anchorage Store",
+              "Store",
+              "On",
+              "North America",
+              "United States",
+              5897212.88,
+              4840528.37,
+              121.83,
+              1056684.51
+            ],
+            [
+              1,
+              "Contoso Seattle No.1 Store",
+              "Store",
+              "On",
+              "North America",
+              "United States",
+              5894604.24,
+              4838387.16,
+              121.83,
+              1056217.08
+            ],
+            [
+              144,
+              "Contoso Morristown Store",
+              "Store",
+              "On",
+              "North America",
+              "United States",
+              5878888.89,
+              4825487.75,
+              121.83,
+              1053401.15
+            ],
+            [
+              291,
+              "Contoso Calgary  Store",
+              "Store",
+              "On",
+              "North America",
+              "Canada",
+              5876275.63,
+              4823342.74,
+              121.83,
+              1052932.89
+            ],
+            [
+              96,
+              "Contoso Richardson Store",
+              "Store",
+              "On",
+              "North America",
+              "United States",
+              5869196.08,
+              4817531.73,
+              121.83,
+              1051664.35
+            ],
+            [
+              14,
+              "Contoso Fall City Store",
+              "Store",
+              "On",
+              "North America",
+              "United States",
+              5869155.45,
+              4817498.38,
+              121.83,
+              1051657.07
+            ],
+            [
+              61,
+              "Contoso Oregon Store",
+              "Store",
+              "On",
+              "North America",
+              "United States",
+              5867636.47,
+              4816251.57,
+              121.83,
+              1051384.9
+            ],
+            [
+              40,
+              "Contoso Aurora Store",
+              "Store",
+              "On",
+              "North America",
+              "United States",
+              5864273.59,
+              4813491.27,
+              121.83,
+              1050782.32
+            ],
+            [
+              99,
+              "Contoso Fort Worth Store",
+              "Store",
+              "On",
+              "North America",
+              "United States",
+              5860062.01,
+              4810034.34,
+              121.83,
+              1050027.68
+            ],
+            [
+              25,
+              "Contoso Greeley  No.1 Store",
+              "Store",
+              "On",
+              "North America",
+              "United States",
+              5858814.13,
+              4809010.05,
+              121.83,
+              1049804.08
+            ],
+            [
+              62,
+              "Contoso Stoughton Store",
+              "Store",
+              "Off",
+              "North America",
+              "United States",
+              5858762.82,
+              4808967.94,
+              121.83,
+              1049794.88
+            ],
+            [
+              178,
+              "Contoso Litchfield County Store",
+              "Store",
+              "On",
+              "North America",
+              "United States",
+              5856909.05,
+              4807446.33,
+              121.83,
+              1049462.71
+            ],
+            [
+              30,
+              "Contoso Fort Collins Store",
+              "Store",
+              "On",
+              "North America",
+              "United States",
+              5856826.4,
+              4807378.49,
+              121.83,
+              1049447.91
+            ],
+            [
+              89,
+              "Contoso Round Rock Store",
+              "Store",
+              "On",
+              "North America",
+              "United States",
+              5853778.5,
+              4804876.72,
+              121.83,
+              1048901.77
+            ],
+            [
+              283,
+              "Contoso Ottawa No.2 Store",
+              "Store",
+              "On",
+              "North America",
+              "Canada",
+              5850894.75,
+              4802509.7,
+              121.83,
+              1048385.05
+            ],
+            [
+              191,
+              "Contoso Annapolis Store",
+              "Store",
+              "On",
+              "North America",
+              "United States",
+              5837197.1,
+              4791266.44,
+              121.83,
+              1045930.66
+            ],
+            [
+              80,
+              "Contoso La Porte Store",
+              "Store",
+              "On",
+              "North America",
+              "United States",
+              5834332.14,
+              4788914.84,
+              121.83,
+              1045417.3
+            ],
+            [
+              2,
+              "Contoso Seattle No.2 Store",
+              "Store",
+              "On",
+              "North America",
+              "United States",
+              5829718.99,
+              4785128.29,
+              121.83,
+              1044590.7
+            ],
+            [
+              67,
+              "Contoso Houston No.2 Store",
+              "Store",
+              "On",
+              "North America",
+              "United States",
+              5826235.96,
+              4782269.37,
+              121.83,
+              1043966.6
+            ],
+            [
+              44,
+              "Contoso Menasha Store",
+              "Store",
+              "On",
+              "North America",
+              "United States",
+              5824076.02,
+              4780496.45,
+              121.83,
+              1043579.57
+            ],
+            [
+              284,
+              "Contoso Toronto No.1 Store",
+              "Store",
+              "On",
+              "North America",
+              "Canada",
+              5821716.77,
+              4778559.94,
+              121.83,
+              1043156.83
+            ],
+            [
+              91,
+              "Contoso Georgetown Store",
+              "Store",
+              "On",
+              "North America",
+              "United States",
+              5821118.49,
+              4778068.86,
+              121.83,
+              1043049.63
+            ],
+            [
+              155,
+              "Contoso Framingham Store",
+              "Store",
+              "On",
+              "North America",
+              "United States",
+              5815064.89,
+              4773099.97,
+              121.83,
+              1041964.92
+            ],
+            [
+              197,
+              "Contoso Back River Store",
+              "Store",
+              "On",
+              "North America",
+              "United States",
+              5813286.16,
+              4771639.96,
+              121.83,
+              1041646.2
+            ],
+            [
+              57,
+              "Contoso Port Washington Store",
+              "Store",
+              "On",
+              "North America",
+              "United States",
+              5811466.29,
+              4770146.18,
+              121.83,
+              1041320.11
+            ],
+            [
+              81,
+              "Contoso Bacliff Store",
+              "Store",
+              "On",
+              "North America",
+              "United States",
+              5810662.4,
+              4769486.33,
+              121.83,
+              1041176.07
+            ]
+          ]
+        }
+      }
+    }
+  }
+}

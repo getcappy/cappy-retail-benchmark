@@ -1,0 +1,13 @@
+{
+  "question_id": 4,
+  "verdict": "pass",
+  "analytical_verdict": "pass",
+  "reason": "The candidate applies the same brand filter and returns the same product set; the extra ProductKey column and different row ordering do not affect the match.",
+  "skipped_judge": false,
+  "judge_tokens_in": 4156,
+  "judge_tokens_out": 200,
+  "judge_latency_ms": 2818,
+  "judge_model": "k3.2-flash",
+  "judge_protocol": "cube-4c37310-kimi",
+  "system": "codex_gpt_6_3_astra_semantic"
+}

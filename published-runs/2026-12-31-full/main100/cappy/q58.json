@@ -1,0 +1,41 @@
+{
+  "question_id": 58,
+  "model": "deepseek-flash",
+  "context": "cappy",
+  "delivery": {
+    "outputs": [
+      {
+        "type": "text",
+        "text": "I'll check the playbooks and the FactOnlineSales table schema first."
+      },
+      {
+        "type": "text",
+        "text": "**$3,199.99** is the largest SalesAmount ever recorded on a single online order line <citation-number id=\"query_c9e8e2b76c64cb49\" column=\"max_line_amount\">3199.99</citation-number>.\n\nThat value is effectively a price ceiling rather than a one-off outlier: <citation-number id=\"query_c9e8e2b76c64cb49\" column=\"distinct_lines_at_max\">8096</citation-number> distinct order lines (across 1,025 orders, Aug 2007 – Oct 2009) hit exactly that amount, and each is a single unit at unit price $3,199.99 with no discount or return. They are all high-end 24.7 cu ft refrigerators (Litware X980 / Fabrikam X9800 series, plus Litware L1200).\n\nExample line: order **200910298CS729**, line 663, dated 2009-10-29, ProductKey 1897, quantity 1.\n\nNote: this uses `FactOnlineSales`, the default table for online/sales questions. Happy to extend the same check to all channels via `FactSales` if you want a cross-channel view."
+      }
+    ],
+    "linked_data": {
+      "query_c9e8e2b76c64cb49": {
+        "sql": "SELECT MAX(SalesAmount) AS max_line_amount,\n       COUNT(*) AS lines_at_max,\n       COUNT(DISTINCT CONCAT(SalesOrderNumber,'-',CAST(SalesOrderLineNumber AS VARCHAR))) AS distinct_lines_at_max,\n       COUNT(DISTINCT SalesOrderNumber) AS distinct_orders_at_max,\n       MIN(DateKey) AS first_date, MAX(DateKey) AS last_date\nFROM `internal`.`retail`.`FactOnlineSales`\nWHERE SalesAmount = (SELECT MAX(SalesAmount) FROM `internal`.`retail`.`FactOnlineSales`)",
+        "rows": [
+          [
+            3199.99,
+            8096,
+            8096,
+            1025,
+            "2007-08-01",
+            "2009-10-31"
+          ]
+        ],
+        "columns": [
+          "max_line_amount",
+          "lines_at_max",
+          "distinct_lines_at_max",
+          "distinct_orders_at_max",
+          "first_date",
+          "last_date"
+        ],
+        "row_count": 1
+      }
+    }
+  }
+}

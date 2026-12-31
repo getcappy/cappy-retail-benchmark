@@ -1,0 +1,13 @@
+{
+  "question_id": 50,
+  "verdict": "pass",
+  "analytical_verdict": "pass",
+  "reason": "The candidate’s -9.54% growth exactly matches the reference growth; the omitted 2008 and 2009 sales totals are only supporting reference columns.",
+  "skipped_judge": false,
+  "judge_tokens_in": 4179,
+  "judge_tokens_out": 995,
+  "judge_latency_ms": 8804,
+  "judge_model": "k3.2-flash",
+  "judge_protocol": "cube-4c37310-kimi",
+  "system": "codex_deepseek_flash_raw"
+}

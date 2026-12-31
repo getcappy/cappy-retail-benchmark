@@ -1,0 +1,13 @@
+{
+  "question_id": 5,
+  "verdict": "pass",
+  "analytical_verdict": "pass",
+  "reason": "The candidate returns all eight product categories with exactly the expected product counts, and its total is consistent with those counts.",
+  "skipped_judge": false,
+  "judge_tokens_in": 5522,
+  "judge_tokens_out": 157,
+  "judge_latency_ms": 1780,
+  "judge_model": "k3.2-flash",
+  "judge_protocol": "analytical-v10",
+  "system": "cappy"
+}

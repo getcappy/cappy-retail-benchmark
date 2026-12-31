@@ -1,0 +1,21 @@
+{
+  "question_id": 46,
+  "model": "deepseek-flash",
+  "sql": "SELECT c.Education, SUM(s.SalesAmount - s.TotalCost) AS TotalProfit\nFROM internal.retail.FactOnlineSales s\nJOIN internal.retail.DimCustomer c ON s.CustomerKey = c.CustomerKey\nWHERE c.Education IS NOT NULL\nGROUP BY c.Education\nORDER BY TotalProfit DESC\nLIMIT 1;",
+  "tokens_in": 64997,
+  "tokens_out": 234,
+  "latency_ms_gen": 3890,
+  "latency_ms_exec": 176,
+  "variant": "raw",
+  "rows": [
+    [
+      "Partial College",
+      326940024.24232924
+    ]
+  ],
+  "columns": [
+    "Education",
+    "TotalProfit"
+  ],
+  "row_count": 1
+}

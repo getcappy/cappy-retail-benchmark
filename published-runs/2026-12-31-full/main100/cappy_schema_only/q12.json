@@ -1,0 +1,188 @@
+{
+  "question_id": 12,
+  "model": "deepseek-flash",
+  "context": "cappy_schema_only",
+  "delivery": {
+    "outputs": [
+      {
+        "type": "table",
+        "result_id": "query_23a43185cff93d3b",
+        "config": {
+          "query_id": "query_23a43185cff93d3b",
+          "chart_type": "table",
+          "title": "Monthly online sales, 2008",
+          "conditional_formats": {
+            "sales_amount": {
+              "type": "color-scale",
+              "color": "#2f7ed8"
+            }
+          }
+        }
+      },
+      {
+        "type": "chart",
+        "result_id": "query_23a43185cff93d3b",
+        "config": {
+          "query_id": "query_23a43185cff93d3b",
+          "chart_type": "line",
+          "x_axis_key": "month_label",
+          "x_axis_type": "category",
+          "x_axis_label": "Month",
+          "series": [
+            {
+              "data_key": "sales_amount",
+              "label": "Online sales amount",
+              "value_format": {
+                "d3_format": ",.0f",
+                "compact": "financial",
+                "prefix": "$"
+              }
+            }
+          ],
+          "y_axis_label": "Sales amount",
+          "title": "Online sales trend by month, 2008"
+        }
+      },
+      {
+        "type": "text",
+        "text": "**2008 online sales totaled <citation-number id=\"query_bb6cddacf58eb93d\" column=\"total_sales_amount\">849,671,203</citation-number>** across <citation-number id=\"query_bb6cddacf58eb93d\" column=\"total_order_lines\">3,626,523</citation-number> order lines and <citation-number id=\"query_bb6cddacf58eb93d\" column=\"total_orders\">486,949</citation-number> online orders (full calendar coverage: 2008-01-01 to 2008-12-31, 366 days).\n\nThe table below shows the monthly breakdown; July was the peak month at <citation-number id=\"query_23a43185cff93d3b\" column=\"sales_amount\">84,399,362</citation-number>, and January was the lowest at <citation-number id=\"query_23a43185cff93d3b\" column=\"sales_amount\">56,738,060</citation-number>."
+      }
+    ],
+    "linked_data": {
+      "query_23a43185cff93d3b": {
+        "sql": "SELECT d.MonthNumber AS month_number,\n       MAX(d.CalendarMonthLabel) AS month_label,\n       SUM(f.SalesAmount) AS sales_amount,\n       SUM(f.SalesQuantity) AS sales_quantity,\n       COUNT(*) AS order_lines,\n       COUNT(DISTINCT f.SalesOrderNumber) AS orders\nFROM internal.retail.FactOnlineSales f\nJOIN internal.retail.DimDate d ON f.DateKey = d.DateKey\nWHERE d.CalendarYear = 2008\nGROUP BY d.MonthNumber\nORDER BY d.MonthNumber",
+        "rows": [
+          [
+            1,
+            "January",
+            56738060.40719944,
+            260590,
+            263088,
+            40886
+          ],
+          [
+            2,
+            "February",
+            60673391.76629587,
+            261756,
+            264348,
+            40825
+          ],
+          [
+            3,
+            "March",
+            60559498.89929703,
+            260643,
+            263199,
+            42643
+          ],
+          [
+            4,
+            "April",
+            75567228.14839503,
+            313062,
+            316064,
+            51325
+          ],
+          [
+            5,
+            "May",
+            77899819.7976011,
+            317390,
+            320332,
+            47770
+          ],
+          [
+            6,
+            "June",
+            76515782.97919613,
+            300666,
+            303416,
+            47524
+          ],
+          [
+            7,
+            "July",
+            84399362.09039986,
+            338664,
+            341522,
+            47294
+          ],
+          [
+            8,
+            "August",
+            74672334.95440008,
+            299225,
+            302037,
+            41507
+          ],
+          [
+            9,
+            "September",
+            72022788.04579985,
+            296536,
+            299249,
+            30389
+          ],
+          [
+            10,
+            "October",
+            69434585.45280503,
+            282018,
+            284887,
+            31094
+          ],
+          [
+            11,
+            "November",
+            69174095.22251,
+            325922,
+            328686,
+            32863
+          ],
+          [
+            12,
+            "December",
+            72014255.66010973,
+            336830,
+            339695,
+            32829
+          ]
+        ],
+        "columns": [
+          "month_number",
+          "month_label",
+          "sales_amount",
+          "sales_quantity",
+          "order_lines",
+          "orders"
+        ],
+        "row_count": 12
+      },
+      "query_bb6cddacf58eb93d": {
+        "sql": "SELECT SUM(f.SalesAmount) AS total_sales_amount,\n       SUM(f.SalesQuantity) AS total_quantity,\n       COUNT(*) AS total_order_lines,\n       COUNT(DISTINCT f.SalesOrderNumber) AS total_orders,\n       MIN(f.DateKey) AS first_date,\n       MAX(f.DateKey) AS last_date,\n       COUNT(DISTINCT f.DateKey) AS active_days\nFROM internal.retail.FactOnlineSales f\nJOIN internal.retail.DimDate d ON f.DateKey = d.DateKey\nWHERE d.CalendarYear = 2008",
+        "rows": [
+          [
+            849671203.4251182,
+            3593302,
+            3626523,
+            486949,
+            "2008-01-01",
+            "2008-12-31",
+            366
+          ]
+        ],
+        "columns": [
+          "total_sales_amount",
+          "total_quantity",
+          "total_order_lines",
+          "total_orders",
+          "first_date",
+          "last_date",
+          "active_days"
+        ],
+        "row_count": 1
+      }
+    }
+  }
+}

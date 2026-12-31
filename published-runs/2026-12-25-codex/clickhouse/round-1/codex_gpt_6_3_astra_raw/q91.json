@@ -1,0 +1,21 @@
+{
+  "question_id": 91,
+  "model": "gpt-6.3-astra",
+  "sql": "SELECT\n    corr(c.YearlyIncome, s.TotalOnlineSpend) AS IncomeSpendCorrelation,\n    count() AS CustomerCount\nFROM retail.DimCustomer AS c\nINNER JOIN\n(\n    SELECT\n        CustomerKey,\n        sum(SalesAmount - ReturnAmount) AS TotalOnlineSpend\n    FROM retail.FactOnlineSales\n    GROUP BY CustomerKey\n) AS s ON c.CustomerKey = s.CustomerKey\nWHERE c.YearlyIncome IS NOT NULL;",
+  "tokens_in": 13089,
+  "tokens_out": 98,
+  "latency_ms_gen": 23030,
+  "latency_ms_exec": 40,
+  "variant": "raw",
+  "rows": [
+    [
+      0.735060311222918,
+      18869
+    ]
+  ],
+  "columns": [
+    "IncomeSpendCorrelation",
+    "CustomerCount"
+  ],
+  "row_count": 1
+}

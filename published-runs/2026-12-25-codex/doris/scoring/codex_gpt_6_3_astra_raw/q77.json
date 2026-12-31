@@ -1,0 +1,13 @@
+{
+  "question_id": 77,
+  "verdict": "pass",
+  "analytical_verdict": "pass",
+  "reason": "The candidate computes the same 2009 monthly online sales growth rates with matching month labels and values; the omitted sales and prior-sales columns are supporting measures not requested by the question.",
+  "skipped_judge": false,
+  "judge_tokens_in": 5787,
+  "judge_tokens_out": 803,
+  "judge_latency_ms": 7629,
+  "judge_model": "k3.2-flash",
+  "judge_protocol": "analytical-v10",
+  "system": "codex_gpt_6_3_astra_raw"
+}

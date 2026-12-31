@@ -1,0 +1,13 @@
+{
+  "question_id": 78,
+  "verdict": "pass",
+  "analytical_verdict": "pass",
+  "reason": "Both return the single Store category with the same 2009 discount total and 100% share; candidate ordering suffices with only one group.",
+  "skipped_judge": false,
+  "judge_tokens_in": 4108,
+  "judge_tokens_out": 278,
+  "judge_latency_ms": 3376,
+  "judge_model": "k3.2-flash",
+  "judge_protocol": "cube-4c37310-kimi",
+  "system": "codex_deepseek_flash_semantic"
+}

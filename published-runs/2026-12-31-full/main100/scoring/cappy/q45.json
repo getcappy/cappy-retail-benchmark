@@ -1,0 +1,13 @@
+{
+  "question_id": 45,
+  "verdict": "fail",
+  "analytical_verdict": "fail",
+  "reason": "The candidate restricts sales to channelKey = 1 and returns a different store ranking, omitting the reference's top five catalog, online, and reseller stores.",
+  "skipped_judge": false,
+  "judge_tokens_in": 11513,
+  "judge_tokens_out": 405,
+  "judge_latency_ms": 3684,
+  "judge_model": "k3.2-flash",
+  "judge_protocol": "analytical-v10",
+  "system": "cappy"
+}

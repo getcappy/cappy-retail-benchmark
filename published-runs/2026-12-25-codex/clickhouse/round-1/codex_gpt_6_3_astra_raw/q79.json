@@ -1,0 +1,90 @@
+{
+  "question_id": 79,
+  "model": "gpt-6.3-astra",
+  "sql": "WITH sales AS (\n    SELECT\n        StoreKey,\n        sum(SalesAmount) AS total_sales\n    FROM retail.FactSales\n    WHERE toYear(DateKey) = 2009\n    GROUP BY StoreKey\n),\nquotas AS (\n    SELECT\n        StoreKey,\n        sum(SalesAmountQuota) AS total_quota\n    FROM retail.FactSalesQuota\n    WHERE toYear(DateKey) = 2009\n    GROUP BY StoreKey\n    HAVING total_quota > 0\n)\nSELECT\n    s.StoreKey,\n    d.StoreName,\n    s.total_sales,\n    q.total_quota,\n    round(100.0 * s.total_sales / q.total_quota, 2) AS attainment_pct\nFROM sales AS s\nINNER JOIN quotas AS q ON s.StoreKey = q.StoreKey\nINNER JOIN retail.DimStore AS d ON s.StoreKey = d.StoreKey\nORDER BY s.total_sales / q.total_quota DESC, s.StoreKey\nLIMIT 10;",
+  "tokens_in": 13090,
+  "tokens_out": 242,
+  "latency_ms_gen": 9930,
+  "latency_ms_exec": 18,
+  "variant": "raw",
+  "rows": [
+    [
+      257,
+      "Contoso Kolkata Store",
+      13285310.85499999,
+      35040564.60129997,
+      37.91
+    ],
+    [
+      292,
+      "Contoso Thimphu No.2 Store",
+      13339734.636999981,
+      35184109.61029999,
+      37.91
+    ],
+    [
+      262,
+      "Contoso Bangkok No.1 Store",
+      12252554.35699999,
+      32316626.022499993,
+      37.91
+    ],
+    [
+      277,
+      "Contoso Shanghai No.1 Store",
+      13428894.19249998,
+      35419271.6778,
+      37.91
+    ],
+    [
+      276,
+      "Contoso Bishkek Store",
+      13804578.11249999,
+      36410153.7741,
+      37.91
+    ],
+    [
+      255,
+      "Contoso New Delhi Store",
+      13707108.435999991,
+      36153073.41459999,
+      37.91
+    ],
+    [
+      251,
+      "Contoso Singapore Store",
+      13167637.067999993,
+      34730195.05529999,
+      37.91
+    ],
+    [
+      274,
+      "Contoso Seoul Store",
+      12449907.392499983,
+      32837152.93269996,
+      37.91
+    ],
+    [
+      301,
+      "Contoso Osaka No.2 Store",
+      13393145.599999981,
+      35324983.26779997,
+      37.91
+    ],
+    [
+      254,
+      "Contoso Yerevan Store",
+      13768349.898499984,
+      36314600.34229998,
+      37.91
+    ]
+  ],
+  "columns": [
+    "s.StoreKey",
+    "StoreName",
+    "total_sales",
+    "total_quota",
+    "attainment_pct"
+  ],
+  "row_count": 10
+}

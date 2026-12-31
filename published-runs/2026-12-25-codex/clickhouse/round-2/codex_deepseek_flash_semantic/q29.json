@@ -1,0 +1,19 @@
+{
+  "question_id": 29,
+  "model": "deepseek-flash",
+  "sql": "WITH daily AS (\n  SELECT\n    f.DateKey,\n    d.IsHoliday,\n    sum(f.SalesAmount) AS day_sales\n  FROM retail.FactOnlineSales f\n  JOIN retail.DimDate d ON f.DateKey = d.DateKey\n  GROUP BY f.DateKey, d.IsHoliday\n),\nbucket AS (\n  SELECT IsHoliday, avg(day_sales) AS avg_daily_sales\n  FROM daily\n  GROUP BY IsHoliday\n)\nSELECT\n  (maxIf(avg_daily_sales, IsHoliday = 'Yes') - maxIf(avg_daily_sales, IsHoliday = 'No'))\n    * 100.0 / nullif(maxIf(avg_daily_sales, IsHoliday = 'No'), 0) AS pct_diff_holiday_vs_regular\nFROM bucket",
+  "tokens_in": 5931,
+  "tokens_out": 865,
+  "latency_ms_gen": 3879,
+  "latency_ms_exec": 51,
+  "variant": "semantic",
+  "rows": [
+    [
+      0.026279142795904074
+    ]
+  ],
+  "columns": [
+    "pct_diff_holiday_vs_regular"
+  ],
+  "row_count": 1
+}

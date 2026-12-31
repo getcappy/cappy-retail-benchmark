@@ -1,0 +1,13 @@
+{
+  "question_id": 82,
+  "verdict": "fail",
+  "analytical_verdict": "fail",
+  "reason": "The candidate’s average tenure values are consistently about 0.8 years higher than expected due to a different calculation, exceeding the allowed drift and not representing an equivalent aggregation or breakdown.",
+  "skipped_judge": false,
+  "judge_tokens_in": 4523,
+  "judge_tokens_out": 745,
+  "judge_latency_ms": 6884,
+  "judge_model": "k3.2-flash",
+  "judge_protocol": "cube-4c37310-kimi",
+  "system": "codex_deepseek_flash_semantic"
+}

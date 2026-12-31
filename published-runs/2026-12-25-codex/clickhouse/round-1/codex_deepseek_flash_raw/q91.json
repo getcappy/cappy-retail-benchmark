@@ -1,0 +1,21 @@
+{
+  "question_id": 91,
+  "model": "deepseek-flash",
+  "sql": "WITH customer_spend AS (\n    SELECT\n        CustomerKey,\n        sum(SalesAmount) AS total_online_spend\n    FROM retail.FactOnlineSales\n    GROUP BY CustomerKey\n),\ncustomer_income AS (\n    SELECT\n        CustomerKey,\n        any(YearlyIncome) AS yearly_income\n    FROM retail.DimCustomer\n    WHERE YearlyIncome IS NOT NULL\n    GROUP BY CustomerKey\n)\nSELECT\n    corr(ci.yearly_income, cs.total_online_spend) AS income_spend_correlation,\n    count() AS customers_with_online_spend\nFROM customer_spend AS cs\nINNER JOIN customer_income AS ci\n    ON cs.CustomerKey = ci.CustomerKey;",
+  "tokens_in": 3411,
+  "tokens_out": 1346,
+  "latency_ms_gen": 6818,
+  "latency_ms_exec": 28,
+  "variant": "raw",
+  "rows": [
+    [
+      0.7349257619515442,
+      18869
+    ]
+  ],
+  "columns": [
+    "income_spend_correlation",
+    "customers_with_online_spend"
+  ],
+  "row_count": 1
+}

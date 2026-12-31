@@ -1,0 +1,37 @@
+{
+  "question_id": 89,
+  "model": "gpt-6.3-astra",
+  "sql": "WITH customer_metrics AS (\n    SELECT\n        CustomerKey,\n        dateDiff('month', max(DateKey), toDate('2009-12-31')) AS months_since_last_purchase,\n        sum(SalesAmount) AS total_spend,\n        uniqExact(ProductKey) AS product_variety\n    FROM retail.FactOnlineSales\n    GROUP BY CustomerKey\n),\ncustomer_segments AS (\n    SELECT\n        CustomerKey,\n        multiIf(\n            months_since_last_purchase <= 6, 'Active',\n            months_since_last_purchase <= 12, 'At Risk',\n            'Churned'\n        ) AS recency_segment,\n        total_spend,\n        product_variety\n    FROM customer_metrics\n)\nSELECT\n    recency_segment,\n    count() AS customer_count,\n    avg(total_spend) AS average_spend,\n    avg(product_variety) AS average_product_variety\nFROM customer_segments\nGROUP BY recency_segment\nORDER BY indexOf(['Active', 'At Risk', 'Churned'], recency_segment);",
+  "tokens_in": 15561,
+  "tokens_out": 215,
+  "latency_ms_gen": 13050,
+  "latency_ms_exec": 46,
+  "variant": "semantic",
+  "rows": [
+    [
+      "Active",
+      16890,
+      76861.78514268623,
+      74.97377146240379
+    ],
+    [
+      "At Risk",
+      1841,
+      344026.7297401537,
+      138.58229223248236
+    ],
+    [
+      "Churned",
+      138,
+      5700390.357222766,
+      780.3623188405797
+    ]
+  ],
+  "columns": [
+    "recency_segment",
+    "customer_count",
+    "average_spend",
+    "average_product_variety"
+  ],
+  "row_count": 3
+}

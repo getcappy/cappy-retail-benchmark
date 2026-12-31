@@ -1,0 +1,13 @@
+{
+  "question_id": 117,
+  "verdict": "pass",
+  "analytical_verdict": "pass",
+  "reason": "All machine types, subtype counts, dominant subtypes, and downtime values match, with percentages differing only by ordinary display rounding and extra columns being harmless.",
+  "skipped_judge": false,
+  "judge_tokens_in": 6860,
+  "judge_tokens_out": 348,
+  "judge_latency_ms": 2831,
+  "judge_model": "k3.2-flash",
+  "judge_protocol": "analytical-v10",
+  "system": "cappy_schema_only"
+}

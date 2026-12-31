@@ -1,0 +1,141 @@
+{
+  "question_id": 31,
+  "model": "deepseek-flash",
+  "context": "cappy",
+  "delivery": {
+    "outputs": [
+      {
+        "type": "table",
+        "result_id": "query_c70545336633adf8",
+        "config": {
+          "query_id": "query_c70545336633adf8",
+          "chart_type": "table",
+          "title": "2009 sales revenue: actual vs budget by product category"
+        }
+      },
+      {
+        "type": "chart",
+        "result_id": "query_c70545336633adf8",
+        "config": {
+          "query_id": "query_c70545336633adf8",
+          "chart_type": "bar",
+          "x_axis_key": "product_category",
+          "x_axis_type": "category",
+          "series": [
+            {
+              "data_key": "actual_revenue",
+              "label": "Actual"
+            },
+            {
+              "data_key": "budget_revenue",
+              "label": "Budget"
+            }
+          ],
+          "title": "2009 actual vs budget revenue by product category"
+        }
+      },
+      {
+        "type": "text",
+        "text": "## 2009 actual vs budget sales revenue, by product category\n\nAll eight categories came in **above budget**. Total 2009 actual revenue was <citation-number id=\"query_7a44710501e8d086\" column=\"actual_revenue\">3,740,483,119</citation-number> against a budget of <citation-number id=\"query_7a44710501e8d086\" column=\"budget_revenue\">3,600,379,562</citation-number> — a favourable variance of <citation-number id=\"query_7a44710501e8d086\" column=\"variance\">140,103,557</citation-number> (<citation-number id=\"query_7a44710501e8d086\" column=\"variance_pct\">3.89</citation-number>%).\n\nThe table and chart above give the category detail: **TV and Video** (+4.25%) and **Cameras and camcorders** (+4.24%) beat plan by the widest margin, while **Games and Toys** (+3.34%) and **Home Appliances** (+3.53%) were closest to plan. In absolute dollars, **Computers** contributed the largest over-attainment (+$40.9M), followed by Home Appliances (+$38.2M).\n\n**Assumptions and validation**\n- Source: `FactStrategyPlan` with `AccountKey = 4` (\"Sale Revenue\"), `ScenarioKey = 1` (Actual) vs `2` (Budget), `CurrencyKey = 1` (USD).\n- Note that the project guide references `AccountKey = 50` for Sales Amount, but no such key exists in the data; AccountKey 4 is the \"Sale Revenue\" income account in `DimAccount`. Budget is only available at all-channel level, so I compared it to the plan-system actual — which ties **exactly** to `FactSales.SalesAmount` for 2009 (3,740,483,119.18), confirming the population matches.\n- For reference, the online channel alone (`FactOnlineSales`) booked 857,728,031 in 2009, i.e. the budget covers all channels, not just online."
+      }
+    ],
+    "linked_data": {
+      "query_c70545336633adf8": {
+        "sql": "SELECT\n  c.ProductCategoryName AS product_category,\n  ROUND(SUM(IF(f.ScenarioKey = 1, f.Amount, 0)), 0) AS actual_revenue,\n  ROUND(SUM(IF(f.ScenarioKey = 2, f.Amount, 0)), 0) AS budget_revenue,\n  ROUND(SUM(IF(f.ScenarioKey = 1, f.Amount, 0)) - SUM(IF(f.ScenarioKey = 2, f.Amount, 0)), 0) AS variance,\n  ROUND((SUM(IF(f.ScenarioKey = 1, f.Amount, 0)) - SUM(IF(f.ScenarioKey = 2, f.Amount, 0)))\n    / NULLIF(SUM(IF(f.ScenarioKey = 2, f.Amount, 0)), 0) * 100, 2) AS variance_pct,\n  ROUND(SUM(IF(f.ScenarioKey = 1, f.Amount, 0))\n    / NULLIF(SUM(IF(f.ScenarioKey = 2, f.Amount, 0)), 0) * 100, 2) AS attainment_pct\nFROM internal.retail.FactStrategyPlan f\nJOIN internal.retail.DimProductCategory c\n  ON c.ProductCategoryKey = f.ProductCategoryKey\nWHERE f.AccountKey = 4\n  AND f.ScenarioKey IN (1, 2)\n  AND f.CurrencyKey = 1\n  AND f.DateKey >= '2009-01-01' AND f.DateKey < '2010-01-01'\nGROUP BY c.ProductCategoryName\nORDER BY actual_revenue DESC",
+        "rows": [
+          [
+            "Home Appliances",
+            1120727502,
+            1082509105,
+            38218397,
+            3.53,
+            103.53
+          ],
+          [
+            "Computers",
+            1072783640,
+            1031921108,
+            40862532,
+            3.96,
+            103.96
+          ],
+          [
+            "Cameras and camcorders",
+            641426024,
+            615357781,
+            26068244,
+            4.24,
+            104.24
+          ],
+          [
+            "TV and Video",
+            460183911,
+            441435583,
+            18748327,
+            4.25,
+            104.25
+          ],
+          [
+            "Cell phones",
+            273552011,
+            263473632,
+            10078379,
+            3.83,
+            103.83
+          ],
+          [
+            "Audio",
+            68947296,
+            66382110,
+            2565186,
+            3.86,
+            103.86
+          ],
+          [
+            "Games and Toys",
+            65337762,
+            63224134,
+            2113627,
+            3.34,
+            103.34
+          ],
+          [
+            "Music, Movies and Audio Books",
+            37524973,
+            36076109,
+            1448864,
+            4.02,
+            104.02
+          ]
+        ],
+        "columns": [
+          "product_category",
+          "actual_revenue",
+          "budget_revenue",
+          "variance",
+          "variance_pct",
+          "attainment_pct"
+        ],
+        "row_count": 8
+      },
+      "query_7a44710501e8d086": {
+        "sql": "SELECT\n  ROUND(SUM(IF(ScenarioKey = 1, Amount, 0)), 0) AS actual_revenue,\n  ROUND(SUM(IF(ScenarioKey = 2, Amount, 0)), 0) AS budget_revenue,\n  ROUND(SUM(IF(ScenarioKey = 1, Amount, 0)) - SUM(IF(ScenarioKey = 2, Amount, 0)), 0) AS variance,\n  ROUND((SUM(IF(ScenarioKey = 1, Amount, 0)) - SUM(IF(ScenarioKey = 2, Amount, 0)))\n    / NULLIF(SUM(IF(ScenarioKey = 2, Amount, 0)), 0) * 100, 2) AS variance_pct\nFROM internal.retail.FactStrategyPlan\nWHERE AccountKey = 4 AND ScenarioKey IN (1, 2) AND CurrencyKey = 1\n  AND DateKey >= '2009-01-01' AND DateKey < '2010-01-01'",
+        "rows": [
+          [
+            3740483119,
+            3600379562,
+            140103557,
+            3.89
+          ]
+        ],
+        "columns": [
+          "actual_revenue",
+          "budget_revenue",
+          "variance",
+          "variance_pct"
+        ],
+        "row_count": 1
+      }
+    }
+  }
+}

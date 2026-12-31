@@ -1,0 +1,13 @@
+{
+  "question_id": 22,
+  "verdict": "fail",
+  "analytical_verdict": "fail",
+  "reason": "Candidate uses net spend (SalesAmount - ReturnAmount) instead of gross SalesAmount, yielding values off by more than 1% and altered rankings, and omits CustomerKey so identically named customers cannot be matched.",
+  "skipped_judge": false,
+  "judge_tokens_in": 4614,
+  "judge_tokens_out": 1199,
+  "judge_latency_ms": 9468,
+  "judge_model": "k3.2-flash",
+  "judge_protocol": "cube-4c37310-kimi",
+  "system": "codex_deepseek_flash_raw"
+}

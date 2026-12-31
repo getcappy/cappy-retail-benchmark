@@ -1,0 +1,13 @@
+{
+  "question_id": 25,
+  "verdict": "fail",
+  "analytical_verdict": "fail",
+  "reason": "The candidate uses store-territory geography and FactSales rather than the reference's North America customer geography and FactOnlineSales, producing a different winning season and values.",
+  "skipped_judge": false,
+  "judge_tokens_in": 6090,
+  "judge_tokens_out": 229,
+  "judge_latency_ms": 2149,
+  "judge_model": "k3.2-flash",
+  "judge_protocol": "analytical-v10",
+  "system": "cappy_schema_only"
+}

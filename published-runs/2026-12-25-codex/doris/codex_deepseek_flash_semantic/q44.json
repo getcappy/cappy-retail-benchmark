@@ -1,0 +1,37 @@
+{
+  "question_id": 44,
+  "model": "deepseek-flash",
+  "sql": "SELECT\n  CalendarYear,\n  TotalSales,\n  LAG(TotalSales) OVER (ORDER BY CalendarYear) AS PriorYearSales,\n  (TotalSales - LAG(TotalSales) OVER (ORDER BY CalendarYear)) * 100.0\n    / NULLIF(LAG(TotalSales) OVER (ORDER BY CalendarYear), 0) AS YoY_GrowthPct\nFROM (\n  SELECT\n    d.CalendarYear,\n    SUM(s.SalesAmount) AS TotalSales\n  FROM internal.retail.FactOnlineSales s\n  JOIN internal.retail.DimDate d ON s.DateKey = d.DateKey\n  GROUP BY d.CalendarYear\n) yearly\nORDER BY CalendarYear;",
+  "tokens_in": 67568,
+  "tokens_out": 279,
+  "latency_ms_gen": 3973,
+  "latency_ms_exec": 80,
+  "variant": "semantic",
+  "rows": [
+    [
+      2007,
+      1010803395.0394149,
+      null,
+      null
+    ],
+    [
+      2008,
+      849671203.4251657,
+      1010803395.0394149,
+      -15.941002217148876
+    ],
+    [
+      2009,
+      857728031.3474196,
+      849671203.4251657,
+      0.948228901930012
+    ]
+  ],
+  "columns": [
+    "CalendarYear",
+    "TotalSales",
+    "PriorYearSales",
+    "YoY_GrowthPct"
+  ],
+  "row_count": 3
+}

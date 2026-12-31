@@ -1,0 +1,13 @@
+{
+  "question_id": 74,
+  "verdict": "fail",
+  "analytical_verdict": "fail",
+  "reason": "The candidate uses FactOnlineSales instead of FactSales and returns only three online stores, so it answers a different scope and does not match or aggregate to the expected results.",
+  "skipped_judge": false,
+  "judge_tokens_in": 9288,
+  "judge_tokens_out": 111,
+  "judge_latency_ms": 2272,
+  "judge_model": "k3.2-flash",
+  "judge_protocol": "analytical-v10",
+  "system": "codex_gpt_6_3_astra_semantic"
+}

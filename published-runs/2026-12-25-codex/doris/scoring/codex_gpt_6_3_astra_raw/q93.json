@@ -1,0 +1,13 @@
+{
+  "question_id": 93,
+  "verdict": "fail",
+  "analytical_verdict": "pass",
+  "reason": "Although it does not return the reference correlations, the candidate’s complete discount-level breakdown of total and per-promotion units provides relevant evidence and likewise shows no consistent increase in units as discounts grow.",
+  "skipped_judge": false,
+  "judge_tokens_in": 5574,
+  "judge_tokens_out": 2848,
+  "judge_latency_ms": 22874,
+  "judge_model": "k3.2-flash",
+  "judge_protocol": "analytical-v10",
+  "system": "codex_gpt_6_3_astra_raw"
+}

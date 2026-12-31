@@ -1,0 +1,58 @@
+{
+  "question_id": 71,
+  "model": "deepseek-flash",
+  "sql": "WITH sub_sales AS (\n    SELECT\n        pc.ProductCategoryName AS category,\n        ps.ProductSubcategoryName AS subcategory,\n        sum(f.SalesAmount) AS amount\n    FROM retail.FactOnlineSales AS f\n    JOIN retail.DimProduct AS p\n        ON f.ProductKey = p.ProductKey\n    JOIN retail.DimProductSubcategory AS ps\n        ON toInt32(p.ProductSubcategoryKey) = ps.ProductSubcategoryKey\n    JOIN retail.DimProductCategory AS pc\n        ON ps.ProductCategoryKey = pc.ProductCategoryKey\n    WHERE toYear(f.DateKey) = 2009\n    GROUP BY category, subcategory\n)\nSELECT\n    category AS ProductCategoryName,\n    argMax(subcategory, amount) AS TopSubcategory,\n    max(amount) AS SalesAmount\nFROM sub_sales\nGROUP BY category\nORDER BY ProductCategoryName",
+  "tokens_in": 5940,
+  "tokens_out": 921,
+  "latency_ms_gen": 3791,
+  "latency_ms_exec": 50,
+  "variant": "semantic",
+  "rows": [
+    [
+      "Audio",
+      "MP4&MP3",
+      6199726.49029994
+    ],
+    [
+      "Cameras and camcorders",
+      "Camcorders",
+      73068729.83000046
+    ],
+    [
+      "Cell phones",
+      "Smart phones & PDAs",
+      24839157.880000304
+    ],
+    [
+      "Computers",
+      "Projectors & Screens",
+      67523354.93999909
+    ],
+    [
+      "Games and Toys",
+      "Boxed Games",
+      2057197.884999989
+    ],
+    [
+      "Home Appliances",
+      "Washers & Dryers",
+      64400719.662000574
+    ],
+    [
+      "Music, Movies and Audio Books",
+      "Movie DVD",
+      8857910.869299643
+    ],
+    [
+      "TV and Video",
+      "Home Theater System",
+      52866813.41400093
+    ]
+  ],
+  "columns": [
+    "ProductCategoryName",
+    "TopSubcategory",
+    "SalesAmount"
+  ],
+  "row_count": 8
+}

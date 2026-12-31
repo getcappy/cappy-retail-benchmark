@@ -1,0 +1,21 @@
+{
+  "question_id": 25,
+  "model": "deepseek-flash",
+  "sql": "WITH north_america_daily AS (\n    SELECT\n        f.DateKey AS DateKey,\n        sum(f.SalesAmount) AS daily_sales\n    FROM retail.FactOnlineSales AS f\n    INNER JOIN retail.DimCustomer AS c\n        ON f.CustomerKey = c.CustomerKey\n    INNER JOIN retail.DimGeography AS g\n        ON c.GeographyKey = g.GeographyKey\n    WHERE g.ContinentName = 'North America'\n    GROUP BY f.DateKey\n),\ncalendar_days AS (\n    SELECT\n        d.DateKey AS DateKey,\n        d.NorthAmericaSeason AS season\n    FROM retail.DimDate AS d\n    WHERE d.DateKey >= (SELECT min(DateKey) FROM retail.FactOnlineSales)\n      AND d.DateKey <= (SELECT max(DateKey) FROM retail.FactOnlineSales)\n)\nSELECT\n    c.season AS season,\n    avg(coalesce(n.daily_sales, 0)) AS avg_daily_sales\nFROM calendar_days AS c\nLEFT JOIN north_america_daily AS n\n    ON c.DateKey = n.DateKey\nGROUP BY c.season\nORDER BY avg_daily_sales DESC\nLIMIT 1",
+  "tokens_in": 5928,
+  "tokens_out": 1841,
+  "latency_ms_gen": 8798,
+  "latency_ms_exec": 45,
+  "variant": "semantic",
+  "rows": [
+    [
+      "No Season",
+      1005957.704661193
+    ]
+  ],
+  "columns": [
+    "season",
+    "avg_daily_sales"
+  ],
+  "row_count": 1
+}

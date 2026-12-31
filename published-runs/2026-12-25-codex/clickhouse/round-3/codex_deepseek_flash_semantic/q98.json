@@ -1,0 +1,67 @@
+{
+  "question_id": 98,
+  "model": "deepseek-flash",
+  "sql": "WITH quarterly AS (\n    SELECT\n        pc.ProductCategoryName AS Category,\n        d.CalendarYear AS Year,\n        d.CalendarQuarterLabel AS Quarter,\n        sum(s.SalesAmount) AS QSales\n    FROM retail.FactOnlineSales AS s\n    INNER JOIN retail.DimDate AS d ON s.DateKey = d.DateKey\n    INNER JOIN retail.DimProduct AS p ON s.ProductKey = p.ProductKey\n    INNER JOIN retail.DimProductSubcategory AS ps\n        ON toInt32(p.ProductSubcategoryKey) = ps.ProductSubcategoryKey\n    INNER JOIN retail.DimProductCategory AS pc\n        ON ps.ProductCategoryKey = pc.ProductCategoryKey\n    GROUP BY Category, Year, Quarter\n),\nyearly AS (\n    SELECT\n        Category,\n        Year,\n        sum(QSales) AS AnnualSales\n    FROM quarterly\n    GROUP BY Category, Year\n),\nshares AS (\n    SELECT\n        q.Category AS Category,\n        q.Year AS Year,\n        q.Quarter AS Quarter,\n        q.QSales / nullif(y.AnnualSales, 0) AS Share\n    FROM quarterly AS q\n    INNER JOIN yearly AS y\n        ON q.Category = y.Category AND q.Year = y.Year\n),\npeak AS (\n    SELECT\n        Category,\n        Year,\n        max(Share) AS MaxShare,\n        argMax(Quarter, Share) AS PeakQuarter\n    FROM shares\n    GROUP BY Category, Year\n)\nSELECT\n    Category,\n    round(avg(MaxShare) * 100, 2) AS AvgPeakQuarterSharePct,\n    round(max(MaxShare) * 100, 2) AS HighestPeakQuarterSharePct,\n    argMax(PeakQuarter, MaxShare) AS QuarterOfHighestPeak\nFROM peak\nGROUP BY Category\nORDER BY AvgPeakQuarterSharePct DESC\nLIMIT 20",
+  "tokens_in": 5931,
+  "tokens_out": 1129,
+  "latency_ms_gen": 4269,
+  "latency_ms_exec": 254,
+  "variant": "semantic",
+  "rows": [
+    [
+      "Audio",
+      29.55,
+      32.34,
+      "Q4"
+    ],
+    [
+      "TV and Video",
+      29.27,
+      31.0,
+      "Q1"
+    ],
+    [
+      "Games and Toys",
+      28.19,
+      30.31,
+      "Q3"
+    ],
+    [
+      "Home Appliances",
+      27.84,
+      28.26,
+      "Q3"
+    ],
+    [
+      "Music, Movies and Audio Books",
+      27.67,
+      28.18,
+      "Q4"
+    ],
+    [
+      "Cell phones",
+      27.55,
+      27.99,
+      "Q3"
+    ],
+    [
+      "Computers",
+      27.51,
+      27.65,
+      "Q2"
+    ],
+    [
+      "Cameras and camcorders",
+      27.03,
+      27.32,
+      "Q3"
+    ]
+  ],
+  "columns": [
+    "Category",
+    "AvgPeakQuarterSharePct",
+    "HighestPeakQuarterSharePct",
+    "QuarterOfHighestPeak"
+  ],
+  "row_count": 8
+}

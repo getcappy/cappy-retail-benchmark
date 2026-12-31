@@ -1,0 +1,13 @@
+{
+  "question_id": 92,
+  "verdict": "fail",
+  "analytical_verdict": "pass",
+  "reason": "The candidate matches the expected gross-profit values and top-10 brands but omits LIMIT 10, returning an additional 11th brand, which is an acceptable broader ranking analytically.",
+  "skipped_judge": false,
+  "judge_tokens_in": 4514,
+  "judge_tokens_out": 654,
+  "judge_latency_ms": 6516,
+  "judge_model": "k3.2-flash",
+  "judge_protocol": "cube-4c37310-kimi",
+  "system": "codex_gpt_6_3_astra_semantic"
+}

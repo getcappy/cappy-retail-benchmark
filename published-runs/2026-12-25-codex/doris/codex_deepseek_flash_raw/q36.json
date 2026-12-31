@@ -1,0 +1,11 @@
+{
+  "question_id": 36,
+  "model": "deepseek-flash",
+  "sql": "SELECT\n  Segment,\n  COUNT(*) AS CustomerCount\nFROM (\n  SELECT\n    s.CustomerKey,\n    CASE\n      WHEN DATEDIFF(r.MaxDate, MAX(s.DateKey)) <= 90 THEN 'Active'\n      WHEN DATEDIFF(r.MaxDate, MAX(s.DateKey)) <= 365 THEN 'At Risk'\n      ELSE 'Churned'\n    END AS Segment\n  FROM internal.retail.`FactOnlineSales` s\n  CROSS JOIN (\n    SELECT MAX(DateKey) AS MaxDate\n    FROM internal.retail.`FactOnlineSales`\n  ) r\n  GROUP BY s.CustomerKey\n) t\nGROUP BY Segment\nORDER BY CustomerCount DESC;",
+  "tokens_in": 65009,
+  "tokens_out": 777,
+  "latency_ms_gen": 5795,
+  "latency_ms_exec": 7,
+  "variant": "raw",
+  "sql_error": "Doris: MaxDate not in aggregate's output"
+}

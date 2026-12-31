@@ -1,0 +1,90 @@
+{
+  "question_id": 79,
+  "model": "deepseek-flash",
+  "sql": "WITH sales AS (\n    SELECT\n        StoreKey,\n        sum(SalesAmount) AS sales_amount\n    FROM retail.FactSales\n    WHERE toYear(DateKey) = 2009\n    GROUP BY StoreKey\n),\nquota AS (\n    SELECT\n        StoreKey,\n        sum(SalesAmountQuota) AS quota_amount\n    FROM retail.FactSalesQuota\n    WHERE toYear(DateKey) = 2009\n      AND ScenarioKey = 1\n    GROUP BY StoreKey\n)\nSELECT\n    s.StoreKey AS StoreKey,\n    st.StoreName AS StoreName,\n    round(s.sales_amount, 2) AS SalesAmount,\n    round(q.quota_amount, 2) AS QuotaAmount,\n    round(s.sales_amount / nullif(q.quota_amount, 0) * 100, 2) AS AttainmentPct\nFROM sales AS s\nINNER JOIN quota AS q ON s.StoreKey = q.StoreKey\nLEFT JOIN retail.DimStore AS st ON s.StoreKey = st.StoreKey\nWHERE q.quota_amount > 0\nORDER BY AttainmentPct DESC\nLIMIT 10",
+  "tokens_in": 5933,
+  "tokens_out": 1685,
+  "latency_ms_gen": 7363,
+  "latency_ms_exec": 17,
+  "variant": "semantic",
+  "rows": [
+    [
+      102,
+      "Contoso Miami No.2 Store",
+      5719293.9,
+      5719293.9,
+      100.0
+    ],
+    [
+      308,
+      "Contoso North America Reseller",
+      193960348.98,
+      193960348.98,
+      100.0
+    ],
+    [
+      212,
+      "Contoso Liverpool Store",
+      4657429.32,
+      4657429.32,
+      100.0
+    ],
+    [
+      258,
+      "Contoso Thimphu No.1 Store",
+      6622523.1,
+      6622523.1,
+      100.0
+    ],
+    [
+      226,
+      "Contoso Milan Store",
+      5004922.37,
+      5004922.37,
+      100.0
+    ],
+    [
+      80,
+      "Contoso La Porte Store",
+      5834332.14,
+      5834332.14,
+      100.0
+    ],
+    [
+      60,
+      "Contoso Madison Store",
+      5525206.5,
+      5525206.5,
+      100.0
+    ],
+    [
+      142,
+      "Contoso Montclair Store",
+      5766156.49,
+      5766156.49,
+      100.0
+    ],
+    [
+      184,
+      "Contoso Alexandria Store",
+      5793820.68,
+      5793820.68,
+      100.0
+    ],
+    [
+      10,
+      "Contoso Wapato Store",
+      5911069.28,
+      5911069.28,
+      100.0
+    ]
+  ],
+  "columns": [
+    "StoreKey",
+    "StoreName",
+    "SalesAmount",
+    "QuotaAmount",
+    "AttainmentPct"
+  ],
+  "row_count": 10
+}

@@ -1,0 +1,62 @@
+{
+  "question_id": 104,
+  "model": "deepseek-flash",
+  "context": "cappy_question_sql_pairs",
+  "delivery": {
+    "outputs": [
+      {
+        "type": "table",
+        "result_id": "query_3475ee0c62b45c01",
+        "config": {
+          "query_id": "query_3475ee0c62b45c01",
+          "chart_type": "table",
+          "title": "Comparable vs all-store all-channel revenue growth, Q4 2009 vs Q4 2008",
+          "conditional_formats": {
+            "comparable_growth_pct": {
+              "type": "color-scale",
+              "color": "#c0392b"
+            },
+            "all_store_growth_pct": {
+              "type": "color-scale",
+              "color": "#c0392b"
+            }
+          }
+        }
+      },
+      {
+        "type": "text",
+        "text": "**Previous quarter = Q4 2009** (the last quarter with data; the dataset ends 2009-12-31), compared against Q4 2008. All channels, `FactSales` (store + online).\n\n| Metric | Value |\n|---|---|\n| Comparable store count | 301 |\n| Comparable-store growth | −12.68% |\n| All-store growth | −11.58% |\n| Difference (comparable − all-store) | −1.10 pp |\n\nHow it was built: a store is \"comparable\" if it booked sales in **both** quarters — all <citation-number id=\"query_3475ee0c62b45c01\" column=\"comparable_store_count\">301</citation-number> of the Q4 2008 stores also sold in Q4 2009; five new stores (<citation-number id=\"query_3475ee0c62b45c01\" column=\"total_stores\">306</citation-number> total) brought in about $12.2M, lifting all-store growth 1.10 pp above the comparable-store trend.\n\nSo the underlying decline in the existing fleet is slightly worse than the headline all-channel number suggests: comparable revenue fell from $1,108.1M to $967.6M (<citation-number id=\"query_3475ee0c62b45c01\" column=\"comparable_growth_pct\">-12.68</citation-number>), while total revenue fell to $979.7M (<citation-number id=\"query_3475ee0c62b45c01\" column=\"all_store_growth_pct\">-11.58</citation-number>).\n\nWant me to break this same-store comparison out by channel (store vs online) or by store type?"
+      }
+    ],
+    "linked_data": {
+      "query_3475ee0c62b45c01": {
+        "sql": "WITH q AS (\n  SELECT StoreKey,\n         SUM(CASE WHEN DateKey BETWEEN CAST('2009-10-01' AS DATE) AND CAST('2009-12-31' AS DATE) THEN SalesAmount ELSE 0 END) AS rev_2009q4,\n         SUM(CASE WHEN DateKey BETWEEN CAST('2008-10-01' AS DATE) AND CAST('2008-12-31' AS DATE) THEN SalesAmount ELSE 0 END) AS rev_2008q4\n  FROM internal.retail.FactSales\n  WHERE DateKey BETWEEN CAST('2008-10-01' AS DATE) AND CAST('2009-12-31' AS DATE)\n  GROUP BY StoreKey\n),\ncomp AS (\n  SELECT StoreKey, rev_2008q4, rev_2009q4\n  FROM q\n  WHERE rev_2008q4 > 0 AND rev_2009q4 > 0\n)\nSELECT\n  (SELECT COUNT() FROM comp) AS comparable_store_count,\n  (SELECT COUNT() FROM q) AS total_stores,\n  ROUND((SELECT SUM(rev_2009q4) FROM comp) * 100.0 / (SELECT SUM(rev_2008q4) FROM comp) - 100, 2) AS comparable_growth_pct,\n  ROUND((SELECT SUM(rev_2009q4) FROM q) * 100.0 / (SELECT SUM(rev_2008q4) FROM q) - 100, 2) AS all_store_growth_pct,\n  ROUND(((SELECT SUM(rev_2009q4) FROM comp) * 100.0 / (SELECT SUM(rev_2008q4) FROM comp) - 100)\n      - ((SELECT SUM(rev_2009q4) FROM q) * 100.0 / (SELECT SUM(rev_2008q4) FROM q) - 100), 2) AS difference_pp,\n  ROUND((SELECT SUM(rev_2008q4) FROM comp), 2) AS comp_rev_2008q4,\n  ROUND((SELECT SUM(rev_2009q4) FROM comp), 2) AS comp_rev_2009q4,\n  ROUND((SELECT SUM(rev_2008q4) FROM q), 2) AS all_rev_2008q4,\n  ROUND((SELECT SUM(rev_2009q4) FROM q), 2) AS all_rev_2009q4",
+        "rows": [
+          [
+            301,
+            306,
+            -12.68,
+            -11.58,
+            -1.1,
+            1108106254.32,
+            967554593.55,
+            1108106254.32,
+            979737005.16
+          ]
+        ],
+        "columns": [
+          "comparable_store_count",
+          "total_stores",
+          "comparable_growth_pct",
+          "all_store_growth_pct",
+          "difference_pp",
+          "comp_rev_2008q4",
+          "comp_rev_2009q4",
+          "all_rev_2008q4",
+          "all_rev_2009q4"
+        ],
+        "row_count": 1
+      }
+    }
+  }
+}

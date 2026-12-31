@@ -1,0 +1,45 @@
+{
+  "question_id": 5,
+  "exec_ms": 29,
+  "error": null,
+  "sql": "SELECT pc.ProductCategoryName, COUNT() AS product_count FROM internal.retail.DimProduct AS p JOIN internal.retail.DimProductSubcategory AS ps ON p.ProductSubcategoryKey = ps.ProductSubcategoryKey JOIN internal.retail.DimProductCategory AS pc ON ps.ProductCategoryKey = pc.ProductCategoryKey GROUP BY pc.ProductCategoryName",
+  "rows": [
+    [
+      "Audio",
+      115
+    ],
+    [
+      "TV and Video",
+      222
+    ],
+    [
+      "Computers",
+      606
+    ],
+    [
+      "Cell phones",
+      285
+    ],
+    [
+      "Games and Toys",
+      166
+    ],
+    [
+      "Home Appliances",
+      661
+    ],
+    [
+      "Cameras and camcorders",
+      372
+    ],
+    [
+      "Music, Movies and Audio Books",
+      90
+    ]
+  ],
+  "columns": [
+    "ProductCategoryName",
+    "product_count"
+  ],
+  "row_count": 8
+}

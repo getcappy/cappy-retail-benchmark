@@ -1,0 +1,25 @@
+{
+  "question_id": 17,
+  "model": "gpt-6.3-astra",
+  "sql": "SELECT\n    d.IsWorkDay AS day_type,\n    100.0 * sum(s.SalesAmount) / nullIf(sum(sum(s.SalesAmount)) OVER (), 0) AS sales_percentage\nFROM retail.FactOnlineSales AS s\nINNER JOIN retail.DimDate AS d ON s.DateKey = d.DateKey\nGROUP BY d.IsWorkDay\nORDER BY day_type;",
+  "tokens_in": 15538,
+  "tokens_out": 84,
+  "latency_ms_gen": 8277,
+  "latency_ms_exec": 48,
+  "variant": "semantic",
+  "rows": [
+    [
+      "WeekEnd",
+      28.472504202140907
+    ],
+    [
+      "WorkDay",
+      71.5274957978591
+    ]
+  ],
+  "columns": [
+    "day_type",
+    "sales_percentage"
+  ],
+  "row_count": 2
+}

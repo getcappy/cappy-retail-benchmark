@@ -1,0 +1,49 @@
+{
+  "question_id": 76,
+  "model": "gpt-6.3-astra",
+  "sql": "WITH repeat_customers AS (\n    SELECT CustomerKey\n    FROM retail.FactOnlineSales\n    GROUP BY CustomerKey\n    HAVING countDistinct(SalesOrderNumber) >= 2\n)\nSELECT\n    c.ProductCategoryName,\n    100.0 * sumIf(s.SalesAmount, s.CustomerKey IN repeat_customers)\n        / nullIf(sum(s.SalesAmount), 0) AS repeat_customer_sales_pct\nFROM retail.FactOnlineSales AS s\nINNER JOIN retail.DimProduct AS p\n    ON s.ProductKey = p.ProductKey\nINNER JOIN retail.DimProductSubcategory AS sc\n    ON p.ProductSubcategoryKey = sc.ProductSubcategoryKey\nINNER JOIN retail.DimProductCategory AS c\n    ON sc.ProductCategoryKey = c.ProductCategoryKey\nGROUP BY c.ProductCategoryKey, c.ProductCategoryName\nORDER BY c.ProductCategoryName;",
+  "tokens_in": 15554,
+  "tokens_out": 186,
+  "latency_ms_gen": 12737,
+  "latency_ms_exec": 153,
+  "variant": "semantic",
+  "rows": [
+    [
+      "Audio",
+      100.0
+    ],
+    [
+      "Cameras and camcorders",
+      100.0
+    ],
+    [
+      "Cell phones",
+      100.0
+    ],
+    [
+      "Computers",
+      99.99999999999999
+    ],
+    [
+      "Games and Toys",
+      100.00000000000001
+    ],
+    [
+      "Home Appliances",
+      100.0
+    ],
+    [
+      "Music, Movies and Audio Books",
+      100.0
+    ],
+    [
+      "TV and Video",
+      100.00000000000001
+    ]
+  ],
+  "columns": [
+    "ProductCategoryName",
+    "repeat_customer_sales_pct"
+  ],
+  "row_count": 8
+}

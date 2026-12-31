@@ -1,0 +1,143 @@
+{
+  "question_id": 78,
+  "model": "deepseek-flash",
+  "context": "cappy_schema_only",
+  "delivery": {
+    "outputs": [
+      {
+        "type": "table",
+        "result_id": "query_b3e2b60f8700d9f6",
+        "config": {
+          "query_id": "query_b3e2b60f8700d9f6",
+          "chart_type": "table",
+          "title": "2009 年各促销类别折扣总额与占比"
+        }
+      },
+      {
+        "type": "table",
+        "result_id": "query_cc6e96e1fa56f8b5",
+        "config": {
+          "query_id": "query_cc6e96e1fa56f8b5",
+          "chart_type": "table",
+          "title": "2009 年各促销活动折扣总额与占比（细项）"
+        }
+      },
+      {
+        "type": "text",
+        "text": "**2009 年折扣总额：146,403,359.51（线下 FactSales 62,238,467.64 + 线上 FactOnlineSales 84,164,891.87）。**\n\n排名第一的促销类别是 **Store**，占全部折扣的 <citation-number id=\"query_b3e2b60f8700d9f6\" column=\"share_pct\">100</citation-number>%；另一个类别 No Discount 的折扣为 0。\n\n需要注意的是，`DimPromotion` 中只有两个 PromotionCategory 取值——Store（27 条促销）和 No Discount（1 条），因此按类别排名的结果只有一项实际贡献。若要区分不同促销活动，按促销名称或 PromotionType 查看更有意义：2009 年产生折扣的 9 个活动全部属于 \"Seasonal Discount\" 类型，其中以北美/欧洲/亚洲假日促销为主。\n\n- 按货币口径：以上汇总未做汇率换算，直接对 `DiscountAmount` 求和（与仓库中 `CurrencyKey` 的记账口径一致）。\n- 备选口径：线下与线上两个事实表的折扣结构高度一致（Store 类别均为唯一折扣来源），因此无论只看 FactSales 还是合并两表，排名与占比结论相同。\n\n如果需要，我还可以按国家/地区、渠道或月度展开细分。\n"
+      }
+    ],
+    "linked_data": {
+      "query_b3e2b60f8700d9f6": {
+        "sql": "WITH s AS (\n  SELECT p.PromotionCategory AS cat, SUM(f.DiscountAmount) AS disc FROM internal.retail.FactSales f JOIN internal.retail.DimPromotion p ON f.PromotionKey=p.PromotionKey WHERE f.DateKey >= '2009-01-01' AND f.DateKey < '2010-01-01' GROUP BY p.PromotionCategory\n), o AS (\n  SELECT p.PromotionCategory AS cat, SUM(f.DiscountAmount) AS disc FROM internal.retail.FactOnlineSales f JOIN internal.retail.DimPromotion p ON f.PromotionKey=p.PromotionKey WHERE f.DateKey >= '2009-01-01' AND f.DateKey < '2010-01-01' GROUP BY p.PromotionCategory\n), b AS (\n  SELECT p.PromotionCategory AS cat, SUM(f.DiscountAmount) AS disc FROM (\n    SELECT PromotionKey, DateKey, DiscountAmount FROM internal.retail.FactSales WHERE DateKey >= '2009-01-01' AND DateKey < '2010-01-01'\n    UNION ALL\n    SELECT PromotionKey, DateKey, DiscountAmount FROM internal.retail.FactOnlineSales WHERE DateKey >= '2009-01-01' AND DateKey < '2010-01-01'\n  ) f JOIN internal.retail.DimPromotion p ON f.PromotionKey=p.PromotionKey GROUP BY p.PromotionCategory\n)\nSELECT b.cat AS promotion_category, s.disc AS store_fact_discount, o.disc AS online_fact_discount, b.disc AS combined_discount,\n       b.disc * 100.0 / SUM(b.disc) OVER () AS share_pct\nFROM b LEFT JOIN s ON s.cat=b.cat LEFT JOIN o ON o.cat=b.cat\nORDER BY combined_discount DESC",
+        "rows": [
+          [
+            "Store",
+            62238467.63770034,
+            84164891.87018925,
+            146403359.50788996,
+            100
+          ],
+          [
+            "No Discount",
+            0,
+            0,
+            0,
+            0
+          ]
+        ],
+        "columns": [
+          "promotion_category",
+          "store_fact_discount",
+          "online_fact_discount",
+          "combined_discount",
+          "share_pct"
+        ],
+        "row_count": 2
+      },
+      "query_cc6e96e1fa56f8b5": {
+        "sql": "WITH b AS (\n  SELECT f.PromotionKey, f.DiscountAmount FROM internal.retail.FactSales f WHERE f.DateKey >= '2009-01-01' AND f.DateKey < '2010-01-01'\n  UNION ALL\n  SELECT f.PromotionKey, f.DiscountAmount FROM internal.retail.FactOnlineSales f WHERE f.DateKey >= '2009-01-01' AND f.DateKey < '2010-01-01'\n)\nSELECT p.PromotionName, p.PromotionType, p.DiscountPercent,\n       ROUND(SUM(b.DiscountAmount), 2) AS total_discount,\n       SUM(b.DiscountAmount) * 100.0 / SUM(SUM(b.DiscountAmount)) OVER () AS share_pct\nFROM b JOIN internal.retail.DimPromotion p ON b.PromotionKey = p.PromotionKey\nGROUP BY p.PromotionName, p.PromotionType, p.DiscountPercent\nORDER BY total_discount DESC",
+        "rows": [
+          [
+            "North America Holiday Promotion",
+            "Seasonal Discount",
+            0.2,
+            25975957.04,
+            17.742732902924253
+          ],
+          [
+            "European Holiday Promotion",
+            "Seasonal Discount",
+            0.2,
+            25849362.94,
+            17.65626351013197
+          ],
+          [
+            "Asian Spring Promotion",
+            "Seasonal Discount",
+            0.2,
+            23777138.37,
+            16.24084204592226
+          ],
+          [
+            "Asian Holiday Promotion",
+            "Seasonal Discount",
+            0.15,
+            20930535.74,
+            14.296485965389582
+          ],
+          [
+            "North America Back-to-School Promotion",
+            "Seasonal Discount",
+            0.1,
+            18906605.36,
+            12.914051581163061
+          ],
+          [
+            "Asian Summer Promotion",
+            "Seasonal Discount",
+            0.1,
+            9386239.62,
+            6.411218738386057
+          ],
+          [
+            "North America Spring Promotion",
+            "Seasonal Discount",
+            0.05,
+            7951941.03,
+            5.431529070048607
+          ],
+          [
+            "European Back-to-Scholl Promotion",
+            "Seasonal Discount",
+            0.1,
+            7300720.49,
+            4.986716502365032
+          ],
+          [
+            "European Spring Promotion",
+            "Seasonal Discount",
+            0.07,
+            6324858.91,
+            4.3201596836691545
+          ],
+          [
+            "No Discount",
+            "No Discount",
+            0,
+            0,
+            0
+          ]
+        ],
+        "columns": [
+          "PromotionName",
+          "PromotionType",
+          "DiscountPercent",
+          "total_discount",
+          "share_pct"
+        ],
+        "row_count": 10
+      }
+    }
+  }
+}

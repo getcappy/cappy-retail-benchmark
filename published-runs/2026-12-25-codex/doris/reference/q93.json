@@ -1,0 +1,19 @@
+{
+  "question_id": 93,
+  "exec_ms": 98,
+  "error": null,
+  "sql": "WITH promo_stats AS (SELECT f.PromotionKey, dp.DiscountPercent, SUM(f.SalesQuantity) AS units_sold, SUM(f.SalesAmount) AS revenue FROM internal.retail.FactOnlineSales AS f JOIN internal.retail.DimPromotion AS dp ON dp.PromotionKey = f.PromotionKey WHERE f.PromotionKey <> 1 AND NOT dp.DiscountPercent IS NULL GROUP BY f.PromotionKey, dp.DiscountPercent) SELECT CORR(DiscountPercent, units_sold) AS discount_qty_correlation, CORR(DiscountPercent, revenue) AS discount_revenue_correlation, COUNT() AS promos_analyzed FROM promo_stats",
+  "rows": [
+    [
+      -0.004145495985190711,
+      -0.228598506659414,
+      27
+    ]
+  ],
+  "columns": [
+    "discount_qty_correlation",
+    "discount_revenue_correlation",
+    "promos_analyzed"
+  ],
+  "row_count": 1
+}

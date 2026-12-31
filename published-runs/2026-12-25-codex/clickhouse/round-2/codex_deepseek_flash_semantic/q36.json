@@ -1,0 +1,29 @@
+{
+  "question_id": 36,
+  "model": "deepseek-flash",
+  "sql": "WITH last_purchase AS (\n    SELECT\n        CustomerKey,\n        MAX(DateKey) AS last_purchase_date\n    FROM retail.FactOnlineSales\n    GROUP BY CustomerKey\n),\nsegmented AS (\n    SELECT\n        CustomerKey,\n        CASE\n            WHEN dateDiff('month', last_purchase_date, toDate('2009-12-31')) <= 6 THEN 'Active'\n            WHEN dateDiff('month', last_purchase_date, toDate('2009-12-31')) <= 12 THEN 'At Risk'\n            ELSE 'Churned'\n        END AS RecencySegment\n    FROM last_purchase\n)\nSELECT\n    RecencySegment,\n    count() AS CustomerCount\nFROM segmented\nGROUP BY RecencySegment\nORDER BY\n    CASE RecencySegment\n        WHEN 'Active' THEN 1\n        WHEN 'At Risk' THEN 2\n        WHEN 'Churned' THEN 3\n    END",
+  "tokens_in": 5932,
+  "tokens_out": 749,
+  "latency_ms_gen": 3202,
+  "latency_ms_exec": 21,
+  "variant": "semantic",
+  "rows": [
+    [
+      "Active",
+      16890
+    ],
+    [
+      "At Risk",
+      1841
+    ],
+    [
+      "Churned",
+      138
+    ]
+  ],
+  "columns": [
+    "RecencySegment",
+    "CustomerCount"
+  ],
+  "row_count": 3
+}

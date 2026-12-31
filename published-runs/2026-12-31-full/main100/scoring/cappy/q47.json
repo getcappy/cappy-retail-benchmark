@@ -1,0 +1,13 @@
+{
+  "question_id": 47,
+  "verdict": "pass",
+  "analytical_verdict": "pass",
+  "reason": "The complete 299-store table includes all reference stores and their average downtimes at displayed precision, with only extra columns and a non-required ordering difference, so the additional alternative summary does not invalidate the delivered result.",
+  "skipped_judge": false,
+  "judge_tokens_in": 11055,
+  "judge_tokens_out": 6338,
+  "judge_latency_ms": 44406,
+  "judge_model": "k3.2-flash",
+  "judge_protocol": "analytical-v10",
+  "system": "cappy"
+}

@@ -1,0 +1,137 @@
+{
+  "question_id": 72,
+  "model": "deepseek-flash",
+  "context": "cappy_schema_only",
+  "delivery": {
+    "outputs": [
+      {
+        "type": "chart",
+        "result_id": "query_60cb4a85e1bd0655",
+        "config": {
+          "query_id": "query_60cb4a85e1bd0655",
+          "chart_type": "mixed",
+          "x_axis_key": "quarter_label",
+          "x_axis_type": "category",
+          "x_axis_label": "Quarter",
+          "series": [
+            {
+              "data_key": "quarterly_sales",
+              "label": "Quarterly online sales",
+              "value_format": {
+                "d3_format": ",.0f",
+                "compact": "financial",
+                "prefix": "$"
+              },
+              "series_type": "bar",
+              "y_axis": "left"
+            },
+            {
+              "data_key": "cumulative_sales",
+              "label": "Cumulative online sales",
+              "value_format": {
+                "d3_format": ",.0f",
+                "compact": "financial",
+                "prefix": "$"
+              },
+              "series_type": "line",
+              "y_axis": "right"
+            }
+          ],
+          "y_axis_label": "Quarterly sales",
+          "y_axis_right_label": "Cumulative sales",
+          "title": "Online sales by quarter with running cumulative total, 2007–2009"
+        }
+      },
+      {
+        "type": "text",
+        "text": "Cumulative online sales (sum of `SalesAmount` on FactOnlineSales, aligned to calendar quarters) grew from <citation-number id=\"query_60cb4a85e1bd0655\" column=\"quarterly_sales\">245,958,339</citation-number> in 2007 Q1 to <citation-number id=\"query_60cb4a85e1bd0655\" column=\"cumulative_sales\">2,718,202,630</citation-number> by the end of 2009, across 12 quarters.\n\nNotes:\n- Quarterly sales peaked in 2007 Q2 (<citation-number id=\"query_60cb4a85e1bd0655\" column=\"quarterly_sales\">273,913,971</citation-number>) and never exceeded that level again; every Q1 (2008, 2009) is the weakest quarter of its year.\n- Returns are tracked separately in `ReturnAmount` and are **not** netted out of these figures — the measure is gross `SalesAmount`. Both are in the table's native currency (no conversion applied).\n- If you'd prefer net sales (`SalesAmount - ReturnAmount`) or fiscal quarters instead of calendar quarters, I can rerun it.\n\nWant me to break this cumulative view down by store, product category, or promotion next? Just let me know which follow-up you'd like."
+      }
+    ],
+    "linked_data": {
+      "query_60cb4a85e1bd0655": {
+        "sql": "SELECT quarter_label,\n       quarter_start,\n       quarterly_sales,\n       SUM(quarterly_sales) OVER (ORDER BY quarter_start) AS cumulative_sales\nFROM (\n    SELECT CONCAT(CAST(d.CalendarYear AS VARCHAR), ' ', d.CalendarQuarterLabel) AS quarter_label,\n           CAST(MIN(d.DateKey) AS DATE) AS quarter_start,\n           SUM(f.SalesAmount) AS quarterly_sales\n    FROM `internal`.`retail`.`FactOnlineSales` f\n    JOIN `internal`.`retail`.`DimDate` d ON f.DateKey = d.DateKey\n    WHERE d.CalendarYear BETWEEN 2007 AND 2009\n    GROUP BY CONCAT(CAST(d.CalendarYear AS VARCHAR), ' ', d.CalendarQuarterLabel)\n) t\nORDER BY quarter_start",
+        "rows": [
+          [
+            "2007 Q1",
+            "2007-01-01",
+            245958338.8637962,
+            245958338.8637962
+          ],
+          [
+            "2007 Q2",
+            "2007-04-01",
+            273913970.89710426,
+            519872309.7609005
+          ],
+          [
+            "2007 Q3",
+            "2007-07-01",
+            260994081.9770034,
+            780866391.7379038
+          ],
+          [
+            "2007 Q4",
+            "2007-10-01",
+            229937003.3003985,
+            1010803395.0383023
+          ],
+          [
+            "2008 Q1",
+            "2008-01-01",
+            177970951.07280177,
+            1188774346.111104
+          ],
+          [
+            "2008 Q2",
+            "2008-04-01",
+            229982830.9252058,
+            1418757177.0363097
+          ],
+          [
+            "2008 Q3",
+            "2008-07-01",
+            231094485.0906061,
+            1649851662.126916
+          ],
+          [
+            "2008 Q4",
+            "2008-10-01",
+            210622936.3354011,
+            1860474598.462317
+          ],
+          [
+            "2009 Q1",
+            "2009-01-01",
+            178152181.5878029,
+            2038626780.0501199
+          ],
+          [
+            "2009 Q2",
+            "2009-04-01",
+            233793837.51230666,
+            2272420617.5624266
+          ],
+          [
+            "2009 Q3",
+            "2009-07-01",
+            235064027.5476051,
+            2507484645.1100316
+          ],
+          [
+            "2009 Q4",
+            "2009-10-01",
+            210717984.6982016,
+            2718202629.8082333
+          ]
+        ],
+        "columns": [
+          "quarter_label",
+          "quarter_start",
+          "quarterly_sales",
+          "cumulative_sales"
+        ],
+        "row_count": 12
+      }
+    }
+  }
+}

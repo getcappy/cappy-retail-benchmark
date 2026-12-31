@@ -1,0 +1,13 @@
+{
+  "question_id": 18,
+  "verdict": "fail",
+  "analytical_verdict": "fail",
+  "reason": "The candidate combines FactSales with FactOnlineSales and includes promotion key 1, producing a different total and an extra group rather than the reference result.",
+  "skipped_judge": false,
+  "judge_tokens_in": 3995,
+  "judge_tokens_out": 195,
+  "judge_latency_ms": 3573,
+  "judge_model": "k3.2-flash",
+  "judge_protocol": "cube-4c37310-kimi",
+  "system": "codex_deepseek_flash_raw"
+}

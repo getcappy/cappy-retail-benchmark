@@ -1,0 +1,21 @@
+{
+  "question_id": 48,
+  "model": "deepseek-flash",
+  "sql": "WITH it AS (\n  SELECT StoreKey, DateKey, sum(coalesce(DownTime, 0)) AS downtime\n  FROM retail.FactITSLA\n  GROUP BY StoreKey, DateKey\n),\nsales AS (\n  SELECT StoreKey, DateKey, sum(SalesAmount) AS sales\n  FROM retail.FactSales\n  GROUP BY StoreKey, DateKey\n),\njoined AS (\n  SELECT\n    s.StoreKey AS StoreKey,\n    s.DateKey AS DateKey,\n    s.sales AS sales,\n    coalesce(it.downtime, 0) AS downtime\n  FROM sales AS s\n  LEFT JOIN it AS it\n    ON s.StoreKey = it.StoreKey AND s.DateKey = it.DateKey\n)\nSELECT\n  count() AS store_days,\n  corr(downtime, sales) AS corr_outage_sales\nFROM joined",
+  "tokens_in": 5927,
+  "tokens_out": 704,
+  "latency_ms_gen": 3877,
+  "latency_ms_exec": 26,
+  "variant": "semantic",
+  "rows": [
+    [
+      309058,
+      0.05707768505415918
+    ]
+  ],
+  "columns": [
+    "store_days",
+    "corr_outage_sales"
+  ],
+  "row_count": 1
+}

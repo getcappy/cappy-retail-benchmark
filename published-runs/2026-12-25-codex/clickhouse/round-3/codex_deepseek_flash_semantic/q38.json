@@ -1,0 +1,27 @@
+{
+  "question_id": 38,
+  "model": "deepseek-flash",
+  "sql": "SELECT\n  sumIf(Amount, ScenarioKey = 1) AS actual_sales,\n  sumIf(Amount, ScenarioKey = 3) AS forecast_sales,\n  sumIf(Amount, ScenarioKey = 3) - sumIf(Amount, ScenarioKey = 1) AS variance,\n  abs(sumIf(Amount, ScenarioKey = 3) - sumIf(Amount, ScenarioKey = 1)) / nullIf(sumIf(Amount, ScenarioKey = 1), 0) * 100 AS abs_pct_error,\n  (1 - abs(sumIf(Amount, ScenarioKey = 3) - sumIf(Amount, ScenarioKey = 1)) / nullIf(sumIf(Amount, ScenarioKey = 1), 0)) * 100 AS forecast_accuracy_pct\nFROM retail.FactStrategyPlan\nWHERE AccountKey = 50\n  AND ScenarioKey IN (1, 3)\n  AND DateKey >= toDate('2009-10-01')\n  AND DateKey <= toDate('2009-12-31')",
+  "tokens_in": 5933,
+  "tokens_out": 753,
+  "latency_ms_gen": 3759,
+  "latency_ms_exec": 6,
+  "variant": "semantic",
+  "rows": [
+    [
+      0.0,
+      0.0,
+      0.0,
+      null,
+      null
+    ]
+  ],
+  "columns": [
+    "actual_sales",
+    "forecast_sales",
+    "variance",
+    "abs_pct_error",
+    "forecast_accuracy_pct"
+  ],
+  "row_count": 1
+}

@@ -1,0 +1,13 @@
+{
+  "question_id": 86,
+  "verdict": "fail",
+  "analytical_verdict": "fail",
+  "reason": "The candidate computes correlations from FactSales rather than FactOnlineSales, producing different subcategory values, row counts, and results that cannot aggregate to the reference.",
+  "skipped_judge": false,
+  "judge_tokens_in": 4493,
+  "judge_tokens_out": 116,
+  "judge_latency_ms": 2001,
+  "judge_model": "k3.2-flash",
+  "judge_protocol": "cube-4c37310-kimi",
+  "system": "codex_deepseek_flash_raw"
+}

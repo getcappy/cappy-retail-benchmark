@@ -1,0 +1,11 @@
+{
+  "question_id": 24,
+  "model": "deepseek-flash",
+  "sql": "SELECT\n    c.ProductCategoryName AS ProductCategory,\n    sum(f.ReturnQuantity) AS TotalReturnQuantity,\n    sum(f.SalesQuantity) AS TotalSalesQuantity,\n    sum(f.ReturnQuantity) / nullIf(sum(f.SalesQuantity), 0) AS ReturnRate\nFROM retail.FactSales AS f\nINNER JOIN retail.DimProduct AS p ON f.ProductKey = p.ProductKey\nINNER JOIN retail.DimProductSubcategory AS sc ON toInt32OrNull(p.ProductSubcategoryKey) = sc.ProductSubcategoryKey\nINNER JOIN retail.DimProductCategory AS c ON sc.ProductCategoryKey = c.ProductCategoryKey\nGROUP BY c.ProductCategoryName\nORDER BY ReturnRate DESC;",
+  "tokens_in": 3403,
+  "tokens_out": 1057,
+  "latency_ms_gen": 5806,
+  "latency_ms_exec": 3,
+  "variant": "raw",
+  "sql_error": "ClickHouse 43 (ILLEGAL_TYPE_OF_ARGUMENT)"
+}

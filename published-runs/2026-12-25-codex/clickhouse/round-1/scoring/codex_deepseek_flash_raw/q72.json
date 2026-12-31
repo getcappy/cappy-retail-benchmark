@@ -1,0 +1,13 @@
+{
+  "question_id": 72,
+  "verdict": "pass",
+  "analytical_verdict": "pass",
+  "reason": "The candidate returns the same quarterly and cumulative sales values in the required order, differing only by rounding precision.",
+  "skipped_judge": false,
+  "judge_tokens_in": 4522,
+  "judge_tokens_out": 117,
+  "judge_latency_ms": 2015,
+  "judge_model": "k3.2-flash",
+  "judge_protocol": "cube-4c37310-kimi",
+  "system": "codex_deepseek_flash_raw"
+}

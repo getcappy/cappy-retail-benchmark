@@ -1,0 +1,13 @@
+{
+  "question_id": 19,
+  "verdict": "pass",
+  "analytical_verdict": "pass",
+  "reason": "The candidate returns the same gender groups and matching average order values within negligible floating-point precision differences.",
+  "skipped_judge": false,
+  "judge_tokens_in": 5165,
+  "judge_tokens_out": 100,
+  "judge_latency_ms": 2193,
+  "judge_model": "k3.2-flash",
+  "judge_protocol": "analytical-v10",
+  "system": "codex_gpt_6_3_astra_raw"
+}

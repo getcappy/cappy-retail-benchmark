@@ -1,0 +1,1040 @@
+{
+  "question_id": 4,
+  "model": "deepseek-flash",
+  "context": "cappy_schema_only",
+  "delivery": {
+    "outputs": [
+      {
+        "type": "table",
+        "result_id": "query_27f84f3f4e8139c8",
+        "config": {
+          "query_id": "query_27f84f3f4e8139c8",
+          "chart_type": "table",
+          "title": "Contoso 品牌全部产品列表（710 条）"
+        }
+      },
+      {
+        "type": "text",
+        "text": "**There are 710 products with BrandName = \"Contoso\"** in `DimProduct`. These products account for the largest share of all 2,517 products in the catalog. In the table above, they are listed in full with product key, subcategory, category, manufacturer, color, unit price, and status.\n\nDistribution by category (each row is one product name, and no duplicate names were found):\n\n| Category | Products |\n|---|---|\n| Computers | 184 |\n| Home Appliances | 150 |\n| Cell phones | 133 |\n| Cameras and camcorders | 101 |\n| TV and Video | 52 |\n| Audio | 45 |\n| Music, Movies and Audio Books | 45 |\n\nNotes:\n- \"Brand\" is interpreted as the `BrandName` field. All Contoso products are manufactured by \"Contoso, Ltd\".\n- Product names encode the color variant, so each color is a separate product record (e.g. E110 Black / Red / White).\n\nLet me know if you want this list exported to a file, filtered to products with Status = On, or ranked by actual sales."
+      }
+    ],
+    "linked_data": {
+      "query_27f84f3f4e8139c8": {
+        "sql": "SELECT p.ProductKey,\n       p.ProductName,\n       sc.ProductSubcategoryName,\n       cat.ProductCategoryName,\n       p.Manufacturer,\n       p.ColorName,\n       p.UnitPrice,\n       p.Status\nFROM `internal`.`retail`.`DimProduct` p\nLEFT JOIN `internal`.`retail`.`DimProductSubcategory` sc ON p.ProductSubcategoryKey = sc.ProductSubcategoryKey\nLEFT JOIN `internal`.`retail`.`DimProductCategory` cat ON sc.ProductCategoryKey = cat.ProductCategoryKey\nWHERE p.BrandName = 'Contoso'\nORDER BY p.ProductName",
+        "rows": [
+          [
+            2491,
+            "Cigarette Lighter Adapter for Contoso Phones E110 Black",
+            "Cell phones Accessories",
+            "Cell phones",
+            "Contoso, Ltd",
+            "Black",
+            24.99,
+            "On"
+          ],
+          [
+            2493,
+            "Cigarette Lighter Adapter for Contoso Phones E110 Red",
+            "Cell phones Accessories",
+            "Cell phones",
+            "Contoso, Ltd",
+            "Red",
+            24.99,
+            "On"
+          ],
+          [
+            2492,
+            "Cigarette Lighter Adapter for Contoso Phones E110 White",
+            "Cell phones Accessories",
+            "Cell phones",
+            "Contoso, Ltd",
+            "White",
+            24.99,
+            "On"
+          ],
+          [
+            25,
+            "Contoso 16GB Mp5 Player M1600 Black",
+            "MP4&MP3",
+            "Audio",
+            "Contoso, Ltd",
+            "Black",
+            199.9,
+            "On"
+          ],
+          [
+            24,
+            "Contoso 16GB Mp5 Player M1600 Blue",
+            "MP4&MP3",
+            "Audio",
+            "Contoso, Ltd",
+            "Blue",
+            199.9,
+            "On"
+          ],
+          [
+            26,
+            "Contoso 16GB Mp5 Player M1600 Green",
+            "MP4&MP3",
+            "Audio",
+            "Contoso, Ltd",
+            "Green",
+            199.9,
+            "On"
+          ],
+          [
+            28,
+            "Contoso 16GB Mp5 Player M1600 Red",
+            "MP4&MP3",
+            "Audio",
+            "Contoso, Ltd",
+            "Red",
+            199.9,
+            "On"
+          ],
+          [
+            27,
+            "Contoso 16GB Mp5 Player M1600 White",
+            "MP4&MP3",
+            "Audio",
+            "Contoso, Ltd",
+            "White",
+            199.9,
+            "On"
+          ],
+          [
+            43,
+            "Contoso 16GB New Generation MP5 Player M1650 Black",
+            "MP4&MP3",
+            "Audio",
+            "Contoso, Ltd",
+            "Black",
+            232,
+            "On"
+          ],
+          [
+            45,
+            "Contoso 16GB New Generation MP5 Player M1650 Pink",
+            "MP4&MP3",
+            "Audio",
+            "Contoso, Ltd",
+            "Pink",
+            232,
+            "On"
+          ],
+          [
+            41,
+            "Contoso 16GB New Generation MP5 Player M1650 Silver",
+            "MP4&MP3",
+            "Audio",
+            "Contoso, Ltd",
+            "Silver",
+            232,
+            "On"
+          ],
+          [
+            42,
+            "Contoso 16GB New Generation MP5 Player M1650 White",
+            "MP4&MP3",
+            "Audio",
+            "Contoso, Ltd",
+            "White",
+            232,
+            "On"
+          ],
+          [
+            44,
+            "Contoso 16GB New Generation MP5 Player M1650 blue",
+            "MP4&MP3",
+            "Audio",
+            "Contoso, Ltd",
+            "blue",
+            232,
+            "On"
+          ],
+          [
+            3,
+            "Contoso 1G MP3 Player E100 White",
+            "MP4&MP3",
+            "Audio",
+            "Contoso, Ltd",
+            "White",
+            14.52,
+            "On"
+          ],
+          [
+            1332,
+            "Contoso 2-Line Corded Cordless Telephone M202 Black",
+            "Home & Office Phones",
+            "Cell phones",
+            "Contoso, Ltd",
+            "Black",
+            28.99,
+            "Off"
+          ],
+          [
+            1398,
+            "Contoso 2-Line Corded Cordless Telephone M202 Grey",
+            "Home & Office Phones",
+            "Cell phones",
+            "Contoso, Ltd",
+            "Grey",
+            28.99,
+            "Off"
+          ],
+          [
+            1365,
+            "Contoso 2-Line Corded Cordless Telephone M202 White",
+            "Home & Office Phones",
+            "Cell phones",
+            "Contoso, Ltd",
+            "White",
+            28.99,
+            "Off"
+          ],
+          [
+            1339,
+            "Contoso 2-Line Speakerphone M109 Black",
+            "Home & Office Phones",
+            "Cell phones",
+            "Contoso, Ltd",
+            "Black",
+            35.99,
+            "Off"
+          ],
+          [
+            1405,
+            "Contoso 2-Line Speakerphone M109 Grey",
+            "Home & Office Phones",
+            "Cell phones",
+            "Contoso, Ltd",
+            "Grey",
+            35.99,
+            "Off"
+          ],
+          [
+            1372,
+            "Contoso 2-Line Speakerphone M109 White",
+            "Home & Office Phones",
+            "Cell phones",
+            "Contoso, Ltd",
+            "White",
+            35.99,
+            "Off"
+          ],
+          [
+            6,
+            "Contoso 2G MP3 Player E200 Black",
+            "MP4&MP3",
+            "Audio",
+            "Contoso, Ltd",
+            "Black",
+            21.57,
+            "On"
+          ],
+          [
+            7,
+            "Contoso 2G MP3 Player E200 Blue",
+            "MP4&MP3",
+            "Audio",
+            "Contoso, Ltd",
+            "Blue",
+            21.57,
+            "On"
+          ],
+          [
+            5,
+            "Contoso 2G MP3 Player E200 Red",
+            "MP4&MP3",
+            "Audio",
+            "Contoso, Ltd",
+            "Red",
+            21.57,
+            "On"
+          ],
+          [
+            4,
+            "Contoso 2G MP3 Player E200 Silver",
+            "MP4&MP3",
+            "Audio",
+            "Contoso, Ltd",
+            "Silver",
+            21.57,
+            "On"
+          ],
+          [
+            1318,
+            "Contoso 3 Handset Cordless Phone System  E30 Black",
+            "Home & Office Phones",
+            "Cell phones",
+            "Contoso, Ltd",
+            "Black",
+            16.99,
+            "Off"
+          ],
+          [
+            1384,
+            "Contoso 3 Handset Cordless Phone System E30 Grey",
+            "Home & Office Phones",
+            "Cell phones",
+            "Contoso, Ltd",
+            "Grey",
+            16.99,
+            "Off"
+          ],
+          [
+            1351,
+            "Contoso 3 Handset Cordless Phone System E30 White",
+            "Home & Office Phones",
+            "Cell phones",
+            "Contoso, Ltd",
+            "White",
+            16.99,
+            "Off"
+          ],
+          [
+            33,
+            "Contoso 32GB Video MP3 Player M3200 Black",
+            "MP4&MP3",
+            "Audio",
+            "Contoso, Ltd",
+            "Black",
+            255,
+            "On"
+          ],
+          [
+            31,
+            "Contoso 32GB Video MP3 Player M3200 Orange",
+            "MP4&MP3",
+            "Audio",
+            "Contoso, Ltd",
+            "Orange",
+            255,
+            "On"
+          ],
+          [
+            32,
+            "Contoso 32GB Video MP3 Player M3200 Pink",
+            "MP4&MP3",
+            "Audio",
+            "Contoso, Ltd",
+            "Pink",
+            255,
+            "On"
+          ],
+          [
+            30,
+            "Contoso 32GB Video MP3 Player M3200 Red",
+            "MP4&MP3",
+            "Audio",
+            "Contoso, Ltd",
+            "Red",
+            255,
+            "On"
+          ],
+          [
+            29,
+            "Contoso 32GB Video MP3 Player M3200 White",
+            "MP4&MP3",
+            "Audio",
+            "Contoso, Ltd",
+            "White",
+            255,
+            "On"
+          ],
+          [
+            1323,
+            "Contoso 4 Handset Cordless Phone System M86 Black",
+            "Home & Office Phones",
+            "Cell phones",
+            "Contoso, Ltd",
+            "Black",
+            35.99,
+            "Off"
+          ],
+          [
+            1389,
+            "Contoso 4 Handset Cordless Phone System M86 Grey",
+            "Home & Office Phones",
+            "Cell phones",
+            "Contoso, Ltd",
+            "Grey",
+            35.99,
+            "Off"
+          ],
+          [
+            1356,
+            "Contoso 4 Handset Cordless Phone System M86 White",
+            "Home & Office Phones",
+            "Cell phones",
+            "Contoso, Ltd",
+            "White",
+            35.99,
+            "Off"
+          ],
+          [
+            1333,
+            "Contoso 4-Line Corded Cordless Telephone M203 Black",
+            "Home & Office Phones",
+            "Cell phones",
+            "Contoso, Ltd",
+            "Black",
+            32.99,
+            "Off"
+          ],
+          [
+            1399,
+            "Contoso 4-Line Corded Cordless Telephone M203 Grey",
+            "Home & Office Phones",
+            "Cell phones",
+            "Contoso, Ltd",
+            "Grey",
+            32.99,
+            "Off"
+          ],
+          [
+            1366,
+            "Contoso 4-Line Corded Cordless Telephone M203 White",
+            "Home & Office Phones",
+            "Cell phones",
+            "Contoso, Ltd",
+            "White",
+            32.99,
+            "Off"
+          ],
+          [
+            1345,
+            "Contoso 4-Line Expandable Cordless Phone System M900 Black",
+            "Home & Office Phones",
+            "Cell phones",
+            "Contoso, Ltd",
+            "Black",
+            22,
+            "Off"
+          ],
+          [
+            1378,
+            "Contoso 4-Line Expandable Cordless Phone System M900 White",
+            "Home & Office Phones",
+            "Cell phones",
+            "Contoso, Ltd",
+            "White",
+            22,
+            "Off"
+          ],
+          [
+            9,
+            "Contoso 4G MP3 Player E400 Black",
+            "MP4&MP3",
+            "Audio",
+            "Contoso, Ltd",
+            "Black",
+            59.99,
+            "On"
+          ],
+          [
+            10,
+            "Contoso 4G MP3 Player E400 Green",
+            "MP4&MP3",
+            "Audio",
+            "Contoso, Ltd",
+            "Green",
+            59.99,
+            "On"
+          ],
+          [
+            11,
+            "Contoso 4G MP3 Player E400 Orange",
+            "MP4&MP3",
+            "Audio",
+            "Contoso, Ltd",
+            "Orange",
+            59.99,
+            "On"
+          ],
+          [
+            8,
+            "Contoso 4G MP3 Player E400 Silver",
+            "MP4&MP3",
+            "Audio",
+            "Contoso, Ltd",
+            "Silver",
+            59.99,
+            "On"
+          ],
+          [
+            13,
+            "Contoso 4GB Flash MP3 Player E401 Black",
+            "MP4&MP3",
+            "Audio",
+            "Contoso, Ltd",
+            "Black",
+            77.68,
+            "On"
+          ],
+          [
+            12,
+            "Contoso 4GB Flash MP3 Player E401 Blue",
+            "MP4&MP3",
+            "Audio",
+            "Contoso, Ltd",
+            "Blue",
+            77.68,
+            "On"
+          ],
+          [
+            14,
+            "Contoso 4GB Flash MP3 Player E401 Silver",
+            "MP4&MP3",
+            "Audio",
+            "Contoso, Ltd",
+            "Silver",
+            77.68,
+            "On"
+          ],
+          [
+            15,
+            "Contoso 4GB Flash MP3 Player E401 White",
+            "MP4&MP3",
+            "Audio",
+            "Contoso, Ltd",
+            "White",
+            77.68,
+            "On"
+          ],
+          [
+            34,
+            "Contoso 4GB Portable MP3 Player M450 Black",
+            "MP4&MP3",
+            "Audio",
+            "Contoso, Ltd",
+            "Black",
+            95.95,
+            "On"
+          ],
+          [
+            35,
+            "Contoso 4GB Portable MP3 Player M450 White",
+            "MP4&MP3",
+            "Audio",
+            "Contoso, Ltd",
+            "White",
+            95.95,
+            "On"
+          ],
+          [
+            36,
+            "Contoso 4GB Portable MP3 Player M450 Yellow",
+            "MP4&MP3",
+            "Audio",
+            "Contoso, Ltd",
+            "Yellow",
+            95.95,
+            "On"
+          ],
+          [
+            2,
+            "Contoso 512MB MP3 Player E51 Blue",
+            "MP4&MP3",
+            "Audio",
+            "Contoso, Ltd",
+            "Blue",
+            12.99,
+            "On"
+          ],
+          [
+            1,
+            "Contoso 512MB MP3 Player E51 Silver",
+            "MP4&MP3",
+            "Audio",
+            "Contoso, Ltd",
+            "Silver",
+            12.99,
+            "On"
+          ],
+          [
+            38,
+            "Contoso 8GB Clock & Radio MP3 Player X850 Black",
+            "MP4&MP3",
+            "Audio",
+            "Contoso, Ltd",
+            "Black",
+            299.23,
+            "On"
+          ],
+          [
+            40,
+            "Contoso 8GB Clock & Radio MP3 Player X850 Blue",
+            "MP4&MP3",
+            "Audio",
+            "Contoso, Ltd",
+            "Blue",
+            299.23,
+            "On"
+          ],
+          [
+            39,
+            "Contoso 8GB Clock & Radio MP3 Player X850 Green",
+            "MP4&MP3",
+            "Audio",
+            "Contoso, Ltd",
+            "Green",
+            299.23,
+            "On"
+          ],
+          [
+            37,
+            "Contoso 8GB Clock & Radio MP3 Player X850 Silver",
+            "MP4&MP3",
+            "Audio",
+            "Contoso, Ltd",
+            "Silver",
+            299.23,
+            "On"
+          ],
+          [
+            20,
+            "Contoso 8GB MP3 Player new model M820 Black",
+            "MP4&MP3",
+            "Audio",
+            "Contoso, Ltd",
+            "Black",
+            134,
+            "On"
+          ],
+          [
+            21,
+            "Contoso 8GB MP3 Player new model M820 Blue",
+            "MP4&MP3",
+            "Audio",
+            "Contoso, Ltd",
+            "Blue",
+            134,
+            "On"
+          ],
+          [
+            23,
+            "Contoso 8GB MP3 Player new model M820 White",
+            "MP4&MP3",
+            "Audio",
+            "Contoso, Ltd",
+            "White",
+            134,
+            "On"
+          ],
+          [
+            22,
+            "Contoso 8GB MP3 Player new model M820 Yellow",
+            "MP4&MP3",
+            "Audio",
+            "Contoso, Ltd",
+            "Yellow",
+            134,
+            "On"
+          ],
+          [
+            18,
+            "Contoso 8GB Super-Slim MP3/Video Player M800 Green",
+            "MP4&MP3",
+            "Audio",
+            "Contoso, Ltd",
+            "Green",
+            109.95,
+            "On"
+          ],
+          [
+            19,
+            "Contoso 8GB Super-Slim MP3/Video Player M800 Pink",
+            "MP4&MP3",
+            "Audio",
+            "Contoso, Ltd",
+            "Pink",
+            109.95,
+            "On"
+          ],
+          [
+            17,
+            "Contoso 8GB Super-Slim MP3/Video Player M800 Red",
+            "MP4&MP3",
+            "Audio",
+            "Contoso, Ltd",
+            "Red",
+            109.95,
+            "On"
+          ],
+          [
+            16,
+            "Contoso 8GB Super-Slim MP3/Video Player M800 White",
+            "MP4&MP3",
+            "Audio",
+            "Contoso, Ltd",
+            "White",
+            109.95,
+            "On"
+          ],
+          [
+            759,
+            "Contoso 90W AC/DC Power Adapter E300 Black",
+            "Computers Accessories",
+            "Computers",
+            "Contoso, Ltd",
+            "Black",
+            11.9,
+            "On"
+          ],
+          [
+            824,
+            "Contoso 90W AC/DC Power Adapter E300 Grey",
+            "Computers Accessories",
+            "Computers",
+            "Contoso, Ltd",
+            "Grey",
+            11.9,
+            "On"
+          ],
+          [
+            794,
+            "Contoso 90W AC/DC Power Adapter E300 White",
+            "Computers Accessories",
+            "Computers",
+            "Contoso, Ltd",
+            "White",
+            11.9,
+            "On"
+          ],
+          [
+            768,
+            "Contoso ADSL Modem Splitter/Filter X 1 E100 Black",
+            "Computers Accessories",
+            "Computers",
+            "Contoso, Ltd",
+            "Black",
+            17.9,
+            "On"
+          ],
+          [
+            833,
+            "Contoso ADSL Modem Splitter/Filter X 1 E100 Grey",
+            "Computers Accessories",
+            "Computers",
+            "Contoso, Ltd",
+            "Grey",
+            17.9,
+            "On"
+          ],
+          [
+            803,
+            "Contoso ADSL Modem Splitter/Filter X 1 E100 White",
+            "Computers Accessories",
+            "Computers",
+            "Contoso, Ltd",
+            "White",
+            17.9,
+            "On"
+          ],
+          [
+            769,
+            "Contoso ADSL Modem Splitter/Filter X 2 E200 Black",
+            "Computers Accessories",
+            "Computers",
+            "Contoso, Ltd",
+            "Black",
+            22.9,
+            "On"
+          ],
+          [
+            834,
+            "Contoso ADSL Modem Splitter/Filter X 2 E200 Grey",
+            "Computers Accessories",
+            "Computers",
+            "Contoso, Ltd",
+            "Grey",
+            22.9,
+            "On"
+          ],
+          [
+            804,
+            "Contoso ADSL Modem Splitter/Filter X 2 E200 White",
+            "Computers Accessories",
+            "Computers",
+            "Contoso, Ltd",
+            "White",
+            22.9,
+            "On"
+          ],
+          [
+            770,
+            "Contoso ADSL Modem Splitter/Filter X 3 E300 Black",
+            "Computers Accessories",
+            "Computers",
+            "Contoso, Ltd",
+            "Black",
+            52.9,
+            "On"
+          ],
+          [
+            835,
+            "Contoso ADSL Modem Splitter/Filter X 3 E300 Grey",
+            "Computers Accessories",
+            "Computers",
+            "Contoso, Ltd",
+            "Grey",
+            52.9,
+            "On"
+          ],
+          [
+            805,
+            "Contoso ADSL Modem Splitter/Filter X 3 E300 White",
+            "Computers Accessories",
+            "Computers",
+            "Contoso, Ltd",
+            "White",
+            52.9,
+            "On"
+          ],
+          [
+            2378,
+            "Contoso Air conditioner 10000BTU M0490 Blue",
+            "Air Conditioners",
+            "Home Appliances",
+            "Contoso, Ltd",
+            "Blue",
+            429.99,
+            "On"
+          ],
+          [
+            2371,
+            "Contoso Air conditioner 10000BTU M0490 Grey",
+            "Air Conditioners",
+            "Home Appliances",
+            "Contoso, Ltd",
+            "Grey",
+            429.99,
+            "On"
+          ],
+          [
+            2357,
+            "Contoso Air conditioner 10000BTU M0490 Red",
+            "Air Conditioners",
+            "Home Appliances",
+            "Contoso, Ltd",
+            "Red",
+            429.99,
+            "On"
+          ],
+          [
+            2364,
+            "Contoso Air conditioner 10000BTU M0490 Silver",
+            "Air Conditioners",
+            "Home Appliances",
+            "Contoso, Ltd",
+            "Silver",
+            429.99,
+            "On"
+          ],
+          [
+            2350,
+            "Contoso Air conditioner 10000BTU M0490 White",
+            "Air Conditioners",
+            "Home Appliances",
+            "Contoso, Ltd",
+            "White",
+            429.99,
+            "On"
+          ],
+          [
+            2377,
+            "Contoso Air conditioner 12000BTU M0640 Blue",
+            "Air Conditioners",
+            "Home Appliances",
+            "Contoso, Ltd",
+            "Blue",
+            459.99,
+            "On"
+          ],
+          [
+            2370,
+            "Contoso Air conditioner 12000BTU M0640 Grey",
+            "Air Conditioners",
+            "Home Appliances",
+            "Contoso, Ltd",
+            "Grey",
+            459.99,
+            "On"
+          ],
+          [
+            2356,
+            "Contoso Air conditioner 12000BTU M0640 Red",
+            "Air Conditioners",
+            "Home Appliances",
+            "Contoso, Ltd",
+            "Red",
+            459.99,
+            "On"
+          ],
+          [
+            2363,
+            "Contoso Air conditioner 12000BTU M0640 Silver",
+            "Air Conditioners",
+            "Home Appliances",
+            "Contoso, Ltd",
+            "Silver",
+            459.99,
+            "On"
+          ],
+          [
+            2349,
+            "Contoso Air conditioner 12000BTU M0640 White",
+            "Air Conditioners",
+            "Home Appliances",
+            "Contoso, Ltd",
+            "White",
+            459.99,
+            "On"
+          ],
+          [
+            2376,
+            "Contoso Air conditioner 25000BTU L1672 Blue",
+            "Air Conditioners",
+            "Home Appliances",
+            "Contoso, Ltd",
+            "Blue",
+            635.99,
+            "On"
+          ],
+          [
+            2369,
+            "Contoso Air conditioner 25000BTU L1672 Grey",
+            "Air Conditioners",
+            "Home Appliances",
+            "Contoso, Ltd",
+            "Grey",
+            635.99,
+            "On"
+          ],
+          [
+            2355,
+            "Contoso Air conditioner 25000BTU L1672 Red",
+            "Air Conditioners",
+            "Home Appliances",
+            "Contoso, Ltd",
+            "Red",
+            635.99,
+            "On"
+          ],
+          [
+            2362,
+            "Contoso Air conditioner 25000BTU L1672 Silver",
+            "Air Conditioners",
+            "Home Appliances",
+            "Contoso, Ltd",
+            "Silver",
+            635.99,
+            "On"
+          ],
+          [
+            2348,
+            "Contoso Air conditioner 25000BTU L1672 White",
+            "Air Conditioners",
+            "Home Appliances",
+            "Contoso, Ltd",
+            "White",
+            635.99,
+            "On"
+          ],
+          [
+            2382,
+            "Contoso Air conditioner 5200BTU E0100 Blue",
+            "Air Conditioners",
+            "Home Appliances",
+            "Contoso, Ltd",
+            "Blue",
+            109.99,
+            "On"
+          ],
+          [
+            2375,
+            "Contoso Air conditioner 5200BTU E0100 Grey",
+            "Air Conditioners",
+            "Home Appliances",
+            "Contoso, Ltd",
+            "Grey",
+            109.99,
+            "On"
+          ],
+          [
+            2361,
+            "Contoso Air conditioner 5200BTU E0100 Red",
+            "Air Conditioners",
+            "Home Appliances",
+            "Contoso, Ltd",
+            "Red",
+            109.99,
+            "On"
+          ],
+          [
+            2368,
+            "Contoso Air conditioner 5200BTU E0100 Silver",
+            "Air Conditioners",
+            "Home Appliances",
+            "Contoso, Ltd",
+            "Silver",
+            109.99,
+            "On"
+          ],
+          [
+            2354,
+            "Contoso Air conditioner 5200BTU E0100 White",
+            "Air Conditioners",
+            "Home Appliances",
+            "Contoso, Ltd",
+            "White",
+            109.99,
+            "On"
+          ],
+          [
+            2381,
+            "Contoso Air conditioner 6000BTU E0180 Blue",
+            "Air Conditioners",
+            "Home Appliances",
+            "Contoso, Ltd",
+            "Blue",
+            199.99,
+            "On"
+          ],
+          [
+            2374,
+            "Contoso Air conditioner 6000BTU E0180 Grey",
+            "Air Conditioners",
+            "Home Appliances",
+            "Contoso, Ltd",
+            "Grey",
+            199.99,
+            "On"
+          ],
+          [
+            2360,
+            "Contoso Air conditioner 6000BTU E0180 Red",
+            "Air Conditioners",
+            "Home Appliances",
+            "Contoso, Ltd",
+            "Red",
+            199.99,
+            "On"
+          ]
+        ],
+        "columns": [
+          "ProductKey",
+          "ProductName",
+          "ProductSubcategoryName",
+          "ProductCategoryName",
+          "Manufacturer",
+          "ColorName",
+          "UnitPrice",
+          "Status"
+        ],
+        "row_count": 710
+      }
+    }
+  }
+}

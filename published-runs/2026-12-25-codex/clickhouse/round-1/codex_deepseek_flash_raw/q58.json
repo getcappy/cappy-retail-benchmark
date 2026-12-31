@@ -1,0 +1,25 @@
+{
+  "question_id": 58,
+  "model": "deepseek-flash",
+  "sql": "SELECT SalesOrderNumber, SalesOrderLineNumber, DateKey, SalesAmount\nFROM retail.FactOnlineSales\nORDER BY SalesAmount DESC\nLIMIT 1",
+  "tokens_in": 3405,
+  "tokens_out": 81,
+  "latency_ms_gen": 1842,
+  "latency_ms_exec": 14,
+  "variant": "raw",
+  "rows": [
+    [
+      "200904018CS837",
+      63,
+      "2009-04-01",
+      3199.99
+    ]
+  ],
+  "columns": [
+    "SalesOrderNumber",
+    "SalesOrderLineNumber",
+    "DateKey",
+    "SalesAmount"
+  ],
+  "row_count": 1
+}

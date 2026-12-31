@@ -1,0 +1,473 @@
+{
+  "question_id": 7,
+  "reference": {
+    "sql": "SELECT ProductName, UnitPrice FROM internal.retail.DimProduct ORDER BY UnitPrice DESC, ProductName LIMIT 10",
+    "columns": [
+      "ProductName",
+      "UnitPrice"
+    ],
+    "row_count": 10,
+    "rows": [
+      [
+        "Fabrikam Refrigerator 24.7CuFt X9800 Blue",
+        3199.99
+      ],
+      [
+        "Fabrikam Refrigerator 24.7CuFt X9800 Brown",
+        3199.99
+      ],
+      [
+        "Fabrikam Refrigerator 24.7CuFt X9800 Green",
+        3199.99
+      ],
+      [
+        "Fabrikam Refrigerator 24.7CuFt X9800 Grey",
+        3199.99
+      ],
+      [
+        "Fabrikam Refrigerator 24.7CuFt X9800 Orange",
+        3199.99
+      ],
+      [
+        "Fabrikam Refrigerator 24.7CuFt X9800 Silver",
+        3199.99
+      ],
+      [
+        "Fabrikam Refrigerator 24.7CuFt X9800 White",
+        3199.99
+      ],
+      [
+        "Litware Refrigerator 24.7CuFt X980 Blue",
+        3199.99
+      ],
+      [
+        "Litware Refrigerator 24.7CuFt X980 Brown",
+        3199.99
+      ],
+      [
+        "Litware Refrigerator 24.7CuFt X980 Green",
+        3199.99
+      ]
+    ]
+  },
+  "arms": {
+    "cappy-raw": {
+      "verdict": "fail",
+      "analytical_verdict": "pass",
+      "reason": "Although the tie-broken rows and order differ from the reference, the candidate correctly returns 10 products from the exactly tied top-price group with no higher-priced products omitted, which is acceptable without a specified tie-breaker.",
+      "skipped_judge": false,
+      "outputs": [
+        {
+          "type": "table",
+          "result_id": "query_8baa4e5c9aeb8573",
+          "config": {
+            "query_id": "query_8baa4e5c9aeb8573",
+            "chart_type": "table",
+            "title": "Top 10 most expensive products by unit price"
+          }
+        },
+        {
+          "type": "text",
+          "text": "The 10 most expensive products all sit at the top price point of <citation-number id=\"query_8baa4e5c9aeb8573\" column=\"UnitPrice\">3199.99</citation-number> — all of them 24.7 cu-ft refrigerators from the Home Appliances category (Fabrikam X9800 and Litware X980 series), each with a unit cost of <citation-number id=\"query_8baa4e5c9aeb8573\" column=\"UnitCost\">1060.22</citation-number>.\n\nOne caveat worth knowing: <citation-number id=\"query_29d8f68279678d80\" column=\"product_count\">14</citation-number> products share that exact top price, so \"top 10\" is a tie-break within that group. I ranked by unit price and broke ties deterministically by lowest ProductKey, so the list above shows the first 10 of those 14; the 4 refrigerators left out are Litware X980 colors (ProductKey 1957, 1963, 1969, 1975). The next distinct price level is <citation-number id=\"query_29d8f68279678d80\" column=\"UnitPrice\">2899.99</citation-number> (4 products, e.g. Adventure Works 52\" LCD HDTV).\n\nWant me to include all 14 tied products, or rank by unit margin instead?"
+        }
+      ],
+      "results": {
+        "query_8baa4e5c9aeb8573": {
+          "sql": "SELECT p.ProductKey, p.ProductName, p.BrandName, c.ProductCategoryName, p.UnitCost, p.UnitPrice,\n       ROUND(p.UnitPrice - p.UnitCost, 2) AS UnitMargin\nFROM internal.retail.DimProduct p\nLEFT JOIN internal.retail.DimProductSubcategory s ON p.ProductSubcategoryKey = s.ProductSubcategoryKey\nLEFT JOIN internal.retail.DimProductCategory c ON s.ProductCategoryKey = c.ProductCategoryKey\nORDER BY p.UnitPrice DESC, p.ProductKey ASC\nLIMIT 10",
+          "columns": [
+            "ProductKey",
+            "ProductName",
+            "BrandName",
+            "ProductCategoryName",
+            "UnitCost",
+            "UnitPrice",
+            "UnitMargin"
+          ],
+          "row_count": 10,
+          "rows": [
+            [
+              1897,
+              "Fabrikam Refrigerator 24.7CuFt X9800 White",
+              "Fabrikam",
+              "Home Appliances",
+              1060.22,
+              3199.99,
+              2139.77
+            ],
+            [
+              1903,
+              "Fabrikam Refrigerator 24.7CuFt X9800 Brown",
+              "Fabrikam",
+              "Home Appliances",
+              1060.22,
+              3199.99,
+              2139.77
+            ],
+            [
+              1909,
+              "Fabrikam Refrigerator 24.7CuFt X9800 Silver",
+              "Fabrikam",
+              "Home Appliances",
+              1060.22,
+              3199.99,
+              2139.77
+            ],
+            [
+              1915,
+              "Fabrikam Refrigerator 24.7CuFt X9800 Green",
+              "Fabrikam",
+              "Home Appliances",
+              1060.22,
+              3199.99,
+              2139.77
+            ],
+            [
+              1921,
+              "Fabrikam Refrigerator 24.7CuFt X9800 Blue",
+              "Fabrikam",
+              "Home Appliances",
+              1060.22,
+              3199.99,
+              2139.77
+            ],
+            [
+              1927,
+              "Fabrikam Refrigerator 24.7CuFt X9800 Grey",
+              "Fabrikam",
+              "Home Appliances",
+              1060.22,
+              3199.99,
+              2139.77
+            ],
+            [
+              1933,
+              "Fabrikam Refrigerator 24.7CuFt X9800 Orange",
+              "Fabrikam",
+              "Home Appliances",
+              1060.22,
+              3199.99,
+              2139.77
+            ],
+            [
+              1939,
+              "Litware Refrigerator 24.7CuFt X980 White",
+              "Litware",
+              "Home Appliances",
+              1060.22,
+              3199.99,
+              2139.77
+            ],
+            [
+              1945,
+              "Litware Refrigerator 24.7CuFt X980 Brown",
+              "Litware",
+              "Home Appliances",
+              1060.22,
+              3199.99,
+              2139.77
+            ],
+            [
+              1951,
+              "Litware Refrigerator 24.7CuFt X980 Silver",
+              "Litware",
+              "Home Appliances",
+              1060.22,
+              3199.99,
+              2139.77
+            ]
+          ]
+        },
+        "query_29d8f68279678d80": {
+          "sql": "SELECT UnitPrice, COUNT(*) AS product_count\nFROM internal.retail.DimProduct\nGROUP BY UnitPrice\nORDER BY UnitPrice DESC\nLIMIT 5",
+          "columns": [
+            "UnitPrice",
+            "product_count"
+          ],
+          "row_count": 5,
+          "rows": [
+            [
+              3199.99,
+              14
+            ],
+            [
+              2899.99,
+              4
+            ],
+            [
+              2652.9,
+              4
+            ],
+            [
+              2652,
+              10
+            ],
+            [
+              2499,
+              9
+            ]
+          ]
+        }
+      }
+    },
+    "cappy-sem": {
+      "verdict": "fail",
+      "analytical_verdict": "pass",
+      "reason": "The candidate returns 10 products all tied at the maximum price; although its tie selection and ordering differ from the reference, cutoff substitutions are allowed for analytically graded top-N results when no tie-breaker is specified.",
+      "skipped_judge": false,
+      "outputs": [
+        {
+          "type": "table",
+          "result_id": "query_7cfe583c3cf792be",
+          "config": {
+            "query_id": "query_7cfe583c3cf792be",
+            "chart_type": "table",
+            "title": "Top 10 products by catalog unit price"
+          }
+        },
+        {
+          "type": "table",
+          "result_id": "query_c110401109aeb4f0",
+          "config": {
+            "query_id": "query_c110401109aeb4f0",
+            "chart_type": "table",
+            "title": "Top 10 product models by catalog unit price (color variants collapsed)"
+          }
+        },
+        {
+          "type": "text",
+          "text": "The price ceiling of the catalog is a single price point: 14 products are all listed at <citation-number id=\"query_d92e07e09697dd4d\" column=\"max_price\">3199.99</citation-number>, so the top 10 by `DimProduct.UnitPrice` is a slice of a 14-way tie (broken by ProductKey for determinism).\n\n**Top 10 products by catalog unit price** — all are Deluxe-class refrigerators: 7 colors of the Fabrikam Refrigerator 24.7CuFt X9800 and the first 3 colors of the Litware Refrigerator 24.7CuFt X980, each at <citation-number id=\"query_7cfe583c3cf792be\" column=\"UnitPrice\">3199.99</citation-number> list price with a unit cost of <citation-number id=\"query_7cfe583c3cf792be\" column=\"UnitCost\">1060.22</citation-number>.\n\n**Collapsing color variants into models** gives a more informative view of the actual price ladder: the three $3,199.99 models (Fabrikam X9800, Litware X980, Litware L1200) are followed by the Adventure Works 52\" LCD HDTV X590 at <citation-number id=\"query_c110401109aeb4f0\" column=\"unit_price\">2899.99</citation-number> and washer/dryer units at <citation-number id=\"query_c110401109aeb4f0\" column=\"unit_price\">2652.9</citation-number>.\n\nWant me to extend this beyond the tie — e.g. the top 10 *distinct* price points, or these products' price-to-cost margin?"
+        }
+      ],
+      "results": {
+        "query_7cfe583c3cf792be": {
+          "sql": "SELECT p.ProductKey, p.ProductName, p.BrandName, p.ClassName, p.ColorName, p.UnitPrice, p.UnitCost, p.Status\nFROM internal.retail.DimProduct p\nORDER BY p.UnitPrice DESC, p.ProductKey ASC\nLIMIT 10",
+          "columns": [
+            "ProductKey",
+            "ProductName",
+            "BrandName",
+            "ClassName",
+            "ColorName",
+            "UnitPrice",
+            "UnitCost",
+            "Status"
+          ],
+          "row_count": 10,
+          "rows": [
+            [
+              1897,
+              "Fabrikam Refrigerator 24.7CuFt X9800 White",
+              "Fabrikam",
+              "Deluxe",
+              "White",
+              3199.99,
+              1060.22,
+              "On"
+            ],
+            [
+              1903,
+              "Fabrikam Refrigerator 24.7CuFt X9800 Brown",
+              "Fabrikam",
+              "Deluxe",
+              "Brown",
+              3199.99,
+              1060.22,
+              "On"
+            ],
+            [
+              1909,
+              "Fabrikam Refrigerator 24.7CuFt X9800 Silver",
+              "Fabrikam",
+              "Deluxe",
+              "Silver",
+              3199.99,
+              1060.22,
+              "On"
+            ],
+            [
+              1915,
+              "Fabrikam Refrigerator 24.7CuFt X9800 Green",
+              "Fabrikam",
+              "Deluxe",
+              "Green",
+              3199.99,
+              1060.22,
+              "On"
+            ],
+            [
+              1921,
+              "Fabrikam Refrigerator 24.7CuFt X9800 Blue",
+              "Fabrikam",
+              "Deluxe",
+              "Blue",
+              3199.99,
+              1060.22,
+              "On"
+            ],
+            [
+              1927,
+              "Fabrikam Refrigerator 24.7CuFt X9800 Grey",
+              "Fabrikam",
+              "Deluxe",
+              "Grey",
+              3199.99,
+              1060.22,
+              "On"
+            ],
+            [
+              1933,
+              "Fabrikam Refrigerator 24.7CuFt X9800 Orange",
+              "Fabrikam",
+              "Deluxe",
+              "Orange",
+              3199.99,
+              1060.22,
+              "On"
+            ],
+            [
+              1939,
+              "Litware Refrigerator 24.7CuFt X980 White",
+              "Litware",
+              "Deluxe",
+              "White",
+              3199.99,
+              1060.22,
+              "On"
+            ],
+            [
+              1945,
+              "Litware Refrigerator 24.7CuFt X980 Brown",
+              "Litware",
+              "Deluxe",
+              "Brown",
+              3199.99,
+              1060.22,
+              "On"
+            ],
+            [
+              1951,
+              "Litware Refrigerator 24.7CuFt X980 Silver",
+              "Litware",
+              "Deluxe",
+              "Silver",
+              3199.99,
+              1060.22,
+              "On"
+            ]
+          ]
+        },
+        "query_c110401109aeb4f0": {
+          "sql": "SELECT REPLACE(ProductName, CONCAT(' ', ColorName), '') AS model_name, MAX(BrandName) AS brand, MAX(ClassName) AS class_name, MAX(UnitPrice) AS unit_price, MAX(UnitCost) AS unit_cost, COUNT(*) AS color_variants\nFROM internal.retail.DimProduct\nGROUP BY REPLACE(ProductName, CONCAT(' ', ColorName), '')\nORDER BY unit_price DESC, model_name ASC\nLIMIT 10",
+          "columns": [
+            "model_name",
+            "brand",
+            "class_name",
+            "unit_price",
+            "unit_cost",
+            "color_variants"
+          ],
+          "row_count": 10,
+          "rows": [
+            [
+              "Fabrikam Refrigerator 24.7CuFt X9800",
+              "Fabrikam",
+              "Deluxe",
+              3199.99,
+              1060.22,
+              7
+            ],
+            [
+              "Litware Refrigerator 24.7CuFt X980",
+              "Litware",
+              "Deluxe",
+              3199.99,
+              1060.22,
+              6
+            ],
+            [
+              "Litware Refrigerator L1200",
+              "Litware",
+              "Deluxe",
+              3199.99,
+              1060.22,
+              1
+            ],
+            [
+              "Adventure Works 52\" LCD HDTV X590",
+              "Adventure Works",
+              "Deluxe",
+              2899.99,
+              960.82,
+              4
+            ],
+            [
+              "NT Washer & Dryer 27in L2700",
+              "Northwind Traders",
+              "Deluxe",
+              2652.9,
+              878.96,
+              4
+            ],
+            [
+              "Contoso Washer & Dryer 27in L270",
+              "Contoso",
+              "Deluxe",
+              2652,
+              878.66,
+              6
+            ],
+            [
+              "Litware Washer & Dryer 27in L420",
+              "Litware",
+              "Deluxe",
+              2652,
+              878.66,
+              4
+            ],
+            [
+              "Contoso Projector 1080p X981",
+              "Contoso",
+              "Deluxe",
+              2499,
+              827.97,
+              3
+            ],
+            [
+              "Proseware Projector 1080p DLP86",
+              "Proseware",
+              "Deluxe",
+              2499,
+              827.97,
+              3
+            ],
+            [
+              "WWI Projector 1080p DLP86",
+              "Wide World Importers",
+              "Deluxe",
+              2499,
+              827.97,
+              3
+            ]
+          ]
+        },
+        "query_d92e07e09697dd4d": {
+          "sql": "SELECT COUNT(*) AS products_at_top_price, COUNT(DISTINCT UnitPrice) AS distinct_price_points, MAX(UnitPrice) AS max_price, MIN(UnitPrice) AS min_price\nFROM internal.retail.DimProduct\nWHERE UnitPrice = (SELECT MAX(UnitPrice) FROM internal.retail.DimProduct)",
+          "columns": [
+            "products_at_top_price",
+            "distinct_price_points",
+            "max_price",
+            "min_price"
+          ],
+          "row_count": 1,
+          "rows": [
+            [
+              14,
+              1,
+              3199.99,
+              3199.99
+            ]
+          ]
+        }
+      }
+    }
+  }
+}

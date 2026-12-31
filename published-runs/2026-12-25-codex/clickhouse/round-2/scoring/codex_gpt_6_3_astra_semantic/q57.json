@@ -1,0 +1,13 @@
+{
+  "question_id": 57,
+  "verdict": "pass",
+  "analytical_verdict": "pass",
+  "reason": "The candidate computes the same distinct brand count and returns 11, matching the expected result.",
+  "skipped_judge": false,
+  "judge_tokens_in": 3841,
+  "judge_tokens_out": 66,
+  "judge_latency_ms": 1443,
+  "judge_model": "k3.2-flash",
+  "judge_protocol": "cube-4c37310-kimi",
+  "system": "codex_gpt_6_3_astra_semantic"
+}

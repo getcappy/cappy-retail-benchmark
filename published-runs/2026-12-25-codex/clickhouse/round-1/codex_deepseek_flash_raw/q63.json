@@ -1,0 +1,37 @@
+{
+  "question_id": 63,
+  "model": "deepseek-flash",
+  "sql": "SELECT\n    c.Occupation,\n    avg(o.OrderValue) AS AvgOnlineOrderValue\nFROM\n(\n    SELECT\n        SalesOrderNumber,\n        CustomerKey,\n        sum(SalesAmount) AS OrderValue\n    FROM retail.FactOnlineSales\n    GROUP BY SalesOrderNumber, CustomerKey\n) AS o\nINNER JOIN retail.DimCustomer AS c ON o.CustomerKey = c.CustomerKey\nGROUP BY c.Occupation\nORDER BY c.Occupation",
+  "tokens_in": 3405,
+  "tokens_out": 846,
+  "latency_ms_gen": 5335,
+  "latency_ms_exec": 115,
+  "variant": "raw",
+  "rows": [
+    [
+      "Clerical",
+      1698.9582877181524
+    ],
+    [
+      "Management",
+      1848.7999003560594
+    ],
+    [
+      "Manual",
+      1534.3909634728257
+    ],
+    [
+      "Professional",
+      1665.2560593520996
+    ],
+    [
+      "Skilled Manual",
+      1405.7568213790762
+    ]
+  ],
+  "columns": [
+    "Occupation",
+    "AvgOnlineOrderValue"
+  ],
+  "row_count": 5
+}

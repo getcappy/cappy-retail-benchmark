@@ -1,0 +1,13 @@
+{
+  "question_id": 13,
+  "verdict": "pass",
+  "analytical_verdict": "pass",
+  "reason": "The candidate computes the same per-store sales, quantity, and cost totals for all rows, with only an extra StoreKey column and different row ordering.",
+  "skipped_judge": false,
+  "judge_tokens_in": 11486,
+  "judge_tokens_out": 212,
+  "judge_latency_ms": 3376,
+  "judge_model": "k3.2-flash",
+  "judge_protocol": "analytical-v10",
+  "system": "codex_deepseek_flash_raw"
+}

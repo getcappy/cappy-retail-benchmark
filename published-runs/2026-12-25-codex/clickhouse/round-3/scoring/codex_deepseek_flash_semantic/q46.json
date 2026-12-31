@@ -1,0 +1,13 @@
+{
+  "question_id": 46,
+  "verdict": "fail",
+  "analytical_verdict": "fail",
+  "reason": "The candidate segments customers by gender and marital status rather than education, returning a different segment and profit value that cannot be reconciled to the reference answer.",
+  "skipped_judge": false,
+  "judge_tokens_in": 4077,
+  "judge_tokens_out": 145,
+  "judge_latency_ms": 2064,
+  "judge_model": "k3.2-flash",
+  "judge_protocol": "cube-4c37310-kimi",
+  "system": "codex_deepseek_flash_semantic"
+}

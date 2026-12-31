@@ -1,0 +1,19 @@
+{
+  "question_id": 29,
+  "model": "deepseek-flash",
+  "sql": "WITH daily_sales AS (\n  SELECT\n    d.IsHoliday,\n    f.DateKey,\n    SUM(f.SalesAmount) AS daily_sales\n  FROM internal.retail.FactOnlineSales f\n  JOIN internal.retail.DimDate d\n    ON f.DateKey = d.DateKey\n  GROUP BY d.IsHoliday, f.DateKey\n)\nSELECT\n  (\n    AVG(CASE WHEN IsHoliday = 'Yes' THEN daily_sales END)\n    - AVG(CASE WHEN IsHoliday = 'No' THEN daily_sales END)\n  ) * 100.0\n  / NULLIF(AVG(CASE WHEN IsHoliday = 'No' THEN daily_sales END), 0) AS holiday_sales_pct_difference\nFROM daily_sales;",
+  "tokens_in": 68009,
+  "tokens_out": 583,
+  "latency_ms_gen": 6000,
+  "latency_ms_exec": 155,
+  "variant": "semantic",
+  "rows": [
+    [
+      0.026279142796712604
+    ]
+  ],
+  "columns": [
+    "holiday_sales_pct_difference"
+  ],
+  "row_count": 1
+}

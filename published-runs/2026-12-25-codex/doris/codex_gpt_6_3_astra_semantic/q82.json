@@ -1,0 +1,85 @@
+{
+  "question_id": 82,
+  "model": "gpt-6.3-astra",
+  "sql": "SELECT\n    m.EmployeeKey AS ManagerKey,\n    CONCAT(m.FirstName, ' ', m.LastName) AS ManagerName,\n    COUNT(DISTINCT e.EmployeeKey) AS DirectReportCount,\n    ROUND(AVG(DATEDIFF(CAST('2009-12-31' AS DATE), CAST(e.HireDate AS DATE)) / 365.25), 2) AS AvgTenureYears\nFROM internal.retail.DimEmployee m\nJOIN internal.retail.DimEmployee e\n    ON m.EmployeeKey = e.ParentEmployeeKey\nGROUP BY m.EmployeeKey, m.FirstName, m.LastName\nORDER BY DirectReportCount DESC, m.EmployeeKey;",
+  "tokens_in": 21179,
+  "tokens_out": 141,
+  "latency_ms_gen": 16170,
+  "latency_ms_exec": 52,
+  "variant": "semantic",
+  "rows": [
+    [
+      9,
+      "Terry Adams",
+      89,
+      "10.83"
+    ],
+    [
+      6,
+      "Yoichiro Okada",
+      65,
+      "9.99"
+    ],
+    [
+      10,
+      "David Probst",
+      44,
+      "10.44"
+    ],
+    [
+      7,
+      "Pilar Ackerman",
+      33,
+      "9.53"
+    ],
+    [
+      8,
+      "Aaron Painter",
+      33,
+      "10.93"
+    ],
+    [
+      1,
+      "Kim Abercrombie",
+      7,
+      "11.58"
+    ],
+    [
+      2,
+      "Sagiv Hadaya",
+      6,
+      "11.43"
+    ],
+    [
+      3,
+      "Luka Abrus",
+      5,
+      "11.35"
+    ],
+    [
+      18,
+      "Pieter Uittenbogaard",
+      5,
+      "12.46"
+    ],
+    [
+      4,
+      "Kirk Nason",
+      3,
+      "11.55"
+    ],
+    [
+      5,
+      "Humberto Acevedo",
+      3,
+      "11.53"
+    ]
+  ],
+  "columns": [
+    "ManagerKey",
+    "ManagerName",
+    "DirectReportCount",
+    "AvgTenureYears"
+  ],
+  "row_count": 11
+}

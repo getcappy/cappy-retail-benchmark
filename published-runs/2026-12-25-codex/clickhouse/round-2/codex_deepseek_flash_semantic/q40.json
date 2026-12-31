@@ -1,0 +1,19 @@
+{
+  "question_id": 40,
+  "model": "deepseek-flash",
+  "sql": "SELECT sum(s.SalesAmount * r.EndOfDayRate) AS online_sales_eur\nFROM retail.FactOnlineSales AS s\nINNER JOIN retail.FactExchangeRate AS r ON s.DateKey = r.DateKey\nINNER JOIN retail.DimCurrency AS c ON r.CurrencyKey = c.CurrencyKey\nWHERE c.CurrencyName = 'Euro'",
+  "tokens_in": 5931,
+  "tokens_out": 649,
+  "latency_ms_gen": 3322,
+  "latency_ms_exec": 8,
+  "variant": "semantic",
+  "rows": [
+    [
+      0.0
+    ]
+  ],
+  "columns": [
+    "online_sales_eur"
+  ],
+  "row_count": 1
+}

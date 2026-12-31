@@ -1,0 +1,13 @@
+{
+  "question_id": 33,
+  "verdict": "pass",
+  "analytical_verdict": "pass",
+  "reason": "The candidate returns the same 20 product pairs, counts, and required ranking order as the reference, with only additional identifying columns.",
+  "skipped_judge": false,
+  "judge_tokens_in": 6672,
+  "judge_tokens_out": 99,
+  "judge_latency_ms": 1915,
+  "judge_model": "k3.2-flash",
+  "judge_protocol": "analytical-v10",
+  "system": "codex_deepseek_flash_raw"
+}

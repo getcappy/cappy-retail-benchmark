@@ -1,0 +1,76 @@
+{
+  "question_id": 95,
+  "model": "deepseek-flash",
+  "sql": "SELECT\n  pc.ProductCategoryName AS product_category,\n  round(sumIf(s.SalesAmount, s.PromotionKey != 1), 2) AS promo_revenue,\n  round(sumIf(s.SalesAmount, s.PromotionKey = 1), 2) AS full_price_revenue,\n  round(sumIf(s.SalesAmount, s.PromotionKey != 1) - sumIf(s.SalesAmount, s.PromotionKey = 1), 2) AS incremental_revenue,\n  round(sumIf(s.SalesAmount, s.PromotionKey != 1) * 100.0 / nullIf(sum(s.SalesAmount), 0), 2) AS promo_share_pct\nFROM retail.FactOnlineSales s\nINNER JOIN retail.DimProduct p ON s.ProductKey = p.ProductKey\nINNER JOIN retail.DimProductSubcategory sc ON toInt32(p.ProductSubcategoryKey) = sc.ProductSubcategoryKey\nINNER JOIN retail.DimProductCategory pc ON sc.ProductCategoryKey = pc.ProductCategoryKey\nGROUP BY pc.ProductCategoryName\nORDER BY incremental_revenue DESC",
+  "tokens_in": 5937,
+  "tokens_out": 1417,
+  "latency_ms_gen": 5833,
+  "latency_ms_exec": 85,
+  "variant": "semantic",
+  "rows": [
+    [
+      "Home Appliances",
+      537421310.28,
+      296490468.26,
+      240930842.02,
+      64.45
+    ],
+    [
+      "Cameras and camcorders",
+      397299705.27,
+      201035283.41,
+      196264421.86,
+      66.4
+    ],
+    [
+      "Computers",
+      316131740.38,
+      166435059.8,
+      149696680.58,
+      65.51
+    ],
+    [
+      "TV and Video",
+      274775186.65,
+      137529013.17,
+      137246173.48,
+      66.64
+    ],
+    [
+      "Cell phones",
+      107974717.05,
+      57738494.95,
+      50236222.1,
+      65.16
+    ],
+    [
+      "Audio",
+      23801094.08,
+      13055625.38,
+      10745468.7,
+      64.58
+    ],
+    [
+      "Music, Movies and Audio Books",
+      19896830.9,
+      10448935.4,
+      9447895.5,
+      65.57
+    ],
+    [
+      "Games and Toys",
+      4050585.44,
+      1996721.3,
+      2053864.14,
+      66.98
+    ]
+  ],
+  "columns": [
+    "product_category",
+    "promo_revenue",
+    "full_price_revenue",
+    "incremental_revenue",
+    "promo_share_pct"
+  ],
+  "row_count": 8
+}

@@ -1,0 +1,54 @@
+{
+  "question_id": 36,
+  "model": "deepseek-flash",
+  "context": "cappy",
+  "delivery": {
+    "outputs": [
+      {
+        "type": "text",
+        "text": "I'll start with the customer recency definitions, then look at the customer table schema."
+      },
+      {
+        "type": "table",
+        "result_id": "query_ead64a2293969eb4",
+        "config": {
+          "query_id": "query_ead64a2293969eb4",
+          "chart_type": "table",
+          "title": "Customer recency segments as of 2009-12-31"
+        }
+      },
+      {
+        "type": "text",
+        "text": "All 18,869 customers have online purchase history, so every one of them lands in a segment. Using the dataset's reference date of **2009-12-31**:\n\n- **Active** (last purchase ≤ 6 months ago): <citation-number id=\"query_ead64a2293969eb4\" column=\"customers\">16890</citation-number> customers — 89.5%\n- **At Risk** (7–12 months): <citation-number id=\"query_ead64a2293969eb4\" column=\"customers\">1841</citation-number> customers — 9.8%\n- **Churned** (> 12 months): <citation-number id=\"query_ead64a2293969eb4\" column=\"customers\">138</citation-number> customers — 0.7%\n\nRecency is measured as months since the customer's most recent `FactOnlineSales` order line, per the Customer Recency definition.\n\nThe base is very recent-skewed — nearly nine in ten customers bought within the last six months, and only 138 have gone quiet for over a year.\n\nWant me to add the profile of each segment (income, geography, product categories) or value metrics like revenue at risk from the At Risk group?"
+      }
+    ],
+    "linked_data": {
+      "query_ead64a2293969eb4": {
+        "sql": "WITH last_purchase AS (\n  SELECT CustomerKey, MAX(DateKey) AS last_purchase_date\n  FROM internal.retail.FactOnlineSales\n  WHERE CustomerKey IS NOT NULL\n  GROUP BY CustomerKey\n),\nseg AS (\n  SELECT\n    c.CustomerKey,\n    l.last_purchase_date,\n    CASE WHEN l.last_purchase_date IS NULL THEN NULL\n         ELSE TIMESTAMPDIFF(MONTH, l.last_purchase_date, CAST('2009-12-31' AS DATE)) END AS months_since_last_purchase\n  FROM internal.retail.DimCustomer c\n  LEFT JOIN last_purchase l ON l.CustomerKey = c.CustomerKey\n)\nSELECT\n  CASE WHEN months_since_last_purchase IS NULL THEN 'No Purchase History'\n       WHEN months_since_last_purchase <= 6 THEN 'Active'\n       WHEN months_since_last_purchase <= 12 THEN 'At Risk'\n       ELSE 'Churned' END AS recency_segment,\n  COUNT(*) AS customers,\n  ROUND(100.0 * COUNT(*) / (SELECT COUNT(*) FROM seg), 1) AS pct_of_all_customers\nFROM seg\nGROUP BY 1\nORDER BY customers DESC",
+        "rows": [
+          [
+            "Active",
+            16890,
+            "89.5"
+          ],
+          [
+            "At Risk",
+            1841,
+            "9.8"
+          ],
+          [
+            "Churned",
+            138,
+            "0.7"
+          ]
+        ],
+        "columns": [
+          "recency_segment",
+          "customers",
+          "pct_of_all_customers"
+        ],
+        "row_count": 3
+      }
+    }
+  }
+}

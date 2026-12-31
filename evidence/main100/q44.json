@@ -1,0 +1,734 @@
+{
+  "question_id": 44,
+  "reference": {
+    "sql": "/* Interpreting as year-over-year growth */ SELECT YEAR(DateKey) AS year, SUM(SalesAmount) AS sales, ROUND((SUM(SalesAmount) - LAG(SUM(SalesAmount), 1, NULL) OVER (ORDER BY CASE WHEN YEAR(DateKey) IS NULL THEN 1 ELSE 0 END, YEAR(DateKey))) * 100.0 / LAG(SUM(SalesAmount), 1, NULL) OVER (ORDER BY CASE WHEN YEAR(DateKey) IS NULL THEN 1 ELSE 0 END, YEAR(DateKey)), 2) AS growth_pct FROM internal.retail.FactOnlineSales GROUP BY year ORDER BY CASE WHEN year IS NULL THEN 1 ELSE 0 END, year",
+    "columns": [
+      "year",
+      "sales",
+      "growth_pct"
+    ],
+    "row_count": 3,
+    "rows": [
+      [
+        2007,
+        1010803395.0553436,
+        null
+      ],
+      [
+        2008,
+        849671203.430487,
+        -15.94
+      ],
+      [
+        2009,
+        857728031.3550345,
+        0.95
+      ]
+    ]
+  },
+  "arms": {
+    "cappy-raw": {
+      "verdict": "fail",
+      "analytical_verdict": "pass",
+      "reason": "The candidate provides supported annual revenues, matching growth conclusions, and relevant additional breakdowns, but its result rows do not directly include the reference growth_pct values.",
+      "skipped_judge": false,
+      "outputs": [
+        {
+          "type": "text",
+          "text": "I'll start by checking the project knowledge for online sales definitions."
+        },
+        {
+          "type": "text",
+          "text": "Data covers Jan 2007 – Dec 2009. Let me look at the trend at year and month grain."
+        },
+        {
+          "type": "chart",
+          "result_id": "query_b8cef4517c380813",
+          "config": {
+            "query_id": "query_b8cef4517c380813",
+            "chart_type": "mixed",
+            "x_axis_key": "yr",
+            "x_axis_type": "category",
+            "series": [
+              {
+                "data_key": "revenue",
+                "label": "Revenue",
+                "value_format": {
+                  "d3_format": ",.2s",
+                  "compact": "financial",
+                  "prefix": "$"
+                },
+                "series_type": "bar",
+                "y_axis": "left"
+              },
+              {
+                "data_key": "units",
+                "label": "Units sold",
+                "value_format": {
+                  "d3_format": ",.2s",
+                  "compact": "si"
+                },
+                "series_type": "line",
+                "y_axis": "right"
+              }
+            ],
+            "y_axis_label": "Revenue",
+            "y_axis_right_label": "Units sold",
+            "title": "Online revenue vs. units sold, 2007–2009"
+          }
+        },
+        {
+          "type": "chart",
+          "result_id": "query_1184c95bc7df27a3",
+          "config": {
+            "query_id": "query_1184c95bc7df27a3",
+            "chart_type": "line",
+            "x_axis_key": "ym",
+            "x_axis_type": "category",
+            "series": [
+              {
+                "data_key": "yoy_pct",
+                "label": "Revenue YoY %",
+                "value_format": {
+                  "d3_format": ".1f",
+                  "suffix": "%"
+                }
+              },
+              {
+                "data_key": "unit_yoy_pct",
+                "label": "Units YoY %",
+                "value_format": {
+                  "d3_format": ".1f",
+                  "suffix": "%"
+                }
+              }
+            ],
+            "y_axis_label": "YoY growth %",
+            "title": "Monthly year-over-year growth in online sales"
+          }
+        },
+        {
+          "type": "text",
+          "text": "## No — online revenue isn't growing\n\nOnline revenue fell 16% in 2008 and only edged back +0.9% in 2009, leaving 2009 still ~15% below 2007. What *is* growing is units, but at a much lower price point, so volume gains aren't converting into revenue gains.\n\n**Annual figures (FactOnlineSales, all 12.6M order lines, 2007-01-01 → 2009-12-31):**\n\n| Year | Revenue | Units | Avg price/unit | Net (ex-returns) |\n|---|---|---|---|---|\n| 2007 | $1,010.8M | 3.97M | $254.92 | $1,001.7M |\n| 2008 | $849.7M | 3.59M | $236.46 | $839.9M |\n| 2009 | $857.7M | 4.97M | $172.62 | $847.4M |\n\n- Revenue: <citation-number id=\"query_b8cef4517c380813\" column=\"revenue\">1010803395.04</citation-number> (2007) → <citation-number id=\"query_b8cef4517c380813\" column=\"revenue\">849671203.42</citation-number> (2008, −15.9%) → <citation-number id=\"query_b8cef4517c380813\" column=\"revenue\">857728031.35</citation-number> (2009, +0.9%).\n- Units: <citation-number id=\"query_b8cef4517c380813\" column=\"units\">3965130</citation-number> → <citation-number id=\"query_b8cef4517c380813\" column=\"units\">3593302</citation-number> → <citation-number id=\"query_b8cef4517c380813\" column=\"units\">4969010</citation-number> (+38.3% in 2009).\n- Average selling price: <citation-number id=\"query_b8cef4517c380813\" column=\"avg_price\">254.92</citation-number> → <citation-number id=\"query_b8cef4517c380813\" column=\"avg_price\">236.46</citation-number> → <citation-number id=\"query_b8cef4517c380813\" column=\"avg_price\">172.62</citation-number> — down 32% over two years, and the reason revenue stayed flat while units surged.\n\n### The one hopeful signal — and it just stalled\nYear-over-year revenue growth climbed from negative every month of 2008 into positive territory in mid-2009 (May +5.4%, Jun +6.9%, Oct +8.3%), but turned negative again at the end of the series: −2.9% in November and −5.1% in December. Meanwhile units were running +35% to +46% YoY every month of 2009.\n\nSo the honest read: **traffic/demand volume is healthy and accelerating, but aggressive price erosion is absorbing all of it.** That's a pricing/discount question, not a demand question.\n\n*Assumptions: \"online sales\" = `FactOnlineSales.SalesAmount` (gross of the ~1% returns; net-of-returns shows the identical shape). Monthly YoY compares like months, so the pattern isn't a seasonality artifact.*"
+        }
+      ],
+      "results": {
+        "query_b8cef4517c380813": {
+          "sql": "SELECT YEAR(DateKey) AS yr, SUM(SalesAmount) AS revenue, SUM(SalesQuantity) AS units, SUM(DiscountAmount) AS discount_amt, SUM(ReturnAmount) AS return_amt, SUM(SalesAmount)/SUM(SalesQuantity) AS avg_price, SUM(ReturnQuantity)*1.0/SUM(SalesQuantity) AS return_rate, COUNT(DISTINCT SalesOrderNumber) AS orders, COUNT(*)*1.0/COUNT(DISTINCT SalesOrderNumber) AS lines_per_order FROM internal.retail.FactOnlineSales GROUP BY YEAR(DateKey) ORDER BY yr",
+          "columns": [
+            "yr",
+            "revenue",
+            "units",
+            "discount_amt",
+            "return_amt",
+            "avg_price",
+            "return_rate",
+            "orders",
+            "lines_per_order"
+          ],
+          "row_count": 3,
+          "rows": [
+            [
+              2007,
+              1010803395.0392869,
+              3965130,
+              99026096.51259485,
+              9065521.357200168,
+              254.92314124361292,
+              "0.00880",
+              809301,
+              "4.94256"
+            ],
+            [
+              2008,
+              849671203.4238813,
+              3593302,
+              85713129.00825222,
+              9807997.213700041,
+              236.45972518421254,
+              "0.00924",
+              486949,
+              "7.44743"
+            ],
+            [
+              2009,
+              857728031.3455194,
+              4969010,
+              84164891.87017065,
+              10370799.633900108,
+              172.61547699552213,
+              "0.00644",
+              378070,
+              "13.22786"
+            ]
+          ]
+        },
+        "query_1184c95bc7df27a3": {
+          "sql": "WITH m AS (\n  SELECT DATE_FORMAT(DateKey,'%Y-%m') AS ym, YEAR(DateKey) AS yr, MONTH(DateKey) AS mo,\n         SUM(SalesAmount) AS revenue, SUM(SalesQuantity) AS units\n  FROM internal.retail.FactOnlineSales GROUP BY 1,2,3\n)\nSELECT cur.ym, cur.revenue, prev.revenue AS revenue_ly,\n       (cur.revenue - prev.revenue)/prev.revenue*100 AS yoy_pct,\n       (cur.units - prev.units)*100.0/prev.units AS unit_yoy_pct\nFROM m cur JOIN m prev ON cur.mo = prev.mo AND cur.yr = prev.yr + 1\nORDER BY cur.ym",
+          "columns": [
+            "ym",
+            "revenue",
+            "revenue_ly",
+            "yoy_pct",
+            "unit_yoy_pct"
+          ],
+          "row_count": 24,
+          "rows": [
+            [
+              "2008-01",
+              56738060.4071805,
+              79705136.26139703,
+              -28.815051239477018,
+              "-26.42690"
+            ],
+            [
+              "2008-02",
+              60673391.7663154,
+              83333931.06020348,
+              -27.192452108754207,
+              "-23.38340"
+            ],
+            [
+              "2008-03",
+              60559498.8993293,
+              82919271.54244076,
+              -26.96571282788828,
+              "-21.42301"
+            ],
+            [
+              "2008-04",
+              75567228.1484159,
+              90563578.33863018,
+              -16.55891967313923,
+              "-11.19488"
+            ],
+            [
+              "2008-05",
+              77899819.79756664,
+              96285905.62853608,
+              -19.09530342052512,
+              "-9.71157"
+            ],
+            [
+              "2008-06",
+              76515782.9791685,
+              87064486.92967483,
+              -12.115966362986672,
+              "-6.28377"
+            ],
+            [
+              "2008-07",
+              84399362.09032992,
+              94654688.57750647,
+              -10.834462234566589,
+              "-4.14346"
+            ],
+            [
+              "2008-08",
+              74672334.95433761,
+              84164617.4613207,
+              -11.278234005335353,
+              "-5.86827"
+            ],
+            [
+              "2008-09",
+              72022788.04575364,
+              82174775.9379374,
+              -12.354141251143847,
+              "-3.32123"
+            ],
+            [
+              "2008-10",
+              69434585.45283082,
+              74038857.69842184,
+              -6.218724043995017,
+              "1.65741"
+            ],
+            [
+              "2008-11",
+              69174095.22245587,
+              77117117.81448428,
+              -10.299947426894805,
+              "0.99876"
+            ],
+            [
+              "2008-12",
+              72014255.66007626,
+              78781027.78745313,
+              -8.589342278744125,
+              "0.64120"
+            ],
+            [
+              "2009-01",
+              57453262.781151734,
+              56738060.4071805,
+              1.2605337031942647,
+              "41.66890"
+            ],
+            [
+              "2009-02",
+              59891424.71164506,
+              60673391.7663154,
+              -1.2888138142698544,
+              "35.38295"
+            ],
+            [
+              "2009-03",
+              60807494.09501168,
+              60559498.8993293,
+              0.40950668382285876,
+              "30.55213"
+            ],
+            [
+              "2009-04",
+              69888328.73795743,
+              75567228.1484159,
+              -7.515029397803189,
+              "22.40929"
+            ],
+            [
+              "2009-05",
+              82082708.71228632,
+              77899819.79756664,
+              5.369574571018902,
+              "38.65370"
+            ],
+            [
+              "2009-06",
+              81822800.06191623,
+              76515782.9791685,
+              6.935846273954445,
+              "43.85597"
+            ],
+            [
+              "2009-07",
+              82779485.68629484,
+              84399362.09032992,
+              -1.919299345297628,
+              "42.20111"
+            ],
+            [
+              "2009-08",
+              77599793.89808954,
+              74672334.95433761,
+              3.920406326576077,
+              "45.56637"
+            ],
+            [
+              "2009-09",
+              74684747.9629281,
+              72022788.04575364,
+              3.6959967663059716,
+              "40.34282"
+            ],
+            [
+              "2009-10",
+              75213262.40722078,
+              69434585.45283082,
+              8.322476351955183,
+              "41.60727"
+            ],
+            [
+              "2009-11",
+              67175159.95182696,
+              69174095.22245587,
+              -2.8897165394076643,
+              "35.34434"
+            ],
+            [
+              "2009-12",
+              68329562.33902736,
+              72014255.66007626,
+              -5.1166165466480615,
+              "41.19110"
+            ]
+          ]
+        }
+      }
+    },
+    "cappy-sem": {
+      "verdict": "pass",
+      "analytical_verdict": "pass",
+      "reason": "The candidate's yearly online sales and YoY growth match the reference values within rounding, with extra supporting columns and metrics that do not change the answer.",
+      "skipped_judge": false,
+      "outputs": [
+        {
+          "type": "table",
+          "result_id": "query_6b90d156b70dc740",
+          "config": {
+            "query_id": "query_6b90d156b70dc740",
+            "chart_type": "table",
+            "title": "Online sales by year with YoY growth (2007–2009)",
+            "conditional_formats": {
+              "sales_yoy_pct": {
+                "type": "color-scale",
+                "color": "#2e7d32",
+                "minColor": "#f8d7da",
+                "min": -20,
+                "max": 5
+              },
+              "units_yoy_pct": {
+                "type": "color-scale",
+                "color": "#2e7d32",
+                "minColor": "#f8d7da",
+                "min": -20,
+                "max": 40
+              }
+            }
+          }
+        },
+        {
+          "type": "chart",
+          "result_id": "query_f958931d75430b5f",
+          "config": {
+            "query_id": "query_f958931d75430b5f",
+            "chart_type": "line",
+            "x_axis_key": "month",
+            "x_axis_type": "category",
+            "x_axis_label": "Month",
+            "series": [
+              {
+                "data_key": "sales_amount",
+                "label": "Online sales amount",
+                "value_format": {
+                  "d3_format": ",.0f",
+                  "compact": "financial",
+                  "prefix": "$"
+                }
+              },
+              {
+                "data_key": "orders",
+                "label": "Orders",
+                "value_format": {
+                  "d3_format": ",.0f",
+                  "compact": "financial"
+                }
+              }
+            ],
+            "y_axis_label": "Online sales amount (USD)",
+            "hide_total": true,
+            "title": "Monthly online sales and order count (Jan 2007 – Dec 2009)"
+          }
+        },
+        {
+          "type": "text",
+          "text": "**Short answer: no — online revenue is not growing.** It fell sharply in 2008 and only stabilized in 2009; the dataset covers Jan 2007 – Dec 2009 (FactOnlineSales, per the project default for sales questions).\n\n- 2007: <citation-number id=\"query_6b90d156b70dc740\" column=\"sales_amount\">1,010,803,395</citation-number> in online sales\n- 2008: <citation-number id=\"query_6b90d156b70dc740\" column=\"sales_yoy_pct\">-15.9</citation-number>% YoY\n- 2009: <citation-number id=\"query_6b90d156b70dc740\" column=\"sales_yoy_pct\">0.9</citation-number>% YoY — a recovery stalled just above flat, still <citation-number id=\"query_6b90d156b70dc740\" column=\"sales_amount\">857,728,031</citation-number> vs. the 2007 peak\n\nThe composition behind that flat revenue is what matters:\n\n- **Order count is shrinking fast**: <citation-number id=\"query_6b90d156b70dc740\" column=\"orders_yoy_pct\">-39.8</citation-number>% in 2008, <citation-number id=\"query_6b90d156b70dc740\" column=\"orders_yoy_pct\">-22.4</citation-number>% in 2009 (809k → 378k orders).\n- **Units are growing**: <citation-number id=\"query_6b90d156b70dc740\" column=\"units_yoy_pct\">38.3</citation-number>% YoY in 2009 — the highest volume of the three years.\n- **Average order value is up <citation-number id=\"query_6b90d156b70dc740\" column=\"aov_yoy_pct\">30.0</citation-number>% in 2009** (to <citation-number id=\"query_6b90d156b70dc740\" column=\"aov\">2,268.70</citation-number>), because fewer orders carry far more units each. So flat revenue masks a big shift: fewer, larger baskets.\n\n**Supplementary context — the decline isn't online-specific.** All-channel sales (FactSales, store + online + catalog + reseller) also fell: <citation-number id=\"query_ef653c7259511adc\" column=\"yoy_pct\">-9.9</citation-number>% in 2008 and <citation-number id=\"query_ef653c7259511adc\" column=\"yoy_pct\">-9.0</citation-number>% in 2009. Online dipped harder in 2008 but then flattened while the total book kept declining, so online held its share rather than leading growth.\n\nCaveat on the monthly view: there is no 2006 or earlier data, so 2007 has no YoY baseline — growth can only be measured for 2008 and 2009.\n\nWant me to break the 2009 stabilization down by product category or customer geography?"
+        }
+      ],
+      "results": {
+        "query_6b90d156b70dc740": {
+          "sql": "SELECT year,\n       sales_amount,\n       units,\n       orders,\n       aov,\n       sales_amount - LAG(sales_amount) OVER (ORDER BY year) AS sales_prev,\n       (sales_amount / LAG(sales_amount) OVER (ORDER BY year) - 1) * 100 AS sales_yoy_pct,\n       (units / LAG(units) OVER (ORDER BY year) - 1) * 100 AS units_yoy_pct,\n       (orders / LAG(orders) OVER (ORDER BY year) - 1) * 100 AS orders_yoy_pct,\n       (aov / LAG(aov) OVER (ORDER BY year) - 1) * 100 AS aov_yoy_pct\nFROM (\n  SELECT d.CalendarYear AS year,\n         SUM(f.SalesAmount) AS sales_amount,\n         SUM(f.SalesQuantity) AS units,\n         COUNT(DISTINCT f.SalesOrderNumber) AS orders,\n         SUM(f.SalesAmount) / COUNT(DISTINCT f.SalesOrderNumber) AS aov\n  FROM internal.retail.FactOnlineSales f\n  JOIN internal.retail.DimDate d ON f.DateKey = d.DateKey\n  GROUP BY d.CalendarYear\n) t\nORDER BY year",
+          "columns": [
+            "year",
+            "sales_amount",
+            "units",
+            "orders",
+            "aov",
+            "sales_prev",
+            "sales_yoy_pct",
+            "units_yoy_pct",
+            "orders_yoy_pct",
+            "aov_yoy_pct"
+          ],
+          "row_count": 3,
+          "rows": [
+            [
+              2007,
+              1010803395.0391109,
+              3965130,
+              809301,
+              1248.9832522622744,
+              null,
+              null,
+              null,
+              null,
+              null
+            ],
+            [
+              2008,
+              849671203.4241376,
+              3593302,
+              486949,
+              1744.8874593112166,
+              -161132191.6149733,
+              -15.941002217225309,
+              -9.377447902086434,
+              -39.83091581500579,
+              39.70463223992111
+            ],
+            [
+              2009,
+              857728031.3455675,
+              4969010,
+              378070,
+              2268.7016461120097,
+              8056827.9214298725,
+              0.9482289018341694,
+              38.285343118947424,
+              -22.359425730415307,
+              30.019941057262535
+            ]
+          ]
+        },
+        "query_f958931d75430b5f": {
+          "sql": "SELECT DATE_FORMAT(f.DateKey,'%Y-%m') AS month, COUNT(DISTINCT f.SalesOrderNumber) AS orders, SUM(f.SalesQuantity) AS units, SUM(f.SalesAmount) AS sales_amount\nFROM internal.retail.FactOnlineSales f\nGROUP BY DATE_FORMAT(f.DateKey,'%Y-%m')\nORDER BY month",
+          "columns": [
+            "month",
+            "orders",
+            "units",
+            "sales_amount"
+          ],
+          "row_count": 36,
+          "rows": [
+            [
+              "2007-01",
+              113081,
+              354192,
+              79705136.26139703
+            ],
+            [
+              "2007-02",
+              97259,
+              341644,
+              83333931.06020348
+            ],
+            [
+              "2007-03",
+              85706,
+              331704,
+              82919271.54244076
+            ],
+            [
+              "2007-04",
+              83653,
+              352527,
+              90563578.33863018
+            ],
+            [
+              "2007-05",
+              72659,
+              351529,
+              96285905.62864417
+            ],
+            [
+              "2007-06",
+              58139,
+              320826,
+              87064486.92980161
+            ],
+            [
+              "2007-07",
+              60403,
+              353303,
+              94654688.57751048
+            ],
+            [
+              "2007-08",
+              51979,
+              317879,
+              84164617.4613284
+            ],
+            [
+              "2007-09",
+              50157,
+              306723,
+              82174775.93793966
+            ],
+            [
+              "2007-10",
+              40827,
+              277420,
+              74038857.69842184
+            ],
+            [
+              "2007-11",
+              46405,
+              322699,
+              77117117.81448428
+            ],
+            [
+              "2007-12",
+              49033,
+              334684,
+              78781027.78745313
+            ],
+            [
+              "2008-01",
+              40886,
+              260590,
+              56738060.4071805
+            ],
+            [
+              "2008-02",
+              40825,
+              261756,
+              60673391.7663154
+            ],
+            [
+              "2008-03",
+              42643,
+              260643,
+              60559498.8993293
+            ],
+            [
+              "2008-04",
+              51325,
+              313062,
+              75567228.1484159
+            ],
+            [
+              "2008-05",
+              47770,
+              317390,
+              77899819.79756664
+            ],
+            [
+              "2008-06",
+              47524,
+              300666,
+              76515782.9791685
+            ],
+            [
+              "2008-07",
+              47294,
+              338664,
+              84399362.09032992
+            ],
+            [
+              "2008-08",
+              41507,
+              299225,
+              74672334.95433761
+            ],
+            [
+              "2008-09",
+              30389,
+              296536,
+              72022788.04575364
+            ],
+            [
+              "2008-10",
+              31094,
+              282018,
+              69434585.45283082
+            ],
+            [
+              "2008-11",
+              32863,
+              325922,
+              69174095.22245587
+            ],
+            [
+              "2008-12",
+              32829,
+              336830,
+              72014255.66007626
+            ],
+            [
+              "2009-01",
+              29673,
+              369175,
+              57453262.781151734
+            ],
+            [
+              "2009-02",
+              35347,
+              354373,
+              59891424.71164506
+            ],
+            [
+              "2009-03",
+              26999,
+              340275,
+              60807494.09501168
+            ],
+            [
+              "2009-04",
+              29079,
+              383217,
+              69888328.73795743
+            ],
+            [
+              "2009-05",
+              28927,
+              440073,
+              82082708.71228632
+            ],
+            [
+              "2009-06",
+              34776,
+              432526,
+              81822800.06191623
+            ],
+            [
+              "2009-07",
+              36589,
+              481584,
+              82779485.68629484
+            ],
+            [
+              "2009-08",
+              33256,
+              435571,
+              77599793.89808954
+            ],
+            [
+              "2009-09",
+              30726,
+              416167,
+              74684747.9629281
+            ],
+            [
+              "2009-10",
+              29576,
+              399358,
+              75213262.40722078
+            ],
+            [
+              "2009-11",
+              31771,
+              441117,
+              67175159.95182696
+            ],
+            [
+              "2009-12",
+              31351,
+              475574,
+              68329562.33902736
+            ]
+          ]
+        },
+        "query_ef653c7259511adc": {
+          "sql": "SELECT d.CalendarYear AS year,\n       SUM(f.SalesAmount) AS all_channel_sales,\n       SUM(f.SalesAmount) - LAG(SUM(f.SalesAmount)) OVER (ORDER BY d.CalendarYear) AS chg,\n       (SUM(f.SalesAmount) / LAG(SUM(f.SalesAmount)) OVER (ORDER BY d.CalendarYear) - 1) * 100 AS yoy_pct\nFROM internal.retail.FactSales f\nJOIN internal.retail.DimDate d ON f.DateKey = d.DateKey\nWHERE d.CalendarYear BETWEEN 2007 AND 2009\nGROUP BY d.CalendarYear\nORDER BY year",
+          "columns": [
+            "year",
+            "all_channel_sales",
+            "chg",
+            "yoy_pct"
+          ],
+          "row_count": 3,
+          "rows": [
+            [
+              2007,
+              4561940955.017863,
+              null,
+              null
+            ],
+            [
+              2008,
+              4111233534.688993,
+              -450707420.3288703,
+              -9.879729368989732
+            ],
+            [
+              2009,
+              3740483119.186518,
+              -370750415.5024748,
+              -9.017984806122703
+            ]
+          ]
+        }
+      }
+    }
+  }
+}

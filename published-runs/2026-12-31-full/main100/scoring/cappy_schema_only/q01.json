@@ -1,0 +1,13 @@
+{
+  "question_id": 1,
+  "verdict": "pass",
+  "analytical_verdict": "pass",
+  "reason": "The candidate correctly reports 2,517 products, matching the reference count, and its extra diagnostic columns are ignored.",
+  "skipped_judge": false,
+  "judge_tokens_in": 5132,
+  "judge_tokens_out": 94,
+  "judge_latency_ms": 1654,
+  "judge_model": "k3.2-flash",
+  "judge_protocol": "analytical-v10",
+  "system": "cappy_schema_only"
+}

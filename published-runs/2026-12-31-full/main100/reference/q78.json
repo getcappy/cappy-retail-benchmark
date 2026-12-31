@@ -1,0 +1,21 @@
+{
+  "question_id": 78,
+  "exec_ms": 92,
+  "error": null,
+  "sql": "WITH promo AS (SELECT pr.PromotionCategory AS category, SUM(f.DiscountAmount) AS disc FROM internal.retail.FactOnlineSales AS f JOIN internal.retail.DimPromotion AS pr ON f.PromotionKey = pr.PromotionKey WHERE f.PromotionKey <> 1 AND YEAR(f.DateKey) = 2009 GROUP BY category) SELECT category, ROUND(disc, 2) AS discount_total, RANK() OVER (ORDER BY disc DESC) AS rnk, ROUND(disc * 100.0 / NULLIF(SUM(disc) OVER (), 0), 2) AS pct_of_total FROM promo ORDER BY CASE WHEN rnk IS NULL THEN 1 ELSE 0 END, rnk",
+  "rows": [
+    [
+      "Store",
+      84164891.87,
+      1,
+      100.0
+    ]
+  ],
+  "columns": [
+    "category",
+    "discount_total",
+    "rnk",
+    "pct_of_total"
+  ],
+  "row_count": 1
+}

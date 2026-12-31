@@ -1,0 +1,13 @@
+{
+  "question_id": 46,
+  "verdict": "fail",
+  "analytical_verdict": "fail",
+  "reason": "The candidate defines customer segments by purchase recency instead of education, returning a different segment and profit value that does not reconcile to the reference answer.",
+  "skipped_judge": false,
+  "judge_tokens_in": 4082,
+  "judge_tokens_out": 104,
+  "judge_latency_ms": 2236,
+  "judge_model": "k3.2-flash",
+  "judge_protocol": "cube-4c37310-kimi",
+  "system": "codex_deepseek_flash_semantic"
+}

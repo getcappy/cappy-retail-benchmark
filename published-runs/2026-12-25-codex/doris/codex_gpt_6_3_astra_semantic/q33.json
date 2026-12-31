@@ -1,0 +1,10 @@
+{
+  "question_id": 33,
+  "model": "gpt-6.3-astra",
+  "sql": "WITH product_pairs AS (\n    SELECT\n        a.ProductKey AS ProductKey1,\n        b.ProductKey AS ProductKey2,\n        COUNT(DISTINCT a.SalesOrderNumber) AS DistinctOrderCount\n    FROM internal.retail.FactOnlineSales a\n    JOIN internal.retail.FactOnlineSales b\n        ON a.SalesOrderNumber = b.SalesOrderNumber\n        AND a.ProductKey < b.ProductKey\n    GROUP BY a.ProductKey, b.ProductKey\n)\nSELECT\n    pp.ProductKey1,\n    p1.ProductName AS ProductName1,\n    pp.ProductKey2,\n    p2.ProductName AS ProductName2,\n    pp.DistinctOrderCount\nFROM product_pairs pp\nJOIN internal.retail.DimProduct p1 ON pp.ProductKey1 = p1.ProductKey\nJOIN internal.retail.DimProduct p2 ON pp.ProductKey2 = p2.ProductKey\nORDER BY pp.DistinctOrderCount DESC, pp.ProductKey1, pp.ProductKey2\nLIMIT 20;",
+  "tokens_in": 21521,
+  "tokens_out": 216,
+  "latency_ms_gen": 17016,
+  "variant": "semantic",
+  "sql_error": "Doris: MEM_LIMIT_EXCEEDED"
+}

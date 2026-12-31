@@ -1,0 +1,13 @@
+{
+  "question_id": 70,
+  "verdict": "fail",
+  "analytical_verdict": "fail",
+  "reason": "Total sales match, but averaging SellingAreaSize over DimStore instead of the sales-joined rows produces materially different Online and Reseller averages, so this is not an acceptable analytical variant.",
+  "skipped_judge": false,
+  "judge_tokens_in": 4192,
+  "judge_tokens_out": 404,
+  "judge_latency_ms": 4582,
+  "judge_model": "k3.2-flash",
+  "judge_protocol": "cube-4c37310-kimi",
+  "system": "codex_deepseek_flash_semantic"
+}

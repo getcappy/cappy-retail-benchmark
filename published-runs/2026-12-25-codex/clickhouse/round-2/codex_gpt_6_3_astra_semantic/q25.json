@@ -1,0 +1,21 @@
+{
+  "question_id": 25,
+  "model": "gpt-6.3-astra",
+  "sql": "SELECT\n    season,\n    avg(daily_sales) AS average_daily_sales\nFROM\n(\n    SELECT\n        d.NorthAmericaSeason AS season,\n        s.DateKey,\n        sum(s.SalesAmount) AS daily_sales\n    FROM retail.FactOnlineSales AS s\n    INNER JOIN retail.DimDate AS d ON s.DateKey = d.DateKey\n    INNER JOIN retail.DimCustomer AS c ON s.CustomerKey = c.CustomerKey\n    INNER JOIN retail.DimGeography AS g ON c.GeographyKey = g.GeographyKey\n    WHERE g.ContinentName = 'North America'\n    GROUP BY d.NorthAmericaSeason, s.DateKey\n)\nGROUP BY season\nORDER BY average_daily_sales DESC\nLIMIT 1;",
+  "tokens_in": 15540,
+  "tokens_out": 171,
+  "latency_ms_gen": 32066,
+  "latency_ms_exec": 76,
+  "variant": "semantic",
+  "rows": [
+    [
+      "No Season",
+      1005957.704661193
+    ]
+  ],
+  "columns": [
+    "season",
+    "average_daily_sales"
+  ],
+  "row_count": 1
+}

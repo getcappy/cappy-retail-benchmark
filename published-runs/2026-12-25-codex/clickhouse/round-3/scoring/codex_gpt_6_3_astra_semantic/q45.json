@@ -1,0 +1,13 @@
+{
+  "question_id": 45,
+  "verdict": "fail",
+  "analytical_verdict": "fail",
+  "reason": "Candidate uses FactOnlineSales instead of total FactSales, returning only three online stores with different measures and values rather than the expected top-10 store ranking.",
+  "skipped_judge": false,
+  "judge_tokens_in": 4420,
+  "judge_tokens_out": 143,
+  "judge_latency_ms": 3145,
+  "judge_model": "k3.2-flash",
+  "judge_protocol": "cube-4c37310-kimi",
+  "system": "codex_gpt_6_3_astra_semantic"
+}

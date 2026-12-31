@@ -1,0 +1,19 @@
+{
+  "question_id": 29,
+  "model": "gpt-6.3-astra",
+  "sql": "WITH daily_sales AS (\n    SELECT\n        d.DateKey,\n        d.IsHoliday,\n        SUM(s.SalesAmount) AS day_total\n    FROM internal.retail.FactOnlineSales s\n    JOIN internal.retail.DimDate d ON s.DateKey = d.DateKey\n    GROUP BY d.DateKey, d.IsHoliday\n),\navg_sales AS (\n    SELECT\n        AVG(IF(IsHoliday = 'Yes', day_total, NULL)) AS holiday_avg,\n        AVG(IF(IsHoliday = 'No', day_total, NULL)) AS regular_avg\n    FROM daily_sales\n)\nSELECT\n    (holiday_avg - regular_avg) * 100.0 / NULLIF(regular_avg, 0) AS percentage_difference\nFROM avg_sales;",
+  "tokens_in": 21178,
+  "tokens_out": 156,
+  "latency_ms_gen": 15273,
+  "latency_ms_exec": 165,
+  "variant": "semantic",
+  "rows": [
+    [
+      0.0262791427968816
+    ]
+  ],
+  "columns": [
+    "percentage_difference"
+  ],
+  "row_count": 1
+}

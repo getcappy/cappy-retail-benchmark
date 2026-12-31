@@ -1,0 +1,13 @@
+{
+  "question_id": 98,
+  "verdict": "fail",
+  "analytical_verdict": "fail",
+  "reason": "The candidate averages peak-quarter shares across all years instead of filtering to 2009, producing different values, rankings, and quarter labels that do not aggregate to the reference.",
+  "skipped_judge": false,
+  "judge_tokens_in": 4668,
+  "judge_tokens_out": 295,
+  "judge_latency_ms": 3688,
+  "judge_model": "k3.2-flash",
+  "judge_protocol": "cube-4c37310-kimi",
+  "system": "codex_deepseek_flash_semantic"
+}

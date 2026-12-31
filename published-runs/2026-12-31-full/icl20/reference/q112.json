@@ -1,0 +1,51 @@
+{
+  "question_id": 112,
+  "exec_ms": 44,
+  "error": null,
+  "sql": "WITH category_amount AS (SELECT p.AccountName AS parent_name, pc.ProductCategoryName AS category, SUM(sp.Amount) AS actual_amount FROM internal.retail.FactStrategyPlan AS sp JOIN internal.retail.DimAccount AS c ON sp.AccountKey = c.AccountKey JOIN internal.retail.DimAccount AS p ON c.ParentAccountKey = p.AccountKey JOIN internal.retail.DimProductCategory AS pc ON sp.ProductCategoryKey = pc.ProductCategoryKey WHERE sp.ScenarioKey = 1 AND sp.DateKey BETWEEN '2009-01-01' AND '2009-12-31' GROUP BY parent_name, category), totals AS (SELECT parent_name, SUM(actual_amount) AS parent_total FROM category_amount GROUP BY parent_name), ranked AS (SELECT *, ROW_NUMBER() OVER (PARTITION BY parent_name ORDER BY actual_amount DESC, CASE WHEN category IS NULL THEN 1 ELSE 0 END, category) AS category_rank FROM category_amount) SELECT r.parent_name, r.category AS leading_category, ROUND(r.actual_amount, 2) AS leading_actual_amount, ROUND(r.actual_amount * 100.0 / NULLIF(t.parent_total, 0), 4) AS leading_category_pct FROM ranked AS r JOIN totals AS t ON r.parent_name = t.parent_name AND r.category_rank = 1 WHERE t.parent_total <> 0 ORDER BY CASE WHEN r.parent_name IS NULL THEN 1 ELSE 0 END, r.parent_name",
+  "rows": [
+    [
+      "Expense",
+      "Home Appliances",
+      492965510.82,
+      30.343
+    ],
+    [
+      "Holiday Ad Cost",
+      "Home Appliances",
+      77030587.2,
+      31.6002
+    ],
+    [
+      "Income",
+      "Home Appliances",
+      1120727501.92,
+      29.9621
+    ],
+    [
+      "Marketing Cost",
+      "Home Appliances",
+      33966876.77,
+      31.6002
+    ],
+    [
+      "Profit and Loss after tax",
+      "Home Appliances",
+      110915323.31,
+      31.6002
+    ],
+    [
+      "Selling, General & Administrative Expenses",
+      "Home Appliances",
+      260395705.88,
+      31.6002
+    ]
+  ],
+  "columns": [
+    "parent_name",
+    "leading_category",
+    "leading_actual_amount",
+    "leading_category_pct"
+  ],
+  "row_count": 6
+}

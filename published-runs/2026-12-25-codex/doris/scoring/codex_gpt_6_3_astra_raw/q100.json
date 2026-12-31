@@ -1,0 +1,13 @@
+{
+  "question_id": 100,
+  "verdict": "fail",
+  "analytical_verdict": "fail",
+  "reason": "The candidate applies a different percentile filter that omits many expected customers and includes non-qualifying ones, producing a materially different result set rather than an acceptable equivalent or breakdown.",
+  "skipped_judge": false,
+  "judge_tokens_in": 10328,
+  "judge_tokens_out": 3181,
+  "judge_latency_ms": 24815,
+  "judge_model": "k3.2-flash",
+  "judge_protocol": "analytical-v10",
+  "system": "codex_gpt_6_3_astra_raw"
+}

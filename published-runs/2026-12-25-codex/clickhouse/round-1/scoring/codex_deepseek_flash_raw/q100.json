@@ -1,0 +1,13 @@
+{
+  "question_id": 100,
+  "verdict": "fail",
+  "analytical_verdict": "fail",
+  "reason": "Candidate computes average order size net of returns rather than gross SalesAmount, uses a different quantile function and ordering, omits LIMIT 30, and returns different customers and values (e.g., AOV ~1,257 vs ~70,332).",
+  "skipped_judge": false,
+  "judge_tokens_in": 4776,
+  "judge_tokens_out": 937,
+  "judge_latency_ms": 7133,
+  "judge_model": "k3.2-flash",
+  "judge_protocol": "cube-4c37310-kimi",
+  "system": "codex_deepseek_flash_raw"
+}

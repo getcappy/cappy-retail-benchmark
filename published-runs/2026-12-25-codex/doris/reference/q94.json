@@ -1,0 +1,135 @@
+{
+  "question_id": 94,
+  "exec_ms": 42,
+  "error": null,
+  "sql": "SELECT s.StoreName, SUM(CASE WHEN QUARTER(f.DateKey) = 3 THEN f.SalesAmount ELSE 0 END) AS q3_sales, SUM(CASE WHEN QUARTER(f.DateKey) = 4 THEN f.SalesAmount ELSE 0 END) AS q4_sales, (SUM(CASE WHEN QUARTER(f.DateKey) = 4 THEN f.SalesAmount ELSE 0 END) - SUM(CASE WHEN QUARTER(f.DateKey) = 3 THEN f.SalesAmount ELSE 0 END)) * 100.0 / NULLIF(SUM(CASE WHEN QUARTER(f.DateKey) = 3 THEN f.SalesAmount ELSE 0 END), 0) AS qoq_pct_change FROM internal.retail.FactSales AS f JOIN internal.retail.DimStore AS s ON s.StoreKey = f.StoreKey WHERE YEAR(f.DateKey) = 2009 GROUP BY s.StoreKey, s.StoreName HAVING q3_sales > 0 AND qoq_pct_change < 0 ORDER BY CASE WHEN qoq_pct_change IS NULL THEN 1 ELSE 0 END, qoq_pct_change ASC LIMIT 20",
+  "rows": [
+    [
+      "Contoso Moscow  No.1 Store",
+      1292195.9249999998,
+      934605.7279999999,
+      -27.67306335531123
+    ],
+    [
+      "Contoso Ljubljana Store",
+      1354045.6819999996,
+      997670.2140000004,
+      -26.319309070401015
+    ],
+    [
+      "Contoso York Store",
+      1309968.6269999999,
+      965536.1199999999,
+      -26.29318747799294
+    ],
+    [
+      "Contoso Berlin Store",
+      1087147.8949999998,
+      804672.7280000001,
+      -25.98314068390849
+    ],
+    [
+      "Contoso Firenze Store",
+      1436746.2389999998,
+      1091336.716,
+      -24.041094636197606
+    ],
+    [
+      "Contoso Leeds Store",
+      1413943.352,
+      1076795.1920000003,
+      -23.84453093704985
+    ],
+    [
+      "Contoso Toulouse Store",
+      1425770.7919999994,
+      1086987.4279999998,
+      -23.761418448246605
+    ],
+    [
+      "Contoso Naples Store",
+      1268885.388,
+      969008.2980000001,
+      -23.63311082592433
+    ],
+    [
+      "Contoso Manchester Store",
+      1369355.3099999996,
+      1049028.554,
+      -23.392523011430807
+    ],
+    [
+      "Contoso Nice Store",
+      1410936.5159999998,
+      1081500.482,
+      -23.348749590374894
+    ],
+    [
+      "Contoso Munich Store",
+      1370690.9949999999,
+      1053968.9500000002,
+      -23.10674296069186
+    ],
+    [
+      "Contoso Warsaw Store",
+      1281831.9239999999,
+      989612.098,
+      -22.79704698632548
+    ],
+    [
+      "Contoso West Yorkshire Store",
+      1337472.5429999998,
+      1033806.3280000002,
+      -22.70448216595648
+    ],
+    [
+      "Contoso London Store",
+      1359586.836,
+      1053194.454,
+      -22.535697896386516
+    ],
+    [
+      "Contoso Nantes Store",
+      1392425.4790000003,
+      1081877.6960000002,
+      -22.302650137013185
+    ],
+    [
+      "Contoso Milan Store",
+      1367721.136,
+      1065652.7880000002,
+      -22.085521679033246
+    ],
+    [
+      "Contoso Paris Store",
+      1327784.8320000002,
+      1037918.51,
+      -21.830820402081542
+    ],
+    [
+      "Contoso Baumholder Store",
+      1393345.2169999997,
+      1096322.4400000002,
+      -21.317242372964603
+    ],
+    [
+      "Contoso Hofheim Store",
+      1448246.7399999998,
+      1146244.432,
+      -20.852959627583886
+    ],
+    [
+      "Contoso Cheshire Store",
+      1273882.884,
+      1026988.5520000001,
+      -19.38124258524851
+    ]
+  ],
+  "columns": [
+    "StoreName",
+    "q3_sales",
+    "q4_sales",
+    "qoq_pct_change"
+  ],
+  "row_count": 20
+}

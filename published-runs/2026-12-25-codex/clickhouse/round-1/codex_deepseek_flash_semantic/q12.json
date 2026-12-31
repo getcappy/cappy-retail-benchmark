@@ -1,0 +1,11 @@
+{
+  "question_id": 12,
+  "model": "deepseek-flash",
+  "sql": "SELECT d.CalendarMonthLabel AS Month, sum(f.SalesAmount) AS TotalSales\nFROM retail.FactOnlineSales AS f\nINNER JOIN retail.DimDate AS d ON f.DateKey = d.DateKey\nWHERE d.CalendarYear = 2008\nGROUP BY d.CalendarMonth, d.CalendarMonthLabel\nORDER BY d.CalendarMonth",
+  "tokens_in": 5927,
+  "tokens_out": 109,
+  "latency_ms_gen": 1815,
+  "latency_ms_exec": 6,
+  "variant": "semantic",
+  "sql_error": "ClickHouse 47 (UNKNOWN_IDENTIFIER)"
+}

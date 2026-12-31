@@ -1,0 +1,21 @@
+{
+  "question_id": 18,
+  "model": "deepseek-flash",
+  "sql": "SELECT\n    p.PromotionType AS PromotionType,\n    sum(f.DiscountAmount) AS TotalDiscountAmount\nFROM retail.FactOnlineSales AS f\nINNER JOIN retail.DimPromotion AS p\n    ON f.PromotionKey = p.PromotionKey\nWHERE f.PromotionKey != 1\nGROUP BY p.PromotionType\nORDER BY TotalDiscountAmount DESC",
+  "tokens_in": 5928,
+  "tokens_out": 244,
+  "latency_ms_gen": 2778,
+  "latency_ms_exec": 39,
+  "variant": "semantic",
+  "rows": [
+    [
+      "Seasonal Discount",
+      268904117.39124155
+    ]
+  ],
+  "columns": [
+    "PromotionType",
+    "TotalDiscountAmount"
+  ],
+  "row_count": 1
+}

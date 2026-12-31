@@ -1,0 +1,13 @@
+{
+  "question_id": 72,
+  "verdict": "pass",
+  "analytical_verdict": "pass",
+  "reason": "The candidate returns the same quarterly and cumulative totals for all quarters, with equivalent quarter labels (Q1 vs 1) and only negligible rounding differences.",
+  "skipped_judge": false,
+  "judge_tokens_in": 4509,
+  "judge_tokens_out": 237,
+  "judge_latency_ms": 3127,
+  "judge_model": "k3.2-flash",
+  "judge_protocol": "cube-4c37310-kimi",
+  "system": "codex_deepseek_flash_semantic"
+}

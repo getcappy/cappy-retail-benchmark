@@ -1,0 +1,433 @@
+{
+  "question_id": 28,
+  "reference": {
+    "sql": "SELECT CASE WHEN channelKey = 1 THEN 'Store' ELSE 'Online' END AS channel, AVG(daily_sales) AS avg_daily_sales FROM (SELECT channelKey, DateKey, SUM(SalesAmount) AS daily_sales FROM internal.retail.FactSales WHERE channelKey IN (1, 2) GROUP BY channelKey, DateKey) AS _doris_subquery GROUP BY channelKey ORDER BY CASE WHEN channel IS NULL THEN 1 ELSE 0 END, channel",
+    "columns": [
+      "channel",
+      "avg_daily_sales"
+    ],
+    "row_count": 2,
+    "rows": [
+      [
+        "Online",
+        2443064.8130244515
+      ],
+      [
+        "Store",
+        6334720.068562057
+      ]
+    ]
+  },
+  "arms": {
+    "cappy-raw": {
+      "verdict": "pass",
+      "analytical_verdict": "pass",
+      "reason": "The delivered Store and Online average daily sales match the reference values within rounding, and the additional breakdowns do not change the main answer.",
+      "skipped_judge": false,
+      "outputs": [
+        {
+          "type": "text",
+          "text": "I'll start by checking the playbooks and table docs for the sales channels."
+        },
+        {
+          "type": "table",
+          "result_id": "query_66a029c9abae3e2b",
+          "config": {
+            "query_id": "query_66a029c9abae3e2b",
+            "chart_type": "table",
+            "title": "Store vs Online 平均每日销售额对比（2007–2009）"
+          }
+        },
+        {
+          "type": "chart",
+          "result_id": "query_dad0680540d368d1",
+          "config": {
+            "query_id": "query_dad0680540d368d1",
+            "chart_type": "line",
+            "x_axis_key": "month",
+            "x_axis_type": "category",
+            "x_axis_label": "月份",
+            "series": [
+              {
+                "data_key": "store_avg_daily",
+                "label": "Store",
+                "value_format": {
+                  "d3_format": ",.0f",
+                  "prefix": ""
+                }
+              },
+              {
+                "data_key": "online_avg_daily",
+                "label": "Online",
+                "value_format": {
+                  "d3_format": ",.0f",
+                  "prefix": ""
+                }
+              }
+            ],
+            "y_axis_label": "平均每日销售额",
+            "title": "Store 与 Online 月度平均每日销售额走势（2007-01 至 2009-12）"
+          }
+        },
+        {
+          "type": "text",
+          "text": "**The Store channel's average daily sales amount is about 2.59× the Online channel's** (2007-01-01 to 2009-12-31, both tables cover the same 1,096 days).\n\n- Store: <citation-number id=\"query_66a029c9abae3e2b\" column=\"avg_daily_sales_amount\">6334720.07</citation-number> per day\n- Online: <citation-number id=\"query_66a029c9abae3e2b\" column=\"avg_daily_sales_amount\">2443064.81</citation-number> per day\n- Gap: <citation-number id=\"query_66a029c9abae3e2b\" column=\"avg_daily_sales_amount\">3891655.26</citation-number> per day; Store accounts for ~72% of the two channels' combined daily sales\n\nStore's total sales were <citation-number id=\"query_66a029c9abae3e2b\" column=\"total_sales_amount\">6942853195.14</citation-number> versus Online's <citation-number id=\"query_66a029c9abae3e2b\" column=\"total_sales_amount\">2677599035.07</citation-number>, with both channels selling every day of the period.\n\nThe two channels move in opposite directions: Store average daily sales declined from <citation-number id=\"query_827437b34b3741f5\" column=\"avg_daily_sales_amount\">7625153.12</citation-number> in 2007 to <citation-number id=\"query_827437b34b3741f5\" column=\"avg_daily_sales_amount\">5290991.78</citation-number> in 2009, while Online rose from <citation-number id=\"query_827437b34b3741f5\" column=\"avg_daily_sales_amount\">2162684.45</citation-number> to <citation-number id=\"query_827437b34b3741f5\" column=\"avg_daily_sales_amount\">2605890.68</citation-number>, narrowing the gap from 3.5× to 2.0×.\n\n**Assumption:** \"average sales amount per day\" = total `SalesAmount` ÷ number of days with sales. I took both channels from `FactSales` (channelKey 1 = Store, 2 = Online) so the two are measured on the same daily-aggregated basis. As a cross-check, the transaction-level `FactOnlineSales` table gives a nearly identical Online figure of <citation-number id=\"query_b83da2211dbd7cfe\" column=\"avg_daily_sales_amount\">2480111.89</citation-number> per day (<citation-number id=\"query_b83da2211dbd7cfe\" column=\"total_sales_amount\">2718202629.81</citation-number> total, about 1.5% higher), which does not change the conclusion.\n\nWant me to break this down by product category or by individual store, or add Catalog and Reseller for the full channel picture?"
+        }
+      ],
+      "results": {
+        "query_66a029c9abae3e2b": {
+          "sql": "SELECT c.ChannelName AS channel, COUNT(DISTINCT f.DateKey) AS active_days, ROUND(SUM(f.SalesAmount),2) AS total_sales_amount, ROUND(SUM(f.SalesAmount)/COUNT(DISTINCT f.DateKey),2) AS avg_daily_sales_amount, SUM(f.SalesQuantity) AS units_sold FROM `internal`.`retail`.`FactSales` f JOIN `internal`.`retail`.`DimChannel` c ON f.channelKey = c.ChannelKey WHERE c.ChannelName IN ('Store','Online') GROUP BY c.ChannelName ORDER BY avg_daily_sales_amount DESC",
+          "columns": [
+            "channel",
+            "active_days",
+            "total_sales_amount",
+            "avg_daily_sales_amount",
+            "units_sold"
+          ],
+          "row_count": 2,
+          "rows": [
+            [
+              "Store",
+              1096,
+              6942853195.14,
+              6334720.07,
+              29089448
+            ],
+            [
+              "Online",
+              1096,
+              2677599035.07,
+              2443064.81,
+              12506063
+            ]
+          ]
+        },
+        "query_dad0680540d368d1": {
+          "sql": "SELECT DATE_FORMAT(f.DateKey,'%Y-%m') AS month, ROUND(SUM(CASE WHEN f.channelKey=1 THEN f.SalesAmount ELSE 0 END)/COUNT(DISTINCT CASE WHEN f.channelKey=1 THEN f.DateKey END),2) AS store_avg_daily, ROUND(SUM(CASE WHEN f.channelKey=2 THEN f.SalesAmount ELSE 0 END)/COUNT(DISTINCT CASE WHEN f.channelKey=2 THEN f.DateKey END),2) AS online_avg_daily FROM `internal`.`retail`.`FactSales` f WHERE f.channelKey IN (1,2) GROUP BY DATE_FORMAT(f.DateKey,'%Y-%m') ORDER BY month",
+          "columns": [
+            "month",
+            "store_avg_daily",
+            "online_avg_daily"
+          ],
+          "row_count": 36,
+          "rows": [
+            [
+              "2007-01",
+              4813957.06,
+              1505911.41
+            ],
+            [
+              "2007-02",
+              5808458.93,
+              1900440.61
+            ],
+            [
+              "2007-03",
+              5720314.31,
+              1843682.36
+            ],
+            [
+              "2007-04",
+              8812939.93,
+              2164457.73
+            ],
+            [
+              "2007-05",
+              8870811.09,
+              2309426.29
+            ],
+            [
+              "2007-06",
+              8867929.57,
+              2261731.63
+            ],
+            [
+              "2007-07",
+              7408558.28,
+              2434045.29
+            ],
+            [
+              "2007-08",
+              7554243.93,
+              2271373.51
+            ],
+            [
+              "2007-09",
+              7618340.47,
+              2298058.97
+            ],
+            [
+              "2007-10",
+              9175066.5,
+              2033085.94
+            ],
+            [
+              "2007-11",
+              8389728,
+              2484994.49
+            ],
+            [
+              "2007-12",
+              8388529.5,
+              2437643.06
+            ],
+            [
+              "2008-01",
+              4849403.23,
+              2099683.17
+            ],
+            [
+              "2008-02",
+              5322704.13,
+              2327556.32
+            ],
+            [
+              "2008-03",
+              5006140.21,
+              2171403.02
+            ],
+            [
+              "2008-04",
+              6326991.75,
+              2770113.93
+            ],
+            [
+              "2008-05",
+              6052609.56,
+              2637541.66
+            ],
+            [
+              "2008-06",
+              5962918.51,
+              2677164.27
+            ],
+            [
+              "2008-07",
+              6738273.25,
+              2864718.44
+            ],
+            [
+              "2008-08",
+              6361092.95,
+              2607939.17
+            ],
+            [
+              "2008-09",
+              6492350.5,
+              2598514.56
+            ],
+            [
+              "2008-10",
+              5748533.54,
+              2386397.16
+            ],
+            [
+              "2008-11",
+              7082639.96,
+              2781281.52
+            ],
+            [
+              "2008-12",
+              7119910.63,
+              2805148
+            ],
+            [
+              "2009-01",
+              4484067.54,
+              2146138.28
+            ],
+            [
+              "2009-02",
+              4811443.45,
+              2410213.74
+            ],
+            [
+              "2009-03",
+              4392768.37,
+              2207976.19
+            ],
+            [
+              "2009-04",
+              5366791.25,
+              2585120.22
+            ],
+            [
+              "2009-05",
+              5720055.78,
+              2800223.59
+            ],
+            [
+              "2009-06",
+              5695048.19,
+              2880772.26
+            ],
+            [
+              "2009-07",
+              5458995.22,
+              2831532.81
+            ],
+            [
+              "2009-08",
+              5410239.38,
+              2711085.53
+            ],
+            [
+              "2009-09",
+              5368053.1,
+              2697698.67
+            ],
+            [
+              "2009-10",
+              5605636.53,
+              2597907
+            ],
+            [
+              "2009-11",
+              5599312.11,
+              2716630.33
+            ],
+            [
+              "2009-12",
+              5560993.41,
+              2681184.02
+            ]
+          ]
+        },
+        "query_827437b34b3741f5": {
+          "sql": "SELECT c.ChannelName AS channel, YEAR(f.DateKey) AS sales_year, COUNT(DISTINCT f.DateKey) AS active_days, ROUND(SUM(f.SalesAmount),2) AS total_sales_amount, ROUND(SUM(f.SalesAmount)/COUNT(DISTINCT f.DateKey),2) AS avg_daily_sales_amount FROM `internal`.`retail`.`FactSales` f JOIN `internal`.`retail`.`DimChannel` c ON f.channelKey = c.ChannelKey WHERE c.ChannelName IN ('Store','Online') GROUP BY c.ChannelName, YEAR(f.DateKey) ORDER BY sales_year, channel",
+          "columns": [
+            "channel",
+            "sales_year",
+            "active_days",
+            "total_sales_amount",
+            "avg_daily_sales_amount"
+          ],
+          "row_count": 6,
+          "rows": [
+            [
+              "Online",
+              2007,
+              365,
+              789379825.21,
+              2162684.45
+            ],
+            [
+              "Store",
+              2007,
+              365,
+              2783180890.2,
+              7625153.12
+            ],
+            [
+              "Online",
+              2008,
+              366,
+              937069110.93,
+              2560298.12
+            ],
+            [
+              "Store",
+              2008,
+              366,
+              2228460305.6,
+              6088689.36
+            ],
+            [
+              "Online",
+              2009,
+              365,
+              951150098.93,
+              2605890.68
+            ],
+            [
+              "Store",
+              2009,
+              365,
+              1931211999.35,
+              5290991.78
+            ]
+          ]
+        },
+        "query_b83da2211dbd7cfe": {
+          "sql": "SELECT 'FactOnlineSales (detail)' AS source, COUNT(DISTINCT DateKey) AS active_days, ROUND(SUM(SalesAmount),2) AS total_sales_amount, ROUND(SUM(SalesAmount)/COUNT(DISTINCT DateKey),2) AS avg_daily_sales_amount FROM `internal`.`retail`.`FactOnlineSales`",
+          "columns": [
+            "source",
+            "active_days",
+            "total_sales_amount",
+            "avg_daily_sales_amount"
+          ],
+          "row_count": 1,
+          "rows": [
+            [
+              "FactOnlineSales (detail)",
+              1096,
+              2718202629.81,
+              2480111.89
+            ]
+          ]
+        }
+      }
+    },
+    "cappy-sem": {
+      "verdict": "pass",
+      "analytical_verdict": "pass",
+      "reason": "The candidate reports matching average daily sales for Store and Online, with only negligible floating-point differences and extra detail columns.",
+      "skipped_judge": false,
+      "outputs": [
+        {
+          "type": "text",
+          "text": "I'll start with the project's fact-table selection guidance."
+        },
+        {
+          "type": "text",
+          "text": "This is a cross-channel comparison, so per the playbook I'll use `FactSales`. Let me check the schema."
+        },
+        {
+          "type": "table",
+          "result_id": "query_0c219d595e33b921",
+          "config": {
+            "query_id": "query_0c219d595e33b921",
+            "chart_type": "table",
+            "title": "Average daily sales: Store vs Online (2007–2009)"
+          }
+        },
+        {
+          "type": "text",
+          "text": "**Store sells about 2.6× more per day than Online**: <citation-number id=\"query_0c219d595e33b921\" column=\"avg_sales_per_day\">6,334,720</citation-number> per day versus <citation-number id=\"query_0c219d595e33b921\" column=\"avg_sales_per_day\">2,443,065</citation-number>.\n\nSource: `FactSales` (cross-channel playbook default for \"store vs online\"), `SalesAmount` summed per channel per day, then averaged across days. Both channels cover exactly the same window — 2007-01-01 to 2009-12-31, <citation-number id=\"query_0c219d595e33b921\" column=\"active_days\">1096</citation-number> active days each — so the comparison is apples-to-apples; no normalization was needed.\n\n- Store: <citation-number id=\"query_0c219d595e33b921\" column=\"total_sales\">6.94B</citation-number> total (~70.2% of the two channels combined)\n- Online: <citation-number id=\"query_0c219d595e33b921\" column=\"total_sales\">2.68B</citation-number> total (~29.8%)\n\nCatalog and Reseller channels were excluded since you asked specifically about Store and Online."
+        }
+      ],
+      "results": {
+        "query_0c219d595e33b921": {
+          "sql": "WITH daily AS (\n  SELECT channelKey, DateKey, SUM(SalesAmount) AS day_sales\n  FROM `internal`.`retail`.`FactSales`\n  WHERE channelKey IN (1, 2)\n  GROUP BY channelKey, DateKey\n)\nSELECT c.ChannelName AS channel,\n       COUNT(*) AS active_days,\n       MIN(d.DateKey) AS first_date,\n       MAX(d.DateKey) AS last_date,\n       SUM(d.day_sales) AS total_sales,\n       AVG(d.day_sales) AS avg_sales_per_day\nFROM daily d\nJOIN `internal`.`retail`.`DimChannel` c ON c.ChannelKey = d.channelKey\nGROUP BY c.ChannelName\nORDER BY avg_sales_per_day DESC",
+          "columns": [
+            "channel",
+            "active_days",
+            "first_date",
+            "last_date",
+            "total_sales",
+            "avg_sales_per_day"
+          ],
+          "row_count": 2,
+          "rows": [
+            [
+              "Store",
+              1096,
+              "2007-01-01",
+              "2009-12-31",
+              6942853195.144021,
+              6334720.068562063
+            ],
+            [
+              "Online",
+              1096,
+              "2007-01-01",
+              "2009-12-31",
+              2677599035.0747967,
+              2443064.8130244496
+            ]
+          ]
+        }
+      }
+    }
+  }
+}

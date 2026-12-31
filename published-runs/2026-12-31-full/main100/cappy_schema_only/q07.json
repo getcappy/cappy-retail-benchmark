@@ -1,0 +1,159 @@
+{
+  "question_id": 7,
+  "model": "deepseek-flash",
+  "context": "cappy_schema_only",
+  "delivery": {
+    "outputs": [
+      {
+        "type": "table",
+        "result_id": "query_8baa4e5c9aeb8573",
+        "config": {
+          "query_id": "query_8baa4e5c9aeb8573",
+          "chart_type": "table",
+          "title": "Top 10 most expensive products by unit price"
+        }
+      },
+      {
+        "type": "text",
+        "text": "The 10 most expensive products all sit at the top price point of <citation-number id=\"query_8baa4e5c9aeb8573\" column=\"UnitPrice\">3199.99</citation-number> — all of them 24.7 cu-ft refrigerators from the Home Appliances category (Fabrikam X9800 and Litware X980 series), each with a unit cost of <citation-number id=\"query_8baa4e5c9aeb8573\" column=\"UnitCost\">1060.22</citation-number>.\n\nOne caveat worth knowing: <citation-number id=\"query_29d8f68279678d80\" column=\"product_count\">14</citation-number> products share that exact top price, so \"top 10\" is a tie-break within that group. I ranked by unit price and broke ties deterministically by lowest ProductKey, so the list above shows the first 10 of those 14; the 4 refrigerators left out are Litware X980 colors (ProductKey 1957, 1963, 1969, 1975). The next distinct price level is <citation-number id=\"query_29d8f68279678d80\" column=\"UnitPrice\">2899.99</citation-number> (4 products, e.g. Adventure Works 52\" LCD HDTV).\n\nWant me to include all 14 tied products, or rank by unit margin instead?"
+      }
+    ],
+    "linked_data": {
+      "query_8baa4e5c9aeb8573": {
+        "sql": "SELECT p.ProductKey, p.ProductName, p.BrandName, c.ProductCategoryName, p.UnitCost, p.UnitPrice,\n       ROUND(p.UnitPrice - p.UnitCost, 2) AS UnitMargin\nFROM internal.retail.DimProduct p\nLEFT JOIN internal.retail.DimProductSubcategory s ON p.ProductSubcategoryKey = s.ProductSubcategoryKey\nLEFT JOIN internal.retail.DimProductCategory c ON s.ProductCategoryKey = c.ProductCategoryKey\nORDER BY p.UnitPrice DESC, p.ProductKey ASC\nLIMIT 10",
+        "rows": [
+          [
+            1897,
+            "Fabrikam Refrigerator 24.7CuFt X9800 White",
+            "Fabrikam",
+            "Home Appliances",
+            1060.22,
+            3199.99,
+            2139.77
+          ],
+          [
+            1903,
+            "Fabrikam Refrigerator 24.7CuFt X9800 Brown",
+            "Fabrikam",
+            "Home Appliances",
+            1060.22,
+            3199.99,
+            2139.77
+          ],
+          [
+            1909,
+            "Fabrikam Refrigerator 24.7CuFt X9800 Silver",
+            "Fabrikam",
+            "Home Appliances",
+            1060.22,
+            3199.99,
+            2139.77
+          ],
+          [
+            1915,
+            "Fabrikam Refrigerator 24.7CuFt X9800 Green",
+            "Fabrikam",
+            "Home Appliances",
+            1060.22,
+            3199.99,
+            2139.77
+          ],
+          [
+            1921,
+            "Fabrikam Refrigerator 24.7CuFt X9800 Blue",
+            "Fabrikam",
+            "Home Appliances",
+            1060.22,
+            3199.99,
+            2139.77
+          ],
+          [
+            1927,
+            "Fabrikam Refrigerator 24.7CuFt X9800 Grey",
+            "Fabrikam",
+            "Home Appliances",
+            1060.22,
+            3199.99,
+            2139.77
+          ],
+          [
+            1933,
+            "Fabrikam Refrigerator 24.7CuFt X9800 Orange",
+            "Fabrikam",
+            "Home Appliances",
+            1060.22,
+            3199.99,
+            2139.77
+          ],
+          [
+            1939,
+            "Litware Refrigerator 24.7CuFt X980 White",
+            "Litware",
+            "Home Appliances",
+            1060.22,
+            3199.99,
+            2139.77
+          ],
+          [
+            1945,
+            "Litware Refrigerator 24.7CuFt X980 Brown",
+            "Litware",
+            "Home Appliances",
+            1060.22,
+            3199.99,
+            2139.77
+          ],
+          [
+            1951,
+            "Litware Refrigerator 24.7CuFt X980 Silver",
+            "Litware",
+            "Home Appliances",
+            1060.22,
+            3199.99,
+            2139.77
+          ]
+        ],
+        "columns": [
+          "ProductKey",
+          "ProductName",
+          "BrandName",
+          "ProductCategoryName",
+          "UnitCost",
+          "UnitPrice",
+          "UnitMargin"
+        ],
+        "row_count": 10
+      },
+      "query_29d8f68279678d80": {
+        "sql": "SELECT UnitPrice, COUNT(*) AS product_count\nFROM internal.retail.DimProduct\nGROUP BY UnitPrice\nORDER BY UnitPrice DESC\nLIMIT 5",
+        "rows": [
+          [
+            3199.99,
+            14
+          ],
+          [
+            2899.99,
+            4
+          ],
+          [
+            2652.9,
+            4
+          ],
+          [
+            2652,
+            10
+          ],
+          [
+            2499,
+            9
+          ]
+        ],
+        "columns": [
+          "UnitPrice",
+          "product_count"
+        ],
+        "row_count": 5
+      }
+    }
+  }
+}

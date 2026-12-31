@@ -1,0 +1,13 @@
+{
+  "question_id": 80,
+  "verdict": "fail",
+  "analytical_verdict": "fail",
+  "reason": "The candidate omits the reference’s first-date/last-date filter and 20-row limit, returning additional countries and potentially different averages rather than matching or validly aggregating to the expected rows.",
+  "skipped_judge": false,
+  "judge_tokens_in": 4328,
+  "judge_tokens_out": 417,
+  "judge_latency_ms": 4769,
+  "judge_model": "k3.2-flash",
+  "judge_protocol": "cube-4c37310-kimi",
+  "system": "codex_deepseek_flash_semantic"
+}

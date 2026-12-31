@@ -1,0 +1,21 @@
+{
+  "question_id": 25,
+  "model": "deepseek-flash",
+  "sql": "SELECT d.NorthAmericaSeason AS season,\n       round(avg(daily.daily_sales), 2) AS avg_daily_sales\nFROM (\n    SELECT DateKey, sum(SalesAmount) AS daily_sales\n    FROM retail.FactOnlineSales\n    GROUP BY DateKey\n) AS daily\nINNER JOIN retail.DimDate AS d ON daily.DateKey = d.DateKey\nGROUP BY season\nORDER BY avg_daily_sales DESC\nLIMIT 1",
+  "tokens_in": 5928,
+  "tokens_out": 799,
+  "latency_ms_gen": 4313,
+  "latency_ms_exec": 19,
+  "variant": "semantic",
+  "rows": [
+    [
+      "Back to School",
+      2634610.85
+    ]
+  ],
+  "columns": [
+    "season",
+    "avg_daily_sales"
+  ],
+  "row_count": 1
+}

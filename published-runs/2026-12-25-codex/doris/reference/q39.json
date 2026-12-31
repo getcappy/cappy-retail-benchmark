@@ -1,0 +1,174 @@
+{
+  "question_id": 39,
+  "exec_ms": 894,
+  "error": null,
+  "sql": "/* Identify the first product introduction strictly after June 1, 2007 and compare existing-product sales before and after it */ WITH new_products AS (SELECT ProductSubcategoryKey, MIN(CAST(AvailableForSaleDate AS DATE)) AS first_new FROM internal.retail.DimProduct WHERE NOT AvailableForSaleDate IS NULL AND CAST(AvailableForSaleDate AS DATE) > '2007-06-01' GROUP BY ProductSubcategoryKey), existing_sales AS (SELECT p.ProductSubcategoryKey AS ProductSubcategoryKey, CASE WHEN s.DateKey < np.first_new THEN 'before' ELSE 'after' END AS period, SUM(s.SalesAmount) AS sales FROM internal.retail.FactOnlineSales AS s JOIN internal.retail.DimProduct AS p ON s.ProductKey = p.ProductKey JOIN new_products AS np ON p.ProductSubcategoryKey = np.ProductSubcategoryKey WHERE CAST(p.AvailableForSaleDate AS DATE) < np.first_new GROUP BY p.ProductSubcategoryKey, period) SELECT ps.ProductSubcategoryName, SUM(CASE WHEN period = 'before' THEN sales END) AS before_sales, SUM(CASE WHEN period = 'after' THEN sales END) AS after_sales FROM existing_sales AS es JOIN internal.retail.DimProductSubcategory AS ps ON es.ProductSubcategoryKey = ps.ProductSubcategoryKey GROUP BY ps.ProductSubcategoryName",
+  "rows": [
+    [
+      "Car Video",
+      18779080.350000042,
+      33565574.90000007
+    ],
+    [
+      "Digital Cameras",
+      20722839.889999967,
+      39271797.46800002
+    ],
+    [
+      "Fans",
+      598117.4935999999,
+      3893221.450100008
+    ],
+    [
+      "Monitors",
+      8931802.510000007,
+      20248737.400000058
+    ],
+    [
+      "Laptops",
+      16050659.028500017,
+      136751865.58149946
+    ],
+    [
+      "Cameras & Camcorders Accessories",
+      1992996.056099999,
+      5379025.635699998
+    ],
+    [
+      "Home Theater System",
+      17179082.815000013,
+      64417386.297999606
+    ],
+    [
+      "VCD & DVD",
+      25282903.867999986,
+      10354351.634999983
+    ],
+    [
+      "Download Games",
+      4007525.364399994,
+      19854351.13059995
+    ],
+    [
+      "Televisions",
+      125791865.72249976,
+      16648921.116599996
+    ],
+    [
+      "Movie DVD",
+      7309983.582099974,
+      16722061.594599893
+    ],
+    [
+      "Water Heaters",
+      24423684.39999998,
+      39158359.34500001
+    ],
+    [
+      "Smart phones & PDAs",
+      14260640.339999989,
+      49064068.140000045
+    ],
+    [
+      "Touch Screen Phones",
+      7453711.219999998,
+      37802587.10000012
+    ],
+    [
+      "Bluetooth Headphones",
+      1428900.6569999973,
+      3062245.892199998
+    ],
+    [
+      "Lamps",
+      12364607.01599994,
+      49544186.427100405
+    ],
+    [
+      "Home & Office Phones",
+      2782197.7502000127,
+      4952774.279500008
+    ],
+    [
+      "Printers, Scanners & Fax",
+      8303346.889999996,
+      37305294.33000015
+    ],
+    [
+      "Refrigerators",
+      14361595.973299965,
+      49354849.30030045
+    ],
+    [
+      "Washers & Dryers",
+      117730065.2729999,
+      111539109.89100008
+    ],
+    [
+      "Air Conditioners",
+      15626050.646699995,
+      27601535.259699978
+    ],
+    [
+      "Cell phones Accessories",
+      1083112.427999999,
+      11501163.650000002
+    ],
+    [
+      "Camcorders",
+      25605606.27999998,
+      151540563.86999995
+    ],
+    [
+      "Boxed Games",
+      1039310.2199999985,
+      4141824.4155000057
+    ],
+    [
+      "Desktops",
+      34587222.76399994,
+      36052666.3409999
+    ],
+    [
+      "Computers Accessories",
+      7794567.281300001,
+      16771122.612499919
+    ],
+    [
+      "Projectors & Screens",
+      71204375.95999983,
+      98470053.28999951
+    ],
+    [
+      "Digital SLR Cameras",
+      104334669.88499992,
+      92779900.88099985
+    ],
+    [
+      "Coffee Machines",
+      13413783.376000013,
+      29690548.61800002
+    ],
+    [
+      "Microwaves",
+      18558583.201400027,
+      29840264.426600024
+    ],
+    [
+      "MP4&MP3",
+      3446486.093899994,
+      6191520.325299989
+    ],
+    [
+      "Recording Pen",
+      1622160.8394999998,
+      2987509.181000001
+    ]
+  ],
+  "columns": [
+    "ProductSubcategoryName",
+    "before_sales",
+    "after_sales"
+  ],
+  "row_count": 32
+}

@@ -1,0 +1,13 @@
+{
+  "question_id": 61,
+  "verdict": "pass",
+  "analytical_verdict": "pass",
+  "reason": "The candidate is semantically identical to the reference and returns the same 30 subcategories with matching sales totals within minor floating-point precision.",
+  "skipped_judge": false,
+  "judge_tokens_in": 4298,
+  "judge_tokens_out": 90,
+  "judge_latency_ms": 1784,
+  "judge_model": "k3.2-flash",
+  "judge_protocol": "cube-4c37310-kimi",
+  "system": "codex_deepseek_flash_raw"
+}

@@ -1,0 +1,13 @@
+{
+  "question_id": 41,
+  "verdict": "fail",
+  "analytical_verdict": "fail",
+  "reason": "The candidate queries the wrong sales table and a different, current-date-based quarter, returning NULL instead of the expected Q4 2009 online sales total.",
+  "skipped_judge": false,
+  "judge_tokens_in": 5100,
+  "judge_tokens_out": 116,
+  "judge_latency_ms": 2084,
+  "judge_model": "k3.2-flash",
+  "judge_protocol": "analytical-v10",
+  "system": "codex_gpt_6_3_astra_raw"
+}

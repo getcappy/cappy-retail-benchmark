@@ -1,0 +1,13 @@
+{
+  "question_id": 77,
+  "verdict": "pass",
+  "analytical_verdict": "pass",
+  "reason": "The complete 12-row table matches all reference sales and growth values, using month names instead of month numbers.",
+  "skipped_judge": false,
+  "judge_tokens_in": 6617,
+  "judge_tokens_out": 1885,
+  "judge_latency_ms": 14192,
+  "judge_model": "k3.2-flash",
+  "judge_protocol": "analytical-v10",
+  "system": "cappy"
+}

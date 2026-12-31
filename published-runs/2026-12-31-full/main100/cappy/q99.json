@@ -1,0 +1,116 @@
+{
+  "question_id": 99,
+  "model": "deepseek-flash",
+  "context": "cappy",
+  "delivery": {
+    "outputs": [
+      {
+        "type": "text",
+        "text": "I'll start with the project playbooks to get the conventions right."
+      },
+      {
+        "type": "table",
+        "result_id": "query_c4aee1b31cdc0be4",
+        "config": {
+          "query_id": "query_c4aee1b31cdc0be4",
+          "chart_type": "table",
+          "title": "Average weekday vs weekend day online sales by product category (2007–2009)",
+          "conditional_formats": {
+            "weekend_bigger_pct": {
+              "type": "color-scale",
+              "color": "#2f7d32",
+              "minColor": "#f4b6b6",
+              "maxColor": "#a5d6a7",
+              "min": -5,
+              "max": 5
+            }
+          }
+        }
+      },
+      {
+        "type": "text",
+        "text": "**Short answer: across the board, a weekend day is essentially the same size as a weekday — no category is meaningfully bigger.** The gap ranges from −4.1% to +2.5% per day.\n\n| Category | Avg weekend day | Avg weekday day | Difference | Weekend vs weekday |\n|---|---|---|---|---|\n| Home Appliances | $759,550 | $761,393 | −$1,843 | −0.24% |\n| Cameras and camcorders | $552,091 | $548,084 | +$4,007 | +0.73% |\n| Computers | $549,067 | $549,191 | −$123 | −0.02% |\n| TV and Video | $376,125 | $376,216 | −$91 | −0.02% |\n| Cell phones | $151,828 | $153,271 | −$1,443 | −0.94% |\n| Audio | $34,031 | $33,468 | +$562 | +1.68% |\n| Games and Toys | $31,029 | $30,286 | +$743 | **+2.45%** |\n| Music, Movies and Audio Books | $26,858 | $28,018 | −$1,160 | **−4.14%** |\n\nOnly three categories lean weekend-positive: Games and Toys is the most (about $743 more per day, +2.5%), followed by Audio (+1.7%) and Cameras (+0.7%). Music/Movies/Audio Books is the most weekday-weighted (−4.1%), with Cell phones and Home Appliances slightly behind. Weekend share of revenue is 27.6%–29.0% for every category, in line with weekends being 28.5% of calendar days — i.e. the calendar's weekend weighting alone explains nearly all of it.\n\nMethod and assumptions:\n- **Fact table:** `FactOnlineSales` (project default for unqualified \"sales\"), measure `SalesAmount`, FY2007–2009 (1,096 days).\n- **Day type:** `DimDate.IsWorkDay` = 'WeekEnd' (312 days) vs 'WorkDay' (784 days). Holidays are kept in whichever bucket their calendar date falls, per the project's day-type convention.\n- **Average day:** total sales for the day summed, then averaged across all days in the bucket (not per transaction), per the Contoso averaging rule. Every category has sales on all 312 weekend and 784 weekday dates, so no day is missing from either denominator.\n\nWant this split for all channels (`FactSales`) as a comparison, or a holiday vs. regular-day cut? Let me know below if you'd like me to dig into either."
+      }
+    ],
+    "linked_data": {
+      "query_c4aee1b31cdc0be4": {
+        "sql": "WITH daily AS (\n  SELECT pc.ProductCategoryName AS category,\n         f.DateKey AS date_key,\n         d.IsWorkDay AS day_type,\n         SUM(f.SalesAmount) AS amount\n  FROM internal.retail.FactOnlineSales f\n  JOIN internal.retail.DimDate d ON f.DateKey = d.DateKey\n  JOIN internal.retail.DimProduct p ON f.ProductKey = p.ProductKey\n  JOIN internal.retail.DimProductSubcategory ps ON p.ProductSubcategoryKey = ps.ProductSubcategoryKey\n  JOIN internal.retail.DimProductCategory pc ON ps.ProductCategoryKey = pc.ProductCategoryKey\n  GROUP BY pc.ProductCategoryName, f.DateKey, d.IsWorkDay\n)\nSELECT category,\n       ROUND(AVG(CASE WHEN day_type = 'WeekEnd' THEN amount END), 0) AS avg_weekend_day,\n       ROUND(AVG(CASE WHEN day_type = 'WorkDay' THEN amount END), 0) AS avg_weekday_day,\n       ROUND(AVG(CASE WHEN day_type = 'WeekEnd' THEN amount END) - AVG(CASE WHEN day_type = 'WorkDay' THEN amount END), 0) AS weekend_minus_weekday,\n       ROUND((AVG(CASE WHEN day_type = 'WeekEnd' THEN amount END) / AVG(CASE WHEN day_type = 'WorkDay' THEN amount END) - 1) * 100, 2) AS weekend_bigger_pct,\n       ROUND(SUM(CASE WHEN day_type = 'WeekEnd' THEN amount ELSE 0 END) / SUM(amount) * 100, 2) AS weekend_share_pct\nFROM daily\nGROUP BY category\nORDER BY avg_weekend_day DESC",
+        "rows": [
+          [
+            "Home Appliances",
+            759550,
+            761393,
+            -1843,
+            -0.24,
+            28.42
+          ],
+          [
+            "Cameras and camcorders",
+            552091,
+            548084,
+            4007,
+            0.73,
+            28.62
+          ],
+          [
+            "Computers",
+            549067,
+            549191,
+            -123,
+            -0.02,
+            28.46
+          ],
+          [
+            "TV and Video",
+            376125,
+            376216,
+            -91,
+            -0.02,
+            28.46
+          ],
+          [
+            "Cell phones",
+            151828,
+            153271,
+            -1443,
+            -0.94,
+            28.27
+          ],
+          [
+            "Audio",
+            34031,
+            33468,
+            562,
+            1.68,
+            28.81
+          ],
+          [
+            "Games and Toys",
+            31029,
+            30286,
+            743,
+            2.45,
+            28.96
+          ],
+          [
+            "Music, Movies and Audio Books",
+            26858,
+            28018,
+            -1160,
+            -4.14,
+            27.61
+          ]
+        ],
+        "columns": [
+          "category",
+          "avg_weekend_day",
+          "avg_weekday_day",
+          "weekend_minus_weekday",
+          "weekend_bigger_pct",
+          "weekend_share_pct"
+        ],
+        "row_count": 8
+      }
+    }
+  }
+}

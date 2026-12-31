@@ -1,0 +1,13 @@
+{
+  "question_id": 40,
+  "verdict": "fail",
+  "analytical_verdict": "fail",
+  "reason": "The candidate applies the EUR exchange rate to all online sales currencies instead of filtering sales to EUR, producing a value incompatible with the expected result.",
+  "skipped_judge": false,
+  "judge_tokens_in": 3993,
+  "judge_tokens_out": 157,
+  "judge_latency_ms": 2206,
+  "judge_model": "k3.2-flash",
+  "judge_protocol": "cube-4c37310-kimi",
+  "system": "codex_deepseek_flash_semantic"
+}

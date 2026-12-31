@@ -1,0 +1,21 @@
+{
+  "question_id": 25,
+  "model": "gpt-6.3-astra",
+  "sql": "SELECT\n    d.NorthAmericaSeason AS Season,\n    SUM(f.SalesAmount) / COUNT(DISTINCT f.DateKey) AS AvgDailySales\nFROM internal.retail.FactSales f\nJOIN internal.retail.DimDate d ON f.DateKey = d.DateKey\nJOIN internal.retail.DimStore s ON f.StoreKey = s.StoreKey\nJOIN internal.retail.DimGeography g ON s.GeographyKey = g.GeographyKey\nWHERE g.ContinentName = 'North America'\nGROUP BY d.NorthAmericaSeason\nORDER BY AvgDailySales DESC\nLIMIT 1;",
+  "tokens_in": 18787,
+  "tokens_out": 129,
+  "latency_ms_gen": 8652,
+  "latency_ms_exec": 74,
+  "variant": "raw",
+  "rows": [
+    [
+      "Holiday",
+      7687343.434896176
+    ]
+  ],
+  "columns": [
+    "Season",
+    "AvgDailySales"
+  ],
+  "row_count": 1
+}

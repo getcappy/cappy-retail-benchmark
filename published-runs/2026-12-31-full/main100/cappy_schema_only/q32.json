@@ -1,0 +1,92 @@
+{
+  "question_id": 32,
+  "model": "deepseek-flash",
+  "context": "cappy_schema_only",
+  "delivery": {
+    "outputs": [
+      {
+        "type": "table",
+        "result_id": "query_3cbeafbda44da760",
+        "config": {
+          "query_id": "query_3cbeafbda44da760",
+          "chart_type": "table",
+          "title": "每年购买客户（2007–2009 三年均购买）"
+        }
+      },
+      {
+        "type": "text",
+        "text": "**Headline:** the customers who bought in all three years (2007, 2008 and 2009) hold a combined lifetime value of **$1,191,133,222** in gross sales, or **$1,179,643,738** net of returns.\n\n- **Customers in the cohort:** <citation-number id=\"query_95af7defd246eba9\" column=\"customers\">17671</citation-number> of 18,869 in DimCustomer (93.7%)\n- **Gross sales (3 years):** <citation-number id=\"query_95af7defd246eba9\" column=\"gross_sales\">1191133222.28</citation-number>\n- **Returns:** <citation-number id=\"query_95af7defd246eba9\" column=\"returns\">11489483.91</citation-number>\n- **Net lifetime value (sales − returns):** <citation-number id=\"query_95af7defd246eba9\" column=\"net_sales\">1179643738.37</citation-number>\n- **Average LTV per customer:** <citation-number id=\"query_95af7defd246eba9\" column=\"avg_net_sales\">66755.91</citation-number>\n\nAssumptions and scope:\n- **Lifetime value = total net revenue** (SUM(SalesAmount) − SUM(ReturnAmount)) accumulated over all three years, not a discounted or margin-based CLV. Cost data exists (TotalCost), so a profit-based LTV could be calculated instead if you prefer.\n- **Only FactOnlineSales carries CustomerKey**, so this LTV is online-channel only; store sales in FactSales are pre-aggregated and cannot be attributed to a customer.\n- \"Purchased in a year\" was tested two ways — any transaction row, and years with positive units (SalesQuantity > 0) — and both yield the identical 17,671 customers, so the cohort is unambiguous.\n\nThe year-by-year profile of the cohort is above: they spent <citation-number id=\"query_3cbeafbda44da760\" column=\"net_sales\">469549200.67</citation-number> net in 2007, <citation-number id=\"query_3cbeafbda44da760\" column=\"net_sales\">460246385.84</citation-number> in 2008, and <citation-number id=\"query_3cbeafbda44da760\" column=\"net_sales\">249848151.86</citation-number> in 2009 — a sharp drop in the final year despite order lines holding up.\n\nWant me to break this cohort's value down by product category, geography or customer segment, or compare it with one- and two-year buyers?"
+      }
+    ],
+    "linked_data": {
+      "query_3cbeafbda44da760": {
+        "sql": "WITH cust_year AS (\n  SELECT CustomerKey, YEAR(DateKey) AS yr, SUM(SalesAmount) AS gross_sales, SUM(ReturnAmount) AS returns, COUNT(*) AS order_lines\n  FROM internal.retail.FactOnlineSales\n  GROUP BY CustomerKey, YEAR(DateKey)\n),\nall3 AS (\n  SELECT CustomerKey FROM cust_year GROUP BY CustomerKey HAVING COUNT(DISTINCT yr) = 3\n)\nSELECT cy.yr,\n       COUNT(DISTINCT cy.CustomerKey) AS customers,\n       SUM(cy.order_lines) AS order_lines,\n       ROUND(SUM(cy.gross_sales), 2) AS gross_sales,\n       ROUND(SUM(cy.returns), 2) AS returns,\n       ROUND(SUM(cy.gross_sales) - SUM(cy.returns), 2) AS net_sales\nFROM cust_year cy\nJOIN all3 a ON a.CustomerKey = cy.CustomerKey\nGROUP BY cy.yr\nORDER BY cy.yr",
+        "rows": [
+          [
+            2007,
+            17671,
+            1785224,
+            472362139.73,
+            2812939.06,
+            469549200.67
+          ],
+          [
+            2008,
+            17671,
+            1871100,
+            465622182.12,
+            5375796.29,
+            460246385.84
+          ],
+          [
+            2009,
+            17671,
+            1567563,
+            253148900.43,
+            3300748.56,
+            249848151.86
+          ]
+        ],
+        "columns": [
+          "yr",
+          "customers",
+          "order_lines",
+          "gross_sales",
+          "returns",
+          "net_sales"
+        ],
+        "row_count": 3
+      },
+      "query_95af7defd246eba9": {
+        "sql": "WITH cust_year AS (\n  SELECT CustomerKey,\n         YEAR(DateKey) AS yr,\n         SUM(SalesAmount) AS gross_sales,\n         SUM(ReturnAmount) AS returns,\n         SUM(SalesQuantity) AS units\n  FROM internal.retail.FactOnlineSales\n  GROUP BY CustomerKey, YEAR(DateKey)\n),\ntagged AS (\n  SELECT CustomerKey, yr, gross_sales, returns, units\n  FROM cust_year\n),\nvariant_a AS (\n  SELECT CustomerKey, SUM(gross_sales) AS gross_sales, SUM(returns) AS returns, SUM(gross_sales) - SUM(returns) AS net_sales\n  FROM tagged GROUP BY CustomerKey HAVING COUNT(DISTINCT yr) = 3\n),\nvariant_b AS (\n  SELECT CustomerKey, SUM(gross_sales) AS gross_sales, SUM(returns) AS returns, SUM(gross_sales) - SUM(returns) AS net_sales\n  FROM tagged WHERE units > 0 GROUP BY CustomerKey HAVING COUNT(DISTINCT yr) = 3\n)\nSELECT 'A: any transaction in each of 3 years' AS variant,\n       COUNT(*) AS customers,\n       ROUND(SUM(gross_sales), 2) AS gross_sales,\n       ROUND(SUM(returns), 2) AS returns,\n       ROUND(SUM(net_sales), 2) AS net_sales,\n       ROUND(AVG(net_sales), 2) AS avg_net_sales\nFROM variant_a\nUNION ALL\nSELECT 'B: positive purchase (units>0) in each of 3 years',\n       COUNT(*), ROUND(SUM(gross_sales), 2), ROUND(SUM(returns), 2), ROUND(SUM(net_sales), 2), ROUND(AVG(net_sales), 2)\nFROM variant_b",
+        "rows": [
+          [
+            "A: any transaction in each of 3 years",
+            17671,
+            1191133222.28,
+            11489483.91,
+            1179643738.37,
+            66755.91
+          ],
+          [
+            "B: positive purchase (units>0) in each of 3 years",
+            17671,
+            1191133222.28,
+            11489483.91,
+            1179643738.37,
+            66755.91
+          ]
+        ],
+        "columns": [
+          "variant",
+          "customers",
+          "gross_sales",
+          "returns",
+          "net_sales",
+          "avg_net_sales"
+        ],
+        "row_count": 2
+      }
+    }
+  }
+}

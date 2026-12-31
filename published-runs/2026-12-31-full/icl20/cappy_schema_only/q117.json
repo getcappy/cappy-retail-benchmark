@@ -1,0 +1,110 @@
+{
+  "question_id": 117,
+  "model": "deepseek-flash",
+  "context": "cappy_schema_only",
+  "delivery": {
+    "outputs": [
+      {
+        "type": "table",
+        "result_id": "query_779e5c4418cdf1bf",
+        "config": {
+          "query_id": "query_779e5c4418cdf1bf",
+          "chart_type": "table",
+          "title": "每个机器类型的停机子类型数量与停机时间最长的子类型"
+        }
+      },
+      {
+        "type": "text",
+        "text": "**结果（按机器类型排序）：共 9 个机器类型、294 个子类型有停机记录，所有记录均有正 DownTime，无空值，维度键全部匹配。**\n\n| machine_type | 停机子类型数 | 停机最久的子类型 | 该子类型停机时间（分钟） | 占该类型停机占比 | 该类型停机总计（分钟） |\n|---|---|---|---|---|---|\n| HUB01 | 5 | Change Hub | 16,330 | 33.89% | 48,186 |\n| MSR01 | 54 | Change Network Adapter | 660 | 18.61% | 3,546 |\n| POS01 | 152 | Change Network Adapter | 31,664 | 12.49% | 253,541 |\n| POS02 | 147 | Network unavailable | 6,603 | 10.60% | 62,272 |\n| POS03 | 29 | Change new Disk | 2,223 | 47.74% | 4,656 |\n| POS04 | 1 | Compatability | 22 | 100.00% | 22 |\n| RUT01 | 66 | Network unavailable | 1,283 | 18.81% | 6,821 |\n| WSR01 | 89 | Virus | 1,756 | 19.04% | 9,221 |\n| WSR02 | 86 | Change new Server | 1,698 | 20.13% | 8,434 |\n\n口径与发现：\n- 数据源 `FactITSLA`（4,925 条停机记录）按 `MachineKey` 关联 `DimMachine.MachineType`、按 `OutageKey` 关联 `DimOutage.OutageSubType`；\"有记录停机\"即 DownTime > 0（无 0/负值/空值）。时间单位按列名 DownTime 视为分钟（表文档未标注单位）。\n- \"最多停机\"取 DownTime 求和最高者，各类型均无并列（已用 RANK 校验），故无需额外平局处理。\n- POS 系列是停机主体：POS01 单类型停机 253,541 分钟，占全部类型合计的绝大多数；但集中度最高的是 POS03（Change new Disk 独占 47.7%）与 POS04（唯一子类型 Compatability）。\n- 数据质量提示：子类型名称存在大小写重复，如 HUB01 的 \"Port shut\"（12,571）与 \"Port Shut\"（11,922），\"Upgrage OS\" 为拼写错误。按原始取值计数会使 HUB01 等的子类型数偏高；若做大小写归一，HUB01 的 \"Port shut\" 合计 24,493 分钟，将超过 Change Hub（16,330）成为第一。需要我按归一后的名称重算吗？\n\n需要我把归一后口径的对比结果也拉出来吗？"
+      }
+    ],
+    "linked_data": {
+      "query_779e5c4418cdf1bf": {
+        "sql": "WITH per AS (\n  SELECT m.MachineType AS machine_type,\n         o.OutageSubType AS outage_subtype,\n         SUM(f.DownTime) AS downtime\n  FROM `internal`.`retail`.`FactITSLA` f\n  JOIN `internal`.`retail`.`DimMachine` m ON f.MachineKey = m.MachineKey\n  JOIN `internal`.`retail`.`DimOutage` o ON f.OutageKey = o.OutageKey\n  GROUP BY 1, 2\n),\ntot AS (\n  SELECT machine_type,\n         COUNT(DISTINCT outage_subtype) AS subtype_count,\n         SUM(downtime) AS total_downtime\n  FROM per\n  GROUP BY 1\n),\nranked AS (\n  SELECT per.machine_type,\n         per.outage_subtype,\n         per.downtime,\n         ROW_NUMBER() OVER (PARTITION BY per.machine_type ORDER BY per.downtime DESC, per.outage_subtype ASC) AS rn\n  FROM per\n)\nSELECT t.machine_type,\n       t.subtype_count,\n       r.outage_subtype AS top_subtype,\n       ROUND(r.downtime, 2) AS top_subtype_downtime_minutes,\n       ROUND(100.0 * r.downtime / t.total_downtime, 2) AS pct_of_machine_type_downtime,\n       ROUND(t.total_downtime, 2) AS machine_type_total_downtime_minutes\nFROM tot t\nJOIN ranked r ON r.machine_type = t.machine_type AND r.rn = 1\nORDER BY t.machine_type",
+        "rows": [
+          [
+            "HUB01",
+            5,
+            "Change Hub",
+            16330,
+            33.89,
+            48186
+          ],
+          [
+            "MSR01",
+            54,
+            "Change Network Adapter",
+            660,
+            18.61,
+            3546
+          ],
+          [
+            "POS01",
+            152,
+            "Change Network Adapter",
+            31664,
+            12.49,
+            253541
+          ],
+          [
+            "POS02",
+            147,
+            "Network unavailable",
+            6603,
+            10.6,
+            62272
+          ],
+          [
+            "POS03",
+            29,
+            "Change new Disk",
+            2223,
+            47.74,
+            4656
+          ],
+          [
+            "POS04",
+            1,
+            "Compatability",
+            22,
+            100,
+            22
+          ],
+          [
+            "RUT01",
+            66,
+            "Network unavailable",
+            1283,
+            18.81,
+            6821
+          ],
+          [
+            "WSR01",
+            89,
+            "Virus",
+            1756,
+            19.04,
+            9221
+          ],
+          [
+            "WSR02",
+            86,
+            "Change new Server",
+            1698,
+            20.13,
+            8434
+          ]
+        ],
+        "columns": [
+          "machine_type",
+          "subtype_count",
+          "top_subtype",
+          "top_subtype_downtime_minutes",
+          "pct_of_machine_type_downtime",
+          "machine_type_total_downtime_minutes"
+        ],
+        "row_count": 9
+      }
+    }
+  }
+}

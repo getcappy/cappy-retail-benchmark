@@ -1,0 +1,13 @@
+{
+  "question_id": 13,
+  "verdict": "fail",
+  "analytical_verdict": "fail",
+  "reason": "Candidate queries FactOnlineSales and returns only three online stores with order-number-based metrics, whereas the reference covers all FactSales stores and row-based transactions.",
+  "skipped_judge": false,
+  "judge_tokens_in": 4364,
+  "judge_tokens_out": 170,
+  "judge_latency_ms": 2428,
+  "judge_model": "k3.2-flash",
+  "judge_protocol": "cube-4c37310-kimi",
+  "system": "codex_deepseek_flash_semantic"
+}

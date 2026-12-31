@@ -1,0 +1,31 @@
+{
+  "question_id": 1,
+  "model": "deepseek-flash",
+  "context": "cappy_schema_only",
+  "delivery": {
+    "outputs": [
+      {
+        "type": "text",
+        "text": "The catalog contains **2,517 products** — <citation-number id=\"query_4bc6a5a2ca3b2208\" column=\"product_count\">2517</citation-number> rows in `DimProduct`, each with a unique ProductKey and a unique product name, so there are no duplicates.\n\nWant me to break them down by subcategory, brand, or status?"
+      }
+    ],
+    "linked_data": {
+      "query_4bc6a5a2ca3b2208": {
+        "sql": "SELECT COUNT(*) AS product_count, COUNT(DISTINCT `ProductKey`) AS distinct_product_keys, COUNT(DISTINCT `ProductName`) AS distinct_product_names FROM `internal`.`retail`.`DimProduct`",
+        "rows": [
+          [
+            2517,
+            2517,
+            2517
+          ]
+        ],
+        "columns": [
+          "product_count",
+          "distinct_product_keys",
+          "distinct_product_names"
+        ],
+        "row_count": 1
+      }
+    }
+  }
+}

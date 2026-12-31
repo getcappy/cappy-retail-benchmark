@@ -1,0 +1,28 @@
+{
+  "question_id": 68,
+  "model": "deepseek-flash",
+  "sql": "SELECT\n    d.IsHoliday,\n    countDistinct(f.SalesOrderNumber) AS order_count,\n    sum(f.SalesAmount) AS revenue\nFROM retail.FactOnlineSales AS f\nINNER JOIN retail.DimDate AS d ON f.DateKey = d.DateKey\nWHERE d.CalendarYear = 2009\nGROUP BY d.IsHoliday\nORDER BY d.IsHoliday",
+  "tokens_in": 5940,
+  "tokens_out": 149,
+  "latency_ms_gen": 3276,
+  "latency_ms_exec": 61,
+  "variant": "semantic",
+  "rows": [
+    [
+      "No",
+      271499,
+      613852166.0365152
+    ],
+    [
+      "Yes",
+      106571,
+      243875865.30891082
+    ]
+  ],
+  "columns": [
+    "IsHoliday",
+    "order_count",
+    "revenue"
+  ],
+  "row_count": 2
+}

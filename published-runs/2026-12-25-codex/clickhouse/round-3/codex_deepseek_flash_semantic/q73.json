@@ -1,0 +1,79 @@
+{
+  "question_id": 73,
+  "model": "deepseek-flash",
+  "sql": "WITH latest AS (\n    SELECT StoreKey, ProductKey, MAX(DateKey) AS max_date\n    FROM retail.FactInventory\n    GROUP BY StoreKey, ProductKey\n),\ncurrent_inventory AS (\n    SELECT\n        i.ProductKey AS ProductKey,\n        sum(i.OnHandQuantity) AS OnHandQuantity,\n        sum(i.SafetyStockQuantity) AS SafetyStockQuantity,\n        sum(i.OnHandQuantity) - sum(i.SafetyStockQuantity) AS Gap\n    FROM retail.FactInventory AS i\n    INNER JOIN latest AS l\n        ON i.StoreKey = l.StoreKey\n       AND i.ProductKey = l.ProductKey\n       AND i.DateKey = l.max_date\n    GROUP BY i.ProductKey\n)\nSELECT\n    p.ProductName AS ProductName,\n    c.OnHandQuantity AS OnHandQuantity,\n    c.SafetyStockQuantity AS SafetyStockQuantity,\n    c.Gap AS Gap\nFROM current_inventory AS c\nINNER JOIN retail.DimProduct AS p\n    ON p.ProductKey = c.ProductKey\nORDER BY Gap DESC\nLIMIT 10",
+  "tokens_in": 5935,
+  "tokens_out": 554,
+  "latency_ms_gen": 4284,
+  "latency_ms_exec": 111,
+  "variant": "semantic",
+  "rows": [
+    [
+      "Contoso In-Line Coupler E180 Silver",
+      71417,
+      35751,
+      35666
+    ],
+    [
+      "Contoso Rubberized Skin BlackBerry E100 Black",
+      70381,
+      35202,
+      35179
+    ],
+    [
+      "Contoso Touch Stylus Pen E150 White",
+      73940,
+      39087,
+      34853
+    ],
+    [
+      "Contoso Rubberized Snap-On Cover Hard Case Cell Phone Protector E160 White",
+      75323,
+      40719,
+      34604
+    ],
+    [
+      "Contoso Touch Stylus Pen E150 Red",
+      72241,
+      38217,
+      34024
+    ],
+    [
+      "Cigarette Lighter Adapter for Contoso Phones E110 White",
+      76617,
+      42609,
+      34008
+    ],
+    [
+      "Contoso Original K1m Li-Ion Standard Battery E170 Black",
+      67477,
+      33627,
+      33850
+    ],
+    [
+      "Contoso Rubberized Snap-On Cover Hard Case Cell Phone Protector E160 Pink",
+      70702,
+      37104,
+      33598
+    ],
+    [
+      "Reusable Phone Screen Protector E120",
+      76381,
+      43401,
+      32980
+    ],
+    [
+      "Contoso Rubberized Skin BlackBerry E100 White",
+      76414,
+      44685,
+      31729
+    ]
+  ],
+  "columns": [
+    "ProductName",
+    "OnHandQuantity",
+    "SafetyStockQuantity",
+    "Gap"
+  ],
+  "row_count": 10
+}

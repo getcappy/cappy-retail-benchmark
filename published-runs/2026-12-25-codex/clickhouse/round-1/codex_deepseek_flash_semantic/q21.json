@@ -1,0 +1,1023 @@
+{
+  "question_id": 21,
+  "model": "deepseek-flash",
+  "sql": "SELECT\n    i.StoreKey,\n    s.StoreName,\n    i.ProductKey,\n    p.ProductName,\n    i.DateKey AS SnapshotDate,\n    i.OnHandQuantity,\n    i.OnOrderQuantity,\n    i.SafetyStockQuantity\nFROM retail.FactInventory i\nINNER JOIN (\n    SELECT StoreKey, ProductKey, MAX(DateKey) AS max_date\n    FROM retail.FactInventory\n    GROUP BY StoreKey, ProductKey\n) latest\n    ON i.StoreKey = latest.StoreKey\n   AND i.ProductKey = latest.ProductKey\n   AND i.DateKey = latest.max_date\nLEFT JOIN retail.DimStore s ON i.StoreKey = s.StoreKey\nLEFT JOIN retail.DimProduct p ON i.ProductKey = p.ProductKey\nORDER BY i.StoreKey, i.ProductKey",
+  "tokens_in": 5929,
+  "tokens_out": 223,
+  "latency_ms_gen": 2265,
+  "latency_ms_exec": 390,
+  "variant": "semantic",
+  "rows": [
+    [
+      1,
+      "Contoso Seattle No.1 Store",
+      1,
+      "Contoso 512MB MP3 Player E51 Silver",
+      "2007-07-28",
+      5,
+      0,
+      6
+    ],
+    [
+      1,
+      "Contoso Seattle No.1 Store",
+      2,
+      "Contoso 512MB MP3 Player E51 Blue",
+      "2008-07-26",
+      15,
+      0,
+      18
+    ],
+    [
+      1,
+      "Contoso Seattle No.1 Store",
+      3,
+      "Contoso 1G MP3 Player E100 White",
+      "2009-11-28",
+      44,
+      0,
+      12
+    ],
+    [
+      1,
+      "Contoso Seattle No.1 Store",
+      4,
+      "Contoso 2G MP3 Player E200 Silver",
+      "2007-07-21",
+      5,
+      0,
+      6
+    ],
+    [
+      1,
+      "Contoso Seattle No.1 Store",
+      5,
+      "Contoso 2G MP3 Player E200 Red",
+      "2008-01-26",
+      6,
+      0,
+      6
+    ],
+    [
+      1,
+      "Contoso Seattle No.1 Store",
+      6,
+      "Contoso 2G MP3 Player E200 Black",
+      "2009-09-26",
+      52,
+      0,
+      18
+    ],
+    [
+      1,
+      "Contoso Seattle No.1 Store",
+      7,
+      "Contoso 2G MP3 Player E200 Blue",
+      "2009-11-21",
+      2,
+      0,
+      24
+    ],
+    [
+      1,
+      "Contoso Seattle No.1 Store",
+      8,
+      "Contoso 4G MP3 Player E400 Silver",
+      "2008-12-20",
+      1,
+      0,
+      18
+    ],
+    [
+      1,
+      "Contoso Seattle No.1 Store",
+      9,
+      "Contoso 4G MP3 Player E400 Black",
+      "2009-09-26",
+      52,
+      0,
+      12
+    ],
+    [
+      1,
+      "Contoso Seattle No.1 Store",
+      11,
+      "Contoso 4G MP3 Player E400 Orange",
+      "2008-01-26",
+      6,
+      0,
+      6
+    ],
+    [
+      1,
+      "Contoso Seattle No.1 Store",
+      12,
+      "Contoso 4GB Flash MP3 Player E401 Blue",
+      "2008-12-27",
+      15,
+      0,
+      18
+    ],
+    [
+      1,
+      "Contoso Seattle No.1 Store",
+      13,
+      "Contoso 4GB Flash MP3 Player E401 Black",
+      "2009-06-27",
+      44,
+      0,
+      12
+    ],
+    [
+      1,
+      "Contoso Seattle No.1 Store",
+      14,
+      "Contoso 4GB Flash MP3 Player E401 Silver",
+      "2008-05-24",
+      11,
+      0,
+      6
+    ],
+    [
+      1,
+      "Contoso Seattle No.1 Store",
+      15,
+      "Contoso 4GB Flash MP3 Player E401 White",
+      "2009-06-27",
+      22,
+      0,
+      18
+    ],
+    [
+      1,
+      "Contoso Seattle No.1 Store",
+      16,
+      "Contoso 8GB Super-Slim MP3/Video Player M800 White",
+      "2008-10-25",
+      18,
+      0,
+      18
+    ],
+    [
+      1,
+      "Contoso Seattle No.1 Store",
+      17,
+      "Contoso 8GB Super-Slim MP3/Video Player M800 Red",
+      "2009-10-24",
+      26,
+      0,
+      6
+    ],
+    [
+      1,
+      "Contoso Seattle No.1 Store",
+      18,
+      "Contoso 8GB Super-Slim MP3/Video Player M800 Green",
+      "2008-06-28",
+      15,
+      0,
+      12
+    ],
+    [
+      1,
+      "Contoso Seattle No.1 Store",
+      19,
+      "Contoso 8GB Super-Slim MP3/Video Player M800 Pink",
+      "2008-06-28",
+      15,
+      0,
+      6
+    ],
+    [
+      1,
+      "Contoso Seattle No.1 Store",
+      20,
+      "Contoso 8GB MP3 Player new model M820 Black",
+      "2008-11-15",
+      15,
+      0,
+      18
+    ],
+    [
+      1,
+      "Contoso Seattle No.1 Store",
+      21,
+      "Contoso 8GB MP3 Player new model M820 Blue",
+      "2008-07-19",
+      15,
+      0,
+      6
+    ],
+    [
+      1,
+      "Contoso Seattle No.1 Store",
+      22,
+      "Contoso 8GB MP3 Player new model M820 Yellow",
+      "2008-11-22",
+      17,
+      0,
+      18
+    ],
+    [
+      1,
+      "Contoso Seattle No.1 Store",
+      23,
+      "Contoso 8GB MP3 Player new model M820 White",
+      "2008-10-25",
+      18,
+      0,
+      18
+    ],
+    [
+      1,
+      "Contoso Seattle No.1 Store",
+      28,
+      "Contoso 16GB Mp5 Player M1600 Red",
+      "2009-05-23",
+      22,
+      0,
+      18
+    ],
+    [
+      1,
+      "Contoso Seattle No.1 Store",
+      29,
+      "Contoso 32GB Video MP3 Player M3200 White",
+      "2009-01-24",
+      19,
+      0,
+      12
+    ],
+    [
+      1,
+      "Contoso Seattle No.1 Store",
+      31,
+      "Contoso 32GB Video MP3 Player M3200 Orange",
+      "2009-10-24",
+      26,
+      0,
+      6
+    ],
+    [
+      1,
+      "Contoso Seattle No.1 Store",
+      33,
+      "Contoso 32GB Video MP3 Player M3200 Black",
+      "2009-09-19",
+      26,
+      0,
+      12
+    ],
+    [
+      1,
+      "Contoso Seattle No.1 Store",
+      34,
+      "Contoso 4GB Portable MP3 Player M450 Black",
+      "2009-05-16",
+      46,
+      0,
+      14
+    ],
+    [
+      1,
+      "Contoso Seattle No.1 Store",
+      37,
+      "Contoso 8GB Clock & Radio MP3 Player X850 Silver",
+      "2008-10-25",
+      18,
+      0,
+      12
+    ],
+    [
+      1,
+      "Contoso Seattle No.1 Store",
+      38,
+      "Contoso 8GB Clock & Radio MP3 Player X850 Black",
+      "2009-07-25",
+      22,
+      0,
+      6
+    ],
+    [
+      1,
+      "Contoso Seattle No.1 Store",
+      39,
+      "Contoso 8GB Clock & Radio MP3 Player X850 Green",
+      "2008-11-15",
+      17,
+      0,
+      18
+    ],
+    [
+      1,
+      "Contoso Seattle No.1 Store",
+      40,
+      "Contoso 8GB Clock & Radio MP3 Player X850 Blue",
+      "2008-12-27",
+      15,
+      0,
+      18
+    ],
+    [
+      1,
+      "Contoso Seattle No.1 Store",
+      42,
+      "Contoso 16GB New Generation MP5 Player M1650 White",
+      "2009-07-25",
+      22,
+      0,
+      10
+    ],
+    [
+      1,
+      "Contoso Seattle No.1 Store",
+      44,
+      "Contoso 16GB New Generation MP5 Player M1650 blue",
+      "2009-12-26",
+      30,
+      6,
+      24
+    ],
+    [
+      1,
+      "Contoso Seattle No.1 Store",
+      46,
+      "WWI 1GB Pulse Smart pen E50 White",
+      "2008-06-28",
+      15,
+      0,
+      18
+    ],
+    [
+      1,
+      "Contoso Seattle No.1 Store",
+      47,
+      "WWI 1GBPulse Smart pen E50 Black",
+      "2009-06-27",
+      46,
+      0,
+      12
+    ],
+    [
+      1,
+      "Contoso Seattle No.1 Store",
+      48,
+      "WWI 1GB Pulse Smart pen E50 Silver",
+      "2008-12-27",
+      19,
+      0,
+      24
+    ],
+    [
+      1,
+      "Contoso Seattle No.1 Store",
+      49,
+      "WWI 2GB Pulse Smart pen M100 White",
+      "2009-09-26",
+      26,
+      0,
+      6
+    ],
+    [
+      1,
+      "Contoso Seattle No.1 Store",
+      50,
+      "WWI 2GB Pulse Smart pen M100 Black",
+      "2007-06-23",
+      12,
+      0,
+      6
+    ],
+    [
+      1,
+      "Contoso Seattle No.1 Store",
+      51,
+      "WWI 2GB Pulse Smart pen M100 Blue",
+      "2009-01-17",
+      19,
+      0,
+      6
+    ],
+    [
+      1,
+      "Contoso Seattle No.1 Store",
+      52,
+      "WWI 2GB Pulse Smart pen M100 Silver",
+      "2008-06-28",
+      15,
+      0,
+      12
+    ],
+    [
+      1,
+      "Contoso Seattle No.1 Store",
+      54,
+      "WWI 4GB Video Recording Pen X200 Red",
+      "2009-02-28",
+      19,
+      0,
+      18
+    ],
+    [
+      1,
+      "Contoso Seattle No.1 Store",
+      56,
+      "WWI 4GB Video Recording Pen X200 Yellow",
+      "2009-12-19",
+      17,
+      4,
+      18
+    ],
+    [
+      1,
+      "Contoso Seattle No.1 Store",
+      57,
+      "WWI 1GB Digital Voice Recorder Pen E100 Black",
+      "2008-09-27",
+      20,
+      0,
+      24
+    ],
+    [
+      1,
+      "Contoso Seattle No.1 Store",
+      59,
+      "WWI 1GB Digital Voice Recorder Pen E100 Pink",
+      "2008-04-26",
+      13,
+      0,
+      12
+    ],
+    [
+      1,
+      "Contoso Seattle No.1 Store",
+      60,
+      "WWI 1GB Digital Voice Recorder Pen E100 White",
+      "2009-12-12",
+      39,
+      18,
+      10
+    ],
+    [
+      1,
+      "Contoso Seattle No.1 Store",
+      65,
+      "WWI 2GB Spy Video Recorder Pen M300 Purple",
+      "2009-08-22",
+      26,
+      0,
+      24
+    ],
+    [
+      1,
+      "Contoso Seattle No.1 Store",
+      66,
+      "NT Bluetooth Stereo Headphones E52 Blue",
+      "2009-11-28",
+      6,
+      0,
+      16
+    ],
+    [
+      1,
+      "Contoso Seattle No.1 Store",
+      67,
+      "NT Bluetooth Stereo Headphones E52 Black",
+      "2009-11-28",
+      14,
+      0,
+      24
+    ],
+    [
+      1,
+      "Contoso Seattle No.1 Store",
+      68,
+      "NT Bluetooth Stereo Headphones E52 Yellow",
+      "2009-09-26",
+      45,
+      0,
+      10
+    ],
+    [
+      1,
+      "Contoso Seattle No.1 Store",
+      69,
+      "NT Bluetooth Stereo Headphones E52 Pink",
+      "2008-09-27",
+      14,
+      0,
+      6
+    ],
+    [
+      1,
+      "Contoso Seattle No.1 Store",
+      70,
+      "NT Wireless Bluetooth Stereo Headphones E102 Silver",
+      "2009-09-26",
+      45,
+      0,
+      20
+    ],
+    [
+      1,
+      "Contoso Seattle No.1 Store",
+      71,
+      "NT Wireless Bluetooth Stereo Headphones E102 Black",
+      "2009-03-28",
+      13,
+      0,
+      6
+    ],
+    [
+      1,
+      "Contoso Seattle No.1 Store",
+      72,
+      "NT Wireless Bluetooth Stereo Headphones E102 Blue",
+      "2008-10-25",
+      13,
+      0,
+      12
+    ],
+    [
+      1,
+      "Contoso Seattle No.1 Store",
+      73,
+      "NT Wireless Bluetooth Stereo Headphones E102 White",
+      "2008-11-22",
+      15,
+      0,
+      12
+    ],
+    [
+      1,
+      "Contoso Seattle No.1 Store",
+      75,
+      "NT Bluetooth Active Headphones E202 White",
+      "2009-12-12",
+      59,
+      2,
+      24
+    ],
+    [
+      1,
+      "Contoso Seattle No.1 Store",
+      76,
+      "NT Bluetooth Active Headphones E202 Red",
+      "2008-04-26",
+      13,
+      0,
+      6
+    ],
+    [
+      1,
+      "Contoso Seattle No.1 Store",
+      77,
+      "NT Bluetooth Active Headphones E202 Silver",
+      "2008-10-25",
+      18,
+      0,
+      6
+    ],
+    [
+      1,
+      "Contoso Seattle No.1 Store",
+      78,
+      "NT Wireless Bluetooth Stereo Headphones E302 Silver",
+      "2009-04-25",
+      39,
+      0,
+      12
+    ],
+    [
+      1,
+      "Contoso Seattle No.1 Store",
+      79,
+      "NT Wireless Bluetooth Stereo Headphones E302 White",
+      "2009-01-24",
+      19,
+      0,
+      12
+    ],
+    [
+      1,
+      "Contoso Seattle No.1 Store",
+      80,
+      "NT Wireless Bluetooth Stereo Headphones E302 Yellow",
+      "2008-02-16",
+      15,
+      0,
+      18
+    ],
+    [
+      1,
+      "Contoso Seattle No.1 Store",
+      81,
+      "NT Wireless Bluetooth Stereo Headphones E302 Black",
+      "2008-01-26",
+      6,
+      0,
+      6
+    ],
+    [
+      1,
+      "Contoso Seattle No.1 Store",
+      82,
+      "NT Wireless Bluetooth Stereo Headphones E302 Pink",
+      "2007-09-22",
+      6,
+      0,
+      6
+    ],
+    [
+      1,
+      "Contoso Seattle No.1 Store",
+      83,
+      "NT Wireless Bluetooth Stereo Headphones M402 Silver",
+      "2008-07-26",
+      15,
+      0,
+      18
+    ],
+    [
+      1,
+      "Contoso Seattle No.1 Store",
+      84,
+      "NT Wireless Bluetooth Stereo Headphones M402 Red",
+      "2009-02-28",
+      21,
+      0,
+      6
+    ],
+    [
+      1,
+      "Contoso Seattle No.1 Store",
+      86,
+      "NT Wireless Bluetooth Stereo Headphones M402 Black",
+      "2008-12-27",
+      14,
+      0,
+      18
+    ],
+    [
+      1,
+      "Contoso Seattle No.1 Store",
+      87,
+      "NT Wireless Bluetooth Stereo Headphones M402 Purple",
+      "2009-07-25",
+      0,
+      0,
+      6
+    ],
+    [
+      1,
+      "Contoso Seattle No.1 Store",
+      88,
+      "NT Wireless Transmitter and Bluetooth Headphones M150 Black",
+      "2009-08-22",
+      26,
+      0,
+      24
+    ],
+    [
+      1,
+      "Contoso Seattle No.1 Store",
+      89,
+      "NT Wireless Transmitter and Bluetooth Headphones M150 Blue",
+      "2009-10-24",
+      19,
+      0,
+      12
+    ],
+    [
+      1,
+      "Contoso Seattle No.1 Store",
+      90,
+      "NT Wireless Transmitter and Bluetooth Headphones M150 Silver",
+      "2009-04-25",
+      21,
+      0,
+      18
+    ],
+    [
+      1,
+      "Contoso Seattle No.1 Store",
+      92,
+      "NT Wireless Transmitter and Bluetooth Headphones M150 Red",
+      "2008-12-27",
+      17,
+      0,
+      6
+    ],
+    [
+      1,
+      "Contoso Seattle No.1 Store",
+      93,
+      "WWI Stereo Bluetooth Headphones E1000 Blue",
+      "2009-02-28",
+      15,
+      0,
+      12
+    ],
+    [
+      1,
+      "Contoso Seattle No.1 Store",
+      94,
+      "WWI Stereo Bluetooth Headphones E1000 Black",
+      "2007-05-19",
+      5,
+      0,
+      6
+    ],
+    [
+      1,
+      "Contoso Seattle No.1 Store",
+      95,
+      "WWI Stereo Bluetooth Headphones E1000 Silver",
+      "2008-11-15",
+      15,
+      0,
+      18
+    ],
+    [
+      1,
+      "Contoso Seattle No.1 Store",
+      96,
+      "WWI Stereo Bluetooth Headphones E1000 White",
+      "2009-12-26",
+      57,
+      0,
+      24
+    ],
+    [
+      1,
+      "Contoso Seattle No.1 Store",
+      97,
+      "WWI Stereo Bluetooth Headphones E1000 Green",
+      "2008-09-27",
+      18,
+      0,
+      12
+    ],
+    [
+      1,
+      "Contoso Seattle No.1 Store",
+      98,
+      "WWI Wireless Bluetooth Stereo Headphones M170 Silver",
+      "2009-10-24",
+      26,
+      0,
+      6
+    ],
+    [
+      1,
+      "Contoso Seattle No.1 Store",
+      101,
+      "WWI Wireless Bluetooth Stereo Headphones M170 Pink",
+      "2009-03-28",
+      19,
+      0,
+      24
+    ],
+    [
+      1,
+      "Contoso Seattle No.1 Store",
+      102,
+      "WWI Wireless Bluetooth Stereo Headphones M270 Silver",
+      "2009-01-24",
+      19,
+      0,
+      18
+    ],
+    [
+      1,
+      "Contoso Seattle No.1 Store",
+      108,
+      "WWI Stereo Bluetooth Headphones New Generation M370 Yellow",
+      "2009-12-26",
+      32,
+      4,
+      6
+    ],
+    [
+      1,
+      "Contoso Seattle No.1 Store",
+      109,
+      "WWI Stereo Bluetooth Headphones New Generation M370 Orange",
+      "2009-12-19",
+      16,
+      10,
+      12
+    ],
+    [
+      1,
+      "Contoso Seattle No.1 Store",
+      112,
+      "WWI Wireless Transmitter and Bluetooth Headphones X250 Blue",
+      "2009-03-28",
+      19,
+      0,
+      12
+    ],
+    [
+      1,
+      "Contoso Seattle No.1 Store",
+      113,
+      "WWI Wireless Transmitter and Bluetooth Headphones X250 White",
+      "2009-11-28",
+      24,
+      0,
+      6
+    ],
+    [
+      1,
+      "Contoso Seattle No.1 Store",
+      114,
+      "WWI Wireless Transmitter and Bluetooth Headphones X250 Red",
+      "2008-08-23",
+      14,
+      0,
+      12
+    ],
+    [
+      1,
+      "Contoso Seattle No.1 Store",
+      116,
+      "Adventure Works 20\" CRT TV E15 Silver",
+      "2007-09-15",
+      6,
+      0,
+      3
+    ],
+    [
+      1,
+      "Contoso Seattle No.1 Store",
+      117,
+      "Adventure Works 20\" CRT TV E15 Black",
+      "2007-04-21",
+      4,
+      0,
+      3
+    ],
+    [
+      1,
+      "Contoso Seattle No.1 Store",
+      118,
+      "Adventure Works 20\" CRT TV E15 White",
+      "2007-05-19",
+      5,
+      0,
+      3
+    ],
+    [
+      1,
+      "Contoso Seattle No.1 Store",
+      119,
+      "Adventure Works 13\" Color TV E25 Silver",
+      "2009-07-25",
+      46,
+      0,
+      7
+    ],
+    [
+      1,
+      "Contoso Seattle No.1 Store",
+      120,
+      "Adventure Works 13\" Color TV E25 Black",
+      "2009-07-25",
+      44,
+      0,
+      12
+    ],
+    [
+      1,
+      "Contoso Seattle No.1 Store",
+      121,
+      "Adventure Works 13\" Color TV E25 White",
+      "2008-03-22",
+      9,
+      0,
+      3
+    ],
+    [
+      1,
+      "Contoso Seattle No.1 Store",
+      122,
+      "Adventure Works 19\" Portable LCD HDTV M110 Silver",
+      "2008-04-26",
+      13,
+      0,
+      6
+    ],
+    [
+      1,
+      "Contoso Seattle No.1 Store",
+      123,
+      "Adventure Works 19\" Portable LCD HDTV M110 Black",
+      "2009-09-26",
+      2,
+      0,
+      9
+    ],
+    [
+      1,
+      "Contoso Seattle No.1 Store",
+      124,
+      "Adventure Works 19\" Portable LCD HDTV M110 White",
+      "2008-01-26",
+      9,
+      0,
+      3
+    ],
+    [
+      1,
+      "Contoso Seattle No.1 Store",
+      125,
+      "Adventure Works 19\" Color Digital TV E35 Silver",
+      "2007-12-22",
+      6,
+      0,
+      3
+    ],
+    [
+      1,
+      "Contoso Seattle No.1 Store",
+      127,
+      "Adventure Works 19\" Color Digital TV E35 White",
+      "2009-03-21",
+      7,
+      0,
+      6
+    ],
+    [
+      1,
+      "Contoso Seattle No.1 Store",
+      128,
+      "Adventure Works 19\" Color Digital TV E35 Brown",
+      "2007-12-22",
+      6,
+      0,
+      6
+    ],
+    [
+      1,
+      "Contoso Seattle No.1 Store",
+      129,
+      "Adventure Works 20\" Analog CRT TV E45 Silver",
+      "2007-09-15",
+      6,
+      0,
+      3
+    ],
+    [
+      1,
+      "Contoso Seattle No.1 Store",
+      130,
+      "Adventure Works 20\" Analog CRT TV E45 Black",
+      "2007-12-22",
+      11,
+      0,
+      3
+    ],
+    [
+      1,
+      "Contoso Seattle No.1 Store",
+      131,
+      "Adventure Works 20\" Analog CRT TV E45 White",
+      "2008-01-26",
+      6,
+      0,
+      3
+    ],
+    [
+      1,
+      "Contoso Seattle No.1 Store",
+      132,
+      "Adventure Works 20\" Analog CRT TV E45 Brown",
+      "2008-08-23",
+      20,
+      0,
+      12
+    ],
+    [
+      1,
+      "Contoso Seattle No.1 Store",
+      133,
+      "Adventure Works 20\" LCD HDTV M120 Silver",
+      "2009-04-18",
+      13,
+      0,
+      9
+    ]
+  ],
+  "columns": [
+    "i.StoreKey",
+    "StoreName",
+    "i.ProductKey",
+    "ProductName",
+    "SnapshotDate",
+    "OnHandQuantity",
+    "OnOrderQuantity",
+    "SafetyStockQuantity"
+  ],
+  "row_count": 100
+}

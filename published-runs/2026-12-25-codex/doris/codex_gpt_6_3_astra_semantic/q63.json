@@ -1,0 +1,37 @@
+{
+  "question_id": 63,
+  "model": "gpt-6.3-astra",
+  "sql": "SELECT\n    c.Occupation,\n    SUM(s.SalesAmount) / NULLIF(COUNT(DISTINCT s.SalesOrderNumber), 0) AS AverageOrderValue\nFROM internal.retail.FactOnlineSales s\nJOIN internal.retail.DimCustomer c ON s.CustomerKey = c.CustomerKey\nGROUP BY c.Occupation\nORDER BY AverageOrderValue DESC;",
+  "tokens_in": 21168,
+  "tokens_out": 84,
+  "latency_ms_gen": 13053,
+  "latency_ms_exec": 7325,
+  "variant": "semantic",
+  "rows": [
+    [
+      "Management",
+      1848.7999003557293
+    ],
+    [
+      "Clerical",
+      1700.4820648472355
+    ],
+    [
+      "Professional",
+      1665.2560593519904
+    ],
+    [
+      "Manual",
+      1534.3909634726795
+    ],
+    [
+      "Skilled Manual",
+      1405.7568213788227
+    ]
+  ],
+  "columns": [
+    "Occupation",
+    "AverageOrderValue"
+  ],
+  "row_count": 5
+}

@@ -1,0 +1,13 @@
+{
+  "question_id": 62,
+  "verdict": "pass",
+  "analytical_verdict": "pass",
+  "reason": "The candidate uses an equivalent 2008 date filter and matches all brand aggregations and the units threshold, with only negligible floating-point drift.",
+  "skipped_judge": false,
+  "judge_tokens_in": 4365,
+  "judge_tokens_out": 109,
+  "judge_latency_ms": 1947,
+  "judge_model": "k3.2-flash",
+  "judge_protocol": "cube-4c37310-kimi",
+  "system": "codex_gpt_6_3_astra_semantic"
+}

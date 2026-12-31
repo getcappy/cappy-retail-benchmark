@@ -1,0 +1,518 @@
+{
+  "question_id": 47,
+  "model": "deepseek-flash",
+  "sql": "SELECT\n  s.StoreKey,\n  s.StoreName,\n  AVG(f.DownTime) AS AvgMachineDowntimeMinutes\nFROM internal.retail.FactITSLA f\nJOIN internal.retail.DimStore s\n  ON f.StoreKey = s.StoreKey\nGROUP BY s.StoreKey, s.StoreName\nORDER BY s.StoreKey;",
+  "tokens_in": 67570,
+  "tokens_out": 755,
+  "latency_ms_gen": 6475,
+  "latency_ms_exec": 20,
+  "variant": "semantic",
+  "rows": [
+    [
+      1,
+      "Contoso Seattle No.1 Store",
+      174.38095238095238
+    ],
+    [
+      2,
+      "Contoso Seattle No.2 Store",
+      38.916666666666664
+    ],
+    [
+      3,
+      "Contoso Kennewick Store",
+      33.0
+    ],
+    [
+      4,
+      "Contoso Bellevue Store",
+      108.88235294117646
+    ],
+    [
+      5,
+      "Contoso Redmond Store",
+      38.666666666666664
+    ],
+    [
+      6,
+      "Contoso Yakima Store",
+      20.46153846153846
+    ],
+    [
+      7,
+      "Contoso Granger Store",
+      136.21428571428572
+    ],
+    [
+      8,
+      "Contoso Sunnyside Store",
+      150.30769230769232
+    ],
+    [
+      9,
+      "Contoso Toppenish Store",
+      107.42105263157895
+    ],
+    [
+      10,
+      "Contoso Wapato Store",
+      90.2
+    ],
+    [
+      11,
+      "Contoso Cle Elum Store",
+      26.428571428571427
+    ],
+    [
+      12,
+      "Contoso North Bend Store",
+      33.61538461538461
+    ],
+    [
+      13,
+      "Contoso Snoqualmie Store",
+      149.4
+    ],
+    [
+      14,
+      "Contoso Fall City Store",
+      28.88888888888889
+    ],
+    [
+      15,
+      "Contoso Renton Store",
+      96.625
+    ],
+    [
+      16,
+      "Contoso Everett Store",
+      86.85714285714286
+    ],
+    [
+      17,
+      "Contoso Spokane Store",
+      33.5
+    ],
+    [
+      18,
+      "Contoso Veradale Store",
+      38.875
+    ],
+    [
+      19,
+      "Contoso Cheney Store",
+      26.375
+    ],
+    [
+      20,
+      "Contoso Englewood Store",
+      52.15384615384615
+    ],
+    [
+      21,
+      "Contoso Wheat Ridge Store",
+      42.6
+    ],
+    [
+      22,
+      "Contoso Westminster Store",
+      103.84210526315789
+    ],
+    [
+      23,
+      "Contoso Grand Junction Store",
+      78.0625
+    ],
+    [
+      24,
+      "Contoso New Castle Store",
+      77.91666666666667
+    ],
+    [
+      25,
+      "Contoso Greeley  No.1 Store",
+      130.22222222222223
+    ],
+    [
+      26,
+      "Contoso Loveland Store",
+      28.3
+    ],
+    [
+      27,
+      "Contoso Lafayette Store",
+      30.75
+    ],
+    [
+      28,
+      "Contoso Castle Rock Store",
+      34.833333333333336
+    ],
+    [
+      29,
+      "Contoso Sedalia Store",
+      43.57142857142857
+    ],
+    [
+      30,
+      "Contoso Fort Collins Store",
+      46.416666666666664
+    ],
+    [
+      31,
+      "Contoso Greeley No.2 Store",
+      34.875
+    ],
+    [
+      32,
+      "Contoso Milliken Store",
+      25.5
+    ],
+    [
+      33,
+      "Contoso Berthoud Store",
+      103.28571428571429
+    ],
+    [
+      34,
+      "Contoso Denver No.1 Store",
+      38.10526315789474
+    ],
+    [
+      35,
+      "Contoso Denver No.2 Store",
+      33.285714285714285
+    ],
+    [
+      36,
+      "Contoso Denver No.3 Store",
+      131.16666666666666
+    ],
+    [
+      37,
+      "Contoso Boulder Store",
+      32.111111111111114
+    ],
+    [
+      38,
+      "Contoso Thornton Store",
+      26.88888888888889
+    ],
+    [
+      39,
+      "Contoso Littleton Store",
+      26.75
+    ],
+    [
+      40,
+      "Contoso Aurora Store",
+      35.69230769230769
+    ],
+    [
+      41,
+      "Contoso Parker Store",
+      149.8
+    ],
+    [
+      42,
+      "Contoso Green Bay Store",
+      111.93333333333334
+    ],
+    [
+      43,
+      "Contoso Appleton Store",
+      84.17647058823529
+    ],
+    [
+      44,
+      "Contoso Menasha Store",
+      30.5
+    ],
+    [
+      45,
+      "Contoso Oshkosh Store",
+      102.88636363636364
+    ],
+    [
+      46,
+      "Contoso Fond du Lac Store",
+      43.015625
+    ],
+    [
+      47,
+      "Contoso Milwaukee No.1 Store",
+      56.2
+    ],
+    [
+      48,
+      "Contoso Milwaukee No.2 Store",
+      29.210526315789473
+    ],
+    [
+      49,
+      "Contoso Milwaukee No.3 Store",
+      226.75
+    ],
+    [
+      50,
+      "Contoso Waukesha No.1 Store",
+      97.58333333333333
+    ],
+    [
+      51,
+      "Contoso Racine No.1 Store",
+      118.4
+    ],
+    [
+      52,
+      "Contoso Burlington Store",
+      42.04545454545455
+    ],
+    [
+      53,
+      "Contoso East Troy Store",
+      49.857142857142854
+    ],
+    [
+      54,
+      "Contoso Waukesha No.2 Store",
+      28.0
+    ],
+    [
+      55,
+      "Contoso Germantown Store",
+      30.142857142857142
+    ],
+    [
+      57,
+      "Contoso Port Washington Store",
+      52.36363636363637
+    ],
+    [
+      58,
+      "Contoso Sheboygan Store",
+      38.0
+    ],
+    [
+      59,
+      "Contoso Manitowoc Store",
+      132.9375
+    ],
+    [
+      60,
+      "Contoso Madison Store",
+      47.30769230769231
+    ],
+    [
+      61,
+      "Contoso Oregon Store",
+      21.833333333333332
+    ],
+    [
+      62,
+      "Contoso Stoughton Store",
+      90.11764705882354
+    ],
+    [
+      63,
+      "Contoso Edgerton Store",
+      28.666666666666668
+    ],
+    [
+      64,
+      "Contoso Fort Atkinson Store",
+      127.76470588235294
+    ],
+    [
+      65,
+      "Contoso Racine No.2 Store",
+      22.0
+    ],
+    [
+      66,
+      "Contoso Houston No.1 Store",
+      32.6875
+    ],
+    [
+      67,
+      "Contoso Houston No.2 Store",
+      24.0
+    ],
+    [
+      68,
+      "Contoso Houston No.3 Store",
+      38.714285714285715
+    ],
+    [
+      69,
+      "Contoso Houston No.4 Store",
+      24.23076923076923
+    ],
+    [
+      70,
+      "Contoso Midland Store",
+      139.06666666666666
+    ],
+    [
+      71,
+      "Contoso Russellville Store",
+      107.57627118644068
+    ],
+    [
+      72,
+      "Contoso Minden Store",
+      90.70588235294117
+    ],
+    [
+      73,
+      "Contoso Shreveport Store",
+      105.47058823529412
+    ],
+    [
+      74,
+      "Contoso Marshall Store",
+      30.545454545454547
+    ],
+    [
+      75,
+      "Contoso Longview Store",
+      70.8
+    ],
+    [
+      76,
+      "Contoso Beaumont No.1 Store",
+      36.45454545454545
+    ],
+    [
+      77,
+      "Contoso Orange Store",
+      45.45
+    ],
+    [
+      78,
+      "Contoso Beaumont No.2 Store",
+      32.46153846153846
+    ],
+    [
+      79,
+      "Contoso Baytown Store",
+      217.5
+    ],
+    [
+      80,
+      "Contoso La Porte Store",
+      39.357142857142854
+    ],
+    [
+      81,
+      "Contoso Bacliff Store",
+      180.41666666666666
+    ],
+    [
+      82,
+      "Contoso Texas City Store",
+      54.09090909090909
+    ],
+    [
+      83,
+      "Contoso Pasadena Store",
+      29.75
+    ],
+    [
+      84,
+      "Contoso Humble Store",
+      46.166666666666664
+    ],
+    [
+      85,
+      "Contoso Spring Store",
+      41.111111111111114
+    ],
+    [
+      86,
+      "Contoso Austin Store",
+      27.68421052631579
+    ],
+    [
+      87,
+      "Contoso San Antonio Store",
+      32.57142857142857
+    ],
+    [
+      88,
+      "Contoso Cedar Park Store",
+      31.7
+    ],
+    [
+      89,
+      "Contoso Round Rock Store",
+      132.75
+    ],
+    [
+      90,
+      "Contoso Dallas Store",
+      37.333333333333336
+    ],
+    [
+      91,
+      "Contoso Georgetown Store",
+      23.636363636363637
+    ],
+    [
+      92,
+      "Contoso Hillsboro Store",
+      51.64705882352941
+    ],
+    [
+      93,
+      "Contoso Arlington Store",
+      32.21052631578947
+    ],
+    [
+      94,
+      "Contoso Grand Prairie Store",
+      28.5
+    ],
+    [
+      95,
+      "Contoso Desoto Store",
+      56.38461538461539
+    ],
+    [
+      96,
+      "Contoso Richardson Store",
+      31.625
+    ],
+    [
+      97,
+      "Contoso Lewisville Store",
+      27.5
+    ],
+    [
+      98,
+      "Contoso Denton Store",
+      30.77777777777778
+    ],
+    [
+      99,
+      "Contoso Fort Worth Store",
+      210.71428571428572
+    ],
+    [
+      100,
+      "Contoso Plano Store",
+      25.857142857142858
+    ],
+    [
+      101,
+      "Contoso Miami No.1 Store",
+      147.9
+    ]
+  ],
+  "columns": [
+    "StoreKey",
+    "StoreName",
+    "AvgMachineDowntimeMinutes"
+  ],
+  "row_count": 299
+}

@@ -1,0 +1,13 @@
+{
+  "question_id": 1,
+  "verdict": "pass",
+  "analytical_verdict": "pass",
+  "reason": "The candidate returns 2517 products, exactly matching the reference count, and counting distinct ProductKey is equivalent here.",
+  "skipped_judge": false,
+  "judge_tokens_in": 5001,
+  "judge_tokens_out": 111,
+  "judge_latency_ms": 2345,
+  "judge_model": "k3.2-flash",
+  "judge_protocol": "analytical-v10",
+  "system": "codex_deepseek_flash_raw"
+}

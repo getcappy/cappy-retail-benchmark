@@ -1,0 +1,170 @@
+{
+  "question_id": 115,
+  "exec_ms": 10,
+  "error": null,
+  "sql": "SELECT t.SalesTerritoryGroup AS territory_group, t.SalesTerritoryKey, t.GeographyKey, t.SalesTerritoryCountry, g.RegionCountryName AS geography_country FROM internal.retail.DimSalesTerritory AS t JOIN internal.retail.DimGeography AS g ON t.GeographyKey = g.GeographyKey WHERE t.SalesTerritoryCountry <> g.RegionCountryName ORDER BY CASE WHEN territory_group IS NULL THEN 1 ELSE 0 END, territory_group, CASE WHEN t.SalesTerritoryKey IS NULL THEN 1 ELSE 0 END, t.SalesTerritoryKey",
+  "rows": [
+    [
+      "Asia",
+      239,
+      716,
+      "Greater China",
+      "China"
+    ],
+    [
+      "Asia",
+      256,
+      727,
+      "Greater China",
+      "China"
+    ],
+    [
+      "Asia",
+      257,
+      733,
+      "Greater China",
+      "China"
+    ],
+    [
+      "Asia",
+      258,
+      710,
+      "Greater China",
+      "China"
+    ],
+    [
+      "Asia",
+      259,
+      715,
+      "Greater China",
+      "China"
+    ],
+    [
+      "Asia",
+      269,
+      729,
+      "Greater China",
+      "Taiwan"
+    ],
+    [
+      "Europe",
+      184,
+      506,
+      "UK",
+      "United Kingdom"
+    ],
+    [
+      "Europe",
+      185,
+      748,
+      "UK",
+      "United Kingdom"
+    ],
+    [
+      "Europe",
+      186,
+      751,
+      "UK",
+      "United Kingdom"
+    ],
+    [
+      "Europe",
+      187,
+      576,
+      "UK",
+      "United Kingdom"
+    ],
+    [
+      "Europe",
+      188,
+      742,
+      "UK",
+      "United Kingdom"
+    ],
+    [
+      "Europe",
+      189,
+      761,
+      "UK",
+      "United Kingdom"
+    ],
+    [
+      "Europe",
+      190,
+      755,
+      "UK",
+      "United Kingdom"
+    ],
+    [
+      "Europe",
+      191,
+      781,
+      "UK",
+      "United Kingdom"
+    ],
+    [
+      "Europe",
+      192,
+      738,
+      "UK",
+      "United Kingdom"
+    ],
+    [
+      "Europe",
+      193,
+      743,
+      "UK",
+      "United Kingdom"
+    ],
+    [
+      "Europe",
+      194,
+      774,
+      "UK",
+      "United Kingdom"
+    ],
+    [
+      "Europe",
+      195,
+      651,
+      "UK",
+      "United Kingdom"
+    ],
+    [
+      "Europe",
+      196,
+      753,
+      "UK",
+      "United Kingdom"
+    ],
+    [
+      "Europe",
+      197,
+      501,
+      "UK",
+      "United Kingdom"
+    ],
+    [
+      "North America",
+      20,
+      571,
+      "United States",
+      "Canada"
+    ],
+    [
+      "North America",
+      139,
+      449,
+      "United States",
+      "United Kingdom"
+    ]
+  ],
+  "columns": [
+    "territory_group",
+    "SalesTerritoryKey",
+    "GeographyKey",
+    "SalesTerritoryCountry",
+    "geography_country"
+  ],
+  "row_count": 22
+}

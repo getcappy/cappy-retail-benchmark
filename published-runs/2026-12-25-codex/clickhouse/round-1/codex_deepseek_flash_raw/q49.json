@@ -1,0 +1,11 @@
+{
+  "question_id": 49,
+  "model": "deepseek-flash",
+  "sql": "WITH RECURSIVE entity_hierarchy AS (\n    SELECT\n        EntityKey AS leaf_entity_key,\n        EntityKey AS ancestor_entity_key,\n        if(isNull(ParentEntityKey) OR ParentEntityKey = 0, NULL, toInt32(ParentEntityKey)) AS parent_entity_key,\n        0 AS hierarchy_level\n    FROM retail.DimEntity\n    UNION ALL\n    SELECT\n        eh.leaf_entity_key,\n        e.EntityKey,\n        if(isNull(e.ParentEntityKey) OR e.ParentEntityKey = 0, NULL, toInt32(e.ParentEntityKey)),\n        eh.hierarchy_level + 1\n    FROM entity_hierarchy eh\n    INNER JOIN retail.DimEntity e ON e.EntityKey = eh.parent_entity_key\n)\nSELECT\n    ent.EntityKey AS EntityKey,\n    ent.EntityName AS EntityName,\n    ent.EntityType AS EntityType,\n    eh.hierarchy_level AS hierarchy_level,\n    sum(fs.SalesAmount) AS total_sales_amount,\n    sum(fs.SalesQuantity) AS total_sales_quantity,\n    sum(fs.ReturnAmount) AS total_return_amount\nFROM retail.FactSales fs\nINNER JOIN retail.DimStore st ON fs.StoreKey = st.StoreKey\nINNER JOIN entity_hierarchy eh ON toInt32(st.EntityKey) = eh.leaf_entity_key\nINNER JOIN retail.DimEntity ent ON ent.EntityKey = eh.ancestor_entity_key\nWHERE st.EntityKey IS NOT NULL\nGROUP BY ent.EntityKey, ent.EntityName, ent.EntityType, eh.hierarchy_level\nORDER BY eh.hierarchy_level, total_sales_amount DESC",
+  "tokens_in": 3402,
+  "tokens_out": 4099,
+  "latency_ms_gen": 29868,
+  "latency_ms_exec": 528,
+  "variant": "raw",
+  "sql_error": "ClickHouse 306 (TOO_DEEP_RECURSION)"
+}

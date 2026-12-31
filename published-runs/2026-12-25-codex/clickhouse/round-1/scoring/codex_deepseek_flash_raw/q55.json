@@ -1,0 +1,13 @@
+{
+  "question_id": 55,
+  "verdict": "fail",
+  "analytical_verdict": "fail",
+  "reason": "The candidate filters on Gender = 'Female' instead of the stored value 'F', returning 0 rather than 9344 female customers.",
+  "skipped_judge": false,
+  "judge_tokens_in": 3842,
+  "judge_tokens_out": 100,
+  "judge_latency_ms": 1863,
+  "judge_model": "k3.2-flash",
+  "judge_protocol": "cube-4c37310-kimi",
+  "system": "codex_deepseek_flash_raw"
+}

@@ -1,0 +1,37 @@
+{
+  "question_id": 37,
+  "model": "deepseek-flash",
+  "sql": "SELECT\n    StoreKey,\n    StoreName,\n    TotalSales,\n    percent_rank() OVER (ORDER BY TotalSales) AS PercentileRank\nFROM (\n    SELECT\n        s.StoreKey AS StoreKey,\n        st.StoreName AS StoreName,\n        sum(s.SalesAmount) AS TotalSales\n    FROM retail.FactOnlineSales AS s\n    INNER JOIN retail.DimStore AS st ON s.StoreKey = st.StoreKey\n    GROUP BY s.StoreKey, st.StoreName\n)\nORDER BY TotalSales DESC",
+  "tokens_in": 5926,
+  "tokens_out": 501,
+  "latency_ms_gen": 3642,
+  "latency_ms_exec": 63,
+  "variant": "semantic",
+  "rows": [
+    [
+      199,
+      "Contoso North America Online Store",
+      1031261452.7919623,
+      1.0
+    ],
+    [
+      307,
+      "Contoso Asia Online Store",
+      849584948.8324549,
+      0.5
+    ],
+    [
+      306,
+      "Contoso Europe Online Store",
+      837356228.1817126,
+      0.0
+    ]
+  ],
+  "columns": [
+    "StoreKey",
+    "StoreName",
+    "TotalSales",
+    "PercentileRank"
+  ],
+  "row_count": 3
+}

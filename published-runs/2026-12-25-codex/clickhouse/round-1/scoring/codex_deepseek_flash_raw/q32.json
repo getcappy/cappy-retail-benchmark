@@ -1,0 +1,13 @@
+{
+  "question_id": 32,
+  "verdict": "pass",
+  "analytical_verdict": "pass",
+  "reason": "The candidate's total lifetime value matches the reference's total_ltv within negligible precision, and the omitted customer_count is an extraneous reference column.",
+  "skipped_judge": false,
+  "judge_tokens_in": 3954,
+  "judge_tokens_out": 922,
+  "judge_latency_ms": 8617,
+  "judge_model": "k3.2-flash",
+  "judge_protocol": "cube-4c37310-kimi",
+  "system": "codex_deepseek_flash_raw"
+}

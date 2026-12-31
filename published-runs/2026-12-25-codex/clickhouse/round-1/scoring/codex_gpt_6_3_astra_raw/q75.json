@@ -1,0 +1,13 @@
+{
+  "question_id": 75,
+  "verdict": "fail",
+  "analytical_verdict": "pass",
+  "reason": "The candidate returns matching qualifying customers and values but omits the reference's 25-row limit, producing a valid superset for the same question.",
+  "skipped_judge": false,
+  "judge_tokens_in": 4864,
+  "judge_tokens_out": 716,
+  "judge_latency_ms": 6517,
+  "judge_model": "k3.2-flash",
+  "judge_protocol": "cube-4c37310-kimi",
+  "system": "codex_gpt_6_3_astra_raw"
+}

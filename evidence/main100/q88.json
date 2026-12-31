@@ -1,0 +1,526 @@
+{
+  "question_id": 88,
+  "reference": {
+    "sql": "WITH cust_q AS (SELECT CustomerKey, QUARTER(DateKey) AS q FROM internal.retail.FactOnlineSales WHERE YEAR(DateKey) = 2009 GROUP BY CustomerKey, q), loyal AS (SELECT CustomerKey FROM cust_q GROUP BY CustomerKey HAVING COUNT(DISTINCT q) = 4), spend AS (SELECT CustomerKey, SUM(SalesAmount) AS spend_2009 FROM internal.retail.FactOnlineSales WHERE YEAR(DateKey) = 2009 AND CustomerKey IN (SELECT CustomerKey FROM loyal) GROUP BY CustomerKey) SELECT CONCAT(CONCAT(c.FirstName, ' '), c.LastName) AS customer_name, ROUND(s.spend_2009, 2) AS total_spend_2009 FROM spend AS s JOIN internal.retail.DimCustomer AS c ON c.CustomerKey = s.CustomerKey ORDER BY s.spend_2009 DESC, customer_name LIMIT 20",
+    "columns": [
+      "customer_name",
+      "total_spend_2009"
+    ],
+    "row_count": 20,
+    "rows": [
+      [
+        "Not Provided Not Provided",
+        3755230.34
+      ],
+      [
+        "Kaitlyn Evans",
+        22980.88
+      ],
+      [
+        "Abby Lopez",
+        22724.47
+      ],
+      [
+        "Catherine Ward",
+        22724.47
+      ],
+      [
+        "Destiny Cox",
+        22724.47
+      ],
+      [
+        "Katelyn Scott",
+        22724.47
+      ],
+      [
+        "Logan Davis",
+        22724.47
+      ],
+      [
+        "Marcus Ramirez",
+        22724.47
+      ],
+      [
+        "Arturo Lin",
+        22723.75
+      ],
+      [
+        "Edward Griffin",
+        22723.75
+      ],
+      [
+        "Gabrielle Washington",
+        22723.75
+      ],
+      [
+        "Connor Winston",
+        22689.47
+      ],
+      [
+        "Ian Cox",
+        22689.47
+      ],
+      [
+        "Isaac Sandberg",
+        22689.47
+      ],
+      [
+        "Taylor Williams",
+        22689.47
+      ],
+      [
+        "Jacqueline Washington",
+        22688.75
+      ],
+      [
+        "Jordan Turner",
+        22688.75
+      ],
+      [
+        "Noah Young",
+        22688.75
+      ],
+      [
+        "Gregory Chande",
+        22678.75
+      ],
+      [
+        "Clayton Shan",
+        22447.49
+      ]
+    ]
+  },
+  "arms": {
+    "cappy-raw": {
+      "verdict": "fail",
+      "analytical_verdict": "fail",
+      "reason": "The candidate excludes the qualifying highest-spending placeholder customer required by the reference and consequently delivers a different top-20 ranking, not an acceptable equivalent result.",
+      "skipped_judge": false,
+      "outputs": [
+        {
+          "type": "table",
+          "result_id": "query_05732cdce4dddcf2",
+          "config": {
+            "query_id": "query_05732cdce4dddcf2",
+            "chart_type": "table",
+            "title": "2009 年四个季度均有购买客户的消费排行（前 20）",
+            "conditional_formats": {
+              "total_spend_2009": {
+                "type": "color-scale",
+                "color": "#2f6fed"
+              }
+            }
+          }
+        },
+        {
+          "type": "text",
+          "text": "**Assumption:** the only source with customer-level, transaction-grade detail is `FactOnlineSales`. A \"purchase\" is therefore an online order line with `SalesQuantity > 0`, and quarters are calendar quarters of `DateKey` (Q1–Q4 2009). \"Total spend\" is the 2009 sum of `SalesAmount`; returns were zero for all of these customers, so gross equals net.\n\nThere were <citation-number id=\"query_e654e559fb389549\" column=\"buyers_2009\">17,810</citation-number> online buyers in 2009, and <citation-number id=\"query_e654e559fb389549\" column=\"loyal_4qtrs\">15,924</citation-number> of them bought in all four quarters.\n\n**One caveat:** `CustomerKey 19036` (\"Not Provided Not Provided\", $3,755,230.34 in 2009 across 350 orders) is an anonymous placeholder record, not a real customer. It qualifies under the rule but is excluded from the ranking below — otherwise it would sit at #1.\n\n<table><caption>Top 20 loyal customers (purchased in Q1–Q4 2009) by 2009 spend</caption><thead><tr><th>#</th><th>CustomerKey</th><th>Customer</th><th>Spend 2009</th><th>Units</th><th>Orders</th></tr></thead><tbody><tr><td>1</td><td>2453</td><td>Kaitlyn Evans</td><td>22,980.88</td><td>32</td><td>32</td></tr><tr><td>2</td><td>2429</td><td>Marcus Ramirez</td><td>22,724.47</td><td>33</td><td>33</td></tr><tr><td>3</td><td>2445</td><td>Abby Lopez</td><td>22,724.47</td><td>33</td><td>33</td></tr><tr><td>4</td><td>2446</td><td>Logan Davis</td><td>22,724.47</td><td>33</td><td>33</td></tr><tr><td>5</td><td>2447</td><td>Katelyn Scott</td><td>22,724.47</td><td>33</td><td>33</td></tr><tr><td>6</td><td>2448</td><td>Destiny Cox</td><td>22,724.47</td><td>33</td><td>33</td></tr><tr><td>7</td><td>2449</td><td>Catherine Ward</td><td>22,724.47</td><td>33</td><td>33</td></tr><tr><td>8</td><td>2430</td><td>Gabrielle Washington</td><td>22,723.75</td><td>33</td><td>33</td></tr><tr><td>9</td><td>2431</td><td>Edward Griffin</td><td>22,723.75</td><td>33</td><td>33</td></tr><tr><td>10</td><td>2440</td><td>Arturo Lin</td><td>22,723.75</td><td>33</td><td>33</td></tr><tr><td>11</td><td>2351</td><td>Isaac Sandberg</td><td>22,689.47</td><td>33</td><td>33</td></tr><tr><td>12</td><td>2418</td><td>Ian Cox</td><td>22,689.47</td><td>33</td><td>33</td></tr><tr><td>13</td><td>2427</td><td>Taylor Williams</td><td>22,689.47</td><td>33</td><td>33</td></tr><tr><td>14</td><td>2428</td><td>Connor Winston</td><td>22,689.47</td><td>33</td><td>33</td></tr><tr><td>15</td><td>2349</td><td>Noah Young</td><td>22,688.75</td><td>33</td><td>33</td></tr><tr><td>16</td><td>2421</td><td>Jordan Turner</td><td>22,688.75</td><td>33</td><td>33</td></tr><tr><td>17</td><td>2423</td><td>Jacqueline Washington</td><td>22,688.75</td><td>33</td><td>33</td></tr><tr><td>18</td><td>2347</td><td>Gregory Chande</td><td>22,678.75</td><td>33</td><td>32</td></tr><tr><td>19</td><td>2658</td><td>Kaylee Collins</td><td>22,447.49</td><td>30</td><td>29</td></tr><tr><td>20</td><td>2660</td><td>Clayton Shan</td><td>22,447.49</td><td>30</td><td>29</td></tr></tbody></table>\n\nExact ties at the cutoff were broken deterministically by CustomerKey (e.g., 6 customers sit at $22,724.47 and 2 at $22,447.49), so the ranking is stable at N=20.\n\nWant me to include the anonymous placeholder row, or extend this to all 15,923 qualifying customers?"
+        }
+      ],
+      "results": {
+        "query_05732cdce4dddcf2": {
+          "sql": "WITH q AS (\n  SELECT f.CustomerKey,\n         QUARTER(f.DateKey) AS qtr,\n         SUM(f.SalesAmount) AS spend,\n         SUM(f.SalesQuantity) AS units,\n         COUNT(DISTINCT f.SalesOrderNumber) AS orders\n  FROM internal.retail.FactOnlineSales f\n  WHERE f.DateKey >= '2009-01-01' AND f.DateKey < '2010-01-01'\n    AND f.SalesQuantity > 0\n  GROUP BY f.CustomerKey, QUARTER(f.DateKey)\n),\nloyal AS (\n  SELECT CustomerKey, SUM(spend) AS total_spend, SUM(units) AS units, SUM(orders) AS orders\n  FROM q\n  GROUP BY CustomerKey\n  HAVING COUNT(DISTINCT qtr) = 4\n)\nSELECT l.CustomerKey,\n       CONCAT(c.FirstName, ' ', c.LastName) AS customer_name,\n       ROUND(l.total_spend, 2) AS total_spend_2009,\n       l.units AS units_2009,\n       l.orders AS orders_2009\nFROM loyal l\nJOIN internal.retail.DimCustomer c ON c.CustomerKey = l.CustomerKey\nWHERE l.CustomerKey <> 19036\nORDER BY l.total_spend DESC, l.CustomerKey\nLIMIT 20",
+          "columns": [
+            "CustomerKey",
+            "customer_name",
+            "total_spend_2009",
+            "units_2009",
+            "orders_2009"
+          ],
+          "row_count": 20,
+          "rows": [
+            [
+              2453,
+              "Kaitlyn Evans",
+              22980.88,
+              32,
+              32
+            ],
+            [
+              2429,
+              "Marcus Ramirez",
+              22724.47,
+              33,
+              33
+            ],
+            [
+              2445,
+              "Abby Lopez",
+              22724.47,
+              33,
+              33
+            ],
+            [
+              2446,
+              "Logan Davis",
+              22724.47,
+              33,
+              33
+            ],
+            [
+              2447,
+              "Katelyn Scott",
+              22724.47,
+              33,
+              33
+            ],
+            [
+              2448,
+              "Destiny Cox",
+              22724.47,
+              33,
+              33
+            ],
+            [
+              2449,
+              "Catherine Ward",
+              22724.47,
+              33,
+              33
+            ],
+            [
+              2430,
+              "Gabrielle Washington",
+              22723.75,
+              33,
+              33
+            ],
+            [
+              2431,
+              "Edward Griffin",
+              22723.75,
+              33,
+              33
+            ],
+            [
+              2440,
+              "Arturo Lin",
+              22723.75,
+              33,
+              33
+            ],
+            [
+              2351,
+              "Isaac Sandberg",
+              22689.47,
+              33,
+              33
+            ],
+            [
+              2418,
+              "Ian Cox",
+              22689.47,
+              33,
+              33
+            ],
+            [
+              2427,
+              "Taylor Williams",
+              22689.47,
+              33,
+              33
+            ],
+            [
+              2428,
+              "Connor Winston",
+              22689.47,
+              33,
+              33
+            ],
+            [
+              2349,
+              "Noah Young",
+              22688.75,
+              33,
+              33
+            ],
+            [
+              2421,
+              "Jordan Turner",
+              22688.75,
+              33,
+              33
+            ],
+            [
+              2423,
+              "Jacqueline Washington",
+              22688.75,
+              33,
+              33
+            ],
+            [
+              2347,
+              "Gregory Chande",
+              22678.75,
+              33,
+              32
+            ],
+            [
+              2658,
+              "Kaylee Collins",
+              22447.49,
+              30,
+              29
+            ],
+            [
+              2660,
+              "Clayton Shan",
+              22447.49,
+              30,
+              29
+            ]
+          ]
+        },
+        "query_e654e559fb389549": {
+          "sql": "WITH q AS (\n  SELECT CustomerKey, QUARTER(DateKey) AS qtr\n  FROM internal.retail.FactOnlineSales\n  WHERE DateKey >= '2009-01-01' AND DateKey < '2010-01-01' AND SalesQuantity > 0\n  GROUP BY CustomerKey, QUARTER(DateKey)\n)\nSELECT COUNT(*) AS buyers_2009,\n       SUM(CASE WHEN active_qtrs = 4 THEN 1 ELSE 0 END) AS loyal_4qtrs,\n       SUM(CASE WHEN active_qtrs = 4 AND CustomerKey <> 19036 THEN 1 ELSE 0 END) AS loyal_excl_placeholder,\n       MAX(active_qtrs) AS max_q FROM (\n  SELECT CustomerKey, COUNT(*) AS active_qtrs FROM q GROUP BY CustomerKey\n) t",
+          "columns": [
+            "buyers_2009",
+            "loyal_4qtrs",
+            "loyal_excl_placeholder",
+            "max_q"
+          ],
+          "row_count": 1,
+          "rows": [
+            [
+              17810,
+              15924,
+              15923,
+              4
+            ]
+          ]
+        }
+      }
+    },
+    "cappy-sem": {
+      "verdict": "fail",
+      "analytical_verdict": "fail",
+      "reason": "The candidate excludes the reference's highest-ranked qualifying customer, shifting and changing the top-20 membership, and also does not preserve the required ranking order.",
+      "skipped_judge": false,
+      "outputs": [
+        {
+          "type": "table",
+          "result_id": "query_ee474cdb95154782",
+          "config": {
+            "query_id": "query_ee474cdb95154782",
+            "chart_type": "table",
+            "title": "Top 20 loyal customers — purchased in all four quarters of 2009 (by 2009 spend)"
+          }
+        },
+        {
+          "type": "text",
+          "text": "**Result:** 15,981 customers made at least one purchase in every quarter of 2009 (Q1–Q4). The highest-spending ones are shown above. Their totals cluster tightly: the top 18 all spent about **$22.7K**.\n\n**How it was computed**\n- Source: `FactOnlineSales` (the project default for unqualified “purchases”/“sales” questions), joined to `DimDate` and `DimCustomer`.\n- Population: `CalendarYear = 2009`, grouped by `CustomerKey`, keeping customers with `COUNT(DISTINCT CalendarQuarterLabel) = 4`.\n- Measure: `SUM(SalesAmount)` — total 2009 online spend, in USD. Ranked descending, top 20.\n\n**Key numbers**\n- Qualifying customers: <citation-number id=\"query_1d60866d97d82abc\" column=\"qualifying_customers\">15981</citation-number> (15,980 real customers + 1 placeholder record).\n- Their combined 2009 spend: <citation-number id=\"query_b5226ffd0f2065a2\" column=\"spend_all_four_quarters\">56997992.70</citation-number>, i.e. ~97% of the <citation-number id=\"query_b5226ffd0f2065a2\" column=\"total_2009_spend\">58891806.59</citation-number> spent by all identified customers in 2009 — consistent with the fact that most of the customer base is active year-round, not just the top spenders.\n- Leader: Kaitlyn Evans (CustomerKey 2453) at <citation-number id=\"query_ee474cdb95154782\" column=\"total_spend_2009\">22980.88</citation-number>, on 33 orders.\n\n**Data-quality note (excluded from the ranking):** `CustomerKey = 19036`, `FirstName/LastName = 'Not Provided'`, passes the four-quarter test with **$3,755,230** spend and 30,817 units on 350 orders. This is one of the workbook's “Not Provided” placeholder members (a bulk/unattributed bucket, not an individual buyer), so I kept placeholders out of the customer ranking. If you want them included, 19036 would rank #1 by a very wide margin.\n\n**Assumption:** “Total spend” = 2009 spend only, in the qualifying year. Tell me if you'd rather rank lifetime (all-year) spend for these same customers.\n\nBelow are a few follow-ups you can click if useful."
+        }
+      ],
+      "results": {
+        "query_ee474cdb95154782": {
+          "sql": "WITH q2009 AS (\n  SELECT f.CustomerKey,\n         COUNT(DISTINCT d.CalendarQuarterLabel) AS quarters_with_purchase,\n         COUNT(DISTINCT f.SalesOrderNumber)     AS orders_2009,\n         SUM(f.SalesQuantity)                   AS units_2009,\n         SUM(f.SalesAmount)                     AS total_spend_2009\n  FROM internal.retail.FactOnlineSales f\n  JOIN internal.retail.DimDate d ON f.DateKey = d.DateKey\n  JOIN internal.retail.DimCustomer c ON f.CustomerKey = c.CustomerKey\n  WHERE d.CalendarYear = 2009\n    AND c.FirstName <> 'Not Provided'\n  GROUP BY f.CustomerKey\n  HAVING COUNT(DISTINCT d.CalendarQuarterLabel) = 4\n)\nSELECT q.CustomerKey, c.FirstName, c.LastName, q.orders_2009, q.units_2009,\n       ROUND(q.total_spend_2009, 2) AS total_spend_2009\nFROM q2009 q\nJOIN internal.retail.DimCustomer c ON q.CustomerKey = c.CustomerKey\nORDER BY q.total_spend_2009 DESC\nLIMIT 20",
+          "columns": [
+            "CustomerKey",
+            "FirstName",
+            "LastName",
+            "orders_2009",
+            "units_2009",
+            "total_spend_2009"
+          ],
+          "row_count": 20,
+          "rows": [
+            [
+              2453,
+              "Kaitlyn",
+              "Evans",
+              33,
+              32,
+              22980.88
+            ],
+            [
+              2429,
+              "Marcus",
+              "Ramirez",
+              33,
+              33,
+              22724.47
+            ],
+            [
+              2445,
+              "Abby",
+              "Lopez",
+              33,
+              33,
+              22724.47
+            ],
+            [
+              2446,
+              "Logan",
+              "Davis",
+              33,
+              33,
+              22724.47
+            ],
+            [
+              2447,
+              "Katelyn",
+              "Scott",
+              33,
+              33,
+              22724.47
+            ],
+            [
+              2448,
+              "Destiny",
+              "Cox",
+              33,
+              33,
+              22724.47
+            ],
+            [
+              2449,
+              "Catherine",
+              "Ward",
+              33,
+              33,
+              22724.47
+            ],
+            [
+              2430,
+              "Gabrielle",
+              "Washington",
+              33,
+              33,
+              22723.75
+            ],
+            [
+              2431,
+              "Edward",
+              "Griffin",
+              33,
+              33,
+              22723.75
+            ],
+            [
+              2440,
+              "Arturo",
+              "Lin",
+              33,
+              33,
+              22723.75
+            ],
+            [
+              2427,
+              "Taylor",
+              "Williams",
+              33,
+              33,
+              22689.47
+            ],
+            [
+              2428,
+              "Connor",
+              "Winston",
+              33,
+              33,
+              22689.47
+            ],
+            [
+              2351,
+              "Isaac",
+              "Sandberg",
+              33,
+              33,
+              22689.47
+            ],
+            [
+              2418,
+              "Ian",
+              "Cox",
+              33,
+              33,
+              22689.47
+            ],
+            [
+              2421,
+              "Jordan",
+              "Turner",
+              33,
+              33,
+              22688.75
+            ],
+            [
+              2349,
+              "Noah",
+              "Young",
+              33,
+              33,
+              22688.75
+            ],
+            [
+              2423,
+              "Jacqueline",
+              "Washington",
+              33,
+              33,
+              22688.75
+            ],
+            [
+              2347,
+              "Gregory",
+              "Chande",
+              32,
+              33,
+              22678.75
+            ],
+            [
+              2486,
+              "Thomas",
+              "Allen",
+              29,
+              30,
+              22447.49
+            ],
+            [
+              2658,
+              "Kaylee",
+              "Collins",
+              29,
+              30,
+              22447.49
+            ]
+          ]
+        },
+        "query_1d60866d97d82abc": {
+          "sql": "WITH q AS (\n  SELECT f.CustomerKey\n  FROM internal.retail.FactOnlineSales f\n  JOIN internal.retail.DimDate d ON f.DateKey = d.DateKey\n  WHERE d.CalendarYear = 2009\n  GROUP BY f.CustomerKey\n  HAVING COUNT(DISTINCT d.CalendarQuarterLabel) = 4\n)\nSELECT COUNT(*) AS qualifying_customers,\n       SUM(CASE WHEN CustomerKey = 19036 THEN 1 ELSE 0 END) AS anonymous_bucket_included\nFROM q",
+          "columns": [
+            "qualifying_customers",
+            "anonymous_bucket_included"
+          ],
+          "row_count": 1,
+          "rows": [
+            [
+              15981,
+              1
+            ]
+          ]
+        },
+        "query_b5226ffd0f2065a2": {
+          "sql": "WITH q2009 AS (\n  SELECT f.CustomerKey,\n         COUNT(DISTINCT d.CalendarQuarterLabel) AS qcnt,\n         SUM(f.SalesAmount) AS spend\n  FROM internal.retail.FactOnlineSales f\n  JOIN internal.retail.DimDate d ON f.DateKey = d.DateKey\n  JOIN internal.retail.DimCustomer c ON f.CustomerKey = c.CustomerKey\n  WHERE d.CalendarYear = 2009 AND c.FirstName <> 'Not Provided'\n  GROUP BY f.CustomerKey\n)\nSELECT COUNT(*) AS qualifying_identified_customers,\n       SUM(CASE WHEN qcnt = 4 THEN 1 ELSE 0 END) AS all_four_quarters,\n       SUM(CASE WHEN qcnt = 4 THEN spend ELSE 0 END) AS spend_all_four_quarters,\n       SUM(spend) AS total_2009_spend,\n       COUNT(DISTINCT CASE WHEN qcnt = 4 THEN CustomerKey END) AS check_count\nFROM q2009",
+          "columns": [
+            "qualifying_identified_customers",
+            "all_four_quarters",
+            "spend_all_four_quarters",
+            "total_2009_spend",
+            "check_count"
+          ],
+          "row_count": 1,
+          "rows": [
+            [
+              17580,
+              15980,
+              56997992.702100106,
+              58891806.58610012,
+              15980
+            ]
+          ]
+        }
+      }
+    }
+  }
+}

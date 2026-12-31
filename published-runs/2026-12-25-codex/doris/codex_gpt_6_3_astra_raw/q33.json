@@ -1,0 +1,11 @@
+{
+  "question_id": 33,
+  "model": "gpt-6.3-astra",
+  "sql": "SELECT\n    a.ProductKey AS ProductKey1,\n    p1.ProductName AS ProductName1,\n    b.ProductKey AS ProductKey2,\n    p2.ProductName AS ProductName2,\n    COUNT(DISTINCT a.SalesOrderNumber) AS DistinctOrderCount\nFROM internal.retail.FactOnlineSales a\nJOIN internal.retail.FactOnlineSales b\n    ON a.SalesOrderNumber = b.SalesOrderNumber\n    AND a.ProductKey < b.ProductKey\nJOIN internal.retail.DimProduct p1\n    ON a.ProductKey = p1.ProductKey\nJOIN internal.retail.DimProduct p2\n    ON b.ProductKey = p2.ProductKey\nGROUP BY\n    a.ProductKey,\n    p1.ProductName,\n    b.ProductKey,\n    p2.ProductName\nORDER BY DistinctOrderCount DESC, a.ProductKey, b.ProductKey\nLIMIT 20;",
+  "tokens_in": 19137,
+  "tokens_out": 192,
+  "latency_ms_gen": 9251,
+  "latency_ms_exec": 30014,
+  "variant": "raw",
+  "sql_error": "Doris: query timeout"
+}

@@ -1,0 +1,13 @@
+{
+  "question_id": 28,
+  "verdict": "pass",
+  "analytical_verdict": "pass",
+  "reason": "The candidate reports matching average daily sales for Store and Online, with only negligible floating-point differences and extra detail columns.",
+  "skipped_judge": false,
+  "judge_tokens_in": 5837,
+  "judge_tokens_out": 158,
+  "judge_latency_ms": 2333,
+  "judge_model": "k3.2-flash",
+  "judge_protocol": "analytical-v10",
+  "system": "cappy"
+}

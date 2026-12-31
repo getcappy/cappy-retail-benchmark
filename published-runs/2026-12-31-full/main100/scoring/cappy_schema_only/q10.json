@@ -1,0 +1,13 @@
+{
+  "question_id": 10,
+  "verdict": "pass",
+  "analytical_verdict": "pass",
+  "reason": "The delivered answer states 294 open stores, matching the reference count and supported by the linked status breakdown.",
+  "skipped_judge": false,
+  "judge_tokens_in": 5231,
+  "judge_tokens_out": 162,
+  "judge_latency_ms": 2119,
+  "judge_model": "k3.2-flash",
+  "judge_protocol": "analytical-v10",
+  "system": "cappy_schema_only"
+}

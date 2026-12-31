@@ -1,0 +1,13 @@
+{
+  "question_id": 39,
+  "verdict": "fail",
+  "analytical_verdict": "fail",
+  "reason": "The candidate returns 90 yearly category/subcategory breakdown rows using first-sale dates, whereas the reference returns no rows and defines before/after sales by product availability dates; the results cannot be reconciled by an allowed analytical transformation.",
+  "skipped_judge": false,
+  "judge_tokens_in": 4953,
+  "judge_tokens_out": 250,
+  "judge_latency_ms": 3033,
+  "judge_model": "k3.2-flash",
+  "judge_protocol": "cube-4c37310-kimi",
+  "system": "codex_deepseek_flash_semantic"
+}

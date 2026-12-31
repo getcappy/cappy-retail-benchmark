@@ -1,0 +1,13 @@
+{
+  "question_id": 81,
+  "verdict": "fail",
+  "analytical_verdict": "pass",
+  "reason": "The candidate explicitly provides the matching gross average CLV and customer counts for both cohorts alongside a net-CLV interpretation, so it answers the question despite not matching every reference column.",
+  "skipped_judge": false,
+  "judge_tokens_in": 6924,
+  "judge_tokens_out": 2931,
+  "judge_latency_ms": 15495,
+  "judge_model": "k3.2-flash",
+  "judge_protocol": "analytical-v10",
+  "system": "cappy_schema_only"
+}

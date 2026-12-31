@@ -1,0 +1,13 @@
+{
+  "question_id": 74,
+  "verdict": "pass",
+  "analytical_verdict": "pass",
+  "reason": "The candidate delivers all 918 expected store–product rankings with matching sales and shares, and its extra columns and different store-group ordering do not change the requested answer.",
+  "skipped_judge": false,
+  "judge_tokens_in": 14399,
+  "judge_tokens_out": 764,
+  "judge_latency_ms": 6514,
+  "judge_model": "k3.2-flash",
+  "judge_protocol": "analytical-v10",
+  "system": "cappy_schema_only"
+}

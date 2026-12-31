@@ -1,0 +1,13 @@
+{
+  "question_id": 115,
+  "verdict": "pass",
+  "analytical_verdict": "pass",
+  "reason": "The candidate returns all 22 matching rows with the required columns and ordering, and its summary is consistent with the data.",
+  "skipped_judge": false,
+  "judge_tokens_in": 6304,
+  "judge_tokens_out": 89,
+  "judge_latency_ms": 1630,
+  "judge_model": "k3.2-flash",
+  "judge_protocol": "analytical-v10",
+  "system": "cappy_question_sql_pairs"
+}

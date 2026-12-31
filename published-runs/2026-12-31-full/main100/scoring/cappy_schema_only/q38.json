@@ -1,0 +1,13 @@
+{
+  "question_id": 38,
+  "verdict": "pass",
+  "analytical_verdict": "pass",
+  "reason": "The delivered category table contains all eight expected categories with matching amounts within rounding and equivalent percentage errors, while the additional monthly and overall analyses are consistent.",
+  "skipped_judge": false,
+  "judge_tokens_in": 9573,
+  "judge_tokens_out": 2549,
+  "judge_latency_ms": 19778,
+  "judge_model": "k3.2-flash",
+  "judge_protocol": "analytical-v10",
+  "system": "cappy_schema_only"
+}

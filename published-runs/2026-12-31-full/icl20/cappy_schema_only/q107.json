@@ -1,0 +1,149 @@
+{
+  "question_id": 107,
+  "model": "deepseek-flash",
+  "context": "cappy_schema_only",
+  "delivery": {
+    "outputs": [
+      {
+        "type": "table",
+        "result_id": "query_fa3491e3808decb3",
+        "config": {
+          "query_id": "query_fa3491e3808decb3",
+          "chart_type": "table",
+          "title": "2009 discounted online sales by promotion category"
+        }
+      },
+      {
+        "type": "table",
+        "result_id": "query_fb01d5babcf92a8e",
+        "config": {
+          "query_id": "query_fb01d5babcf92a8e",
+          "chart_type": "table",
+          "title": "2009 discounted online sales by promotion"
+        }
+      },
+      {
+        "type": "text",
+        "text": "**Result:** After excluding no-discount activity (`PromotionCategory = 'No Discount'` / `DiscountPercent = 0`), every discounted 2009 online sale belongs to a single promotion category — **Store**:\n\n- Distinct orders: <citation-number id=\"query_fa3491e3808decb3\" column=\"distinct_orders\">264,379</citation-number>\n- Gross revenue: <citation-number id=\"query_fa3491e3808decb3\" column=\"gross_revenue\">$546,194,604.92</citation-number>\n- Sales gross margin: <citation-number id=\"query_fa3491e3808decb3\" column=\"gross_margin_pct\">49.50</citation-number>%\n- Average order value: <citation-number id=\"query_fa3491e3808decb3\" column=\"avg_order_value\">$2,065.95</citation-number>\n\nSince the category split collapses to one row, the breakdown that actually differentiates performance is at the promotion level (9 distinct promotions, all \"Store\" / Seasonal Discount). The highest-grossing is the North America Back-to-School Promotion at <citation-number id=\"query_fb01d5babcf92a8e\" column=\"gross_revenue\">$78,974,980.30</citation-number>, while margin runs from <citation-number id=\"query_fb01d5babcf92a8e\" column=\"gross_margin_pct\">44.56</citation-number>% (North America Holiday, 20% off) up to <citation-number id=\"query_fb01d5babcf92a8e\" column=\"gross_margin_pct\">54.36</citation-number>% (North America Spring, 5% off) — margin tracks the discount depth closely.\n\nDefinitions applied: 2009 = `DateKey` between 2009-01-01 and 2009-12-31; gross revenue = `SUM(SalesAmount)` (net of discount, before returns, i.e. gross of `ReturnAmount`); gross margin % = (SalesAmount − TotalCost) / SalesAmount; average order value = revenue / distinct `SalesOrderNumber` within each group.\n\nWant me to run the same view for other years, or exclude returns from revenue?"
+      }
+    ],
+    "linked_data": {
+      "query_fa3491e3808decb3": {
+        "sql": "SELECT p.PromotionCategory AS promotion_category,\n COUNT(DISTINCT f.SalesOrderNumber) AS distinct_orders,\n SUM(f.SalesAmount) AS gross_revenue,\n (SUM(f.SalesAmount) - SUM(f.TotalCost)) / NULLIF(SUM(f.SalesAmount), 0) * 100 AS gross_margin_pct,\n SUM(f.SalesAmount) / NULLIF(COUNT(DISTINCT f.SalesOrderNumber), 0) AS avg_order_value\nFROM internal.retail.FactOnlineSales f\nJOIN internal.retail.DimPromotion p ON f.PromotionKey = p.PromotionKey\nWHERE f.DateKey >= '2009-01-01' AND f.DateKey < '2010-01-01'\n  AND p.PromotionCategory <> 'No Discount' AND p.DiscountPercent > 0\nGROUP BY p.PromotionCategory\nORDER BY gross_revenue DESC, promotion_category",
+        "rows": [
+          [
+            "Store",
+            264379,
+            546194604.9194005,
+            49.49726218920677,
+            2065.953063289446
+          ]
+        ],
+        "columns": [
+          "promotion_category",
+          "distinct_orders",
+          "gross_revenue",
+          "gross_margin_pct",
+          "avg_order_value"
+        ],
+        "row_count": 1
+      },
+      "query_fb01d5babcf92a8e": {
+        "sql": "SELECT p.PromotionName AS promotion_name,\n p.PromotionCategory AS promotion_category,\n p.DiscountPercent AS discount_percent,\n COUNT(DISTINCT f.SalesOrderNumber) AS distinct_orders,\n SUM(f.SalesAmount) AS gross_revenue,\n (SUM(f.SalesAmount) - SUM(f.TotalCost)) / NULLIF(SUM(f.SalesAmount), 0) * 100 AS gross_margin_pct,\n SUM(f.SalesAmount) / NULLIF(COUNT(DISTINCT f.SalesOrderNumber), 0) AS avg_order_value\nFROM internal.retail.FactOnlineSales f\nJOIN internal.retail.DimPromotion p ON f.PromotionKey = p.PromotionKey\nWHERE f.DateKey >= '2009-01-01' AND f.DateKey < '2010-01-01'\n  AND p.PromotionCategory <> 'No Discount' AND p.DiscountPercent > 0\nGROUP BY p.PromotionName, p.PromotionCategory, p.DiscountPercent\nORDER BY gross_revenue DESC, promotion_name",
+        "rows": [
+          [
+            "North America Back-to-School Promotion",
+            "Store",
+            0.1,
+            22166,
+            78974980.30059958,
+            50.79939333680129,
+            3562.888220725416
+          ],
+          [
+            "Asian Holiday Promotion",
+            "Store",
+            0.15,
+            20841,
+            75450011.0292131,
+            47.67522746316114,
+            3620.268270678619
+          ],
+          [
+            "North America Spring Promotion",
+            "Store",
+            0.05,
+            25292,
+            63479073.88536794,
+            54.361638967314576,
+            2509.847931573934
+          ],
+          [
+            "European Spring Promotion",
+            "Store",
+            0.07,
+            53534,
+            63453247.4709615,
+            52.03243174599842,
+            1185.288741191794
+          ],
+          [
+            "European Holiday Promotion",
+            "Store",
+            0.2,
+            65843,
+            63320915.73439691,
+            46.082587524141054,
+            961.6954837172807
+          ],
+          [
+            "Asian Spring Promotion",
+            "Store",
+            0.2,
+            11917,
+            56129786.281598784,
+            46.09807359994973,
+            4710.060105865468
+          ],
+          [
+            "Asian Summer Promotion",
+            "Store",
+            0.1,
+            9914,
+            53118242.83435624,
+            51.176532795178645,
+            5357.902242723042
+          ],
+          [
+            "North America Holiday Promotion",
+            "Store",
+            0.2,
+            15281,
+            49869389.4223668,
+            44.563905894548114,
+            3263.489917045141
+          ],
+          [
+            "European Back-to-Scholl Promotion",
+            "Store",
+            0.1,
+            39592,
+            42398957.962804504,
+            52.5356741841169,
+            1070.8970994848582
+          ]
+        ],
+        "columns": [
+          "promotion_name",
+          "promotion_category",
+          "discount_percent",
+          "distinct_orders",
+          "gross_revenue",
+          "gross_margin_pct",
+          "avg_order_value"
+        ],
+        "row_count": 9
+      }
+    }
+  }
+}

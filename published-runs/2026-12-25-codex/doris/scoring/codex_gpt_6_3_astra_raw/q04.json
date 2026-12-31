@@ -1,0 +1,13 @@
+{
+  "question_id": 4,
+  "verdict": "pass",
+  "analytical_verdict": "pass",
+  "reason": "The candidate applies the same brand filter and returns the complete matching product set, with only additional columns beyond ProductName.",
+  "skipped_judge": false,
+  "judge_tokens_in": 19471,
+  "judge_tokens_out": 145,
+  "judge_latency_ms": 3436,
+  "judge_model": "k3.2-flash",
+  "judge_protocol": "analytical-v10",
+  "system": "codex_gpt_6_3_astra_raw"
+}

@@ -1,0 +1,16 @@
+{
+  "question_id": 92,
+  "model": "gpt-6.3-astra",
+  "sql": "SELECT\n    p.BrandName,\n    SUM(s.SalesAmount - s.TotalCost) AS TotalProfit\nFROM internal.retail.FactSales AS s\nJOIN internal.retail.DimProduct AS p\n    ON s.ProductKey = p.ProductKey\nWHERE s.DateKey >= DATE_SUB(DATE_TRUNC(CURDATE(), 'quarter'), INTERVAL 3 MONTH)\n    AND s.DateKey < DATE_TRUNC(CURDATE(), 'quarter')\n    AND p.BrandName IS NOT NULL\nGROUP BY p.BrandName\nORDER BY TotalProfit DESC, p.BrandName ASC\nLIMIT 10;",
+  "tokens_in": 19139,
+  "tokens_out": 126,
+  "latency_ms_gen": 8095,
+  "latency_ms_exec": 23,
+  "variant": "raw",
+  "rows": [],
+  "columns": [
+    "BrandName",
+    "TotalProfit"
+  ],
+  "row_count": 0
+}

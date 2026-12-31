@@ -1,0 +1,33 @@
+{
+  "question_id": 51,
+  "model": "deepseek-flash",
+  "context": "cappy",
+  "delivery": {
+    "outputs": [
+      {
+        "type": "text",
+        "text": "There are **306 stores** in total in `DimStore` — one row per store, all with unique StoreKeys.\n\nOf those, <citation-number id=\"query_d178452f239e6e99\" column=\"status_on\">294</citation-number> are currently active (Status = On) and <citation-number id=\"query_d178452f239e6e99\" column=\"status_off\">12</citation-number> are closed (Status = Off).\n\nWant me to break these down by store type, entity, or geography?"
+      }
+    ],
+    "linked_data": {
+      "query_d178452f239e6e99": {
+        "sql": "SELECT COUNT(*) AS total_stores,\n       COUNT(DISTINCT `StoreKey`) AS distinct_store_keys,\n       SUM(CASE WHEN `Status` = 'On' THEN 1 ELSE 0 END) AS status_on,\n       SUM(CASE WHEN `Status` = 'Off' THEN 1 ELSE 0 END) AS status_off\nFROM `internal`.`retail`.`DimStore`",
+        "rows": [
+          [
+            306,
+            306,
+            294,
+            12
+          ]
+        ],
+        "columns": [
+          "total_stores",
+          "distinct_store_keys",
+          "status_on",
+          "status_off"
+        ],
+        "row_count": 1
+      }
+    }
+  }
+}

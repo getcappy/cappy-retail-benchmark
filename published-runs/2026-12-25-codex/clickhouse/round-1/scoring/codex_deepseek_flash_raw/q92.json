@@ -1,0 +1,13 @@
+{
+  "question_id": 92,
+  "verdict": "fail",
+  "analytical_verdict": "fail",
+  "reason": "The candidate uses FactSales and its own latest-quarter window instead of the reference's online-sales Q4 2009 filter, producing different profit values and a different brand ranking.",
+  "skipped_judge": false,
+  "judge_tokens_in": 4541,
+  "judge_tokens_out": 410,
+  "judge_latency_ms": 4248,
+  "judge_model": "k3.2-flash",
+  "judge_protocol": "cube-4c37310-kimi",
+  "system": "codex_deepseek_flash_raw"
+}

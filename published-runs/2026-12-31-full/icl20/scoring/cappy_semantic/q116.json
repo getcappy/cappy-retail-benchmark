@@ -1,0 +1,13 @@
+{
+  "question_id": 116,
+  "verdict": "pass",
+  "analytical_verdict": "pass",
+  "reason": "The candidate returns the same ten subtypes, counts, and ordering, with only coarser rounding that stays within 1% relative drift.",
+  "skipped_judge": false,
+  "judge_tokens_in": 6472,
+  "judge_tokens_out": 577,
+  "judge_latency_ms": 3642,
+  "judge_model": "k3.2-flash",
+  "judge_protocol": "analytical-v10",
+  "system": "cappy_semantic"
+}

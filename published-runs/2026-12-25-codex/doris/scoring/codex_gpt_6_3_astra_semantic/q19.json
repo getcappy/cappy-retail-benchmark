@@ -1,0 +1,13 @@
+{
+  "question_id": 19,
+  "verdict": "pass",
+  "analytical_verdict": "pass",
+  "reason": "The candidate returns the same gender-level average order values within tiny floating-point differences, and row ordering is not required.",
+  "skipped_judge": false,
+  "judge_tokens_in": 5173,
+  "judge_tokens_out": 111,
+  "judge_latency_ms": 2319,
+  "judge_model": "k3.2-flash",
+  "judge_protocol": "analytical-v10",
+  "system": "codex_gpt_6_3_astra_semantic"
+}

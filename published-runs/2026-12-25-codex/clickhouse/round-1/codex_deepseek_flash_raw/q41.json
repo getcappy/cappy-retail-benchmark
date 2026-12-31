@@ -1,0 +1,19 @@
+{
+  "question_id": 41,
+  "model": "deepseek-flash",
+  "sql": "WITH (SELECT max(DateKey) FROM retail.FactSales) AS max_date\nSELECT sum(SalesAmount) AS last_quarter_sales\nFROM retail.FactSales\nWHERE DateKey >= toStartOfQuarter(max_date) - INTERVAL 3 MONTH\n  AND DateKey < toStartOfQuarter(max_date)",
+  "tokens_in": 3401,
+  "tokens_out": 1031,
+  "latency_ms_gen": 9271,
+  "latency_ms_exec": 7,
+  "variant": "raw",
+  "rows": [
+    [
+      972185118.5492027
+    ]
+  ],
+  "columns": [
+    "last_quarter_sales"
+  ],
+  "row_count": 1
+}

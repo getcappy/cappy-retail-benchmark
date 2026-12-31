@@ -1,0 +1,13 @@
+{
+  "question_id": 22,
+  "verdict": "pass",
+  "analytical_verdict": "pass",
+  "reason": "Candidate returns the same 65 customer-country rankings and total spend values as the reference, with only immaterial ordering and floating-point differences.",
+  "skipped_judge": false,
+  "judge_tokens_in": 9008,
+  "judge_tokens_out": 156,
+  "judge_latency_ms": 3335,
+  "judge_model": "k3.2-flash",
+  "judge_protocol": "analytical-v10",
+  "system": "codex_gpt_6_3_astra_semantic"
+}

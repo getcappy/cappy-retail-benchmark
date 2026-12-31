@@ -1,0 +1,13 @@
+{
+  "question_id": 118,
+  "verdict": "pass",
+  "analytical_verdict": "pass",
+  "reason": "The candidate matches all seasons, counts, means, standard deviations, and required ordering, with CV values differing only by ordinary display rounding within 1%.",
+  "skipped_judge": false,
+  "judge_tokens_in": 6292,
+  "judge_tokens_out": 362,
+  "judge_latency_ms": 3175,
+  "judge_model": "k3.2-flash",
+  "judge_protocol": "analytical-v10",
+  "system": "cappy_semantic"
+}

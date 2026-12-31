@@ -1,0 +1,13 @@
+{
+  "question_id": 28,
+  "verdict": "fail",
+  "analytical_verdict": "fail",
+  "reason": "The candidate sources Online sales from FactSales instead of FactOnlineSales, producing an Online average (4255.41) that does not match the reference (215.26), though the Store average matches within rounding.",
+  "skipped_judge": false,
+  "judge_tokens_in": 4012,
+  "judge_tokens_out": 199,
+  "judge_latency_ms": 2714,
+  "judge_model": "k3.2-flash",
+  "judge_protocol": "cube-4c37310-kimi",
+  "system": "codex_deepseek_flash_raw"
+}

@@ -1,0 +1,129 @@
+{
+  "question_id": 15,
+  "exec_ms": 69,
+  "error": null,
+  "sql": "SELECT g.RegionCountryName, SUM(s.SalesAmount) AS total_sales FROM internal.retail.FactOnlineSales AS s JOIN internal.retail.DimCustomer AS c ON s.CustomerKey = c.CustomerKey JOIN internal.retail.DimGeography AS g ON c.GeographyKey = g.GeographyKey GROUP BY g.RegionCountryName ORDER BY total_sales DESC",
+  "rows": [
+    [
+      "United States",
+      953619327.9235001
+    ],
+    [
+      "Australia",
+      597895913.4902338
+    ],
+    [
+      "United Kingdom",
+      344840923.73751986
+    ],
+    [
+      "Germany",
+      245542232.75630367
+    ],
+    [
+      "France",
+      120282308.43230264
+    ],
+    [
+      "Canada",
+      78198327.87550011
+    ],
+    [
+      "Japan",
+      65383370.292005606
+    ],
+    [
+      "China",
+      46976106.777501866
+    ],
+    [
+      "India",
+      29501320.348003406
+    ],
+    [
+      "Russia",
+      23635814.672000892
+    ],
+    [
+      "South Korea",
+      21359978.450601205
+    ],
+    [
+      "Spain",
+      13624008.936002348
+    ],
+    [
+      "Switzerland",
+      13504432.46019997
+    ],
+    [
+      "Greece",
+      13096318.104699805
+    ],
+    [
+      "Portugal",
+      13020482.359001124
+    ],
+    [
+      "Italy",
+      12933040.402000478
+    ],
+    [
+      "Ireland",
+      12886836.462002095
+    ],
+    [
+      "the Netherlands",
+      11803685.799100645
+    ],
+    [
+      "Poland",
+      11575240.712000737
+    ],
+    [
+      "Singapore",
+      11235199.702001922
+    ],
+    [
+      "Pakistan",
+      9423419.85899995
+    ],
+    [
+      "Taiwan",
+      8921717.028099932
+    ],
+    [
+      "Turkmenistan",
+      8808346.209199978
+    ],
+    [
+      "Kyrgyzstan",
+      8787155.090000484
+    ],
+    [
+      "Thailand",
+      8554068.063900037
+    ],
+    [
+      "Bhutan",
+      8522927.49999944
+    ],
+    [
+      "Syria",
+      8432194.825599695
+    ],
+    [
+      "Iran",
+      8356473.26599962
+    ],
+    [
+      "Armenia",
+      7481458.274000023
+    ]
+  ],
+  "columns": [
+    "RegionCountryName",
+    "total_sales"
+  ],
+  "row_count": 29
+}

@@ -1,0 +1,29 @@
+{
+  "question_id": 53,
+  "model": "deepseek-flash",
+  "context": "cappy",
+  "delivery": {
+    "outputs": [
+      {
+        "type": "text",
+        "text": "In 2009, <citation-number id=\"query_c70d83e267e95f5a\" column=\"online_orders\">378,070</citation-number> distinct online orders were placed (from <citation-number id=\"query_c70d83e267e95f5a\" column=\"order_lines\">5,001,060</citation-number> order lines), counted as distinct `SalesOrderNumber` values in FactOnlineSales.\n\nThat's about 13.2 lines per order. Anything you'd like to break down next — monthly trend, top products, or order value?"
+      }
+    ],
+    "linked_data": {
+      "query_c70d83e267e95f5a": {
+        "sql": "SELECT COUNT(DISTINCT SalesOrderNumber) AS online_orders, COUNT(*) AS order_lines\nFROM internal.retail.FactOnlineSales\nWHERE DateKey >= '2009-01-01' AND DateKey < '2010-01-01'",
+        "rows": [
+          [
+            378070,
+            5001060
+          ]
+        ],
+        "columns": [
+          "online_orders",
+          "order_lines"
+        ],
+        "row_count": 1
+      }
+    }
+  }
+}

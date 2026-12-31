@@ -1,0 +1,13 @@
+{
+  "question_id": 24,
+  "verdict": "fail",
+  "analytical_verdict": "fail",
+  "reason": "The candidate uses FactSales instead of FactOnlineSales, producing different category return rates that do not aggregate to or otherwise match the expected online-sales results.",
+  "skipped_judge": false,
+  "judge_tokens_in": 4370,
+  "judge_tokens_out": 142,
+  "judge_latency_ms": 2143,
+  "judge_model": "k3.2-flash",
+  "judge_protocol": "cube-4c37310-kimi",
+  "system": "codex_gpt_6_3_astra_raw"
+}

@@ -1,0 +1,163 @@
+{
+  "question_id": 90,
+  "model": "deepseek-flash",
+  "sql": "WITH yearly_margin AS (\n    SELECT\n        d.CalendarYear AS sales_year,\n        pc.ProductCategoryKey,\n        pc.ProductCategoryName,\n        100.0 * (SUM(s.SalesAmount) - SUM(s.TotalCost))\n            / NULLIF(SUM(s.SalesAmount), 0) AS gross_margin_pct\n    FROM internal.retail.FactOnlineSales s\n    JOIN internal.retail.DimDate d\n        ON s.DateKey = d.DateKey\n    JOIN internal.retail.DimProduct p\n        ON s.ProductKey = p.ProductKey\n    JOIN internal.retail.DimProductSubcategory ps\n        ON p.ProductSubcategoryKey = ps.ProductSubcategoryKey\n    JOIN internal.retail.DimProductCategory pc\n        ON ps.ProductCategoryKey = pc.ProductCategoryKey\n    WHERE d.CalendarYear IN (2007, 2008, 2009)\n    GROUP BY\n        d.CalendarYear,\n        pc.ProductCategoryKey,\n        pc.ProductCategoryName\n)\nSELECT\n    sales_year,\n    ProductCategoryName,\n    gross_margin_pct,\n    gross_margin_pct - LAG(gross_margin_pct) OVER (\n        PARTITION BY ProductCategoryKey\n        ORDER BY sales_year\n    ) AS yoy_change_pp\nFROM yearly_margin\nORDER BY ProductCategoryName, sales_year;",
+  "tokens_in": 67600,
+  "tokens_out": 902,
+  "latency_ms_gen": 6761,
+  "latency_ms_exec": 161,
+  "variant": "semantic",
+  "rows": [
+    [
+      2007,
+      "Audio",
+      48.65595917623852,
+      null
+    ],
+    [
+      2008,
+      "Audio",
+      53.271018200823484,
+      4.615059024584966
+    ],
+    [
+      2009,
+      "Audio",
+      51.78180466914473,
+      -1.4892135316787574
+    ],
+    [
+      2007,
+      "Cameras and camcorders",
+      59.501737264932174,
+      null
+    ],
+    [
+      2008,
+      "Cameras and camcorders",
+      55.718614375325174,
+      -3.783122889607
+    ],
+    [
+      2009,
+      "Cameras and camcorders",
+      54.650364261243226,
+      -1.0682501140819483
+    ],
+    [
+      2007,
+      "Cell phones",
+      51.205270783776605,
+      null
+    ],
+    [
+      2008,
+      "Cell phones",
+      50.86755092483208,
+      -0.3377198589445243
+    ],
+    [
+      2009,
+      "Cell phones",
+      50.96634998033959,
+      0.09879905550750578
+    ],
+    [
+      2007,
+      "Computers",
+      51.88280802553634,
+      null
+    ],
+    [
+      2008,
+      "Computers",
+      52.1498567208344,
+      0.2670486952980582
+    ],
+    [
+      2009,
+      "Computers",
+      52.78901158258298,
+      0.6391548617485796
+    ],
+    [
+      2007,
+      "Games and Toys",
+      51.39074482650662,
+      null
+    ],
+    [
+      2008,
+      "Games and Toys",
+      49.44286996974584,
+      -1.9478748567607767
+    ],
+    [
+      2009,
+      "Games and Toys",
+      46.89913207490457,
+      -2.5437378948412714
+    ],
+    [
+      2007,
+      "Home Appliances",
+      50.39604801819782,
+      null
+    ],
+    [
+      2008,
+      "Home Appliances",
+      50.60163588417963,
+      0.205587865981812
+    ],
+    [
+      2009,
+      "Home Appliances",
+      51.76016832537081,
+      1.1585324411911841
+    ],
+    [
+      2007,
+      "Music, Movies and Audio Books",
+      57.141093722766435,
+      null
+    ],
+    [
+      2008,
+      "Music, Movies and Audio Books",
+      57.51030400858031,
+      0.36921028581387816
+    ],
+    [
+      2009,
+      "Music, Movies and Audio Books",
+      54.92005994506497,
+      -2.5902440635153425
+    ],
+    [
+      2007,
+      "TV and Video",
+      23.764191871037774,
+      null
+    ],
+    [
+      2008,
+      "TV and Video",
+      50.28071205166794,
+      26.516520180630167
+    ],
+    [
+      2009,
+      "TV and Video",
+      50.67725366848285,
+      0.3965416168149076
+    ]
+  ],
+  "columns": [
+    "sales_year",
+    "ProductCategoryName",
+    "gross_margin_pct",
+    "yoy_change_pp"
+  ],
+  "row_count": 24
+}

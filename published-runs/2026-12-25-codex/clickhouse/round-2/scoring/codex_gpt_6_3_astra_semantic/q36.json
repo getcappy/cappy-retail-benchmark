@@ -1,0 +1,13 @@
+{
+  "question_id": 36,
+  "verdict": "fail",
+  "analytical_verdict": "pass",
+  "reason": "The candidate provides a customer-level recency breakdown with equivalent classifications that can be aggregated into the reference's three segment counts, rather than returning those counts directly.",
+  "skipped_judge": false,
+  "judge_tokens_in": 4228,
+  "judge_tokens_out": 623,
+  "judge_latency_ms": 5763,
+  "judge_model": "k3.2-flash",
+  "judge_protocol": "cube-4c37310-kimi",
+  "system": "codex_gpt_6_3_astra_semantic"
+}

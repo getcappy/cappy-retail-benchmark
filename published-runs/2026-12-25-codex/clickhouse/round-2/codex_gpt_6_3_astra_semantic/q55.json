@@ -1,0 +1,19 @@
+{
+  "question_id": 55,
+  "model": "gpt-6.3-astra",
+  "sql": "SELECT countDistinct(CustomerKey) AS female_customer_count\nFROM retail.DimCustomer\nWHERE Gender = 'F';",
+  "tokens_in": 15540,
+  "tokens_out": 27,
+  "latency_ms_gen": 7579,
+  "latency_ms_exec": 4,
+  "variant": "semantic",
+  "rows": [
+    [
+      9344
+    ]
+  ],
+  "columns": [
+    "female_customer_count"
+  ],
+  "row_count": 1
+}

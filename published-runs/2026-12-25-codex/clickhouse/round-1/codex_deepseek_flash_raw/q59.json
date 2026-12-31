@@ -1,0 +1,19 @@
+{
+  "question_id": 59,
+  "model": "deepseek-flash",
+  "sql": "SELECT count() AS HolidayCount\nFROM retail.DimDate\nWHERE lower(IsHoliday) IN ('yes', 'true', '1', 'y')",
+  "tokens_in": 3402,
+  "tokens_out": 220,
+  "latency_ms_gen": 2305,
+  "latency_ms_exec": 4,
+  "variant": "raw",
+  "rows": [
+    [
+      731
+    ]
+  ],
+  "columns": [
+    "HolidayCount"
+  ],
+  "row_count": 1
+}

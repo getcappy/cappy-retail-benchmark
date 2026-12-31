@@ -1,0 +1,13 @@
+{
+  "question_id": 97,
+  "verdict": "pass",
+  "analytical_verdict": "pass",
+  "reason": "The candidate returns the same 15 products in the required ranking order, with matching H1/H2 sales and percentage increases within display rounding.",
+  "skipped_judge": false,
+  "judge_tokens_in": 7212,
+  "judge_tokens_out": 306,
+  "judge_latency_ms": 3392,
+  "judge_model": "k3.2-flash",
+  "judge_protocol": "analytical-v10",
+  "system": "cappy"
+}

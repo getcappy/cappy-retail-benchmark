@@ -1,0 +1,13 @@
+{
+  "question_id": 40,
+  "verdict": "fail",
+  "analytical_verdict": "fail",
+  "reason": "The candidate converts and sums sales across all currencies, returning 53,934,387.93 instead of the expected 0.0; it neither matches the reference rows nor reduces to them by aggregation.",
+  "skipped_judge": false,
+  "judge_tokens_in": 4044,
+  "judge_tokens_out": 225,
+  "judge_latency_ms": 2607,
+  "judge_model": "k3.2-flash",
+  "judge_protocol": "cube-4c37310-kimi",
+  "system": "codex_deepseek_flash_raw"
+}

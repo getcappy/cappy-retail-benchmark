@@ -1,0 +1,13 @@
+{
+  "question_id": 109,
+  "verdict": "fail",
+  "analytical_verdict": "pass",
+  "reason": "The candidate answers the same question with matching groups and core values, differing only in rounding and displaying the zero-salespeople groups' shares as dashes rather than 0, which is analytically acceptable.",
+  "skipped_judge": false,
+  "judge_tokens_in": 6502,
+  "judge_tokens_out": 1545,
+  "judge_latency_ms": 8468,
+  "judge_model": "k3.2-flash",
+  "judge_protocol": "analytical-v10",
+  "system": "cappy_semantic"
+}

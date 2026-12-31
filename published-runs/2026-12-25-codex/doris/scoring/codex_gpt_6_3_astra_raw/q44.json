@@ -1,0 +1,13 @@
+{
+  "question_id": 44,
+  "verdict": "pass",
+  "analytical_verdict": "pass",
+  "reason": "The candidate reports the same annual online sales and year-over-year growth rates, with only additional explanatory columns and negligible numeric differences.",
+  "skipped_judge": false,
+  "judge_tokens_in": 5454,
+  "judge_tokens_out": 126,
+  "judge_latency_ms": 2196,
+  "judge_model": "k3.2-flash",
+  "judge_protocol": "analytical-v10",
+  "system": "codex_gpt_6_3_astra_raw"
+}

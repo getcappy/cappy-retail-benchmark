@@ -1,0 +1,13 @@
+{
+  "question_id": 11,
+  "verdict": "fail",
+  "analytical_verdict": "fail",
+  "reason": "The candidate sums FactSales store sales and explicitly excludes FactOnlineSales, producing a different measure and values rather than the reference online-sales totals.",
+  "skipped_judge": false,
+  "judge_tokens_in": 5947,
+  "judge_tokens_out": 201,
+  "judge_latency_ms": 2658,
+  "judge_model": "k3.2-flash",
+  "judge_protocol": "analytical-v10",
+  "system": "cappy_schema_only"
+}

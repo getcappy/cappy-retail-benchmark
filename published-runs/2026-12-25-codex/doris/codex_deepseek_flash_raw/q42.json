@@ -1,0 +1,26 @@
+{
+  "question_id": 42,
+  "model": "deepseek-flash",
+  "sql": "SELECT\n    d.CalendarYear,\n    SUM(f.SalesAmount) AS TotalSales,\n    SUM(f.ReturnAmount) AS TotalReturns,\n    SUM(f.SalesAmount - f.ReturnAmount) AS NetSales,\n    SUM(f.DiscountAmount) AS TotalDiscounts,\n    SUM(f.TotalCost) AS TotalCost,\n    SUM(f.SalesAmount - f.ReturnAmount - f.TotalCost) AS GrossProfit,\n    SUM(f.SalesQuantity) AS UnitsSold,\n    SUM(f.ReturnQuantity) AS UnitsReturned,\n    SUM(f.SalesQuantity - f.ReturnQuantity) AS NetUnitsSold,\n    CASE WHEN SUM(f.SalesAmount) = 0 THEN 0\n         ELSE SUM(f.SalesAmount - f.ReturnAmount - f.TotalCost) / SUM(f.SalesAmount) * 100\n    END AS GrossMarginPercent,\n    CASE WHEN SUM(f.SalesQuantity) = 0 THEN 0\n         ELSE SUM(f.ReturnQuantity) / SUM(f.SalesQuantity) * 100\n    END AS ReturnRatePercent\nFROM internal.retail.`FactSales` AS f\nJOIN internal.retail.`DimDate` AS d\n    ON f.DateKey = d.DateKey\nJOIN internal.retail.`DimProduct` AS p\n    ON f.ProductKey = p.ProductKey\nJOIN internal.retail.`DimProductSubcategory` AS ps\n    ON p.ProductSubcategoryKey = ps.ProductSubcategoryKey\nJOIN internal.retail.`DimProductCategory` AS pc\n    ON ps.ProductCategoryKey = pc.ProductCategoryKey\nWHERE pc.ProductCategoryName = 'Cameras'\nGROUP BY d.CalendarYear\nORDER BY d.CalendarYear;",
+  "tokens_in": 65423,
+  "tokens_out": 816,
+  "latency_ms_gen": 7425,
+  "latency_ms_exec": 21,
+  "variant": "raw",
+  "rows": [],
+  "columns": [
+    "CalendarYear",
+    "TotalSales",
+    "TotalReturns",
+    "NetSales",
+    "TotalDiscounts",
+    "TotalCost",
+    "GrossProfit",
+    "UnitsSold",
+    "UnitsReturned",
+    "NetUnitsSold",
+    "GrossMarginPercent",
+    "ReturnRatePercent"
+  ],
+  "row_count": 0
+}

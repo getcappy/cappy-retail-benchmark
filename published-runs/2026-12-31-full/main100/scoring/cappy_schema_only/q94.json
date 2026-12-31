@@ -1,0 +1,13 @@
+{
+  "question_id": 94,
+  "verdict": "fail",
+  "analytical_verdict": "pass",
+  "reason": "The candidate provides a complete, supported answer to the open question that includes all 20 reference stores with matching values within rounding, but its additional rows and columns prevent an exact strict row-set match.",
+  "skipped_judge": false,
+  "judge_tokens_in": 11573,
+  "judge_tokens_out": 1376,
+  "judge_latency_ms": 10863,
+  "judge_model": "k3.2-flash",
+  "judge_protocol": "analytical-v10",
+  "system": "cappy_schema_only"
+}

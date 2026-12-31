@@ -1,0 +1,13 @@
+{
+  "question_id": 61,
+  "verdict": "pass",
+  "analytical_verdict": "pass",
+  "reason": "The candidate returns all 32 matching subcategories and sales totals, with only negligible floating-point differences.",
+  "skipped_judge": false,
+  "judge_tokens_in": 6152,
+  "judge_tokens_out": 96,
+  "judge_latency_ms": 4028,
+  "judge_model": "k3.2-flash",
+  "judge_protocol": "analytical-v10",
+  "system": "codex_deepseek_flash_semantic"
+}

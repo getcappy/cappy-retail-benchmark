@@ -1,0 +1,61 @@
+{
+  "question_id": 42,
+  "model": "gpt-6.3-astra",
+  "sql": "WITH yearly_performance AS\n(\n    SELECT\n        c.ProductCategoryName AS category,\n        toYear(s.DateKey) AS sales_year,\n        sum(s.SalesAmount) AS total_sales,\n        sum(s.SalesQuantity) AS units_sold,\n        sum(s.TotalCost) AS total_cost,\n        sum(s.SalesAmount) - sum(s.TotalCost) AS gross_profit,\n        sum(s.ReturnAmount) AS total_returns,\n        sum(s.ReturnQuantity) AS units_returned,\n        sum(s.DiscountAmount) AS total_discounts\n    FROM retail.FactSales AS s\n    INNER JOIN retail.DimProduct AS p\n        ON s.ProductKey = p.ProductKey\n    INNER JOIN retail.DimProductSubcategory AS sc\n        ON p.ProductSubcategoryKey = sc.ProductSubcategoryKey\n    INNER JOIN retail.DimProductCategory AS c\n        ON sc.ProductCategoryKey = c.ProductCategoryKey\n    WHERE c.ProductCategoryName ILIKE '%Camera%'\n    GROUP BY category, sales_year\n)\nSELECT\n    category,\n    sales_year,\n    round(total_sales, 2) AS total_sales_amount,\n    units_sold,\n    round(gross_profit, 2) AS gross_profit_amount,\n    round(100 * gross_profit / nullIf(total_sales, 0), 2) AS gross_margin_pct,\n    round(total_returns, 2) AS return_amount,\n    round(100 * units_returned / nullIf(units_sold, 0), 2) AS return_rate_pct,\n    round(total_discounts, 2) AS discount_amount,\n    round(\n        100 * (total_sales / nullIf(lagInFrame(total_sales) OVER (\n            PARTITION BY category ORDER BY sales_year\n        ), 0) - 1),\n        2\n    ) AS yoy_sales_growth_pct\nFROM yearly_performance\nORDER BY category, sales_year;",
+  "tokens_in": 13074,
+  "tokens_out": 414,
+  "latency_ms_gen": 14679,
+  "latency_ms_exec": 47,
+  "variant": "raw",
+  "rows": [
+    [
+      "Cameras and camcorders",
+      2007,
+      1098555433.38,
+      2509968,
+      664774269.21,
+      60.51,
+      13692737.8,
+      1.37,
+      17502081.98,
+      null
+    ],
+    [
+      "Cameras and camcorders",
+      2008,
+      813888194.61,
+      1929375,
+      490078318.93,
+      60.21,
+      9845079.11,
+      1.19,
+      12954301.16,
+      -25.91
+    ],
+    [
+      "Cameras and camcorders",
+      2009,
+      636574743.4,
+      1912035,
+      375156558.77,
+      58.93,
+      7353052.41,
+      0.93,
+      9907697.28,
+      -21.79
+    ]
+  ],
+  "columns": [
+    "category",
+    "sales_year",
+    "total_sales_amount",
+    "units_sold",
+    "gross_profit_amount",
+    "gross_margin_pct",
+    "return_amount",
+    "return_rate_pct",
+    "discount_amount",
+    "yoy_sales_growth_pct"
+  ],
+  "row_count": 3
+}

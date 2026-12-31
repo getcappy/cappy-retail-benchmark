@@ -1,0 +1,273 @@
+{
+  "question_id": 62,
+  "reference": {
+    "sql": "SELECT p.BrandName, SUM(f.SalesAmount) AS revenue, SUM(f.SalesQuantity) AS units FROM internal.retail.FactOnlineSales AS f JOIN internal.retail.DimProduct AS p ON f.ProductKey = p.ProductKey WHERE YEAR(f.DateKey) = 2008 GROUP BY p.BrandName HAVING units >= 500 ORDER BY revenue DESC",
+    "columns": [
+      "BrandName",
+      "revenue",
+      "units"
+    ],
+    "row_count": 11,
+    "rows": [
+      [
+        "Contoso",
+        197559389.88449472,
+        1324387
+      ],
+      [
+        "Fabrikam",
+        151603963.5332865,
+        316673
+      ],
+      [
+        "Litware",
+        116908261.6921632,
+        291923
+      ],
+      [
+        "Adventure Works",
+        86478475.18863358,
+        239896
+      ],
+      [
+        "Proseware",
+        75323290.35566086,
+        280101
+      ],
+      [
+        "Wide World Importers",
+        65050477.526216276,
+        205651
+      ],
+      [
+        "Northwind Traders",
+        41398038.69209543,
+        50916
+      ],
+      [
+        "The Phone Company",
+        40131848.39000208,
+        154724
+      ],
+      [
+        "A. Datum",
+        37053899.64598256,
+        154158
+      ],
+      [
+        "Southridge Video",
+        30596284.59629551,
+        306738
+      ],
+      [
+        "Tailspin Toys",
+        7567273.919407261,
+        268135
+      ]
+    ]
+  },
+  "arms": {
+    "cappy-raw": {
+      "verdict": "pass",
+      "analytical_verdict": "pass",
+      "reason": "The candidate returns all 11 matching brands with identical units and revenues within floating-point tolerance, using equivalent year and unit-threshold filters.",
+      "skipped_judge": false,
+      "outputs": [
+        {
+          "type": "table",
+          "result_id": "query_140a08615278dfad",
+          "config": {
+            "query_id": "query_140a08615278dfad",
+            "chart_type": "table",
+            "title": "2008年各品牌线上销售额与销量（销量≥500）",
+            "conditional_formats": {
+              "online_revenue": {
+                "type": "color-scale",
+                "color": "#2c7fb8"
+              },
+              "units_sold": {
+                "type": "color-scale",
+                "color": "#41ab5d"
+              }
+            }
+          }
+        },
+        {
+          "type": "text",
+          "text": "Answer (FactOnlineSales joined to DimProduct and DimDate, order-line grain, calendar year 2008; revenue = gross `SalesAmount`, units = `SalesQuantity`):\n\nAll 11 brands in the catalog cleared the 500-unit threshold, so the list below is the complete brand set:\n\n- **Contoso** leads with <citation-number id=\"query_140a08615278dfad\" column=\"online_revenue\">197559389.8842051</citation-number> in revenue and <citation-number id=\"query_140a08615278dfad\" column=\"units_sold\">1324387</citation-number> units.\n- **Fabrikam** ranks #2 in revenue (<citation-number id=\"query_140a08615278dfad\" column=\"online_revenue\">151603963.53330085</citation-number>) but third in units — its average selling price is far above Contoso's.\n- **Tailspin Toys** is the smallest qualifying brand: <citation-number id=\"query_140a08615278dfad\" column=\"online_revenue\" column_note=\"\">7567273.919399993</citation-number> revenue from <citation-number id=\"query_140a08615278dfad\" column=\"units_sold\">268135</citation-number> units.\n\nAssumption: figures are gross of returns (returns are stored separately in `ReturnQuantity` / `ReturnAmount`). If you want net revenue (sales minus returns), I can rerun it that way."
+        }
+      ],
+      "results": {
+        "query_140a08615278dfad": {
+          "sql": "SELECT p.BrandName AS brand_name,\n       SUM(f.SalesAmount) AS online_revenue,\n       SUM(f.SalesQuantity) AS units_sold\nFROM internal.retail.FactOnlineSales f\nJOIN internal.retail.DimProduct p ON f.ProductKey = p.ProductKey\nJOIN internal.retail.DimDate d ON f.DateKey = d.DateKey\nWHERE d.CalendarYear = 2008\nGROUP BY p.BrandName\nHAVING SUM(f.SalesQuantity) >= 500\nORDER BY online_revenue DESC",
+          "columns": [
+            "brand_name",
+            "online_revenue",
+            "units_sold"
+          ],
+          "row_count": 11,
+          "rows": [
+            [
+              "Contoso",
+              197559389.8842051,
+              1324387
+            ],
+            [
+              "Fabrikam",
+              151603963.53330085,
+              316673
+            ],
+            [
+              "Litware",
+              116908261.69230606,
+              291923
+            ],
+            [
+              "Adventure Works",
+              86478475.18860123,
+              239896
+            ],
+            [
+              "Proseware",
+              75323290.35559975,
+              280101
+            ],
+            [
+              "Wide World Importers",
+              65050477.52620044,
+              205651
+            ],
+            [
+              "Northwind Traders",
+              41398038.69209994,
+              50916
+            ],
+            [
+              "The Phone Company",
+              40131848.390000574,
+              154724
+            ],
+            [
+              "A. Datum",
+              37053899.64599985,
+              154158
+            ],
+            [
+              "Southridge Video",
+              30596284.596300054,
+              306738
+            ],
+            [
+              "Tailspin Toys",
+              7567273.919399993,
+              268135
+            ]
+          ]
+        }
+      }
+    },
+    "cappy-sem": {
+      "verdict": "pass",
+      "analytical_verdict": "pass",
+      "reason": "The candidate returns all 11 matching brands with identical unit counts and revenues differing only by negligible floating-point precision, using equivalent filters and aggregation.",
+      "skipped_judge": false,
+      "outputs": [
+        {
+          "type": "text",
+          "text": "I'll start by checking the playbooks and table docs for online sales."
+        },
+        {
+          "type": "text",
+          "text": "All 11 brands in 2008 cleared the 500-unit threshold (the smallest, Northwind Traders, still sold ~51k units), so the filter excludes nothing."
+        },
+        {
+          "type": "table",
+          "result_id": "query_2c214a1056307104",
+          "config": {
+            "query_id": "query_2c214a1056307104",
+            "chart_type": "table",
+            "title": "Online revenue and units sold by brand, 2008 (brands with ≥500 units)",
+            "conditional_formats": {
+              "revenue": {
+                "type": "color-scale",
+                "color": "#2b6cb0"
+              }
+            }
+          }
+        },
+        {
+          "type": "text",
+          "text": "**2008 online sales by brand** — Contoso leads on both revenue and units, at <citation-number id=\"query_2c214a1056307104\" column=\"revenue\">197,559,389.88</citation-number> and <citation-number id=\"query_2c214a1056307104\" column=\"units_sold\">1,324,387</citation-number> units.\n\nA few things worth noting:\n- **Tailspin Toys** has the weakest revenue (<citation-number id=\"query_2c214a1056307104\" column=\"revenue\">7,567,273.92</citation-number>) despite a fairly high unit count (<citation-number id=\"query_2c214a1056307104\" column=\"units_sold\">268,135</citation-number>) — a low-price mix.\n- The same pattern, reversed, holds for **Northwind Traders**: <citation-number id=\"query_2c214a1056307104\" column=\"units_sold\">50,916</citation-number> units producing <citation-number id=\"query_2c214a1056307104\" column=\"revenue\">41,398,038.69</citation-number> — high-value items.\n- Values are gross of returns and discounts; `FactOnlineSales` is USD-only.\n\nWant me to add a per-brand average selling price or net out returns?"
+        }
+      ],
+      "results": {
+        "query_2c214a1056307104": {
+          "sql": "SELECT p.BrandName AS brand,\n       SUM(f.SalesAmount) AS revenue,\n       SUM(f.SalesQuantity) AS units_sold\nFROM internal.retail.FactOnlineSales f\nJOIN internal.retail.DimProduct p ON p.ProductKey = f.ProductKey\nWHERE f.DateKey >= '2008-01-01' AND f.DateKey < '2009-01-01'\nGROUP BY p.BrandName\nHAVING SUM(f.SalesQuantity) >= 500\nORDER BY revenue DESC",
+          "columns": [
+            "brand",
+            "revenue",
+            "units_sold"
+          ],
+          "row_count": 11,
+          "rows": [
+            [
+              "Contoso",
+              197559389.88419992,
+              1324387
+            ],
+            [
+              "Fabrikam",
+              151603963.5332999,
+              316673
+            ],
+            [
+              "Litware",
+              116908261.69229971,
+              291923
+            ],
+            [
+              "Adventure Works",
+              86478475.18859948,
+              239896
+            ],
+            [
+              "Proseware",
+              75323290.35560016,
+              280101
+            ],
+            [
+              "Wide World Importers",
+              65050477.52619976,
+              205651
+            ],
+            [
+              "Northwind Traders",
+              41398038.692099676,
+              50916
+            ],
+            [
+              "The Phone Company",
+              40131848.390000105,
+              154724
+            ],
+            [
+              "A. Datum",
+              37053899.64599994,
+              154158
+            ],
+            [
+              "Southridge Video",
+              30596284.59630011,
+              306738
+            ],
+            [
+              "Tailspin Toys",
+              7567273.919400005,
+              268135
+            ]
+          ]
+        }
+      }
+    }
+  }
+}

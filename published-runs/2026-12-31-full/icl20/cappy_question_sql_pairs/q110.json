@@ -1,0 +1,103 @@
+{
+  "question_id": 110,
+  "model": "deepseek-flash",
+  "context": "cappy_question_sql_pairs",
+  "delivery": {
+    "outputs": [
+      {
+        "type": "table",
+        "result_id": "query_732fa29df388afdc",
+        "config": {
+          "query_id": "query_732fa29df388afdc",
+          "chart_type": "table",
+          "title": "Current stock by product category (latest snapshot, 2009-12-26)",
+          "conditional_formats": {
+            "retail_value_at_catalog_price": {
+              "type": "color-scale",
+              "color": "#2e7d32"
+            },
+            "potential_margin_pct": {
+              "type": "color-scale",
+              "color": "#1565c0"
+            }
+          }
+        }
+      },
+      {
+        "type": "text",
+        "text": "Here is the current stock position, using the latest inventory snapshot per store×product (as of 2009-12-26, 600,241 store-product combinations, 11,897,661 units in total).\n\n**How it's calculated:** on-hand units from the most recent `FactInventory` record for each store/product, valued at the catalog `UnitPrice` and `UnitCost` on `DimProduct`; potential margin percentage = (retail value − cost value) / retail value.\n\nKey points:\n- **Home Appliances** carries the most capital: 995.1M in catalog retail value across 2.63M units, while **Cameras and camcorders** has the second highest value (610.7M) on only 1.57M units.\n- **Music, Movies and Audio Books** has the richest margin at 60.84%, followed by **Cameras and camcorders** at 60.05% — the latter combining high margin with the second-largest capital base.\n- **Games and Toys** is the thinnest margin category at 54.21%, and **Audio** holds the smallest stock footprint (410,705 units, 48.5M retail value).\n- Every category sits in a narrow 54–61% band, so the mix of stock matters more for total margin dollars than per-category margin quality.\n\nLet me know if you'd like this broken down further or exported."
+      }
+    ],
+    "linked_data": {
+      "query_732fa29df388afdc": {
+        "sql": "WITH latest AS (\n  SELECT StoreKey, ProductKey, MAX(DateKey) AS max_date\n  FROM internal.retail.FactInventory\n  GROUP BY StoreKey, ProductKey\n), stock AS (\n  SELECT i.ProductKey, SUM(i.OnHandQuantity) AS on_hand_units\n  FROM internal.retail.FactInventory AS i\n  JOIN latest AS l\n    ON i.StoreKey = l.StoreKey AND i.ProductKey = l.ProductKey AND i.DateKey = l.max_date\n  GROUP BY i.ProductKey\n)\nSELECT pc.ProductCategoryName AS category,\n       SUM(s.on_hand_units) AS on_hand_units,\n       ROUND(SUM(s.on_hand_units * p.UnitPrice), 2) AS retail_value_at_catalog_price,\n       ROUND(SUM(s.on_hand_units * p.UnitCost), 2) AS cost_value_at_catalog_cost,\n       ROUND((SUM(s.on_hand_units * p.UnitPrice) - SUM(s.on_hand_units * p.UnitCost)) * 100.0\n             / NULLIF(SUM(s.on_hand_units * p.UnitPrice), 0), 2) AS potential_margin_pct\nFROM stock AS s\nJOIN internal.retail.DimProduct AS p ON s.ProductKey = p.ProductKey\nJOIN internal.retail.DimProductSubcategory AS ps ON CAST(p.ProductSubcategoryKey AS INT) = ps.ProductSubcategoryKey\nJOIN internal.retail.DimProductCategory AS pc ON ps.ProductCategoryKey = pc.ProductCategoryKey\nGROUP BY pc.ProductCategoryName\nORDER BY category",
+        "rows": [
+          [
+            "Audio",
+            410705,
+            48542403.29,
+            20595564.16,
+            57.57
+          ],
+          [
+            "Cameras and camcorders",
+            1568399,
+            610650593,
+            243973075.56,
+            60.05
+          ],
+          [
+            "Cell phones",
+            2829249,
+            209465971.9,
+            92137413.57,
+            56.01
+          ],
+          [
+            "Computers",
+            2525866,
+            755040113.05,
+            317650100.76,
+            57.93
+          ],
+          [
+            "Games and Toys",
+            689531,
+            7458244.45,
+            3415410.11,
+            54.21
+          ],
+          [
+            "Home Appliances",
+            2626719,
+            995135871.13,
+            431126114.66,
+            56.68
+          ],
+          [
+            "Music, Movies and Audio Books",
+            359635,
+            38624577.45,
+            15126455.66,
+            60.84
+          ],
+          [
+            "TV and Video",
+            887557,
+            377279008.42,
+            167272326.97,
+            55.66
+          ]
+        ],
+        "columns": [
+          "category",
+          "on_hand_units",
+          "retail_value_at_catalog_price",
+          "cost_value_at_catalog_cost",
+          "potential_margin_pct"
+        ],
+        "row_count": 8
+      }
+    }
+  }
+}

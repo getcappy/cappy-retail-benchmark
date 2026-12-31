@@ -1,0 +1,281 @@
+{
+  "question_id": 25,
+  "model": "deepseek-flash",
+  "context": "cappy",
+  "delivery": {
+    "outputs": [
+      {
+        "type": "text",
+        "text": "I'll start with the project playbooks for conventions on fact table selection, totals, and geography."
+      },
+      {
+        "type": "text",
+        "text": "**\"No Season\"** (April–June and October) has the highest average daily sales for North America at about **$1,005,958 per day** — narrowly ahead of Back to School.\n\nAssumptions applied per the Contoso playbooks: sales from `FactOnlineSales` (default fact for unqualified sales), North America = `DimGeography.ContinentName = 'North America'` via **customer** geography, season = `DimDate.NorthAmericaSeason`, and average daily sales = day-level totals averaged across days (the fact table covers every calendar day from 2007-01-01 to 2009-12-31, so no day is missing)."
+      },
+      {
+        "type": "table",
+        "result_id": "query_8f8244e0d4296898",
+        "config": {
+          "query_id": "query_8f8244e0d4296898",
+          "chart_type": "table",
+          "title": "Average daily online sales by North America season, 2007–2009",
+          "conditional_formats": {
+            "avg_daily_sales": {
+              "type": "color-scale",
+              "color": "#2e7d32"
+            }
+          }
+        }
+      },
+      {
+        "type": "chart",
+        "result_id": "query_8f8244e0d4296898",
+        "config": {
+          "query_id": "query_8f8244e0d4296898",
+          "chart_type": "bar",
+          "x_axis_key": "season",
+          "x_axis_type": "category",
+          "series": [
+            {
+              "data_key": "avg_daily_sales",
+              "label": "Average daily sales",
+              "value_format": {
+                "d3_format": ",.0f",
+                "compact": "financial",
+                "prefix": "$"
+              }
+            }
+          ],
+          "y_axis_label": "Average daily sales (USD)",
+          "title": "Average daily sales by season (North America)"
+        }
+      },
+      {
+        "type": "text",
+        "text": "Ranking over the full 2007–2009 span:\n\n| Season | Months | Days | Total sales | Avg daily sales |\n|---|---|---|---|---|\n| No Season | Apr–Jun, Oct | 366 | $368.2M | $1,005,958 |\n| Back to School | Jul–Sep | 276 | $271.0M | $982,035 |\n| Holiday | Nov–Dec | 183 | $170.6M | $932,239 |\n| Spring/Back to Business | Jan–Mar | 271 | $222.0M | $819,172 |\n\nThe lead is small (about 2% over Back to School), and it is year-dependent: \"No Season\" also ranks first in 2007 and 2009, while **Back to School** took the top spot in 2008, so the two are effectively in a statistical tie at the top."
+      },
+      {
+        "type": "chart",
+        "result_id": "query_5be3afea15a6bb4f",
+        "config": {
+          "query_id": "query_5be3afea15a6bb4f",
+          "chart_type": "line",
+          "x_axis_key": "year",
+          "x_axis_type": "category",
+          "series": [
+            {
+              "data_key": "avg_daily_sales",
+              "label": "No Season",
+              "value_format": {
+                "d3_format": ",.0f",
+                "compact": "financial",
+                "prefix": "$"
+              }
+            }
+          ],
+          "title": "Average daily sales by season and year (North America)"
+        }
+      },
+      {
+        "type": "chart",
+        "result_id": "query_6b4439a9fcf3e3f2",
+        "config": {
+          "query_id": "query_6b4439a9fcf3e3f2",
+          "chart_type": "line",
+          "x_axis_key": "year",
+          "x_axis_type": "category",
+          "series": [
+            {
+              "data_key": "no_season",
+              "label": "No Season"
+            },
+            {
+              "data_key": "back_to_school",
+              "label": "Back to School"
+            },
+            {
+              "data_key": "holiday",
+              "label": "Holiday"
+            },
+            {
+              "data_key": "spring_back_to_business",
+              "label": "Spring/Back to Business"
+            }
+          ],
+          "y_axis_label": "Average daily sales (USD)",
+          "title": "Average daily sales by season and year (North America)"
+        }
+      },
+      {
+        "type": "text",
+        "text": "That replaces the earlier by-year line, which mixed the seasons into one series — the chart above shows each season separately so the 2008 crossover is visible.\n\nIn short: **No Season** leads on average daily sales, with **Back to School** a close second and ahead in 2008."
+      }
+    ],
+    "linked_data": {
+      "query_8f8244e0d4296898": {
+        "sql": "WITH day_sales AS (\n  SELECT d.DateKey, d.NorthAmericaSeason AS season, SUM(f.SalesAmount) AS daily_sales\n  FROM internal.retail.FactOnlineSales f\n  JOIN internal.retail.DimDate d ON f.DateKey = d.DateKey\n  JOIN internal.retail.DimCustomer c ON f.CustomerKey = c.CustomerKey\n  JOIN internal.retail.DimGeography g ON c.GeographyKey = g.GeographyKey\n  WHERE g.ContinentName = 'North America'\n  GROUP BY d.DateKey, d.NorthAmericaSeason\n)\nSELECT season,\n       COUNT(*) AS days_with_sales,\n       SUM(daily_sales) AS total_sales,\n       AVG(daily_sales) AS avg_daily_sales,\n       MIN(daily_sales) AS min_daily_sales,\n       MAX(daily_sales) AS max_daily_sales\nFROM day_sales\nGROUP BY season\nORDER BY avg_daily_sales DESC",
+        "rows": [
+          [
+            "No Season",
+            366,
+            368180519.9059948,
+            1005957.704661188,
+            652373.399999996,
+            1563338.519999933
+          ],
+          [
+            "Back to School",
+            276,
+            271041710.9827978,
+            982035.1847202819,
+            656028.1799999865,
+            1391763.440999974
+          ],
+          [
+            "Holiday",
+            183,
+            170599821.3599007,
+            932239.460983064,
+            698880.5504000105,
+            1362666.1024000137
+          ],
+          [
+            "Spring/Back to Business",
+            271,
+            221995603.5503003,
+            819171.9688202963,
+            488415.9285000091,
+            1406361.190000027
+          ]
+        ],
+        "columns": [
+          "season",
+          "days_with_sales",
+          "total_sales",
+          "avg_daily_sales",
+          "min_daily_sales",
+          "max_daily_sales"
+        ],
+        "row_count": 4
+      },
+      "query_5be3afea15a6bb4f": {
+        "sql": "WITH day_sales AS (\n  SELECT d.DateKey, d.CalendarYear, d.NorthAmericaSeason AS season, SUM(f.SalesAmount) AS daily_sales\n  FROM internal.retail.FactOnlineSales f\n  JOIN internal.retail.DimDate d ON f.DateKey = d.DateKey\n  JOIN internal.retail.DimCustomer c ON f.CustomerKey = c.CustomerKey\n  JOIN internal.retail.DimGeography g ON c.GeographyKey = g.GeographyKey\n  WHERE g.ContinentName = 'North America'\n  GROUP BY d.DateKey, d.CalendarYear, d.NorthAmericaSeason\n)\nSELECT CalendarYear AS year, season, COUNT(*) AS days_with_sales, AVG(daily_sales) AS avg_daily_sales\nFROM day_sales\nGROUP BY CalendarYear, season\nORDER BY CalendarYear, avg_daily_sales DESC",
+        "rows": [
+          [
+            2007,
+            "No Season",
+            122,
+            1150904.9747540809
+          ],
+          [
+            2007,
+            "Back to School",
+            92,
+            1136073.166226079
+          ],
+          [
+            2007,
+            "Spring/Back to Business",
+            90,
+            1099613.1010500016
+          ],
+          [
+            2007,
+            "Holiday",
+            61,
+            1077696.6186573864
+          ],
+          [
+            2008,
+            "Back to School",
+            92,
+            951608.6890130336
+          ],
+          [
+            2008,
+            "No Season",
+            122,
+            918092.8477540895
+          ],
+          [
+            2008,
+            "Holiday",
+            61,
+            902467.8701540933
+          ],
+          [
+            2008,
+            "Spring/Back to Business",
+            91,
+            654409.7826428583
+          ],
+          [
+            2009,
+            "No Season",
+            122,
+            948875.2914753939
+          ],
+          [
+            2009,
+            "Back to School",
+            92,
+            858423.6989217333
+          ],
+          [
+            2009,
+            "Holiday",
+            61,
+            816553.8941377134
+          ],
+          [
+            2009,
+            "Spring/Back to Business",
+            90,
+            705323.7137255552
+          ]
+        ],
+        "columns": [
+          "year",
+          "season",
+          "days_with_sales",
+          "avg_daily_sales"
+        ],
+        "row_count": 12
+      },
+      "query_6b4439a9fcf3e3f2": {
+        "sql": "WITH day_sales AS (\n  SELECT d.DateKey, d.CalendarYear, d.NorthAmericaSeason AS season, SUM(f.SalesAmount) AS daily_sales\n  FROM internal.retail.FactOnlineSales f\n  JOIN internal.retail.DimDate d ON f.DateKey = d.DateKey\n  JOIN internal.retail.DimCustomer c ON f.CustomerKey = c.CustomerKey\n  JOIN internal.retail.DimGeography g ON c.GeographyKey = g.GeographyKey\n  WHERE g.ContinentName = 'North America'\n  GROUP BY d.DateKey, d.CalendarYear, d.NorthAmericaSeason\n),\nagg AS (\n  SELECT CalendarYear AS yr, season, AVG(daily_sales) AS avg_daily_sales\n  FROM day_sales GROUP BY CalendarYear, season\n)\nSELECT yr AS year,\n       MAX(CASE WHEN season = 'No Season' THEN avg_daily_sales END) AS no_season,\n       MAX(CASE WHEN season = 'Back to School' THEN avg_daily_sales END) AS back_to_school,\n       MAX(CASE WHEN season = 'Holiday' THEN avg_daily_sales END) AS holiday,\n       MAX(CASE WHEN season = 'Spring/Back to Business' THEN avg_daily_sales END) AS spring_back_to_business\nFROM agg\nGROUP BY yr\nORDER BY yr",
+        "rows": [
+          [
+            2007,
+            1150904.9747540809,
+            1136073.166226079,
+            1077696.6186573864,
+            1099613.1010500016
+          ],
+          [
+            2008,
+            918092.8477540895,
+            951608.6890130336,
+            902467.8701540933,
+            654409.7826428583
+          ],
+          [
+            2009,
+            948875.2914753939,
+            858423.6989217333,
+            816553.8941377134,
+            705323.7137255552
+          ]
+        ],
+        "columns": [
+          "year",
+          "no_season",
+          "back_to_school",
+          "holiday",
+          "spring_back_to_business"
+        ],
+        "row_count": 3
+      }
+    }
+  }
+}

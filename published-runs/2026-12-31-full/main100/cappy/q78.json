@@ -1,0 +1,172 @@
+{
+  "question_id": 78,
+  "model": "deepseek-flash",
+  "context": "cappy",
+  "delivery": {
+    "outputs": [
+      {
+        "type": "text",
+        "text": "I'll start with the relevant playbooks and schema."
+      },
+      {
+        "type": "text",
+        "text": "Only one real promotion category exists in the data. Let me get the meaningful detail alongside it."
+      },
+      {
+        "type": "table",
+        "result_id": "query_525a0549647a823d",
+        "config": {
+          "query_id": "query_525a0549647a823d",
+          "chart_type": "table",
+          "title": "2009 promotion category discount ranking and share"
+        }
+      },
+      {
+        "type": "table",
+        "result_id": "query_98553f1226c1f5fe",
+        "config": {
+          "query_id": "query_98553f1226c1f5fe",
+          "chart_type": "table",
+          "title": "2009 discounts by individual promotion"
+        }
+      },
+      {
+        "type": "text",
+        "text": "**Answer: there is effectively only one promotion category.** All 27 discount promotions in `DimPromotion` are tagged `PromotionCategory = 'Store'`; the only other category, `No Discount`, carries $0. So the ranking is a single qualifying category, and it accounts for 100% of all discounts given in 2009.\n\nUsing the default online sales fact (`FactOnlineSales`, per the project's convention for unqualified \"discount\" questions), total discount given in 2009 was <citation-number id=\"query_525a0549647a823d\" column=\"total_discount\">84,164,891.87</citation-number>, all of it under the Store category — <citation-number id=\"query_525a0549647a823d\" column=\"share_of_all_pct\">99.99999999999089</citation-number>% of the total. The `No Discount` bucket contributes <citation-number id=\"query_525a0549647a823d\" column=\"total_discount\">0</citation-number>.\n\n**A useful breakdown: by individual promotion**\n\nSince category is degenerate, the promotions themselves are the meaningful ranking. Nine distinct promotion names ran in 2009:\n\n<table><caption>2009 discounts by individual promotion (online channel)</caption><thead><tr><th>Rank</th><th>Promotion</th><th>Discount %</th><th>Total discount</th><th>Share</th><th>Sales amount</th></tr></thead><tbody><tr><td>1</td><td>European Holiday Promotion</td><td>20%</td><td>$16,052,118.50</td><td>19.07%</td><td>$63,320,915.73</td></tr><tr><td>2</td><td>Asian Spring Promotion</td><td>20%</td><td>$14,213,718.36</td><td>16.89%</td><td>$56,129,786.28</td></tr><tr><td>3</td><td>Asian Holiday Promotion</td><td>15%</td><td>$13,461,718.54</td><td>15.99%</td><td>$75,450,011.03</td></tr><tr><td>4</td><td>North America Holiday Promotion</td><td>20%</td><td>$12,599,546.28</td><td>14.97%</td><td>$49,869,389.42</td></tr><tr><td>5</td><td>North America Back-to-School Promotion</td><td>10%</td><td>$8,876,778.36</td><td>10.55%</td><td>$78,974,980.30</td></tr><tr><td>6</td><td>Asian Summer Promotion</td><td>10%</td><td>$5,971,866.55</td><td>7.10%</td><td>$53,118,242.83</td></tr><tr><td>7</td><td>European Spring Promotion</td><td>7%</td><td>$4,830,269.32</td><td>5.74%</td><td>$63,453,247.47</td></tr><tr><td>8</td><td>European Back-to-Scholl Promotion</td><td>10%</td><td>$4,773,564.33</td><td>5.67%</td><td>$42,398,957.96</td></tr><tr><td>9</td><td>North America Spring Promotion</td><td>5%</td><td>$3,385,311.63</td><td>4.02%</td><td>$63,479,073.89</td></tr></tbody></table>\n\nThe three 20%-off holiday/spring promotions plus the 15%-off Asian Holiday promotion account for roughly 67% of all discount dollars.\n\n**Assumption noted:** \"discount\" was read as the online channel default. For reference, across all channels (`FactSales`, in-store + online + catalog + reseller) 2009 discounts total <citation-number id=\"query_6cb436cbfd72a753\" column=\"total_discount\">62,238,467.64</citation-number> and are likewise 100% in the `Store` category — note this figure is *lower* than the online-only total because `FactSales` is a daily aggregated fact with different coverage, so don't mix the two.\n\nLet me know if you'd rather see this grouped by promotion type, discount tier, or by region."
+      }
+    ],
+    "linked_data": {
+      "query_525a0549647a823d": {
+        "sql": "SELECT\n  CASE WHEN p.PromotionKey = 1 THEN 'No Discount' ELSE p.PromotionCategory END AS promotion_category,\n  SUM(f.DiscountAmount) AS total_discount,\n  SUM(f.DiscountAmount) * 100.0 / (SELECT SUM(f2.DiscountAmount) FROM `internal`.`retail`.`FactOnlineSales` f2\n     JOIN `internal`.`retail`.`DimPromotion` p2 ON f2.PromotionKey = p2.PromotionKey\n     WHERE YEAR(f2.DateKey) = 2009) AS share_of_all_pct\nFROM `internal`.`retail`.`FactOnlineSales` f\nJOIN `internal`.`retail`.`DimPromotion` p ON f.PromotionKey = p.PromotionKey\nWHERE YEAR(f.DateKey) = 2009\nGROUP BY 1\nORDER BY total_discount DESC",
+        "rows": [
+          [
+            "Store",
+            84164891.87018964,
+            99.99999999999089
+          ],
+          [
+            "No Discount",
+            0,
+            0
+          ]
+        ],
+        "columns": [
+          "promotion_category",
+          "total_discount",
+          "share_of_all_pct"
+        ],
+        "row_count": 2
+      },
+      "query_98553f1226c1f5fe": {
+        "sql": "SELECT p.PromotionName, p.DiscountPercent,\n       SUM(f.DiscountAmount) AS total_discount,\n       SUM(f.DiscountQuantity) AS discount_qty,\n       SUM(f.SalesAmount) AS sales_amount,\n       ROUND(SUM(f.DiscountAmount) * 100.0 / SUM(SUM(f.DiscountAmount)) OVER (), 2) AS share_pct\nFROM `internal`.`retail`.`FactOnlineSales` f\nJOIN `internal`.`retail`.`DimPromotion` p ON f.PromotionKey = p.PromotionKey\nWHERE YEAR(f.DateKey) = 2009\n  AND f.PromotionKey <> 1\nGROUP BY p.PromotionName, p.DiscountPercent\nORDER BY total_discount DESC",
+        "rows": [
+          [
+            "European Holiday Promotion",
+            0.2,
+            16052118.49719836,
+            413606,
+            63320915.73438885,
+            19.07
+          ],
+          [
+            "Asian Spring Promotion",
+            0.2,
+            14213718.358000083,
+            358538,
+            56129786.281598784,
+            16.89
+          ],
+          [
+            "Asian Holiday Promotion",
+            0.15,
+            13461718.536904091,
+            536788,
+            75450011.02919771,
+            15.99
+          ],
+          [
+            "North America Holiday Promotion",
+            0.2,
+            12599546.281592049,
+            343276,
+            49869389.4223668,
+            14.97
+          ],
+          [
+            "North America Back-to-School Promotion",
+            0.1,
+            8876778.364004668,
+            489743,
+            78974980.30059955,
+            10.55
+          ],
+          [
+            "Asian Summer Promotion",
+            0.1,
+            5971866.551396394,
+            327442,
+            53118242.83435723,
+            7.1
+          ],
+          [
+            "European Spring Promotion",
+            0.07,
+            4830269.323797145,
+            370337,
+            63453247.4709615,
+            5.74
+          ],
+          [
+            "European Back-to-Scholl Promotion",
+            0.1,
+            4773564.329196753,
+            240468,
+            42398957.962804586,
+            5.67
+          ],
+          [
+            "North America Spring Promotion",
+            0.05,
+            3385311.6280986643,
+            336441,
+            63479073.88536799,
+            4.02
+          ]
+        ],
+        "columns": [
+          "PromotionName",
+          "DiscountPercent",
+          "total_discount",
+          "discount_qty",
+          "sales_amount",
+          "share_pct"
+        ],
+        "row_count": 9
+      },
+      "query_6cb436cbfd72a753": {
+        "sql": "SELECT p.PromotionCategory, COUNT(*) AS row_count, SUM(f.DiscountAmount) AS total_discount, SUM(f.SalesAmount) AS sales_amount\nFROM `internal`.`retail`.`FactSales` f\nJOIN `internal`.`retail`.`DimPromotion` p ON f.PromotionKey = p.PromotionKey\nWHERE YEAR(f.DateKey) = 2009\nGROUP BY p.PromotionCategory\nORDER BY total_discount DESC",
+        "rows": [
+          [
+            "Store",
+            595189,
+            62238467.63770042,
+            2452576861.0243664
+          ],
+          [
+            "No Discount",
+            289634,
+            0,
+            1287906258.1573672
+          ]
+        ],
+        "columns": [
+          "PromotionCategory",
+          "row_count",
+          "total_discount",
+          "sales_amount"
+        ],
+        "row_count": 2
+      }
+    }
+  }
+}

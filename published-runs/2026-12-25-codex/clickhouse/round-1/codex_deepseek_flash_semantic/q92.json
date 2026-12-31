@@ -1,0 +1,68 @@
+{
+  "question_id": 92,
+  "model": "deepseek-flash",
+  "sql": "SELECT\n    p.BrandName AS BrandName,\n    sum(f.SalesAmount) - sum(f.TotalCost) AS GrossMargin,\n    (sum(f.SalesAmount) - sum(f.TotalCost)) * 100.0 / nullIf(sum(f.SalesAmount), 0) AS GrossMarginPct\nFROM retail.FactOnlineSales AS f\nINNER JOIN retail.DimProduct AS p ON f.ProductKey = p.ProductKey\nINNER JOIN retail.DimDate AS d ON f.DateKey = d.DateKey\nWHERE d.CalendarYear = 2009\n  AND d.CalendarQuarterLabel = 'Q4'\n  AND p.BrandName IS NOT NULL\n  AND p.BrandName != ''\nGROUP BY p.BrandName\nORDER BY GrossMargin DESC\nLIMIT 10",
+  "tokens_in": 5926,
+  "tokens_out": 250,
+  "latency_ms_gen": 1842,
+  "latency_ms_exec": 54,
+  "variant": "semantic",
+  "rows": [
+    [
+      "Contoso",
+      22816177.467983656,
+      48.90329880041942
+    ],
+    [
+      "Fabrikam",
+      20332736.694498442,
+      51.36065192720395
+    ],
+    [
+      "Litware",
+      12492043.598001491,
+      48.69142958448781
+    ],
+    [
+      "Adventure Works",
+      10635377.98550041,
+      50.31138360276522
+    ],
+    [
+      "Proseware",
+      8814022.416500138,
+      49.3006775587077
+    ],
+    [
+      "Wide World Importers",
+      7534179.650999934,
+      50.42823750926107
+    ],
+    [
+      "The Phone Company",
+      4965669.199999649,
+      48.11807423250797
+    ],
+    [
+      "A. Datum",
+      4831477.620000032,
+      52.05433292997986
+    ],
+    [
+      "Southridge Video",
+      3567170.843499396,
+      46.33401901900718
+    ],
+    [
+      "Northwind Traders",
+      2345100.612999939,
+      46.93867668933948
+    ]
+  ],
+  "columns": [
+    "BrandName",
+    "GrossMargin",
+    "GrossMarginPct"
+  ],
+  "row_count": 10
+}

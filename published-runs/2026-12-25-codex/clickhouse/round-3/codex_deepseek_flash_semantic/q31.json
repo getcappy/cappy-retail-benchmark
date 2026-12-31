@@ -1,0 +1,13 @@
+{
+  "question_id": 31,
+  "model": "deepseek-flash",
+  "sql": "SELECT\n    pc.ProductCategoryName,\n    sumIf(f.Amount, f.ScenarioKey = 1) AS ActualRevenue,\n    sumIf(f.Amount, f.ScenarioKey = 2) AS BudgetRevenue,\n    sumIf(f.Amount, f.ScenarioKey = 1) - sumIf(f.Amount, f.ScenarioKey = 2) AS Variance,\n    (sumIf(f.Amount, f.ScenarioKey = 1) - sumIf(f.Amount, f.ScenarioKey = 2)) * 100.0\n        / nullIf(sumIf(f.Amount, f.ScenarioKey = 2), 0) AS VariancePct\nFROM retail.FactStrategyPlan AS f\nINNER JOIN retail.DimProductCategory AS pc\n    ON f.ProductCategoryKey = pc.ProductCategoryKey\nWHERE f.AccountKey = 50\n  AND f.ScenarioKey IN (1, 2)\n  AND toYear(f.DateKey) = 2009\nGROUP BY\n    pc.ProductCategoryKey,\n    pc.ProductCategoryName\nORDER BY pc.ProductCategoryName;",
+  "tokens_in": 5930,
+  "tokens_out": 569,
+  "latency_ms_gen": 3247,
+  "latency_ms_exec": 5,
+  "variant": "semantic",
+  "rows": [],
+  "columns": [],
+  "row_count": 0
+}

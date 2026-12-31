@@ -1,0 +1,13 @@
+{
+  "question_id": 52,
+  "verdict": "pass",
+  "analytical_verdict": "pass",
+  "reason": "The answer explicitly states the correct maximum unit price of 3199.99, with the tied-product listing serving only as additional supporting detail.",
+  "skipped_judge": false,
+  "judge_tokens_in": 6095,
+  "judge_tokens_out": 465,
+  "judge_latency_ms": 4263,
+  "judge_model": "k3.2-flash",
+  "judge_protocol": "analytical-v10",
+  "system": "cappy_schema_only"
+}

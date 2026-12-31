@@ -1,0 +1,65 @@
+{
+  "question_id": 77,
+  "model": "gpt-6.3-astra",
+  "sql": "WITH monthly_sales AS (\n    SELECT\n        YEAR(DateKey) AS sales_year,\n        MONTH(DateKey) AS sales_month,\n        SUM(SalesAmount) AS total_sales\n    FROM internal.retail.`FactOnlineSales`\n    WHERE DateKey >= '2008-12-01'\n      AND DateKey < '2010-01-01'\n    GROUP BY YEAR(DateKey), MONTH(DateKey)\n),\nsales_with_previous AS (\n    SELECT\n        sales_year,\n        sales_month,\n        total_sales,\n        LAG(total_sales, 1) OVER (ORDER BY sales_year, sales_month) AS previous_sales\n    FROM monthly_sales\n)\nSELECT\n    sales_month,\n    ROUND(100.0 * (total_sales - previous_sales) / NULLIF(previous_sales, 0), 2) AS mom_growth_rate_pct\nFROM sales_with_previous\nWHERE sales_year = 2009\nORDER BY sales_month;",
+  "tokens_in": 18795,
+  "tokens_out": 193,
+  "latency_ms_gen": 8776,
+  "latency_ms_exec": 57,
+  "variant": "raw",
+  "rows": [
+    [
+      1,
+      -20.22
+    ],
+    [
+      2,
+      4.24
+    ],
+    [
+      3,
+      1.53
+    ],
+    [
+      4,
+      14.93
+    ],
+    [
+      5,
+      17.45
+    ],
+    [
+      6,
+      -0.32
+    ],
+    [
+      7,
+      1.17
+    ],
+    [
+      8,
+      -6.26
+    ],
+    [
+      9,
+      -3.76
+    ],
+    [
+      10,
+      0.71
+    ],
+    [
+      11,
+      -10.69
+    ],
+    [
+      12,
+      1.72
+    ]
+  ],
+  "columns": [
+    "sales_month",
+    "mom_growth_rate_pct"
+  ],
+  "row_count": 12
+}

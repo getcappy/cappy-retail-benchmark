@@ -1,0 +1,100 @@
+{
+  "question_id": 24,
+  "model": "deepseek-flash",
+  "context": "cappy",
+  "delivery": {
+    "outputs": [
+      {
+        "type": "text",
+        "text": "I'll start by consulting the project playbooks and the Return Rate metric definition."
+      },
+      {
+        "type": "text",
+        "text": "Now let me check the relevant table schemas."
+      },
+      {
+        "type": "table",
+        "result_id": "query_42666a55f928c072",
+        "config": {
+          "query_id": "query_42666a55f928c072",
+          "chart_type": "table",
+          "title": "Return rate by product category (online sales, all periods)",
+          "conditional_formats": {
+            "return_rate_pct": {
+              "type": "color-scale",
+              "color": "#b03060",
+              "min": 0,
+              "max": 1.5
+            }
+          }
+        }
+      },
+      {
+        "type": "text",
+        "text": "Return rate = `sum(ReturnQuantity) / sum(SalesQuantity)` on FactOnlineSales (the documented default for \"return rate\"), grouped by `DimProductCategory` via DimProduct → DimProductSubcategory, all periods, online channel only.\n\nMusic, Movies and Audio Books has the highest return rate at <citation-number id=\"query_42666a55f928c072\" column=\"return_rate_pct\">1.22</citation-number>%, just ahead of Home Appliances (<citation-number id=\"query_42666a55f928c072\" column=\"return_rate_pct\">1.20</citation-number>%). Cell phones is the lowest at <citation-number id=\"query_42666a55f928c072\" column=\"return_rate_pct\">0.40</citation-number>% — notable because it's also the largest category by sales quantity (<citation-number id=\"query_42666a55f928c072\" column=\"sales_qty\">2879540</citation-number> units).\n\nAll 8 categories are shown above. Let me know if you'd like this restricted to a specific period or broken down to subcategory level."
+      }
+    ],
+    "linked_data": {
+      "query_42666a55f928c072": {
+        "sql": "SELECT\n  c.ProductCategoryName,\n  SUM(f.ReturnQuantity) AS return_qty,\n  SUM(f.SalesQuantity) AS sales_qty,\n  ROUND(SUM(f.ReturnQuantity) * 100.0 / NULLIF(SUM(f.SalesQuantity), 0), 2) AS return_rate_pct\nFROM `internal`.`retail`.`FactOnlineSales` f\nJOIN `internal`.`retail`.`DimProduct` p ON f.ProductKey = p.ProductKey\nJOIN `internal`.`retail`.`DimProductSubcategory` sc ON CAST(p.ProductSubcategoryKey AS INT) = sc.ProductSubcategoryKey\nJOIN `internal`.`retail`.`DimProductCategory` c ON sc.ProductCategoryKey = c.ProductCategoryKey\nGROUP BY c.ProductCategoryName\nORDER BY return_rate_pct DESC",
+        "rows": [
+          [
+            "Music, Movies and Audio Books",
+            3704,
+            304294,
+            "1.22"
+          ],
+          [
+            "Home Appliances",
+            26893,
+            2238745,
+            "1.20"
+          ],
+          [
+            "Computers",
+            23707,
+            2405558,
+            "0.99"
+          ],
+          [
+            "Cameras and camcorders",
+            15596,
+            1612980,
+            "0.97"
+          ],
+          [
+            "Audio",
+            3449,
+            447431,
+            "0.77"
+          ],
+          [
+            "TV and Video",
+            8382,
+            1259896,
+            "0.67"
+          ],
+          [
+            "Games and Toys",
+            7042,
+            1378998,
+            "0.51"
+          ],
+          [
+            "Cell phones",
+            11393,
+            2879540,
+            "0.40"
+          ]
+        ],
+        "columns": [
+          "ProductCategoryName",
+          "return_qty",
+          "sales_qty",
+          "return_rate_pct"
+        ],
+        "row_count": 8
+      }
+    }
+  }
+}

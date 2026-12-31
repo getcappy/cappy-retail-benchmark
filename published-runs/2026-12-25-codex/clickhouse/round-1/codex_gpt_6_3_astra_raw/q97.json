@@ -1,0 +1,101 @@
+{
+  "question_id": 97,
+  "model": "gpt-6.3-astra",
+  "sql": "SELECT\n    p.ProductKey,\n    p.ProductName,\n    sumIf(s.SalesAmount, toMonth(s.DateKey) <= 6) AS h1_sales,\n    sumIf(s.SalesAmount, toMonth(s.DateKey) >= 7) AS h2_sales,\n    h2_sales - h1_sales AS sales_increase,\n    round(100.0 * (h2_sales - h1_sales) / nullIf(h1_sales, 0), 2) AS growth_pct\nFROM retail.FactSales AS s\nINNER JOIN retail.DimProduct AS p ON s.ProductKey = p.ProductKey\nWHERE toYear(s.DateKey) = 2009\nGROUP BY p.ProductKey, p.ProductName\nHAVING h2_sales > h1_sales\nORDER BY sales_increase DESC\nLIMIT 10;",
+  "tokens_in": 13095,
+  "tokens_out": 176,
+  "latency_ms_gen": 11929,
+  "latency_ms_exec": 34,
+  "variant": "raw",
+  "rows": [
+    [
+      399,
+      "WWI Laptop16 M0160 White",
+      477522.8,
+      3278896.0500000007,
+      2801373.250000001,
+      586.65
+    ],
+    [
+      145,
+      "Adventure Works 52\" LCD HDTV X590 Silver",
+      2067692.87,
+      4572124.233999997,
+      2504431.3639999973,
+      121.12
+    ],
+    [
+      147,
+      "Adventure Works 52\" LCD HDTV X590 White",
+      1666624.253,
+      3889176.5889999988,
+      2222552.3359999987,
+      133.36
+    ],
+    [
+      414,
+      "Proseware Laptop15.4W M518 White",
+      1634020.6,
+      3797617.899999999,
+      2163597.299999999,
+      132.41
+    ],
+    [
+      146,
+      "Adventure Works 52\" LCD HDTV X590 Black",
+      2521251.3059999985,
+      4318955.106999997,
+      1797703.8009999986,
+      71.3
+    ],
+    [
+      1903,
+      "Fabrikam Refrigerator 24.7CuFt X9800 Brown",
+      3010646.5916999984,
+      4709585.282499997,
+      1698938.6907999986,
+      56.43
+    ],
+    [
+      402,
+      "WWI Laptop19W X0196 Blue",
+      3210478.5,
+      4898464.049999999,
+      1687985.5499999989,
+      52.58
+    ],
+    [
+      376,
+      "Adventure Works Laptop12 M1201 Silver",
+      342012.645,
+      1864009.1249999998,
+      1521996.4799999997,
+      445.01
+    ],
+    [
+      350,
+      "Fabrikam Laptop12W M2080 Silver",
+      0.0,
+      1519032.8999999997,
+      1519032.8999999997,
+      null
+    ],
+    [
+      148,
+      "Adventure Works 52\" LCD HDTV X590 Brown",
+      2172382.5090000005,
+      3681827.303999999,
+      1509444.7949999985,
+      69.48
+    ]
+  ],
+  "columns": [
+    "p.ProductKey",
+    "ProductName",
+    "h1_sales",
+    "h2_sales",
+    "sales_increase",
+    "growth_pct"
+  ],
+  "row_count": 10
+}

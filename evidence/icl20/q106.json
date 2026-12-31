@@ -1,0 +1,226 @@
+{
+  "question_id": 106,
+  "reference": {
+    "sql": "WITH customer AS (SELECT CustomerKey, COUNT(DISTINCT YEAR(DateKey)) AS years_active, SUM(SalesAmount) AS lifetime_revenue FROM internal.retail.FactOnlineSales GROUP BY CustomerKey), total AS (SELECT COUNT() AS customers, SUM(lifetime_revenue) AS revenue FROM customer) SELECT years_active, COUNT() AS customers, ROUND(COUNT() * 100.0 / MAX(total.customers), 4) AS customer_pct, ROUND(SUM(lifetime_revenue), 2) AS total_lifetime_revenue, ROUND(SUM(lifetime_revenue) * 100.0 / MAX(total.revenue), 4) AS lifetime_revenue_pct FROM customer CROSS JOIN total GROUP BY years_active ORDER BY CASE WHEN years_active IS NULL THEN 1 ELSE 0 END, years_active",
+    "columns": [
+      "years_active",
+      "customers",
+      "customer_pct",
+      "total_lifetime_revenue",
+      "lifetime_revenue_pct"
+    ],
+    "row_count": 3,
+    "rows": [
+      [
+        1,
+        8,
+        "0.0424",
+        88286158.28,
+        3.248
+      ],
+      [
+        2,
+        1190,
+        "6.3066",
+        1438783249.25,
+        52.9314
+      ],
+      [
+        3,
+        17671,
+        "93.6510",
+        1191133222.28,
+        43.8206
+      ]
+    ]
+  },
+  "arms": {
+    "icl-schema": {
+      "verdict": "pass",
+      "analytical_verdict": "pass",
+      "reason": "The candidate returns the same three groups in the requested order with matching counts, revenue amounts, and percentages, differing only by rounding or precision.",
+      "skipped_judge": false,
+      "outputs": [
+        {
+          "type": "table",
+          "result_id": "query_84d20c4315692e4b",
+          "config": {
+            "query_id": "query_84d20c4315692e4b",
+            "chart_type": "table",
+            "title": "Online customers and lifetime revenue by number of active calendar years (2007–2009)",
+            "conditional_formats": {
+              "customer_count": {
+                "type": "color-scale",
+                "color": "#4C78A8"
+              },
+              "lifetime_revenue": {
+                "type": "color-scale",
+                "color": "#54A24B"
+              }
+            }
+          }
+        },
+        {
+          "type": "text",
+          "text": "**Assumption:** \"active calendar years\" = number of distinct calendar years (2007, 2008, 2009) in which a customer placed at least one online order in `FactOnlineSales`; \"gross lifetime revenue\" = sum of `SalesAmount` (not netted against `ReturnAmount`); the customer percentage base is all online customers. Every one of the 18,869 customers in `DimCustomer` has online sales, so the base is unambiguous.\n\n| Years active | Customers | Customer % | Lifetime revenue | Revenue % |\n|---|---|---|---|---|\n| 1 | 8 | 0.04% | $88,286,158 | 3.25% |\n| 2 | 1,190 | 6.31% | $1,438,783,249 | 52.93% |\n| 3 | 17,671 | 93.65% | $1,191,133,222 | 43.82% |\n\nKey reads:\n- The vast majority of online customers are active in all three years — <citation-number id=\"query_84d20c4315692e4b\" column=\"customer_count\">17671</citation-number>, or <citation-number id=\"query_84d20c4315692e4b\" column=\"customer_pct\">93.65</citation-number>% of the base.\n- Revenue is very unevenly distributed: 3-year customers generate only <citation-number id=\"query_84d20c4315692e4b\" column=\"revenue_pct\">43.82</citation-number>% of gross lifetime revenue, while the <citation-number id=\"query_84d20c4315692e4b\" column=\"customer_count\">1190</citation-number> customers active in 2 years account for <citation-number id=\"query_84d20c4315692e4b\" column=\"revenue_pct\">52.93</citation-number>% ($1.44B).\n- That gap comes from extreme concentration, not typical behaviour: average lifetime revenue is ~$1.21M for the 2-year group vs ~$67k for the 3-year group, driven by a few accounts with 66k+ order lines each (e.g. CustomerKey 19040 alone at $18.6M). Only 8 customers are active in a single calendar year, yet they hold <citation-number id=\"query_84d20c4315692e4b\" column=\"revenue_pct\">3.25</citation-number>% of revenue.\n\nHappy to slice this by year, product category, or geography if you want to dig into the 2-year cohort — just click a suggestion below."
+        }
+      ],
+      "results": {
+        "query_84d20c4315692e4b": {
+          "sql": "WITH cust AS (\n  SELECT CustomerKey,\n         COUNT(DISTINCT YEAR(DateKey)) AS active_years,\n         SUM(SalesAmount) AS lifetime_revenue\n  FROM internal.retail.FactOnlineSales\n  GROUP BY CustomerKey\n)\nSELECT active_years,\n       COUNT(*) AS customer_count,\n       COUNT(*) * 100.0 / SUM(COUNT(*)) OVER () AS customer_pct,\n       SUM(lifetime_revenue) AS lifetime_revenue,\n       SUM(lifetime_revenue) * 100.0 / SUM(SUM(lifetime_revenue)) OVER () AS revenue_pct\nFROM cust\nGROUP BY active_years\nORDER BY active_years",
+          "columns": [
+            "active_years",
+            "customer_count",
+            "customer_pct",
+            "lifetime_revenue",
+            "revenue_pct"
+          ],
+          "row_count": 3,
+          "rows": [
+            [
+              1,
+              8,
+              "0.04239",
+              88286158.27730352,
+              3.247960888167071
+            ],
+            [
+              2,
+              1190,
+              "6.30664",
+              1438783249.2541122,
+              52.93141995656014
+            ],
+            [
+              3,
+              17671,
+              "93.65096",
+              1191133222.27692,
+              43.82061915527277
+            ]
+          ]
+        }
+      }
+    },
+    "icl-semantic": {
+      "verdict": "fail",
+      "analytical_verdict": "pass",
+      "reason": "The candidate matches all counts, revenues, ordering, and percentage meanings, with percentages rounded to two decimals rather than the reference precision (notably 0.04 vs 0.0424), which is acceptable ordinary display rounding for the analytical verdict.",
+      "skipped_judge": false,
+      "outputs": [
+        {
+          "type": "table",
+          "result_id": "query_035e682f451fd00b",
+          "config": {
+            "query_id": "query_035e682f451fd00b",
+            "chart_type": "table",
+            "title": "Online customers by number of active calendar years",
+            "conditional_formats": {
+              "revenue_pct": {
+                "type": "color-scale",
+                "color": "#2b6cb0"
+              }
+            }
+          }
+        },
+        {
+          "type": "text",
+          "text": "**Online customers grouped by number of active calendar years**\n\n| Years active | Customers | Customer % | Gross lifetime revenue | Revenue % |\n|---|---|---|---|---|\n| 1 | 8 | 0.04% | 88,286,158.28 | 3.25% |\n| 2 | 1,190 | 6.31% | 1,438,783,249.25 | 52.93% |\n| 3 | 17,671 | 93.65% | 1,191,133,222.28 | 43.82% |\n\nNearly all online customers bought in all three calendar years (<citation-number id=\"query_035e682f451fd00b\" column=\"customer_count\">17671</citation-number> customers, <citation-number id=\"query_035e682f451fd00b\" column=\"customer_pct\">93.65</citation-number>%), but they generate slightly under half the revenue (<citation-number id=\"query_035e682f451fd00b\" column=\"revenue_pct\">43.82</citation-number>%). The 1,190 two-year customers punch well above their weight, contributing <citation-number id=\"query_035e682f451fd00b\" column=\"revenue_pct\">52.93</citation-number>% of gross revenue. Single-year customers are essentially a rounding error in both count and value.\n\nMethod and assumptions:\n- Population: each customer with at least one `FactOnlineSales` order line, counted once; \"years active\" = distinct `YEAR(DateKey)` of their online purchases (per the Customer Recency definition; dataset spans 2007–2009).\n- \"Gross lifetime revenue\" = `SUM(SalesAmount)` per customer, i.e. before netting returns (`ReturnAmount`); percentages are of the 18,869-customer and 2,718,202,629.81-revenue totals.\n\nWant me to also show the same split net of returns, or a reconciliation to the paper table to confirm how your active-year splits are defined?"
+        }
+      ],
+      "results": {
+        "query_035e682f451fd00b": {
+          "sql": "SELECT\n  CAST(years_active AS INT) AS years_active,\n  CAST(customer_count AS BIGINT) AS customer_count,\n  ROUND(CAST(customer_pct AS DOUBLE), 2) AS customer_pct,\n  ROUND(CAST(gross_lifetime_revenue AS DOUBLE), 2) AS gross_lifetime_revenue,\n  ROUND(CAST(revenue_pct AS DOUBLE), 2) AS revenue_pct\nFROM query_d346d3883d1b51b9\nORDER BY years_active",
+          "columns": [
+            "years_active",
+            "customer_count",
+            "customer_pct",
+            "gross_lifetime_revenue",
+            "revenue_pct"
+          ],
+          "row_count": 3,
+          "rows": [
+            [
+              1,
+              8,
+              0.04,
+              88286158.28,
+              3.25
+            ],
+            [
+              2,
+              1190,
+              6.31,
+              1438783249.25,
+              52.93
+            ],
+            [
+              3,
+              17671,
+              93.65,
+              1191133222.28,
+              43.82
+            ]
+          ]
+        }
+      }
+    },
+    "icl-pairs": {
+      "verdict": "pass",
+      "analytical_verdict": "pass",
+      "reason": "The candidate returns the same three ordered cohorts and underlying values, with only ordinary two-decimal rounding of the reference percentages.",
+      "skipped_judge": false,
+      "outputs": [
+        {
+          "type": "table",
+          "result_id": "query_445fea93e9245258",
+          "config": {
+            "query_id": "query_445fea93e9245258",
+            "chart_type": "table",
+            "title": "Online customers and lifetime revenue by number of active calendar years"
+          }
+        },
+        {
+          "type": "text",
+          "text": "Each customer is counted once, grouped by how many distinct calendar years (2007–2009) they transacted online.\n\nAcross all <citation-number id=\"query_445fea93e9245258\" column=\"customer_count\">18869</citation-number> online customers, <citation-number id=\"query_445fea93e9245258\" column=\"customer_pct\">93.65</citation-number>% bought in all three years and account for 43.82% of lifetime revenue, while the 2-year cohort (1,190 customers, 6.31%) carries the largest revenue share at 52.93%.\n\nTwo caveats worth flagging:\n- **The 1-year bucket is revenue-concentrated:** just 8 customers generate $88.3M. Seven of them (CustomerKey 19079–19084) each have ~54,000 order lines in 2007 only — these look like bulk/unattributed customer keys rather than real shoppers. The eighth (CustomerKey 1) is a single order placed on the last day of 2009.\n- Customers active in 2 or more years make up 99.96% of the customer base, so \"multi-year repeat\" is essentially the norm in this dataset, not a differentiator."
+        }
+      ],
+      "results": {
+        "query_445fea93e9245258": {
+          "sql": "WITH cust AS (\n  SELECT CustomerKey,\n         COUNT(DISTINCT YEAR(DateKey)) AS years_active,\n         SUM(SalesAmount) AS lifetime_revenue\n  FROM internal.retail.FactOnlineSales\n  GROUP BY CustomerKey\n)\nSELECT years_active,\n       COUNT() AS customer_count,\n       ROUND(COUNT() * 100.0 / SUM(COUNT()) OVER (), 2) AS customer_pct,\n       ROUND(SUM(lifetime_revenue), 2) AS lifetime_revenue,\n       ROUND(SUM(lifetime_revenue) * 100.0 / SUM(SUM(lifetime_revenue)) OVER (), 2) AS revenue_pct\nFROM cust\nGROUP BY years_active\nORDER BY years_active",
+          "columns": [
+            "years_active",
+            "customer_count",
+            "customer_pct",
+            "lifetime_revenue",
+            "revenue_pct"
+          ],
+          "row_count": 3,
+          "rows": [
+            [
+              1,
+              8,
+              "0.04",
+              88286158.28,
+              3.25
+            ],
+            [
+              2,
+              1190,
+              "6.31",
+              1438783249.25,
+              52.93
+            ],
+            [
+              3,
+              17671,
+              "93.65",
+              1191133222.28,
+              43.82
+            ]
+          ]
+        }
+      }
+    }
+  }
+}

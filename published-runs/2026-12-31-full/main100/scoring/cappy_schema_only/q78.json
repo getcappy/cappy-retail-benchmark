@@ -1,0 +1,13 @@
+{
+  "question_id": 78,
+  "verdict": "fail",
+  "analytical_verdict": "pass",
+  "reason": "The candidate clearly separates scopes and provides the matching online-only Store discount of 84,164,891.87 with a 100% share and top rank, plus only an allowable zero No Discount row, despite also presenting a combined-sales interpretation.",
+  "skipped_judge": false,
+  "judge_tokens_in": 6681,
+  "judge_tokens_out": 3541,
+  "judge_latency_ms": 19895,
+  "judge_model": "k3.2-flash",
+  "judge_protocol": "analytical-v10",
+  "system": "cappy_schema_only"
+}

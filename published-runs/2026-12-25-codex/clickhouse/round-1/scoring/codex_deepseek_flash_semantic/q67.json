@@ -1,0 +1,13 @@
+{
+  "question_id": 67,
+  "verdict": "pass",
+  "analytical_verdict": "pass",
+  "reason": "The candidate returns the same qualifying color groups and matching realized unit prices, with only an extra units column omitted and no material limit difference.",
+  "skipped_judge": false,
+  "judge_tokens_in": 4275,
+  "judge_tokens_out": 149,
+  "judge_latency_ms": 2455,
+  "judge_model": "k3.2-flash",
+  "judge_protocol": "cube-4c37310-kimi",
+  "system": "codex_deepseek_flash_semantic"
+}

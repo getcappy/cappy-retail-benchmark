@@ -1,0 +1,192 @@
+{
+  "question_id": 41,
+  "model": "deepseek-flash",
+  "context": "cappy_schema_only",
+  "delivery": {
+    "outputs": [
+      {
+        "type": "table",
+        "result_id": "query_32d7f46cc8a19f8e",
+        "config": {
+          "query_id": "query_32d7f46cc8a19f8e",
+          "chart_type": "table",
+          "title": "Quarterly sales, 2007–2009"
+        }
+      },
+      {
+        "type": "chart",
+        "result_id": "query_532da65708287b90",
+        "config": {
+          "query_id": "query_532da65708287b90",
+          "chart_type": "horizontal_bar",
+          "x_axis_key": "channel",
+          "x_axis_type": "category",
+          "series": [
+            {
+              "data_key": "sales_amount",
+              "label": "Sales amount",
+              "value_format": {
+                "d3_format": ",.0f",
+                "compact": "financial",
+                "prefix": "$"
+              }
+            }
+          ],
+          "title": "Q4 2009 sales by channel"
+        }
+      },
+      {
+        "type": "text",
+        "text": "**Assumption:** the database's sales data ends 2009-12-31, so \"last quarter\" = the most recent complete quarter in the data, **Q4 2009 (Oct 1 – Dec 31, 2009)**.\n\n**Q4 2009 sales: <citation-number id=\"query_32d7f46cc8a19f8e\" column=\"sales_amount\">979,737,005</citation-number>** with <citation-number id=\"query_32d7f46cc8a19f8e\" column=\"sales_quantity\">5,355,746</citation-number> units sold and <citation-number id=\"query_32d7f46cc8a19f8e\" column=\"return_amount\">11,968,823</citation-number> in returns.\n\nThat is up 0.8% on Q3 2009 (<citation-number id=\"query_32d7f46cc8a19f8e\" column=\"sales_amount\">972,185,119</citation-number>) — the second consecutive sequential gain, though revenue is still well below the 2007–2008 quarterly peaks above $1.1B.\n\nBy channel in Q4 2009, Store leads with <citation-number id=\"query_532da65708287b90\" column=\"sales_amount\">514,144,891</citation-number>, followed by Online (<citation-number id=\"query_532da65708287b90\" column=\"sales_amount\">245,150,732</citation-number>), Reseller (<citation-number id=\"query_532da65708287b90\" column=\"sales_amount\">137,561,566</citation-number>) and Catalog (<citation-number id=\"query_532da65708287b90\" column=\"sales_amount\">82,879,816</citation-number>).\n\nIf you meant the quarter strictly before the latest one (Q3 2009), it was $972.2M — shown in the quarterly table above.\n\nLet me know if you'd like the Q4 detail pivoted by store, product category, or a saved export."
+      }
+    ],
+    "linked_data": {
+      "query_32d7f46cc8a19f8e": {
+        "sql": "SELECT d.CalendarYear AS calendar_year, d.CalendarQuarterLabel AS quarter,\n       SUM(f.SalesAmount) AS sales_amount,\n       SUM(f.SalesQuantity) AS sales_quantity,\n       SUM(f.ReturnAmount) AS return_amount,\n       COUNT(*) AS row_count\nFROM internal.retail.FactSales f\nJOIN internal.retail.DimDate d ON f.DateKey = d.DateKey\nGROUP BY d.CalendarYear, d.CalendarQuarterLabel\nORDER BY calendar_year, quarter",
+        "rows": [
+          [
+            2007,
+            "Q1",
+            868538158.4850028,
+            3482588,
+            12450524.112000007,
+            330808
+          ],
+          [
+            2007,
+            "Q2",
+            1233387004.9386024,
+            4647941,
+            16974540.52399998,
+            419876
+          ],
+          [
+            2007,
+            "Q3",
+            1157191798.9449995,
+            4187555,
+            14363381.979999999,
+            338848
+          ],
+          [
+            2007,
+            "Q4",
+            1302823992.6526027,
+            4666226,
+            16485397.447999991,
+            380196
+          ],
+          [
+            2008,
+            "Q1",
+            858374001.5203016,
+            3533127,
+            11458219.266000014,
+            250567
+          ],
+          [
+            2008,
+            "Q2",
+            1045368950.7799097,
+            4131274,
+            12874280.892000008,
+            267743
+          ],
+          [
+            2008,
+            "Q3",
+            1099384328.0590029,
+            4385637,
+            12725096.590000015,
+            265149
+          ],
+          [
+            2008,
+            "Q4",
+            1108106254.3249023,
+            4461773,
+            12856952.540000008,
+            268079
+          ],
+          [
+            2009,
+            "Q1",
+            806542979.1383009,
+            4281148,
+            10597428.044000003,
+            209551
+          ],
+          [
+            2009,
+            "Q2",
+            982018016.3377041,
+            4880023,
+            12097166.696,
+            222978
+          ],
+          [
+            2009,
+            "Q3",
+            972185118.5492011,
+            5307416,
+            11987564.352000007,
+            224808
+          ],
+          [
+            2009,
+            "Q4",
+            979737005.1571022,
+            5355746,
+            11968823.424000008,
+            227486
+          ]
+        ],
+        "columns": [
+          "calendar_year",
+          "quarter",
+          "sales_amount",
+          "sales_quantity",
+          "return_amount",
+          "row_count"
+        ],
+        "row_count": 12
+      },
+      "query_532da65708287b90": {
+        "sql": "SELECT c.ChannelName AS channel,\n       SUM(f.SalesAmount) AS sales_amount,\n       SUM(f.SalesQuantity) AS sales_quantity,\n       SUM(f.ReturnAmount) AS return_amount\nFROM internal.retail.FactSales f\nJOIN internal.retail.DimDate d ON f.DateKey = d.DateKey\nJOIN internal.retail.DimChannel c ON f.channelKey = c.ChannelKey\nWHERE d.DateKey BETWEEN '2009-10-01' AND '2009-12-31'\nGROUP BY c.ChannelName\nORDER BY sales_amount DESC",
+        "rows": [
+          [
+            "Store",
+            514144891.3029945,
+            2682439,
+            6331556.420000787
+          ],
+          [
+            "Online",
+            245150731.5148048,
+            1477630,
+            2979390.380000073
+          ],
+          [
+            "Reseller",
+            137561566.3196999,
+            739705,
+            1729528.6739999703
+          ],
+          [
+            "Catalog",
+            82879816.01959912,
+            455972,
+            928347.9499999953
+          ]
+        ],
+        "columns": [
+          "channel",
+          "sales_amount",
+          "sales_quantity",
+          "return_amount"
+        ],
+        "row_count": 4
+      }
+    }
+  }
+}

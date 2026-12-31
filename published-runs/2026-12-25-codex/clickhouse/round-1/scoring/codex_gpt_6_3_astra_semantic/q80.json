@@ -1,0 +1,13 @@
+{
+  "question_id": 80,
+  "verdict": "fail",
+  "analytical_verdict": "pass",
+  "reason": "The candidate computes the same country-level average purchase span with matching unrounded values, returning a complete breakdown rather than the reference’s limited, ranked, and rounded top 20.",
+  "skipped_judge": false,
+  "judge_tokens_in": 4324,
+  "judge_tokens_out": 2227,
+  "judge_latency_ms": 19217,
+  "judge_model": "k3.2-flash",
+  "judge_protocol": "cube-4c37310-kimi",
+  "system": "codex_gpt_6_3_astra_semantic"
+}

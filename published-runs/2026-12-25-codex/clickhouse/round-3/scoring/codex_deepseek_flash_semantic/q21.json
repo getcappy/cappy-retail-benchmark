@@ -1,0 +1,13 @@
+{
+  "question_id": 21,
+  "verdict": "pass",
+  "analytical_verdict": "pass",
+  "reason": "The candidate computes the same latest inventory per store and product with matching values, only adding ignored columns and applying a non-required sort order.",
+  "skipped_judge": false,
+  "judge_tokens_in": 4679,
+  "judge_tokens_out": 156,
+  "judge_latency_ms": 2404,
+  "judge_model": "k3.2-flash",
+  "judge_protocol": "cube-4c37310-kimi",
+  "system": "codex_deepseek_flash_semantic"
+}

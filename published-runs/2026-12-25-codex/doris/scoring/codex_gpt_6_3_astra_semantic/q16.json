@@ -1,0 +1,13 @@
+{
+  "question_id": 16,
+  "verdict": "pass",
+  "analytical_verdict": "pass",
+  "reason": "The candidate returns both expected yearly online sales totals with values matching within negligible floating-point tolerance.",
+  "skipped_judge": false,
+  "judge_tokens_in": 5157,
+  "judge_tokens_out": 122,
+  "judge_latency_ms": 1783,
+  "judge_model": "k3.2-flash",
+  "judge_protocol": "analytical-v10",
+  "system": "codex_gpt_6_3_astra_semantic"
+}

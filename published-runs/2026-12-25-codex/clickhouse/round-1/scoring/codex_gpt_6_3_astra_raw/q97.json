@@ -1,0 +1,13 @@
+{
+  "question_id": 97,
+  "verdict": "fail",
+  "analytical_verdict": "fail",
+  "reason": "Candidate ranks absolute sales increases from total FactSales rather than H2-vs-H1 percentage comebacks in online sales, producing different products and rows.",
+  "skipped_judge": false,
+  "judge_tokens_in": 5049,
+  "judge_tokens_out": 201,
+  "judge_latency_ms": 2831,
+  "judge_model": "k3.2-flash",
+  "judge_protocol": "cube-4c37310-kimi",
+  "system": "codex_gpt_6_3_astra_raw"
+}

@@ -1,0 +1,11 @@
+{
+  "question_id": 85,
+  "model": "gpt-6.3-astra",
+  "sql": "WITH actuals AS\n(\n    SELECT\n        StoreKey,\n        sum(SalesAmount) AS actual_sales\n    FROM retail.FactOnlineSales\n    WHERE toYear(DateKey) = 2009\n    GROUP BY StoreKey\n),\nquotas AS\n(\n    SELECT\n        StoreKey,\n        sum(SalesAmountQuota) AS sales_quota\n    FROM retail.FactSalesQuota\n    WHERE toYear(DateKey) = 2009\n    GROUP BY StoreKey\n    HAVING sales_quota > 0\n),\nattainment AS\n(\n    SELECT\n        s.StoreKey,\n        s.StoreName,\n        coalesce(a.actual_sales, 0) AS actual_sales,\n        q.sales_quota,\n        coalesce(a.actual_sales, 0) * 100.0 / nullIf(q.sales_quota, 0) AS attainment_pct\n    FROM quotas AS q\n    INNER JOIN retail.DimStore AS s ON q.StoreKey = s.StoreKey\n    LEFT JOIN actuals AS a ON q.StoreKey = a.StoreKey\n),\nranked AS\n(\n    SELECT\n        *,\n        row_number() OVER (ORDER BY attainment_pct DESC, StoreKey ASC) AS top_rank,\n        row_number() OVER (ORDER BY attainment_pct ASC, StoreKey ASC) AS bottom_rank\n    FROM attainment\n)\nSELECT\n    if(top_rank <= 5, 'Top 5', 'Bottom 5') AS performance_group,\n    if(top_rank <= 5, top_rank, bottom_rank) AS performance_rank,\n    StoreKey,\n    StoreName,\n    actual_sales,\n    sales_quota,\n    round(attainment_pct, 2) AS quota_attainment_pct\nFROM ranked\nWHERE top_rank <= 5 OR bottom_rank <= 5\nORDER BY performance_group DESC, performance_rank ASC;",
+  "tokens_in": 15559,
+  "tokens_out": 416,
+  "latency_ms_gen": 14410,
+  "latency_ms_exec": 4,
+  "variant": "semantic",
+  "sql_error": "ClickHouse 47 (UNKNOWN_IDENTIFIER)"
+}

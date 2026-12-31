@@ -1,0 +1,90 @@
+{
+  "question_id": 79,
+  "model": "deepseek-flash",
+  "sql": "WITH actual_sales AS (\n    SELECT\n        StoreKey,\n        SUM(SalesAmount) AS sales_amount\n    FROM internal.retail.FactSales\n    WHERE DateKey BETWEEN DATE '2009-01-01' AND DATE '2009-12-31'\n    GROUP BY StoreKey\n),\nstore_quota AS (\n    SELECT\n        StoreKey,\n        SUM(SalesAmountQuota) AS quota_amount\n    FROM internal.retail.FactSalesQuota\n    WHERE DateKey BETWEEN DATE '2009-01-01' AND DATE '2009-12-31'\n      AND ScenarioKey = 2\n    GROUP BY StoreKey\n)\nSELECT\n    s.StoreKey,\n    s.StoreName,\n    a.sales_amount,\n    q.quota_amount,\n    a.sales_amount * 100.0 / NULLIF(q.quota_amount, 0) AS attainment_pct\nFROM actual_sales a\nJOIN store_quota q\n  ON a.StoreKey = q.StoreKey\nJOIN internal.retail.DimStore s\n  ON a.StoreKey = s.StoreKey\nWHERE q.quota_amount > 0\nORDER BY attainment_pct DESC\nLIMIT 10",
+  "tokens_in": 67582,
+  "tokens_out": 3738,
+  "latency_ms_gen": 21510,
+  "latency_ms_exec": 61,
+  "variant": "semantic",
+  "rows": [
+    [
+      255,
+      "Contoso New Delhi Store",
+      13707108.436000073,
+      11231756.369300026,
+      122.0388689472109
+    ],
+    [
+      307,
+      "Contoso Asia Online Store",
+      339364204.3653037,
+      278078785.3216007,
+      122.0388689388246
+    ],
+    [
+      310,
+      "Contoso Asia Reseller",
+      191594222.99260342,
+      156994426.98949996,
+      122.03886893731428
+    ],
+    [
+      297,
+      "Contoso Moscow  No.2 Store",
+      13260170.949400084,
+      10865530.847200023,
+      122.03886893218056
+    ],
+    [
+      251,
+      "Contoso Singapore Store",
+      13167637.068000078,
+      10789707.56099998,
+      122.03886892722895
+    ],
+    [
+      277,
+      "Contoso Shanghai No.1 Store",
+      13428894.19250005,
+      11003784.54110003,
+      122.03886892134281
+    ],
+    [
+      268,
+      "Contoso Tokyo No.2 Store",
+      13166377.976000078,
+      10788675.847600034,
+      122.03886892133265
+    ],
+    [
+      294,
+      "Contoso Tehran No.2 Store",
+      13746525.886500068,
+      11264055.467200004,
+      122.03886891829335
+    ],
+    [
+      274,
+      "Contoso Seoul Store",
+      12449907.392500045,
+      10201591.921400025,
+      122.0388689179352
+    ],
+    [
+      252,
+      "Contoso Canberra Store",
+      13657731.149500055,
+      11191296.07720001,
+      122.03886891461038
+    ]
+  ],
+  "columns": [
+    "StoreKey",
+    "StoreName",
+    "sales_amount",
+    "quota_amount",
+    "attainment_pct"
+  ],
+  "row_count": 10
+}

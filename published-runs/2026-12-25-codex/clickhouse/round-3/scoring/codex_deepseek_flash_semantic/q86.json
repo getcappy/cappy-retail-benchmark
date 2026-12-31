@@ -1,0 +1,13 @@
+{
+  "question_id": 86,
+  "verdict": "fail",
+  "analytical_verdict": "pass",
+  "reason": "Candidate returns the same correlations (matching reference values when rounded to 3 decimals) plus 10 extra subcategories excluded only by the reference's LIMIT 20 and HAVING filter, forming an acceptable superset.",
+  "skipped_judge": false,
+  "judge_tokens_in": 4719,
+  "judge_tokens_out": 2560,
+  "judge_latency_ms": 16243,
+  "judge_model": "k3.2-flash",
+  "judge_protocol": "cube-4c37310-kimi",
+  "system": "codex_deepseek_flash_semantic"
+}

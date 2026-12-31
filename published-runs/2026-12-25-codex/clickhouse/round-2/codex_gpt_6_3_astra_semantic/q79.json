@@ -1,0 +1,41 @@
+{
+  "question_id": 79,
+  "model": "gpt-6.3-astra",
+  "sql": "WITH sales AS\n(\n    SELECT\n        StoreKey,\n        sum(SalesAmount) AS total_sales\n    FROM retail.FactOnlineSales\n    WHERE DateKey >= '2009-01-01'\n      AND DateKey < '2010-01-01'\n    GROUP BY StoreKey\n),\nquotas AS\n(\n    SELECT\n        q.StoreKey,\n        sum(q.SalesAmountQuota) AS total_quota\n    FROM retail.FactSalesQuota AS q\n    INNER JOIN retail.DimChannel AS c ON q.ChannelKey = c.ChannelKey\n    WHERE q.DateKey >= '2009-01-01'\n      AND q.DateKey < '2010-01-01'\n      AND q.ScenarioKey = 2\n      AND c.ChannelName = 'Online'\n    GROUP BY q.StoreKey\n    HAVING total_quota > 0\n)\nSELECT\n    s.StoreKey,\n    d.StoreName,\n    s.total_sales,\n    q.total_quota,\n    s.total_sales * 100.0 / nullIf(q.total_quota, 0) AS attainment_pct\nFROM sales AS s\nINNER JOIN quotas AS q ON s.StoreKey = q.StoreKey\nINNER JOIN retail.DimStore AS d ON s.StoreKey = d.StoreKey\nORDER BY attainment_pct DESC, s.StoreKey\nLIMIT 10;",
+  "tokens_in": 15545,
+  "tokens_out": 324,
+  "latency_ms_gen": 13521,
+  "latency_ms_exec": 21,
+  "variant": "semantic",
+  "rows": [
+    [
+      199,
+      "Contoso North America Online Store",
+      308086229.1684422,
+      278632718.2713,
+      110.57072948212198
+    ],
+    [
+      307,
+      "Contoso Asia Online Store",
+      301493699.66920364,
+      278078785.3216019,
+      108.42024475924046
+    ],
+    [
+      306,
+      "Contoso Europe Online Store",
+      248148102.50799692,
+      229909916.07639962,
+      107.93275329000454
+    ]
+  ],
+  "columns": [
+    "s.StoreKey",
+    "StoreName",
+    "total_sales",
+    "total_quota",
+    "attainment_pct"
+  ],
+  "row_count": 3
+}

@@ -1,0 +1,25 @@
+{
+  "question_id": 43,
+  "exec_ms": 322,
+  "error": null,
+  "sql": "/* Interpreting gross margin as (SalesAmount - TotalCost), region as continent */ SELECT g.ContinentName AS region, SUM(s.SalesAmount) - SUM(s.TotalCost) AS gross_margin FROM internal.retail.FactOnlineSales AS s JOIN internal.retail.DimCustomer AS c ON s.CustomerKey = c.CustomerKey JOIN internal.retail.DimGeography AS g ON c.GeographyKey = g.GeographyKey GROUP BY g.ContinentName",
+  "rows": [
+    [
+      "Asia",
+      429716989.9383045
+    ],
+    [
+      "Europe",
+      419881695.01577526
+    ],
+    [
+      "North America",
+      524349037.17320657
+    ]
+  ],
+  "columns": [
+    "region",
+    "gross_margin"
+  ],
+  "row_count": 3
+}

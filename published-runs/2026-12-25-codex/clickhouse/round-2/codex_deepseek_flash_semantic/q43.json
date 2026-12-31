@@ -1,0 +1,133 @@
+{
+  "question_id": 43,
+  "model": "deepseek-flash",
+  "sql": "SELECT\n    g.RegionCountryName AS Region,\n    sum(f.SalesAmount) - sum(f.TotalCost) AS GrossMargin\nFROM retail.FactOnlineSales AS f\nINNER JOIN retail.DimCustomer AS c ON f.CustomerKey = c.CustomerKey\nINNER JOIN retail.DimGeography AS g ON c.GeographyKey = g.GeographyKey\nGROUP BY g.RegionCountryName\nORDER BY GrossMargin DESC",
+  "tokens_in": 5923,
+  "tokens_out": 307,
+  "latency_ms_gen": 2294,
+  "latency_ms_exec": 50,
+  "variant": "semantic",
+  "rows": [
+    [
+      "United States",
+      487286320.08162737
+    ],
+    [
+      "Australia",
+      297744642.3996904
+    ],
+    [
+      "United Kingdom",
+      175314924.76752618
+    ],
+    [
+      "Germany",
+      124880482.26611774
+    ],
+    [
+      "France",
+      54227832.71230735
+    ],
+    [
+      "Canada",
+      37062717.07552039
+    ],
+    [
+      "Japan",
+      35541222.24200645
+    ],
+    [
+      "China",
+      24065082.097513467
+    ],
+    [
+      "India",
+      16618375.417959813
+    ],
+    [
+      "Russia",
+      11587937.96199961
+    ],
+    [
+      "South Korea",
+      11509890.900604641
+    ],
+    [
+      "Spain",
+      7730718.12600629
+    ],
+    [
+      "Portugal",
+      7459042.6390046775
+    ],
+    [
+      "Ireland",
+      7217944.252007007
+    ],
+    [
+      "Switzerland",
+      6997879.37020189
+    ],
+    [
+      "Italy",
+      6868263.702005945
+    ],
+    [
+      "Greece",
+      6771797.824699543
+    ],
+    [
+      "Singapore",
+      6451386.3820044445
+    ],
+    [
+      "the Netherlands",
+      5478107.919099342
+    ],
+    [
+      "Poland",
+      5346763.4619993605
+    ],
+    [
+      "Pakistan",
+      4859592.329003034
+    ],
+    [
+      "Taiwan",
+      4688027.798098494
+    ],
+    [
+      "Syria",
+      4282090.985601591
+    ],
+    [
+      "Kyrgyzstan",
+      4129688.2099989792
+    ],
+    [
+      "Iran",
+      4124117.8259980744
+    ],
+    [
+      "Bhutan",
+      4112908.299996527
+    ],
+    [
+      "Turkmenistan",
+      4080068.329198526
+    ],
+    [
+      "Thailand",
+      3949977.6938985987
+    ],
+    [
+      "Armenia",
+      3559919.0139988433
+    ]
+  ],
+  "columns": [
+    "Region",
+    "GrossMargin"
+  ],
+  "row_count": 29
+}

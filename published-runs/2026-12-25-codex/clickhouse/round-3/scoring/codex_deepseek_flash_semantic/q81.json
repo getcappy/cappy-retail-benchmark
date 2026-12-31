@@ -1,0 +1,13 @@
+{
+  "question_id": 81,
+  "verdict": "pass",
+  "analytical_verdict": "pass",
+  "reason": "Candidate cohort years, customer counts, and average lifetime values match the reference within precision tolerance; omitting total LTV does not affect the requested measures.",
+  "skipped_judge": false,
+  "judge_tokens_in": 4149,
+  "judge_tokens_out": 114,
+  "judge_latency_ms": 1894,
+  "judge_model": "k3.2-flash",
+  "judge_protocol": "cube-4c37310-kimi",
+  "system": "codex_deepseek_flash_semantic"
+}

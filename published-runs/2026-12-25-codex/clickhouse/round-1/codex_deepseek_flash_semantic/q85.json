@@ -1,0 +1,11 @@
+{
+  "question_id": 85,
+  "model": "deepseek-flash",
+  "sql": "WITH actual AS (\n    SELECT\n        StoreKey,\n        sum(SalesAmount) AS actual_sales\n    FROM retail.FactSales\n    WHERE toYear(DateKey) = 2009\n    GROUP BY StoreKey\n),\nquota AS (\n    SELECT\n        StoreKey,\n        sum(SalesAmountQuota) AS quota_sales\n    FROM retail.FactSalesQuota\n    WHERE toYear(DateKey) = 2009\n    GROUP BY StoreKey\n),\nperf AS (\n    SELECT\n        s.StoreKey,\n        s.StoreName,\n        coalesce(a.actual_sales, 0) AS actual_sales,\n        q.quota_sales,\n        coalesce(a.actual_sales, 0) / nullIf(q.quota_sales, 0) AS quota_attainment\n    FROM quota AS q\n    LEFT JOIN actual AS a ON q.StoreKey = a.StoreKey\n    INNER JOIN retail.DimStore AS s ON q.StoreKey = s.StoreKey\n    WHERE q.quota_sales > 0\n),\nranked AS (\n    SELECT\n        *,\n        row_number() OVER (ORDER BY quota_attainment DESC, StoreKey) AS rn_top,\n        row_number() OVER (ORDER BY quota_attainment ASC, StoreKey) AS rn_bottom\n    FROM perf\n)\nSELECT\n    'Top 5' AS performer_group,\n    StoreKey,\n    StoreName,\n    actual_sales,\n    quota_sales,\n    quota_attainment\nFROM ranked\nWHERE rn_top <= 5\nUNION ALL\nSELECT\n    'Bottom 5' AS performer_group,\n    StoreKey,\n    StoreName,\n    actual_sales,\n    quota_sales,\n    quota_attainment\nFROM ranked\nWHERE rn_bottom <= 5\nORDER BY performer_group DESC, quota_attainment DESC",
+  "tokens_in": 5944,
+  "tokens_out": 8671,
+  "latency_ms_gen": 38789,
+  "latency_ms_exec": 4,
+  "variant": "semantic",
+  "sql_error": "ClickHouse 47 (UNKNOWN_IDENTIFIER)"
+}

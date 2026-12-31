@@ -1,0 +1,13 @@
+{
+  "question_id": 14,
+  "verdict": "pass",
+  "analytical_verdict": "pass",
+  "reason": "The candidate computes the same customer totals and threshold, with only an extra ignored key column and a non-required ordering difference.",
+  "skipped_judge": false,
+  "judge_tokens_in": 4331,
+  "judge_tokens_out": 423,
+  "judge_latency_ms": 4491,
+  "judge_model": "k3.2-flash",
+  "judge_protocol": "cube-4c37310-kimi",
+  "system": "codex_deepseek_flash_semantic"
+}

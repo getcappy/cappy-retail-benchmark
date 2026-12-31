@@ -1,0 +1,13 @@
+{
+  "question_id": 42,
+  "verdict": "fail",
+  "analytical_verdict": "pass",
+  "reason": "The candidate uses the correct category and sales measure, and its total revenue reconciles with the sum of the reference yearly sales, making the added performance KPIs a reasonable summary despite the different granularity.",
+  "skipped_judge": false,
+  "judge_tokens_in": 4290,
+  "judge_tokens_out": 2382,
+  "judge_latency_ms": 20124,
+  "judge_model": "k3.2-flash",
+  "judge_protocol": "cube-4c37310-kimi",
+  "system": "codex_deepseek_flash_semantic"
+}

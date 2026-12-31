@@ -1,0 +1,417 @@
+{
+  "question_id": 20,
+  "model": "gpt-6.3-astra",
+  "sql": "SELECT DISTINCT p.ProductKey, p.ProductName\nFROM internal.retail.`FactInventory` i\nJOIN internal.retail.`DimProduct` p ON i.ProductKey = p.ProductKey\nWHERE i.DateKey = (SELECT MAX(DateKey) FROM internal.retail.`FactInventory`)\n  AND i.OnHandQuantity < i.SafetyStockQuantity\nORDER BY p.ProductName;",
+  "tokens_in": 18786,
+  "tokens_out": 80,
+  "latency_ms_gen": 8776,
+  "latency_ms_exec": 49,
+  "variant": "raw",
+  "rows": [
+    [
+      953,
+      "A. Datum Advanced Digital Camera M300 Black"
+    ],
+    [
+      1009,
+      "A. Datum Advanced Digital Camera M300 Orange"
+    ],
+    [
+      995,
+      "A. Datum Advanced Digital Camera M300 Silver"
+    ],
+    [
+      1032,
+      "A. Datum All in One Digital Camera M200 Azure"
+    ],
+    [
+      948,
+      "A. Datum All in One Digital Camera M200 Black"
+    ],
+    [
+      1018,
+      "A. Datum All in One Digital Camera M200 Green"
+    ],
+    [
+      962,
+      "A. Datum All in One Digital Camera M200 Grey"
+    ],
+    [
+      1004,
+      "A. Datum All in One Digital Camera M200 Orange"
+    ],
+    [
+      1038,
+      "A. Datum Bridge Digital Camera M300 Azure"
+    ],
+    [
+      954,
+      "A. Datum Bridge Digital Camera M300 Black"
+    ],
+    [
+      1010,
+      "A. Datum Bridge Digital Camera M300 Orange"
+    ],
+    [
+      982,
+      "A. Datum Bridge Digital Camera M300 Pink"
+    ],
+    [
+      996,
+      "A. Datum Bridge Digital Camera M300 Silver"
+    ],
+    [
+      986,
+      "A. Datum Compact Digital Camera M200 Silver"
+    ],
+    [
+      1036,
+      "A. Datum Consumer Digital Camera M300 Azure"
+    ],
+    [
+      952,
+      "A. Datum Consumer Digital Camera M300 Black"
+    ],
+    [
+      1022,
+      "A. Datum Consumer Digital Camera M300 Green"
+    ],
+    [
+      966,
+      "A. Datum Consumer Digital Camera M300 Grey"
+    ],
+    [
+      1008,
+      "A. Datum Consumer Digital Camera M300 Orange"
+    ],
+    [
+      980,
+      "A. Datum Consumer Digital Camera M300 Pink"
+    ],
+    [
+      994,
+      "A. Datum Consumer Digital Camera M300 Silver"
+    ],
+    [
+      1013,
+      "A. Datum Full Frame Digital Camera X300 Orange"
+    ],
+    [
+      985,
+      "A. Datum Full Frame Digital Camera X300 Pink"
+    ],
+    [
+      999,
+      "A. Datum Full Frame Digital Camera X300 Silver"
+    ],
+    [
+      1043,
+      "A. Datum Full Frame Digital Camera X300 Silver Grey"
+    ],
+    [
+      949,
+      "A. Datum Interchangeable lens Non-SLR Digital Camera X250 Black"
+    ],
+    [
+      1019,
+      "A. Datum Interchangeable lens Non-SLR Digital Camera X250 Green"
+    ],
+    [
+      1005,
+      "A. Datum Interchangeable lens Non-SLR Digital Camera X250 Orange"
+    ],
+    [
+      977,
+      "A. Datum Interchangeable lens Non-SLR Digital Camera X250 Pink"
+    ],
+    [
+      1026,
+      "A. Datum Point Shoot Digital Camera M500 Green"
+    ],
+    [
+      1012,
+      "A. Datum Point Shoot Digital Camera M500 Orange"
+    ],
+    [
+      998,
+      "A. Datum Point Shoot Digital Camera M500 Silver"
+    ],
+    [
+      1042,
+      "A. Datum Point Shoot Digital Camera M500 Silver Grey"
+    ],
+    [
+      1015,
+      "A. Datum Rangefinder Digital Camera X200 Green"
+    ],
+    [
+      987,
+      "A. Datum Rangefinder Digital Camera X200 Silver"
+    ],
+    [
+      1047,
+      "A. Datum SLR Camera 35\" M358 Black"
+    ],
+    [
+      1071,
+      "A. Datum SLR Camera 35\" M358 Blue"
+    ],
+    [
+      1063,
+      "A. Datum SLR Camera 35\" M358 Gold"
+    ],
+    [
+      1051,
+      "A. Datum SLR Camera 35\" M358 Silver"
+    ],
+    [
+      1069,
+      "A. Datum SLR Camera 35\" X358 Blue"
+    ],
+    [
+      1061,
+      "A. Datum SLR Camera 35\" X358 Gold"
+    ],
+    [
+      1053,
+      "A. Datum SLR Camera 35\" X358 Grey"
+    ],
+    [
+      1065,
+      "A. Datum SLR Camera 35\" X358 Pink"
+    ],
+    [
+      1049,
+      "A. Datum SLR Camera 35\" X358 Silver"
+    ],
+    [
+      1050,
+      "A. Datum SLR Camera M136 Silver"
+    ],
+    [
+      1054,
+      "A. Datum SLR Camera M137 Grey"
+    ],
+    [
+      1070,
+      "A. Datum SLR Camera M141 Blue"
+    ],
+    [
+      1074,
+      "A. Datum SLR Camera M142 Orange"
+    ],
+    [
+      1044,
+      "A. Datum SLR Camera X135 Black"
+    ],
+    [
+      1048,
+      "A. Datum SLR Camera X136 Silver"
+    ],
+    [
+      1056,
+      "A. Datum SLR Camera X138 Silver Grey"
+    ],
+    [
+      1060,
+      "A. Datum SLR Camera X139 Gold"
+    ],
+    [
+      1064,
+      "A. Datum SLR Camera X140 Pink"
+    ],
+    [
+      1039,
+      "A. Datum SLR-like Digital Camera M400 Azure"
+    ],
+    [
+      955,
+      "A. Datum SLR-like Digital Camera M400 Black"
+    ],
+    [
+      969,
+      "A. Datum SLR-like Digital Camera M400 Grey"
+    ],
+    [
+      1011,
+      "A. Datum SLR-like Digital Camera M400 Orange"
+    ],
+    [
+      983,
+      "A. Datum SLR-like Digital Camera M400 Pink"
+    ],
+    [
+      1017,
+      "A. Datum Ultra Compact Digital Camera M190 Green"
+    ],
+    [
+      961,
+      "A. Datum Ultra Compact Digital Camera M190 Grey"
+    ],
+    [
+      989,
+      "A. Datum Ultra Compact Digital Camera M190 Silver"
+    ],
+    [
+      119,
+      "Adventure Works 13\" Color TV E25 Silver"
+    ],
+    [
+      121,
+      "Adventure Works 13\" Color TV E25 White"
+    ],
+    [
+      144,
+      "Adventure Works 15.6\" LCD TV M130W Brown"
+    ],
+    [
+      128,
+      "Adventure Works 19\" Color Digital TV E35 Brown"
+    ],
+    [
+      125,
+      "Adventure Works 19\" Color Digital TV E35 Silver"
+    ],
+    [
+      124,
+      "Adventure Works 19\" Portable LCD HDTV M110 White"
+    ],
+    [
+      130,
+      "Adventure Works 20\" Analog CRT TV E45 Black"
+    ],
+    [
+      132,
+      "Adventure Works 20\" Analog CRT TV E45 Brown"
+    ],
+    [
+      129,
+      "Adventure Works 20\" Analog CRT TV E45 Silver"
+    ],
+    [
+      117,
+      "Adventure Works 20\" CRT TV E15 Black"
+    ],
+    [
+      118,
+      "Adventure Works 20\" CRT TV E15 White"
+    ],
+    [
+      134,
+      "Adventure Works 20\" LCD HDTV M120 Black"
+    ],
+    [
+      136,
+      "Adventure Works 20\" LCD HDTV M120 Brown"
+    ],
+    [
+      133,
+      "Adventure Works 20\" LCD HDTV M120 Silver"
+    ],
+    [
+      135,
+      "Adventure Works 20\" LCD HDTV M120 White"
+    ],
+    [
+      154,
+      "Adventure Works 26\" 720p LCD HDTV M140 Black"
+    ],
+    [
+      156,
+      "Adventure Works 26\" 720p LCD HDTV M140 Brown"
+    ],
+    [
+      155,
+      "Adventure Works 26\" 720p LCD HDTV M140 White"
+    ],
+    [
+      138,
+      "Adventure Works 32\" LCD HDTV M130 Black"
+    ],
+    [
+      137,
+      "Adventure Works 32\" LCD HDTV M130 Silver"
+    ],
+    [
+      159,
+      "Adventure Works 37\" 1080p LCD HDTV M150W White"
+    ],
+    [
+      150,
+      "Adventure Works 40\" LCD HDTV M690 Black"
+    ],
+    [
+      152,
+      "Adventure Works 40\" LCD HDTV M690 Brown"
+    ],
+    [
+      151,
+      "Adventure Works 40\" LCD HDTV M690 White"
+    ],
+    [
+      164,
+      "Adventure Works 52\" LCD HDTV X790W Brown"
+    ],
+    [
+      515,
+      "Adventure Works CRT17 E105 White"
+    ],
+    [
+      500,
+      "Adventure Works CRT19 E10 Black"
+    ],
+    [
+      514,
+      "Adventure Works CRT19 E10 White"
+    ],
+    [
+      2201,
+      "Adventure Works Chandelier M6150 White"
+    ],
+    [
+      2224,
+      "Adventure Works Chandelier M8150 Blue"
+    ],
+    [
+      2216,
+      "Adventure Works Chandelier M8150 Grey"
+    ],
+    [
+      2200,
+      "Adventure Works Chandelier M8150 White"
+    ],
+    [
+      2142,
+      "Adventure Works Coffee Maker 12C M100 Black"
+    ],
+    [
+      2160,
+      "Adventure Works Coffee Maker 12C M100 Grey"
+    ],
+    [
+      2148,
+      "Adventure Works Coffee Maker 12C M100 Silver"
+    ],
+    [
+      2154,
+      "Adventure Works Coffee Maker 12C M100 White"
+    ],
+    [
+      2151,
+      "Adventure Works Coffee Maker 4C E080 Silver"
+    ],
+    [
+      2144,
+      "Adventure Works Coffee Maker 5C E090 Black"
+    ],
+    [
+      2162,
+      "Adventure Works Coffee Maker 5C E090 Grey"
+    ]
+  ],
+  "columns": [
+    "ProductKey",
+    "ProductName"
+  ],
+  "row_count": 1460
+}

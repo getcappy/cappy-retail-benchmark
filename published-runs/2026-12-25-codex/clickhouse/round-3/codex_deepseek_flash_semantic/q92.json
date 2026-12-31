@@ -1,0 +1,73 @@
+{
+  "question_id": 92,
+  "model": "deepseek-flash",
+  "sql": "SELECT\n    p.BrandName,\n    sum(fos.SalesAmount) - sum(fos.TotalCost) AS gross_margin,\n    round((sum(fos.SalesAmount) - sum(fos.TotalCost)) * 100.0 / nullIf(sum(fos.SalesAmount), 0), 2) AS gross_margin_pct\nFROM retail.FactOnlineSales AS fos\nINNER JOIN retail.DimProduct AS p ON fos.ProductKey = p.ProductKey\nINNER JOIN retail.DimDate AS d ON fos.DateKey = d.DateKey\nWHERE d.CalendarYear = 2009\n  AND d.CalendarQuarterLabel = 'Q4'\nGROUP BY p.BrandName\nORDER BY gross_margin DESC",
+  "tokens_in": 5926,
+  "tokens_out": 460,
+  "latency_ms_gen": 4277,
+  "latency_ms_exec": 48,
+  "variant": "semantic",
+  "rows": [
+    [
+      "Contoso",
+      22816177.467986997,
+      48.9
+    ],
+    [
+      "Fabrikam",
+      20332736.69449873,
+      51.36
+    ],
+    [
+      "Litware",
+      12492043.59800103,
+      48.69
+    ],
+    [
+      "Adventure Works",
+      10635377.98550034,
+      50.31
+    ],
+    [
+      "Proseware",
+      8814022.416499782,
+      49.3
+    ],
+    [
+      "Wide World Importers",
+      7534179.650999894,
+      50.43
+    ],
+    [
+      "The Phone Company",
+      4965669.199999798,
+      48.12
+    ],
+    [
+      "A. Datum",
+      4831477.619999991,
+      52.05
+    ],
+    [
+      "Southridge Video",
+      3567170.8434995213,
+      46.33
+    ],
+    [
+      "Northwind Traders",
+      2345100.612999995,
+      46.94
+    ],
+    [
+      "Tailspin Toys",
+      138083.3125000006,
+      45.92
+    ]
+  ],
+  "columns": [
+    "BrandName",
+    "gross_margin",
+    "gross_margin_pct"
+  ],
+  "row_count": 11
+}

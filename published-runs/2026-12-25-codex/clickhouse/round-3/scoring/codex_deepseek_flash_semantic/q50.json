@@ -1,0 +1,13 @@
+{
+  "question_id": 50,
+  "verdict": "fail",
+  "analytical_verdict": "pass",
+  "reason": "The candidate correctly computes the same-store growth using stores active in both years, and -9.5366% rounds to the expected -9.54%, though it omits the reference's two sales-total columns.",
+  "skipped_judge": false,
+  "judge_tokens_in": 4219,
+  "judge_tokens_out": 761,
+  "judge_latency_ms": 7053,
+  "judge_model": "k3.2-flash",
+  "judge_protocol": "cube-4c37310-kimi",
+  "system": "codex_deepseek_flash_semantic"
+}

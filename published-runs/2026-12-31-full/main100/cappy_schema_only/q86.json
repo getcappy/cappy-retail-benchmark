@@ -1,0 +1,356 @@
+{
+  "question_id": 86,
+  "model": "deepseek-flash",
+  "context": "cappy_schema_only",
+  "delivery": {
+    "outputs": [
+      {
+        "type": "table",
+        "result_id": "query_5c9e00e4818360a0",
+        "config": {
+          "query_id": "query_5c9e00e4818360a0",
+          "chart_type": "table",
+          "title": "Subcategory discount depth vs sales quantity correlations, 2009"
+        }
+      },
+      {
+        "type": "chart",
+        "result_id": "query_5c9e00e4818360a0",
+        "config": {
+          "query_id": "query_5c9e00e4818360a0",
+          "chart_type": "horizontal_bar",
+          "x_axis_key": "subcategory",
+          "x_axis_type": "category",
+          "x_axis_label": "Subcategory",
+          "series": [
+            {
+              "data_key": "r_total_qty",
+              "label": "Total qty by discount level",
+              "value_format": {
+                "d3_format": ".3f"
+              }
+            },
+            {
+              "data_key": "r_qty_per_line",
+              "label": "Avg qty per sales line",
+              "value_format": {
+                "d3_format": ".3f"
+              }
+            }
+          ],
+          "y_axis_label": "Pearson r",
+          "title": "Correlation of discount percent with sales quantity by subcategory, 2009"
+        }
+      },
+      {
+        "type": "text",
+        "text": "## Answer\n\nIn 2009, promotion discount depth (DimPromotion.DiscountPercent, six levels: 0 / 5 / 7 / 10 / 15 / 20%) and sales quantity move in **opposite directions in every one of the 32 subcategories** that had sales: Pearson *r* ranges from −0.101 (Boxed Games) to −0.386 (Laptops), median ≈ −0.21.\n\nBut that negative sign is mostly an **exposure artifact, not a demand response**. Deeper discounts only ran in a few stores and few days (e.g., Laptops: the 5% North America Spring Promotion touched ~204 stores while the 15% Asian Holiday Promotion touched ~34), so the aggregate quantity sold at the deepest discount levels is mechanically smaller. When volume is normalized to a comparable unit — average units per sales line (one FactSales row = one date × store × product × channel) — the correlation **flips positive in all 32 subcategories** (0.187 to 0.524), and at individual-row grain it is weakly positive everywhere (0.000 to 0.097).\n\nSo: deeper discounts are associated with *higher volume per store-day*, but the deepest tiers were rolled out to far fewer stores, which is what drives the negative aggregate correlation.\n\n## Primary result — per subcategory, 2009 (full table above)\n\n| Metric | Range | Direction |\n|---|---|---|\n| r, total quantity vs discount % | −0.386 … −0.101 | negative in all 32 subcategories |\n| r, avg qty per sales line vs discount % | +0.187 … +0.524 | positive in all 32 subcategories |\n| r, row-level (n = 8,554–67,420 rows) | 0.000 … +0.097 | weakly positive in 31 of 32 |\n\nStrongest per-line lift: Boxed Games (0.524), VCD & DVD (0.429), Laptops (0.387), Coffee Machines (0.377), Televisions (0.374). Weakest: Washers & Dryers (0.187), Smart phones & PDAs (0.222), Monitors (0.224).\n\n## Method and assumptions\n\n- Population: FactSales rows with `DateKey` in 2009 (884,823 rows, Jan 1–Dec 31), joined to DimPromotion (discount %), DimProduct, DimProductSubcategory. Quantity measure = `SalesQuantity` (gross units sold, not net of returns).\n- **Primary pairing**: one observation per (subcategory × discount level), y = total `SalesQuantity`. n = 6 per subcategory, so treat these coefficients as indicative — with 6 points a coefficient needs |r| > ~0.81 for 5% significance.\n- **Assumption made**: \"sales volume\" = units (`SalesQuantity`), and discount depth = the promotion's `DiscountPercent`. The two robustness variants (per-line, row-level) are reported separately above; the population and the year are identical in all three.\n- Note discount % is a promotion attribute, not a row-level price cut, so `DiscountAmount`/`UnitPrice` carry the realized discount; `UnitPrice` stays roughly flat across tiers (e.g., Laptops ≈ 613–655), i.e. the discount is booked in `DiscountAmount` rather than in the recorded price.\n\nWant me to rerun this restricted to store-comparable exposure (same stores and same calendar window across all discount levels) so the correlation is not confounded by promotion coverage?"
+      }
+    ],
+    "linked_data": {
+      "query_5c9e00e4818360a0": {
+        "sql": "WITH lvl AS (\n  SELECT sub.ProductSubcategoryName AS subcategory,\n         pr.DiscountPercent AS disc,\n         SUM(f.SalesQuantity) AS qty,\n         COUNT(*) AS fact_rows\n  FROM `internal`.`retail`.`FactSales` f\n  JOIN `internal`.`retail`.`DimPromotion` pr ON f.PromotionKey = pr.PromotionKey\n  JOIN `internal`.`retail`.`DimProduct` p ON f.ProductKey = p.ProductKey\n  JOIN `internal`.`retail`.`DimProductSubcategory` sub ON p.ProductSubcategoryKey = sub.ProductSubcategoryKey\n  WHERE f.DateKey BETWEEN '2009-01-01' AND '2009-12-31'\n  GROUP BY 1, 2\n),\nlv AS (\n  SELECT subcategory, disc, qty, CAST(qty AS DOUBLE)/fact_rows AS qty_per_line FROM lvl\n),\nrowsrc AS (\n  SELECT sub.ProductSubcategoryName AS subcategory, pr.DiscountPercent AS disc, f.SalesQuantity AS qty\n  FROM `internal`.`retail`.`FactSales` f\n  JOIN `internal`.`retail`.`DimPromotion` pr ON f.PromotionKey = pr.PromotionKey\n  JOIN `internal`.`retail`.`DimProduct` p ON f.ProductKey = p.ProductKey\n  JOIN `internal`.`retail`.`DimProductSubcategory` sub ON p.ProductSubcategoryKey = sub.ProductSubcategoryKey\n  WHERE f.DateKey BETWEEN '2009-01-01' AND '2009-12-31'\n),\nlvl_corr AS (\n  SELECT subcategory, COUNT(*) AS n_levels, SUM(qty) AS total_qty,\n    (COUNT(*)*SUM(disc*qty) - SUM(disc)*SUM(qty)) / SQRT((COUNT(*)*SUM(disc*disc) - SUM(disc)*SUM(disc)) * (COUNT(*)*SUM(CAST(qty AS DOUBLE)*qty) - SUM(qty)*SUM(qty))) AS r_total_qty,\n    (COUNT(*)*SUM(disc*qty_per_line) - SUM(disc)*SUM(qty_per_line)) / SQRT((COUNT(*)*SUM(disc*disc) - SUM(disc)*SUM(disc)) * (COUNT(*)*SUM(qty_per_line*qty_per_line) - SUM(qty_per_line)*SUM(qty_per_line))) AS r_qty_per_line\n  FROM lv GROUP BY 1\n),\nrow_corr AS (\n  SELECT subcategory, COUNT(*) AS n_rows,\n    (COUNT(*)*SUM(disc*CAST(qty AS DOUBLE)) - SUM(disc)*SUM(qty)) / SQRT((COUNT(*)*SUM(disc*disc) - SUM(disc)*SUM(disc)) * (COUNT(*)*SUM(CAST(qty AS DOUBLE)*qty) - SUM(qty)*SUM(qty))) AS r_row_level\n  FROM rowsrc GROUP BY 1\n)\nSELECT l.subcategory,\n       l.n_levels,\n       l.total_qty,\n       ROUND(l.r_total_qty, 3) AS r_total_qty,\n       ROUND(l.r_qty_per_line, 3) AS r_qty_per_line,\n       ROUND(rc.r_row_level, 3) AS r_row_level,\n       rc.n_rows\nFROM lvl_corr l JOIN row_corr rc ON l.subcategory = rc.subcategory\nORDER BY l.r_total_qty DESC",
+        "rows": [
+          [
+            "Boxed Games",
+            6,
+            1233909,
+            -0.101,
+            0.524,
+            0.097,
+            15672
+          ],
+          [
+            "Download Games",
+            6,
+            1223685,
+            -0.114,
+            0.326,
+            0.094,
+            37063
+          ],
+          [
+            "VCD & DVD",
+            6,
+            146053,
+            -0.174,
+            0.429,
+            0.061,
+            8554
+          ],
+          [
+            "Water Heaters",
+            6,
+            149575,
+            -0.181,
+            0.251,
+            0.025,
+            10656
+          ],
+          [
+            "Cameras & Camcorders Accessories",
+            6,
+            473346,
+            -0.182,
+            0.319,
+            0.063,
+            22619
+          ],
+          [
+            "Televisions",
+            6,
+            257746,
+            -0.183,
+            0.374,
+            0.047,
+            16832
+          ],
+          [
+            "Home Theater System",
+            6,
+            489196,
+            -0.186,
+            0.331,
+            0.053,
+            34095
+          ],
+          [
+            "Microwaves",
+            6,
+            562293,
+            -0.192,
+            0.286,
+            0.024,
+            35490
+          ],
+          [
+            "Touch Screen Phones",
+            6,
+            309087,
+            -0.193,
+            0.358,
+            0.048,
+            21449
+          ],
+          [
+            "Computers Accessories",
+            6,
+            1321421,
+            -0.198,
+            0.329,
+            0.041,
+            67420
+          ],
+          [
+            "Bluetooth Headphones",
+            6,
+            293984,
+            -0.202,
+            0.365,
+            0.046,
+            16694
+          ],
+          [
+            "Washers & Dryers",
+            6,
+            122744,
+            -0.204,
+            0.187,
+            0.025,
+            23950
+          ],
+          [
+            "Digital SLR Cameras",
+            6,
+            511054,
+            -0.206,
+            0.311,
+            0.037,
+            34352
+          ],
+          [
+            "Car Video",
+            6,
+            249169,
+            -0.207,
+            0.283,
+            0.026,
+            15575
+          ],
+          [
+            "Lamps",
+            6,
+            980226,
+            -0.208,
+            0.339,
+            0.042,
+            54405
+          ],
+          [
+            "Coffee Machines",
+            6,
+            458753,
+            -0.211,
+            0.377,
+            0.042,
+            25529
+          ],
+          [
+            "Air Conditioners",
+            6,
+            325925,
+            -0.212,
+            0.352,
+            0.041,
+            21412
+          ],
+          [
+            "Desktops",
+            6,
+            252139,
+            -0.212,
+            0.312,
+            0.032,
+            15213
+          ],
+          [
+            "Camcorders",
+            6,
+            503034,
+            -0.219,
+            0.293,
+            0.026,
+            35659
+          ],
+          [
+            "Cell phones Accessories",
+            6,
+            4618300,
+            -0.219,
+            0.337,
+            0.065,
+            10016
+          ],
+          [
+            "Printers, Scanners & Fax",
+            6,
+            489931,
+            -0.22,
+            0.333,
+            0.028,
+            34799
+          ],
+          [
+            "Fans",
+            6,
+            582330,
+            -0.22,
+            0.328,
+            0.054,
+            26466
+          ],
+          [
+            "Home & Office Phones",
+            6,
+            441818,
+            -0.221,
+            0.319,
+            0.032,
+            31334
+          ],
+          [
+            "Refrigerators",
+            6,
+            406810,
+            -0.225,
+            0.302,
+            0.032,
+            29366
+          ],
+          [
+            "MP4&MP3",
+            6,
+            236217,
+            -0.226,
+            0.281,
+            0.044,
+            14539
+          ],
+          [
+            "Digital Cameras",
+            6,
+            487078,
+            -0.231,
+            0.335,
+            0.034,
+            34068
+          ],
+          [
+            "Projectors & Screens",
+            6,
+            511681,
+            -0.233,
+            0.25,
+            0.025,
+            35334
+          ],
+          [
+            "Recording Pen",
+            6,
+            106186,
+            -0.234,
+            0.284,
+            0.029,
+            6618
+          ],
+          [
+            "Monitors",
+            6,
+            462552,
+            -0.24,
+            0.224,
+            0.024,
+            26182
+          ],
+          [
+            "Smart phones & PDAs",
+            6,
+            403607,
+            -0.246,
+            0.222,
+            0,
+            33430
+          ],
+          [
+            "Movie DVD",
+            6,
+            409504,
+            -0.254,
+            0.327,
+            0.014,
+            30886
+          ],
+          [
+            "Laptops",
+            6,
+            804980,
+            -0.386,
+            0.387,
+            0.052,
+            59146
+          ]
+        ],
+        "columns": [
+          "subcategory",
+          "n_levels",
+          "total_qty",
+          "r_total_qty",
+          "r_qty_per_line",
+          "r_row_level",
+          "n_rows"
+        ],
+        "row_count": 32
+      }
+    }
+  }
+}

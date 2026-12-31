@@ -1,0 +1,13 @@
+{
+  "question_id": 5,
+  "verdict": "pass",
+  "analytical_verdict": "pass",
+  "reason": "The candidate returns the same eight category counts, ignoring row order, using an equivalent distinct product count.",
+  "skipped_judge": false,
+  "judge_tokens_in": 4071,
+  "judge_tokens_out": 85,
+  "judge_latency_ms": 1788,
+  "judge_model": "k3.2-flash",
+  "judge_protocol": "cube-4c37310-kimi",
+  "system": "codex_deepseek_flash_semantic"
+}

@@ -1,0 +1,58 @@
+{
+  "question_id": 49,
+  "model": "deepseek-flash",
+  "context": "cappy",
+  "delivery": {
+    "outputs": [
+      {
+        "type": "text",
+        "text": "I'll start by consulting the project playbooks for entity hierarchy and fact-table conventions."
+      },
+      {
+        "type": "table",
+        "result_id": "query_10492f16df536704",
+        "config": {
+          "query_id": "query_10492f16df536704",
+          "chart_type": "table",
+          "title": "Actual Sale Revenue rolled up to root Group entities (2007-01 - 2009-12)"
+        }
+      },
+      {
+        "type": "text",
+        "text": "# Actual Sale Revenue by root Group entity\n\nThe organization hierarchy is `Store → State → Country/Region → Group`, and the three root Group entities (which self-reference in `DimEntity.ParentEntityKey`, not NULL) hold all <citation-number id=\"query_10492f16df536704\" column=\"store_count\">306</citation-number> stores. Rolled-up actual Sale Revenue (AccountKey 4, ScenarioKey 1 = Actual, in `FactStrategyPlan`), full period 2007-01 to 2009-12:\n\n| Group entity | Stores | Actual Sale Revenue |\n|---|---|---|\n| Contoso North America | 210 | 7,309,491,105.09 |\n| Contoso Asia | 41 | 2,700,203,986.15 |\n| Contoso Europe | 55 | 2,403,962,517.64 |\n\nTotal actual Sale Revenue across the group hierarchy is <citation-number id=\"query_10492f16df536704\" column=\"sale_revenue\">12413657608.89</citation-number>, of which North America contributes roughly 59%.\n\nAssumptions and notes:\n- \"Sale Revenue\" = `DimAccount` row 4 (\"Sale Revenue\", Income); \"actual\" = `ScenarioKey = 1` (\"Actual\" in `DimScenario`). I excluded Budget and Forecast scenarios.\n- Amounts are summed over all dates and all `ProductCategoryKey` / `CurrencyKey` values as stored — no currency conversion or category filter applied.\n- The roll-up maps each leaf entity to its root ancestor by walking `ParentEntityKey` recursively; every store resolves to exactly one root Group, so the three totals partition the full population with no double counting.\n\nWant me to break this down by year, by product category, or compare Actual vs Budget at the Group level?"
+      }
+    ],
+    "linked_data": {
+      "query_10492f16df536704": {
+        "sql": "WITH RECURSIVE tree AS (\n  SELECT e.EntityKey AS leaf_key, e.EntityKey AS node_key, e.ParentEntityKey AS parent_key, CAST(0 AS INT) AS lvl\n  FROM `internal`.`retail`.`DimEntity` e\n  UNION ALL\n  SELECT t.leaf_key, p.EntityKey, p.ParentEntityKey, CAST(t.lvl + 1 AS INT)\n  FROM tree t\n  JOIN `internal`.`retail`.`DimEntity` p ON p.EntityKey = t.parent_key\n  WHERE t.parent_key <> t.node_key AND t.lvl < 20\n),\nmapping AS (\n  SELECT t.leaf_key, t.node_key AS root_key\n  FROM tree t\n  JOIN `internal`.`retail`.`DimEntity` r ON r.EntityKey = t.node_key\n  WHERE r.ParentEntityKey = r.EntityKey AND r.EntityType = 'Group'\n)\nSELECT g.EntityKey AS group_entity_key,\n       g.EntityName AS group_entity,\n       COUNT(DISTINCT f.EntityKey) AS store_count,\n       SUM(f.Amount) AS sale_revenue\nFROM `internal`.`retail`.`FactStrategyPlan` f\nJOIN mapping m ON m.leaf_key = f.EntityKey\nJOIN `internal`.`retail`.`DimEntity` g ON g.EntityKey = m.root_key\nWHERE f.ScenarioKey = 1 AND f.AccountKey = 4\nGROUP BY g.EntityKey, g.EntityName\nORDER BY sale_revenue DESC",
+        "rows": [
+          [
+            1,
+            "Contoso North America",
+            210,
+            7309491105.089932
+          ],
+          [
+            3,
+            "Contoso Asia",
+            41,
+            2700203986.153008
+          ],
+          [
+            2,
+            "Contoso Europe",
+            55,
+            2403962517.644703
+          ]
+        ],
+        "columns": [
+          "group_entity_key",
+          "group_entity",
+          "store_count",
+          "sale_revenue"
+        ],
+        "row_count": 3
+      }
+    }
+  }
+}

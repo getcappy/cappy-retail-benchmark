@@ -1,0 +1,13 @@
+{
+  "question_id": 96,
+  "verdict": "fail",
+  "analytical_verdict": "pass",
+  "reason": "Cohort and returning-customer counts match, and the candidate's retention fraction is the decimal equivalent of the reference's percentage.",
+  "skipped_judge": false,
+  "judge_tokens_in": 4153,
+  "judge_tokens_out": 237,
+  "judge_latency_ms": 2895,
+  "judge_model": "k3.2-flash",
+  "judge_protocol": "cube-4c37310-kimi",
+  "system": "codex_gpt_6_3_astra_raw"
+}

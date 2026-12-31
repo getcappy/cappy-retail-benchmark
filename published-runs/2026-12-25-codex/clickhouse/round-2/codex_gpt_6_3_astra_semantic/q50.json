@@ -1,0 +1,19 @@
+{
+  "question_id": 50,
+  "model": "gpt-6.3-astra",
+  "sql": "WITH same_stores AS (\n    SELECT StoreKey\n    FROM retail.FactSales\n    WHERE toYear(DateKey) IN (2008, 2009)\n    GROUP BY StoreKey\n    HAVING uniqExact(toYear(DateKey)) = 2\n)\nSELECT\n    (sumIf(SalesAmount, toYear(DateKey) = 2009)\n     - sumIf(SalesAmount, toYear(DateKey) = 2008))\n    * 100.0 / nullIf(sumIf(SalesAmount, toYear(DateKey) = 2008), 0)\n    AS same_store_sales_growth_pct\nFROM retail.FactSales\nWHERE toYear(DateKey) IN (2008, 2009)\n  AND StoreKey IN (SELECT StoreKey FROM same_stores)",
+  "tokens_in": 15543,
+  "tokens_out": 168,
+  "latency_ms_gen": 30448,
+  "latency_ms_exec": 17,
+  "variant": "semantic",
+  "rows": [
+    [
+      -9.536613090465764
+    ]
+  ],
+  "columns": [
+    "same_store_sales_growth_pct"
+  ],
+  "row_count": 1
+}

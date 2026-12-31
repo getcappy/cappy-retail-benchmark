@@ -1,0 +1,29 @@
+{
+  "question_id": 49,
+  "exec_ms": 212,
+  "error": null,
+  "sql": "WITH entity_tree AS (\n  SELECT e.EntityKey, e.EntityName, e.ParentEntityKey,\n    CASE WHEN e.EntityKey = e.ParentEntityKey THEN e.EntityKey\n         WHEN p1.EntityKey = p1.ParentEntityKey THEN p1.EntityKey\n         WHEN p2.EntityKey = p2.ParentEntityKey THEN p2.EntityKey\n         WHEN p3.EntityKey = p3.ParentEntityKey THEN p3.EntityKey END AS root_key,\n    CASE WHEN e.EntityKey = e.ParentEntityKey THEN e.EntityName\n         WHEN p1.EntityKey = p1.ParentEntityKey THEN p1.EntityName\n         WHEN p2.EntityKey = p2.ParentEntityKey THEN p2.EntityName\n         WHEN p3.EntityKey = p3.ParentEntityKey THEN p3.EntityName END AS root_name\n  FROM internal.retail.DimEntity e\n  LEFT JOIN internal.retail.DimEntity p1 ON e.ParentEntityKey = p1.EntityKey\n  LEFT JOIN internal.retail.DimEntity p2 ON p1.ParentEntityKey = p2.EntityKey\n  LEFT JOIN internal.retail.DimEntity p3 ON p2.ParentEntityKey = p3.EntityKey\n)\nSELECT et.root_key, et.root_name, SUM(sp.Amount) AS total_amount\nFROM internal.retail.FactStrategyPlan sp\nJOIN entity_tree et ON sp.EntityKey = et.EntityKey\nWHERE sp.ScenarioKey = 1 AND sp.AccountKey = 4\nGROUP BY et.root_key, et.root_name\nORDER BY et.root_key",
+  "rows": [
+    [
+      1,
+      "Contoso North America",
+      7309491105.089901
+    ],
+    [
+      2,
+      "Contoso Europe",
+      2403962517.6446996
+    ],
+    [
+      3,
+      "Contoso Asia",
+      2700203986.1529994
+    ]
+  ],
+  "columns": [
+    "root_key",
+    "root_name",
+    "total_amount"
+  ],
+  "row_count": 3
+}

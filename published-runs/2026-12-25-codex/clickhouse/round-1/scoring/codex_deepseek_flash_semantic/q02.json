@@ -1,0 +1,13 @@
+{
+  "question_id": 2,
+  "verdict": "pass",
+  "analytical_verdict": "pass",
+  "reason": "Both queries sum online SalesAmount and return values differing only by negligible floating-point precision.",
+  "skipped_judge": false,
+  "judge_tokens_in": 3849,
+  "judge_tokens_out": 66,
+  "judge_latency_ms": 1645,
+  "judge_model": "k3.2-flash",
+  "judge_protocol": "cube-4c37310-kimi",
+  "system": "codex_deepseek_flash_semantic"
+}

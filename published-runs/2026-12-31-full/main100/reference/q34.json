@@ -1,0 +1,615 @@
+{
+  "question_id": 34,
+  "exec_ms": 121,
+  "error": null,
+  "sql": "WITH cogs AS (SELECT ProductKey, SUM(TotalCost) AS total_cogs FROM internal.retail.FactOnlineSales WHERE YEAR(DateKey) = 2009 GROUP BY ProductKey), avg_inv AS (SELECT ProductKey, AVG(OnHandQuantity * UnitCost) AS avg_inventory FROM internal.retail.FactInventory WHERE YEAR(DateKey) = 2009 GROUP BY ProductKey) SELECT p.ProductName, c.total_cogs, a.avg_inventory, ROUND(c.total_cogs / NULLIF(a.avg_inventory, 0), 2) AS turnover_ratio FROM cogs AS c JOIN avg_inv AS a ON c.ProductKey = a.ProductKey JOIN internal.retail.DimProduct AS p ON c.ProductKey = p.ProductKey ORDER BY turnover_ratio DESC",
+  "rows": [
+    [
+      "WWI Laptop8.9 E0089 White",
+      705352.7999999751,
+      5130.426307448504,
+      137.48
+    ],
+    [
+      "Adventure Works Laptop8.9 E0890 White",
+      738094.199999966,
+      5369.73733333334,
+      137.45
+    ],
+    [
+      "Fabrikam Laptop14.1 E4101 Red",
+      651593.519999973,
+      5268.616675749316,
+      123.67
+    ],
+    [
+      "Adventure Works Laptop8.9 E0890 Red",
+      633554.3999999953,
+      5126.895278514587,
+      123.57
+    ],
+    [
+      "Cigarette Lighter Adapter for Contoso Phones E110 Black",
+      686724.2199996174,
+      5640.0884615384575,
+      121.76
+    ],
+    [
+      "Headphone Adapter for Contoso Phone E130 Black",
+      294497.2200000063,
+      2472.610401069516,
+      119.1
+    ],
+    [
+      "Contoso Washer & Dryer 15.5in E155 Pink",
+      692165.8799999894,
+      5864.125272727281,
+      118.03
+    ],
+    [
+      "Contoso In-Line Coupler E180 Silver",
+      97287.03000008977,
+      826.2086867088614,
+      117.75
+    ],
+    [
+      "Contoso Rubberized Snap-On Cover Hard Case Cell Phone Protector E160 Pink",
+      133037.0799999281,
+      1138.946111111111,
+      116.81
+    ],
+    [
+      "Contoso Original K1m Li-Ion Standard Battery E170 Silver",
+      107265.33000013232,
+      951.1878645066263,
+      112.77
+    ],
+    [
+      "Proseware Laptop8.9 E089 Black",
+      592170.6000000068,
+      5291.4607431341055,
+      111.91
+    ],
+    [
+      "Reusable Phone Screen Protector E120",
+      78804.0,
+      705.6822033898305,
+      111.67
+    ],
+    [
+      "A. Datum Compact Digital Camera M200 Orange",
+      166867.16000001165,
+      1498.0362905718691,
+      111.39
+    ],
+    [
+      "Adventure Works Desk Lamp E1200 Grey",
+      47460.16000000222,
+      429.84248456790147,
+      110.41
+    ],
+    [
+      "Adventure Works Laptop8.9 E0890 Silver",
+      562919.400000015,
+      5154.889320388349,
+      109.2
+    ],
+    [
+      "SV Hand Games for 12-16 boys E60 Black",
+      30444.44000000754,
+      280.17122112211234,
+      108.66
+    ],
+    [
+      "Contoso Screen 85in E085 White",
+      214736.09999999125,
+      2002.5986029411745,
+      107.23
+    ],
+    [
+      "Adventure Works Laptop8.9 E0890 Black",
+      543141.6000000206,
+      5086.172861035427,
+      106.79
+    ],
+    [
+      "Proseware Laptop8.9 E089 White",
+      548958.600000019,
+      5165.8653333333405,
+      106.27
+    ],
+    [
+      "Contoso Washer & Dryer 15.5in E155 Green",
+      686054.03999999,
+      6487.83517890772,
+      105.74
+    ],
+    [
+      "Fabrikam Laptop12 M2000 White",
+      389434.1999999899,
+      3695.477251732117,
+      105.38
+    ],
+    [
+      "Fabrikam Laptop8.9 E8002 Red",
+      560260.2000000158,
+      5318.309229929008,
+      105.35
+    ],
+    [
+      "Headphone Adapter for Contoso Phone E130 Silver",
+      243373.25999985638,
+      2349.111698630138,
+      103.6
+    ],
+    [
+      "Fabrikam Laptop12 M2001 Silver",
+      390675.23999998916,
+      3775.1412085308025,
+      103.49
+    ],
+    [
+      "Proseware Screen 100in M1609 White",
+      249790.82999999105,
+      2421.380068399449,
+      103.16
+    ],
+    [
+      "Contoso Washer & Dryer 24in M240 Red",
+      613646.0200000114,
+      5961.504244482206,
+      102.93
+    ],
+    [
+      "Adventure Works Laptop16 M1601 Silver",
+      548440.8600000142,
+      5331.829954476496,
+      102.86
+    ],
+    [
+      "WWI Laptop12 M0120 White",
+      402584.8799999886,
+      3941.096004439509,
+      102.15
+    ],
+    [
+      "WWI Laptop15 M0150 Black",
+      676952.639999977,
+      6627.486903304764,
+      102.14
+    ],
+    [
+      "Contoso Water Heater 1.5GPM E0800 Red",
+      336208.08000001364,
+      3296.242641509437,
+      102.0
+    ],
+    [
+      "MGS Hand Games for kids E300 Black",
+      28632.799999995066,
+      281.3167567567566,
+      101.78
+    ],
+    [
+      "Litware Washer & Dryer 25.5in M350 Blue",
+      617402.2500000012,
+      6081.730901525653,
+      101.52
+    ],
+    [
+      "NT Washer & Dryer 15.5in E1550 Silver",
+      613775.1200000187,
+      6061.949130434806,
+      101.25
+    ],
+    [
+      "WWI Wall Lamp E215 Blue",
+      177882.36000000656,
+      1758.1380559875554,
+      101.18
+    ],
+    [
+      "Adventure Works Laptop12 M1201 Blue",
+      409223.0399999883,
+      4047.9050681198837,
+      101.1
+    ],
+    [
+      "SV Hand Games for students E40 Yellow",
+      36924.320000002546,
+      367.3258407079646,
+      100.52
+    ],
+    [
+      "Contoso Original K1m Li-Ion Standard Battery E170 Black",
+      84482.91000005545,
+      846.5354314720814,
+      99.8
+    ],
+    [
+      "WWI Laptop8.9 E0089 Black",
+      526189.2000000253,
+      5289.407923322688,
+      99.48
+    ],
+    [
+      "Contoso Rubberized Skin BlackBerry E100 Silver",
+      331064.12000035646,
+      3331.2955183946488,
+      99.38
+    ],
+    [
+      "Contoso DVD 7-Inch Player Portable E200 Black",
+      148051.19999999966,
+      1493.2711409396006,
+      99.15
+    ],
+    [
+      "Proseware Air conditioner 5200BTU E100 White",
+      146200.56000000008,
+      1475.2600634920657,
+      99.1
+    ],
+    [
+      "Contoso Digital Camera/Camcorder USB Cable E324 Black",
+      38484.59999999853,
+      388.4494314381272,
+      99.07
+    ],
+    [
+      "WWI Laptop15.4W M0156 White",
+      697159.9999999872,
+      7081.973632699982,
+      98.44
+    ],
+    [
+      "Adventure Works Coffee Maker 4C E080 Black",
+      180542.9800000052,
+      1835.0167788461515,
+      98.39
+    ],
+    [
+      "Adventure Works Laptop15.4W M1548 Black",
+      680428.1599999892,
+      6917.21019721572,
+      98.37
+    ],
+    [
+      "Proseware Screen 80in E1010 White",
+      145204.4100000097,
+      1477.5082352941176,
+      98.28
+    ],
+    [
+      "Adventure Works Desk Lamp E1300 White",
+      107687.91999999565,
+      1095.9847323943661,
+      98.26
+    ],
+    [
+      "MGS Hand Games for students E400 Yellow",
+      35571.52000000343,
+      362.6460681114555,
+      98.09
+    ],
+    [
+      "Adventure Works Desk Lamp E1200 Blue",
+      38332.0300000017,
+      391.6285318107672,
+      97.88
+    ],
+    [
+      "Contoso Rubberized Skin BlackBerry E100 White",
+      347902.68000038725,
+      3557.471218045114,
+      97.79
+    ],
+    [
+      "Contoso Cyber Shot Digital Cameras Adapter E306 Black",
+      55888.989999998696,
+      571.4976203966005,
+      97.79
+    ],
+    [
+      "Fabrikam Laptop19 M9000 Black",
+      714403.4399999919,
+      7318.751748483171,
+      97.61
+    ],
+    [
+      "SV Hand Games women M40 Black",
+      22782.72000000247,
+      233.6346707503828,
+      97.51
+    ],
+    [
+      "SV Wireless LAN PCI Network Card Adapter E902 Black",
+      135663.36000000263,
+      1396.6410361842115,
+      97.14
+    ],
+    [
+      "NT Wireless Bluetooth Stereo Headphones E302 Yellow",
+      53656.05000000268,
+      552.8094170403576,
+      97.06
+    ],
+    [
+      "SV Hand Games for students E40 Silver",
+      36522.04000000281,
+      376.4102581755591,
+      97.03
+    ],
+    [
+      "Contoso Air conditioner 5200BTU E0100 Silver",
+      141209.44000000122,
+      1457.2672463768124,
+      96.9
+    ],
+    [
+      "SV Hand Games for kids E30 Red",
+      28952.0,
+      299.27646129541864,
+      96.74
+    ],
+    [
+      "Litware Washer & Dryer 15.5in E150 Blue",
+      569929.0800000017,
+      5893.806226734354,
+      96.7
+    ],
+    [
+      "MGS Hand Games for Office worker L299 Black",
+      25468.79999999839,
+      264.2614379084973,
+      96.38
+    ],
+    [
+      "Contoso Touch Stylus Pen E150 Red",
+      236043.6599998614,
+      2450.949480968854,
+      96.31
+    ],
+    [
+      "Fabrikam Microwave 0.9CuFt E0900 Black",
+      131426.43999999666,
+      1366.3147263681585,
+      96.19
+    ],
+    [
+      "Contoso In-Line Coupler E180 Black",
+      75127.1400000068,
+      781.1362162162155,
+      96.18
+    ],
+    [
+      "Proseware Wall Lamp E0215 Black",
+      158674.98000000254,
+      1649.9907843137248,
+      96.17
+    ],
+    [
+      "Fabrikam Laptop17 M7000 Black",
+      740454.5800000081,
+      7706.118061051434,
+      96.09
+    ],
+    [
+      "SV Hand Games for kids E30 Black",
+      26785.0,
+      279.16036308623296,
+      95.95
+    ],
+    [
+      "MGS Hand Games for 12-16 boys E600 Silver",
+      26502.360000006185,
+      277.1110708401975,
+      95.64
+    ],
+    [
+      "Contoso Digital Cameras Lightweight Tripod E316 Pink",
+      70437.0000000035,
+      736.8774647887319,
+      95.59
+    ],
+    [
+      "Proseware Screen 100in M1609 Silver",
+      241840.15999999148,
+      2530.0774080267524,
+      95.59
+    ],
+    [
+      "Litware Wall Lamp E2015 White",
+      151701.60000000108,
+      1588.458279883385,
+      95.5
+    ],
+    [
+      "Contoso Touch Screen Phones - CRT M11 Black",
+      208844.73000000702,
+      2187.7397038327517,
+      95.46
+    ],
+    [
+      "Fabrikam SLR Camera 35\" M358 Gold",
+      385396.20000001567,
+      4050.6497168405267,
+      95.14
+    ],
+    [
+      "Contoso 4G MP3 Player E400 Orange",
+      75746.66000000335,
+      796.2950993377484,
+      95.12
+    ],
+    [
+      "Adventure Works CRT17 E105 White",
+      84584.96000000392,
+      889.6491607396875,
+      95.08
+    ],
+    [
+      "Litware Microwave 0.9CuFt E090 Grey",
+      126787.25999999692,
+      1333.5708166409813,
+      95.07
+    ],
+    [
+      "Proseware Screen 85in E1010 White",
+      187451.14999999304,
+      1971.8101041666655,
+      95.07
+    ],
+    [
+      "Fabrikam Social Videographer 2/3'' 17mm E100 Black",
+      210287.4600000122,
+      2212.812061328787,
+      95.03
+    ],
+    [
+      "Contoso 2G MP3 Player E200 Black",
+      25993.0,
+      273.63746223564954,
+      94.99
+    ],
+    [
+      "Fabrikam Laptop13.3W M3080 Red",
+      375221.44000001077,
+      3951.82244651674,
+      94.95
+    ],
+    [
+      "Contoso 4G MP3 Player E400 Silver",
+      80027.8600000036,
+      843.1633610648923,
+      94.91
+    ],
+    [
+      "Proseware Desk Lamp E0130 Blue",
+      93095.83999999752,
+      982.5608480565378,
+      94.75
+    ],
+    [
+      "SV DVD 38 DVD Storage Binder E25 Silver",
+      13936.420000000326,
+      147.1187853577371,
+      94.73
+    ],
+    [
+      "A. Datum Slim Digital Camera M180 Silver",
+      173008.51999999548,
+      1827.583502304146,
+      94.67
+    ],
+    [
+      "Fabrikam Social Videographer 1/3\" 8.5mm E200 Orange",
+      216188.39999999257,
+      2286.0388888888874,
+      94.57
+    ],
+    [
+      "Adventure Works Wall Lamp E3150 Silver",
+      144248.0,
+      1525.6499238964993,
+      94.55
+    ],
+    [
+      "Litware Wall Lamp E3015 Silver",
+      136292.0,
+      1442.540192926045,
+      94.48
+    ],
+    [
+      "Adventure Works Wall Lamp E3150 Grey",
+      140556.0,
+      1489.2176656151419,
+      94.38
+    ],
+    [
+      "Fabrikam Laptop16W M6080 Black",
+      816895.5299999657,
+      8658.664671702478,
+      94.34
+    ],
+    [
+      "Fabrikam Microwave 0.9CuFt E0900 Red",
+      138563.63999999812,
+      1470.4182847896398,
+      94.23
+    ],
+    [
+      "Contoso Air conditioner 5200BTU E0100 White",
+      143284.40000000075,
+      1521.0594321766575,
+      94.2
+    ],
+    [
+      "NT Washer & Dryer 24in M2400 Silver",
+      537000.9000000044,
+      5707.686962962975,
+      94.08
+    ],
+    [
+      "Proseware Laptop12 M210 White",
+      366660.7199999903,
+      3897.7023489932785,
+      94.07
+    ],
+    [
+      "Proseware LCD17W E202 Black",
+      178368.2399999951,
+      1897.1133009708747,
+      94.02
+    ],
+    [
+      "SV Wireless LAN PCI Network Card Adapter E901 Black",
+      135966.18000000264,
+      1447.4333237822339,
+      93.94
+    ],
+    [
+      "WWI Desktop PC1.60 E1600 Red",
+      270481.68000001676,
+      2880.3758490565974,
+      93.9
+    ],
+    [
+      "Litware Refrigerator 1.7CuFt E120 Grey",
+      178995.26999999504,
+      1909.575931952664,
+      93.74
+    ],
+    [
+      "WWI LCD19 E107 Black",
+      192695.5299999927,
+      2059.5076345840125,
+      93.56
+    ],
+    [
+      "Contoso USB Wave Multi-media Keyboard E280 Blue",
+      21369.8500000008,
+      228.48772657450095,
+      93.53
+    ],
+    [
+      "Headphone Adapter for Contoso Phone E130 White",
+      217913.07999987385,
+      2333.317268518515,
+      93.39
+    ],
+    [
+      "Contoso Mouse Lock Bundle E200 Grey",
+      16031.400000000618,
+      171.65229793977798,
+      93.39
+    ]
+  ],
+  "columns": [
+    "ProductName",
+    "total_cogs",
+    "avg_inventory",
+    "turnover_ratio"
+  ],
+  "row_count": 2504
+}

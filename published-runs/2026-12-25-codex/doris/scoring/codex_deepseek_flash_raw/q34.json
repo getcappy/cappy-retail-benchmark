@@ -1,0 +1,13 @@
+{
+  "question_id": 34,
+  "verdict": "fail",
+  "analytical_verdict": "fail",
+  "reason": "The candidate computes turnover from FactSales and daily-aggregated inventory instead of the reference's FactOnlineSales and per-record average inventory, producing entirely different ratios rather than an equivalent breakdown.",
+  "skipped_judge": false,
+  "judge_tokens_in": 11080,
+  "judge_tokens_out": 193,
+  "judge_latency_ms": 3351,
+  "judge_model": "k3.2-flash",
+  "judge_protocol": "analytical-v10",
+  "system": "codex_deepseek_flash_raw"
+}

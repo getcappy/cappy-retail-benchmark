@@ -1,0 +1,164 @@
+{
+  "question_id": 97,
+  "model": "deepseek-flash",
+  "context": "cappy_schema_only",
+  "delivery": {
+    "outputs": [
+      {
+        "type": "table",
+        "result_id": "query_e194aaa99a98b77f",
+        "config": {
+          "query_id": "query_e194aaa99a98b77f",
+          "chart_type": "table",
+          "title": "Top 15 products by online sales growth, H1 → H2 2009",
+          "conditional_formats": {
+            "pct_increase": {
+              "type": "color-scale",
+              "color": "#1f77b4"
+            }
+          }
+        }
+      },
+      {
+        "type": "text",
+        "text": "**Contoso Conversion Lens M550 Blue** led the pack: online sales rose from <citation-number id=\"query_e194aaa99a98b77f\" column=\"h1_sales\">2,050</citation-number> in H1 to <citation-number id=\"query_e194aaa99a98b77f\" column=\"h2_sales\">112,647.5</citation-number> in H2, a <citation-number id=\"query_e194aaa99a98b77f\" column=\"pct_increase\">5395</citation-number>% increase — by far the steepest growth of any qualifying product.\n\nMethod: `FactOnlineSales.SalesAmount` summed per product, H1 = Jan 1–Jun 30 2009, H2 = Jul 1–Dec 31 2009, filtered to H1 ≥ $1,000 and H2 > H1, ranked by (H2−H1)/H1. 1,506 products met the filter; the 15th-place cutoff was 386.98% vs. 325.68% for 16th, so there is no tie at the boundary. Contoso-branded accessories (conversion lenses, X205 mice) dominate the list, alongside two Litware/Adventure Works/Phone Company products.\n\nLet me know if you'd also like this growth view net of returns or split by brand."
+      }
+    ],
+    "linked_data": {
+      "query_e194aaa99a98b77f": {
+        "sql": "WITH s AS (\n  SELECT ProductKey,\n         SUM(CASE WHEN DateKey BETWEEN '2009-01-01' AND '2009-06-30' THEN SalesAmount ELSE 0 END) AS h1_sales,\n         SUM(CASE WHEN DateKey BETWEEN '2009-07-01' AND '2009-12-31' THEN SalesAmount ELSE 0 END) AS h2_sales\n  FROM internal.retail.FactOnlineSales\n  WHERE DateKey BETWEEN '2009-01-01' AND '2009-12-31'\n  GROUP BY ProductKey\n)\nSELECT p.ProductKey, p.ProductName, p.BrandName,\n       ROUND(s.h1_sales, 2) AS h1_sales,\n       ROUND(s.h2_sales, 2) AS h2_sales,\n       ROUND((s.h2_sales - s.h1_sales) / s.h1_sales * 100, 2) AS pct_increase\nFROM s\nJOIN internal.retail.DimProduct p ON p.ProductKey = s.ProductKey\nWHERE s.h1_sales >= 1000 AND s.h2_sales > s.h1_sales\nORDER BY pct_increase DESC, s.h2_sales DESC\nLIMIT 15",
+        "rows": [
+          [
+            1312,
+            "Contoso Conversion Lens M550 Blue",
+            "Contoso",
+            2050,
+            112647.5,
+            5395
+          ],
+          [
+            875,
+            "Contoso Wireless Notebook Optical Mouse X205 White",
+            "Contoso",
+            2599,
+            44027.06,
+            1594
+          ],
+          [
+            1313,
+            "Contoso Conversion Lens M550 Black",
+            "Contoso",
+            8200,
+            130708,
+            1494
+          ],
+          [
+            878,
+            "Contoso Wireless Notebook Optical Mouse X205 Orange",
+            "Contoso",
+            4106.42,
+            50472.58,
+            1129.11
+          ],
+          [
+            874,
+            "Contoso Wireless Notebook Optical Mouse X205 Black",
+            "Contoso",
+            4704.19,
+            47873.58,
+            917.68
+          ],
+          [
+            1291,
+            "Contoso Macro Zoom Lens X300 White",
+            "Contoso",
+            18913.98,
+            176750.41,
+            834.5
+          ],
+          [
+            1314,
+            "Contoso Conversion Lens M550 Silver",
+            "Contoso",
+            12628,
+            103535.25,
+            719.89
+          ],
+          [
+            376,
+            "Adventure Works Laptop12 M1201 Silver",
+            "Adventure Works",
+            35078.22,
+            254776.64,
+            626.31
+          ],
+          [
+            220,
+            "Litware Home Theater System 7.1 Channel X711 Silver",
+            "Litware",
+            72528.6,
+            522560.8,
+            620.49
+          ],
+          [
+            877,
+            "Contoso Wireless Notebook Optical Mouse X205 Silver",
+            "Contoso",
+            5899.73,
+            41181.15,
+            598.02
+          ],
+          [
+            1315,
+            "Contoso Conversion Lens M550 Pink",
+            "Contoso",
+            21484,
+            131251.25,
+            510.93
+          ],
+          [
+            1556,
+            "The Phone Company PDA Wifi 3.5-inch M200 White",
+            "The Phone Company",
+            22848,
+            136416,
+            497.06
+          ],
+          [
+            1476,
+            "The Phone Company Smart phones -320 x 320 M86 Black",
+            "The Phone Company",
+            34790.4,
+            177033.6,
+            408.86
+          ],
+          [
+            876,
+            "Contoso Wireless Notebook Optical Mouse X205 Blue",
+            "Contoso",
+            7900.96,
+            39192.92,
+            396.05
+          ],
+          [
+            399,
+            "WWI Laptop16 M0160 White",
+            "Wide World Importers",
+            103267.6,
+            502890.45,
+            386.98
+          ]
+        ],
+        "columns": [
+          "ProductKey",
+          "ProductName",
+          "BrandName",
+          "h1_sales",
+          "h2_sales",
+          "pct_increase"
+        ],
+        "row_count": 15
+      }
+    }
+  }
+}

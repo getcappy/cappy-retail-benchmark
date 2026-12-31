@@ -1,0 +1,11 @@
+{
+  "question_id": 49,
+  "model": "deepseek-flash",
+  "sql": "WITH RECURSIVE EntityHierarchy AS (\n  SELECT\n    EntityKey,\n    EntityKey AS RootEntityKey,\n    EntityName AS RootEntityName,\n    0 AS HierarchyLevel\n  FROM internal.retail.DimEntity\n  WHERE ParentEntityKey IS NULL\n  UNION ALL\n  SELECT\n    e.EntityKey,\n    h.RootEntityKey,\n    h.RootEntityName,\n    h.HierarchyLevel + 1\n  FROM internal.retail.DimEntity e\n  JOIN EntityHierarchy h\n    ON e.ParentEntityKey = h.EntityKey\n)\nSELECT\n  h.RootEntityKey,\n  h.RootEntityName,\n  SUM(f.Amount) AS ActualSaleRevenue\nFROM EntityHierarchy h\nJOIN internal.retail.FactStrategyPlan f\n  ON f.EntityKey = h.EntityKey\nJOIN internal.retail.DimAccount a\n  ON a.AccountKey = f.AccountKey\nJOIN internal.retail.DimScenario s\n  ON s.ScenarioKey = f.ScenarioKey\nWHERE a.AccountType = 'Revenue'\n  AND a.ValueType = 'Actual'\n  AND s.ScenarioName = 'Actual'\nGROUP BY h.RootEntityKey, h.RootEntityName\nORDER BY ActualSaleRevenue DESC;",
+  "tokens_in": 64999,
+  "tokens_out": 2824,
+  "latency_ms_gen": 14457,
+  "latency_ms_exec": 8,
+  "variant": "raw",
+  "sql_error": "Doris: EntityHierarchy recursive child's 4 column's datatype in select list SMALLINT is different from anchor child's output datatype TINYINT, please add cast manually"
+}

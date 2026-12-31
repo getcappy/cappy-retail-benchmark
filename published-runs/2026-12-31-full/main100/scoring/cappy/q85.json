@@ -1,0 +1,13 @@
+{
+  "question_id": 85,
+  "verdict": "fail",
+  "analytical_verdict": "fail",
+  "reason": "The candidate’s top/bottom tables omit the reference’s ranked stores by applying a sales tie-breaker to attainment values rounded to two decimals, which does not establish exact ties or preserve the required ranking.",
+  "skipped_judge": false,
+  "judge_tokens_in": 13721,
+  "judge_tokens_out": 4591,
+  "judge_latency_ms": 23889,
+  "judge_model": "k3.2-flash",
+  "judge_protocol": "analytical-v10",
+  "system": "cappy"
+}

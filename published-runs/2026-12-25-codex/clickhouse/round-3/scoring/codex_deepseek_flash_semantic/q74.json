@@ -1,0 +1,13 @@
+{
+  "question_id": 74,
+  "verdict": "fail",
+  "analytical_verdict": "fail",
+  "reason": "The top products and sales match, but the candidate's inner joins reduce the store-total denominator, so even converting its decimal shares to percentages does not reproduce the reference shares.",
+  "skipped_judge": false,
+  "judge_tokens_in": 5187,
+  "judge_tokens_out": 5978,
+  "judge_latency_ms": 44253,
+  "judge_model": "k3.2-flash",
+  "judge_protocol": "cube-4c37310-kimi",
+  "system": "codex_deepseek_flash_semantic"
+}

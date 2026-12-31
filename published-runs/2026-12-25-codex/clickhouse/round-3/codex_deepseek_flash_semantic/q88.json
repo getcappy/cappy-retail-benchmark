@@ -1,0 +1,139 @@
+{
+  "question_id": 88,
+  "model": "deepseek-flash",
+  "sql": "SELECT\n    c.CustomerKey,\n    c.FirstName,\n    c.LastName,\n    sum(f.SalesAmount) AS total_spend\nFROM retail.FactOnlineSales AS f\nINNER JOIN retail.DimDate AS d ON f.DateKey = d.DateKey\nINNER JOIN retail.DimCustomer AS c ON f.CustomerKey = c.CustomerKey\nGROUP BY c.CustomerKey, c.FirstName, c.LastName\nHAVING countDistinctIf(d.CalendarQuarterLabel, d.CalendarYear = 2009) = 4\nORDER BY total_spend DESC\nLIMIT 20",
+  "tokens_in": 5947,
+  "tokens_out": 677,
+  "latency_ms_gen": 3812,
+  "latency_ms_exec": 134,
+  "variant": "semantic",
+  "rows": [
+    [
+      19036,
+      "Not Provided",
+      "Not Provided",
+      5093392.119999986
+    ],
+    [
+      182,
+      "Devin",
+      "Martin",
+      85363.9525
+    ],
+    [
+      291,
+      "Katelyn",
+      "Sanchez",
+      84066.56099999999
+    ],
+    [
+      3436,
+      "Jennifer",
+      "Wilson",
+      83470.94849999998
+    ],
+    [
+      2430,
+      "Gabrielle",
+      "Washington",
+      83331.29299999999
+    ],
+    [
+      1170,
+      "Abigail",
+      "Howard",
+      83247.38550000003
+    ],
+    [
+      3445,
+      "Patrick",
+      "Sanders",
+      82919.88699999999
+    ],
+    [
+      2327,
+      "Bob",
+      "Fernandez",
+      82767.62349999999
+    ],
+    [
+      16665,
+      "Luis",
+      "Roberts",
+      82655.78199999999
+    ],
+    [
+      2288,
+      "Brandon",
+      "Rodriguez",
+      82256.561
+    ],
+    [
+      286,
+      "Jeremy",
+      "Anderson",
+      82241.20999999999
+    ],
+    [
+      1210,
+      "Mindy",
+      "Jai",
+      81785.40299999999
+    ],
+    [
+      979,
+      "Jackson",
+      "Washington",
+      81391.021
+    ],
+    [
+      1060,
+      "Jason",
+      "Jenkins",
+      81229.9805
+    ],
+    [
+      1172,
+      "Alyssa",
+      "Cooper",
+      81110.89600000001
+    ],
+    [
+      2198,
+      "Katherine",
+      "Smith",
+      80874.3355
+    ],
+    [
+      262,
+      "Stephanie",
+      "Collins",
+      80747.97749999998
+    ],
+    [
+      4413,
+      "Ryan",
+      "Griffin",
+      80734.22899999999
+    ],
+    [
+      2177,
+      "Kurt",
+      "Chander",
+      80465.28399999999
+    ],
+    [
+      2294,
+      "Barbara",
+      "Lu",
+      80315.81749999999
+    ]
+  ],
+  "columns": [
+    "c.CustomerKey",
+    "FirstName",
+    "LastName",
+    "total_spend"
+  ],
+  "row_count": 20
+}

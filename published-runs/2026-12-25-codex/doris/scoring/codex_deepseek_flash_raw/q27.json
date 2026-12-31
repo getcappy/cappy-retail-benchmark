@@ -1,0 +1,13 @@
+{
+  "question_id": 27,
+  "verdict": "fail",
+  "analytical_verdict": "fail",
+  "reason": "The candidate computes sales-weighted margins from FactSales instead of the product UnitPrice/UnitCost margins in the reference, yielding different products and values.",
+  "skipped_judge": false,
+  "judge_tokens_in": 5688,
+  "judge_tokens_out": 168,
+  "judge_latency_ms": 2442,
+  "judge_model": "k3.2-flash",
+  "judge_protocol": "analytical-v10",
+  "system": "codex_deepseek_flash_raw"
+}

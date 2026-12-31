@@ -1,0 +1,13 @@
+{
+  "question_id": 86,
+  "verdict": "fail",
+  "analytical_verdict": "fail",
+  "reason": "The candidate computes correlations from FactSales and aggregated discount levels rather than row-level FactOnlineSales data, producing different correlations and populations that cannot be reconciled with the reference.",
+  "skipped_judge": false,
+  "judge_tokens_in": 8483,
+  "judge_tokens_out": 535,
+  "judge_latency_ms": 4832,
+  "judge_model": "k3.2-flash",
+  "judge_protocol": "analytical-v10",
+  "system": "cappy_schema_only"
+}

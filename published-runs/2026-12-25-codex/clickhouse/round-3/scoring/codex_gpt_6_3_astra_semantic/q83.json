@@ -1,0 +1,13 @@
+{
+  "question_id": 83,
+  "verdict": "pass",
+  "analytical_verdict": "pass",
+  "reason": "The candidate returns the exact cohort size and both requested retention counts, matching the reference after omitting its extra percentage columns.",
+  "skipped_judge": false,
+  "judge_tokens_in": 4270,
+  "judge_tokens_out": 425,
+  "judge_latency_ms": 3853,
+  "judge_model": "k3.2-flash",
+  "judge_protocol": "cube-4c37310-kimi",
+  "system": "codex_gpt_6_3_astra_semantic"
+}

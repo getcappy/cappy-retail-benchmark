@@ -1,0 +1,13 @@
+{
+  "question_id": 11,
+  "verdict": "pass",
+  "analytical_verdict": "pass",
+  "reason": "The candidate returns all eight product categories with matching total sales values, allowing negligible floating-point and display-rounding differences.",
+  "skipped_judge": false,
+  "judge_tokens_in": 6001,
+  "judge_tokens_out": 108,
+  "judge_latency_ms": 1916,
+  "judge_model": "k3.2-flash",
+  "judge_protocol": "analytical-v10",
+  "system": "cappy"
+}

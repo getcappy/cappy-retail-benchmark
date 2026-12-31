@@ -1,0 +1,101 @@
+{
+  "question_id": 85,
+  "model": "deepseek-flash",
+  "sql": "WITH actual_sales AS (\n    SELECT\n        StoreKey,\n        sum(SalesAmount) AS ActualSales\n    FROM retail.FactSales\n    WHERE toYear(DateKey) = 2009\n    GROUP BY StoreKey\n),\nquota_sales AS (\n    SELECT\n        StoreKey,\n        sum(SalesAmountQuota) AS SalesAmountQuota\n    FROM retail.FactSalesQuota\n    WHERE toYear(DateKey) = 2009\n      AND ScenarioKey = (\n            SELECT min(ScenarioKey)\n            FROM retail.FactSalesQuota\n            WHERE toYear(DateKey) = 2009\n              AND SalesAmountQuota IS NOT NULL\n      )\n    GROUP BY StoreKey\n),\nattainment AS (\n    SELECT\n        st.StoreKey AS StoreKey,\n        st.StoreName AS StoreName,\n        a.ActualSales AS ActualSales,\n        q.SalesAmountQuota AS SalesAmountQuota,\n        round(a.ActualSales / nullif(q.SalesAmountQuota, 0), 4) AS QuotaAttainment\n    FROM actual_sales AS a\n    INNER JOIN quota_sales AS q ON a.StoreKey = q.StoreKey\n    INNER JOIN retail.DimStore AS st ON a.StoreKey = st.StoreKey\n    WHERE q.SalesAmountQuota > 0\n)\nSELECT\n    'Top 5' AS PerformerGroup,\n    StoreKey,\n    StoreName,\n    ActualSales,\n    SalesAmountQuota,\n    QuotaAttainment\nFROM (\n    SELECT *\n    FROM attainment\n    ORDER BY QuotaAttainment DESC\n    LIMIT 5\n)\nUNION ALL\nSELECT\n    'Bottom 5' AS PerformerGroup,\n    StoreKey,\n    StoreName,\n    ActualSales,\n    SalesAmountQuota,\n    QuotaAttainment\nFROM (\n    SELECT *\n    FROM attainment\n    ORDER BY QuotaAttainment ASC\n    LIMIT 5\n)",
+  "tokens_in": 5944,
+  "tokens_out": 8326,
+  "latency_ms_gen": 62283,
+  "latency_ms_exec": 33,
+  "variant": "semantic",
+  "rows": [
+    [
+      "Bottom 5",
+      198,
+      "Contoso North Harford Store",
+      5984509.671,
+      5984509.671000001,
+      1.0
+    ],
+    [
+      "Bottom 5",
+      116,
+      "Contoso Rochester No.1 Store",
+      5551092.767,
+      5551092.767000002,
+      1.0
+    ],
+    [
+      "Bottom 5",
+      294,
+      "Contoso Tehran No.2 Store",
+      13746525.886499984,
+      13746525.886499994,
+      1.0
+    ],
+    [
+      "Bottom 5",
+      66,
+      "Contoso Houston No.1 Store",
+      5975830.535500002,
+      5975830.5355,
+      1.0
+    ],
+    [
+      "Bottom 5",
+      272,
+      "Contoso Sapporo Store",
+      13063561.667999987,
+      13063561.667999988,
+      1.0
+    ],
+    [
+      "Top 5",
+      102,
+      "Contoso Miami No.2 Store",
+      5719293.903500003,
+      5719293.903500003,
+      1.0
+    ],
+    [
+      "Top 5",
+      308,
+      "Contoso North America Reseller",
+      193960348.9809984,
+      193960348.98100027,
+      1.0
+    ],
+    [
+      "Top 5",
+      212,
+      "Contoso Liverpool Store",
+      4657429.3226000015,
+      4657429.3226000015,
+      1.0
+    ],
+    [
+      "Top 5",
+      258,
+      "Contoso Thimphu No.1 Store",
+      6622523.097499996,
+      6622523.097499996,
+      1.0
+    ],
+    [
+      "Top 5",
+      226,
+      "Contoso Milan Store",
+      5004922.366100003,
+      5004922.366100002,
+      1.0
+    ]
+  ],
+  "columns": [
+    "PerformerGroup",
+    "StoreKey",
+    "StoreName",
+    "ActualSales",
+    "SalesAmountQuota",
+    "QuotaAttainment"
+  ],
+  "row_count": 10
+}

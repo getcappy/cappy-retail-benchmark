@@ -1,0 +1,13 @@
+{
+  "question_id": 113,
+  "verdict": "pass",
+  "analytical_verdict": "pass",
+  "reason": "The main table delivers all 28 expected rows in the required order with matching counts and equivalent percentages differing only by display rounding.",
+  "skipped_judge": false,
+  "judge_tokens_in": 8176,
+  "judge_tokens_out": 223,
+  "judge_latency_ms": 2537,
+  "judge_model": "k3.2-flash",
+  "judge_protocol": "analytical-v10",
+  "system": "cappy_question_sql_pairs"
+}

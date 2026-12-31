@@ -1,0 +1,19 @@
+{
+  "question_id": 6,
+  "model": "deepseek-flash",
+  "sql": "SELECT sum(SalesAmount) AS TotalOnlineSales FROM retail.FactOnlineSales WHERE toYear(DateKey) = 2009",
+  "tokens_in": 3405,
+  "tokens_out": 61,
+  "latency_ms_gen": 1882,
+  "latency_ms_exec": 7,
+  "variant": "raw",
+  "rows": [
+    [
+      857728031.3458966
+    ]
+  ],
+  "columns": [
+    "TotalOnlineSales"
+  ],
+  "row_count": 1
+}

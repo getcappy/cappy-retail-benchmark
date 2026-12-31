@@ -1,0 +1,13 @@
+{
+  "question_id": 90,
+  "verdict": "fail",
+  "analytical_verdict": "pass",
+  "reason": "The candidate returns the same category margins and year-over-year changes in long format rather than the reference's pivoted layout, providing an equivalent breakdown for analysis.",
+  "skipped_judge": false,
+  "judge_tokens_in": 4902,
+  "judge_tokens_out": 253,
+  "judge_latency_ms": 3666,
+  "judge_model": "k3.2-flash",
+  "judge_protocol": "cube-4c37310-kimi",
+  "system": "codex_deepseek_flash_semantic"
+}

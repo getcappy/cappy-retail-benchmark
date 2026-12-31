@@ -1,0 +1,19 @@
+{
+  "question_id": 57,
+  "model": "deepseek-flash",
+  "sql": "SELECT COUNT(DISTINCT BrandName) AS brand_count\nFROM internal.retail.DimProduct;",
+  "tokens_in": 67572,
+  "tokens_out": 128,
+  "latency_ms_gen": 3523,
+  "latency_ms_exec": 10,
+  "variant": "semantic",
+  "rows": [
+    [
+      11
+    ]
+  ],
+  "columns": [
+    "brand_count"
+  ],
+  "row_count": 1
+}

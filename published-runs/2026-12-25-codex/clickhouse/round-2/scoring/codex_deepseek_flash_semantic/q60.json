@@ -1,0 +1,13 @@
+{
+  "question_id": 60,
+  "verdict": "pass",
+  "analytical_verdict": "pass",
+  "reason": "The candidate counts the same Production department employees and returns the matching value of 176.",
+  "skipped_judge": false,
+  "judge_tokens_in": 3844,
+  "judge_tokens_out": 67,
+  "judge_latency_ms": 1040,
+  "judge_model": "k3.2-flash",
+  "judge_protocol": "cube-4c37310-kimi",
+  "system": "codex_deepseek_flash_semantic"
+}

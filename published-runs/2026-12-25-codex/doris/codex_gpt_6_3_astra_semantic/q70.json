@@ -1,0 +1,38 @@
+{
+  "question_id": 70,
+  "model": "gpt-6.3-astra",
+  "sql": "WITH store_sales AS (\n    SELECT StoreKey, SUM(SalesAmount) AS total_sales\n    FROM internal.retail.FactSales\n    GROUP BY StoreKey\n)\nSELECT\n    s.StoreType,\n    COALESCE(SUM(ss.total_sales), 0) AS total_all_channel_sales,\n    AVG(s.SellingAreaSize) AS avg_selling_area_size\nFROM internal.retail.DimStore s\nLEFT JOIN store_sales ss ON s.StoreKey = ss.StoreKey\nGROUP BY s.StoreType\nORDER BY total_all_channel_sales DESC;",
+  "tokens_in": 21173,
+  "tokens_out": 117,
+  "latency_ms_gen": 18301,
+  "latency_ms_exec": 54,
+  "variant": "semantic",
+  "rows": [
+    [
+      "Store",
+      6942853195.143961,
+      607.5953177257525
+    ],
+    [
+      "Online",
+      2677599035.074479,
+      31766.666666666668
+    ],
+    [
+      "Reseller",
+      1715197831.4419508,
+      31600.333333333332
+    ],
+    [
+      "Catalog",
+      1078007547.2265682,
+      462.0
+    ]
+  ],
+  "columns": [
+    "StoreType",
+    "total_all_channel_sales",
+    "avg_selling_area_size"
+  ],
+  "row_count": 4
+}

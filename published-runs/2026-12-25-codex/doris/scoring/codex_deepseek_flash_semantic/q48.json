@@ -1,0 +1,13 @@
+{
+  "question_id": 48,
+  "verdict": "fail",
+  "analytical_verdict": "pass",
+  "reason": "The candidate directly answers the open correlation question with a supported correlation coefficient, which is an acceptable alternative to the reference’s grouped downtime comparison.",
+  "skipped_judge": false,
+  "judge_tokens_in": 5338,
+  "judge_tokens_out": 286,
+  "judge_latency_ms": 3623,
+  "judge_model": "k3.2-flash",
+  "judge_protocol": "analytical-v10",
+  "system": "codex_deepseek_flash_semantic"
+}

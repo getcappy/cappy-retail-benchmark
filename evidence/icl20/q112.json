@@ -1,0 +1,562 @@
+{
+  "question_id": 112,
+  "reference": {
+    "sql": "WITH category_amount AS (SELECT p.AccountName AS parent_name, pc.ProductCategoryName AS category, SUM(sp.Amount) AS actual_amount FROM internal.retail.FactStrategyPlan AS sp JOIN internal.retail.DimAccount AS c ON sp.AccountKey = c.AccountKey JOIN internal.retail.DimAccount AS p ON c.ParentAccountKey = p.AccountKey JOIN internal.retail.DimProductCategory AS pc ON sp.ProductCategoryKey = pc.ProductCategoryKey WHERE sp.ScenarioKey = 1 AND sp.DateKey BETWEEN '2009-01-01' AND '2009-12-31' GROUP BY parent_name, category), totals AS (SELECT parent_name, SUM(actual_amount) AS parent_total FROM category_amount GROUP BY parent_name), ranked AS (SELECT *, ROW_NUMBER() OVER (PARTITION BY parent_name ORDER BY actual_amount DESC, CASE WHEN category IS NULL THEN 1 ELSE 0 END, category) AS category_rank FROM category_amount) SELECT r.parent_name, r.category AS leading_category, ROUND(r.actual_amount, 2) AS leading_actual_amount, ROUND(r.actual_amount * 100.0 / NULLIF(t.parent_total, 0), 4) AS leading_category_pct FROM ranked AS r JOIN totals AS t ON r.parent_name = t.parent_name AND r.category_rank = 1 WHERE t.parent_total <> 0 ORDER BY CASE WHEN r.parent_name IS NULL THEN 1 ELSE 0 END, r.parent_name",
+    "columns": [
+      "parent_name",
+      "leading_category",
+      "leading_actual_amount",
+      "leading_category_pct"
+    ],
+    "row_count": 6,
+    "rows": [
+      [
+        "Expense",
+        "Home Appliances",
+        492965510.82,
+        30.343
+      ],
+      [
+        "Holiday Ad Cost",
+        "Home Appliances",
+        77030587.2,
+        31.6002
+      ],
+      [
+        "Income",
+        "Home Appliances",
+        1120727501.92,
+        29.9621
+      ],
+      [
+        "Marketing Cost",
+        "Home Appliances",
+        33966876.77,
+        31.6002
+      ],
+      [
+        "Profit and Loss after tax",
+        "Home Appliances",
+        110915323.31,
+        31.6002
+      ],
+      [
+        "Selling, General & Administrative Expenses",
+        "Home Appliances",
+        260395705.88,
+        31.6002
+      ]
+    ]
+  },
+  "arms": {
+    "icl-schema": {
+      "verdict": "pass",
+      "analytical_verdict": "pass",
+      "reason": "The candidate returns the same six parent accounts, leading categories, amounts, and percentages within allowed precision, with only extra columns and display rounding added.",
+      "skipped_judge": false,
+      "outputs": [
+        {
+          "type": "table",
+          "result_id": "query_d64bc3b9fcd2854c",
+          "config": {
+            "query_id": "query_d64bc3b9fcd2854c",
+            "chart_type": "table",
+            "title": "2009 Actual: leading product category per parent account"
+          }
+        },
+        {
+          "type": "text",
+          "text": "**Result — 2009 Actual, FactStrategyPlan (Scenario = Actual), Account hierarchy in DimAccount**\n\nSix parent accounts have direct children carrying 2009 Actual facts (parents with only roll-up children — e.g. \"Profit and Loss before tax\", \"Profit and Loss after tax\", \"Income\", \"Expense\" — have no direct-child facts and are excluded). Home Appliances is the leading category for every one of them.\n\n| Parent account | Leading category | Amount | % of parent's direct-child Actual total |\n|---|---|---|---|\n| Expense | Home Appliances | 492,965,510.82 | 30.34% |\n| Holiday Ad Cost | Home Appliances | 77,030,587.20 | 31.60% |\n| Income | Home Appliances | 1,120,727,501.92 | 29.96% |\n| Marketing Cost | Home Appliances | 33,966,876.77 | 31.60% |\n| Profit and Loss after tax | Home Appliances | 110,915,323.31 | 31.60% |\n| Selling, General & Administrative Expenses | Home Appliances | 260,395,705.88 | 31.60% |\n\nNotes and assumptions:\n- \"Direct-child\" = accounts whose `ParentAccountKey` equals the parent (grandchildren such as the Spring/Back-to-School ad lines under Marketing Cost's child \"Holiday Ad Cost\" are excluded).\n- Denominator = sum of the parent's direct-child Actual amounts in 2009 across all categories (shown per parent: Expense 1,624,640,793.35; Income 3,740,483,119.18; SG&A 824,032,636.93; etc.).\n- Facts exist only at Store-level entities (306 stores), so no double counting across the DimEntity hierarchy; periods run Jan–Dec 2009.\n\nWant me to show the full category breakdown behind any of these parents?"
+        }
+      ],
+      "results": {
+        "query_d64bc3b9fcd2854c": {
+          "sql": "WITH child_facts AS (\n  SELECT CAST(a.ParentAccountKey AS INT) AS parent_key,\n         a.AccountKey AS child_key,\n         f.ProductCategoryKey,\n         SUM(f.Amount) AS amt\n  FROM `internal`.`retail`.`FactStrategyPlan` f\n  JOIN `internal`.`retail`.`DimAccount` a ON a.AccountKey = f.AccountKey\n  JOIN `internal`.`retail`.`DimScenario` s ON s.ScenarioKey = f.ScenarioKey\n  WHERE f.DateKey >= '2009-01-01' AND f.DateKey < '2010-01-01'\n    AND s.ScenarioName = 'Actual'\n    AND a.ParentAccountKey IS NOT NULL\n  GROUP BY 1, 2, 3\n),\ncat_tot AS (\n  SELECT parent_key, ProductCategoryKey, SUM(amt) AS category_amount\n  FROM child_facts\n  GROUP BY 1, 2\n),\nparent_tot AS (\n  SELECT parent_key, SUM(category_amount) AS parent_total\n  FROM cat_tot\n  GROUP BY 1\n),\nranked AS (\n  SELECT c.parent_key, p.AccountName AS parent_account, pc.ProductCategoryName AS leading_category,\n         c.category_amount, t.parent_total,\n         c.category_amount / t.parent_total * 100 AS pct_of_parent_total,\n         ROW_NUMBER() OVER (PARTITION BY c.parent_key ORDER BY c.category_amount DESC, c.ProductCategoryKey) AS rn\n  FROM cat_tot c\n  JOIN parent_tot t ON t.parent_key = c.parent_key\n  JOIN `internal`.`retail`.`DimAccount` p ON p.AccountKey = c.parent_key\n  JOIN `internal`.`retail`.`DimProductCategory` pc ON pc.ProductCategoryKey = c.ProductCategoryKey\n)\nSELECT parent_key, parent_account, leading_category,\n       ROUND(category_amount, 2) AS amount,\n       ROUND(parent_total, 2) AS parent_direct_child_total,\n       ROUND(pct_of_parent_total, 2) AS pct_of_parent_total\nFROM ranked\nWHERE rn = 1\nORDER BY parent_account",
+          "columns": [
+            "parent_key",
+            "parent_account",
+            "leading_category",
+            "amount",
+            "parent_direct_child_total",
+            "pct_of_parent_total"
+          ],
+          "row_count": 6,
+          "rows": [
+            [
+              3,
+              "Expense",
+              "Home Appliances",
+              492965510.82,
+              1624640793.35,
+              30.34
+            ],
+            [
+              14,
+              "Holiday Ad Cost",
+              "Home Appliances",
+              77030587.2,
+              243766376.97,
+              31.6
+            ],
+            [
+              2,
+              "Income",
+              "Home Appliances",
+              1120727501.92,
+              3740483119.18,
+              29.96
+            ],
+            [
+              13,
+              "Marketing Cost",
+              "Home Appliances",
+              33966876.77,
+              107489541.57,
+              31.6
+            ],
+            [
+              1,
+              "Profit and Loss after tax",
+              "Home Appliances",
+              110915323.31,
+              350995981.43,
+              31.6
+            ],
+            [
+              6,
+              "Selling, General & Administrative Expenses",
+              "Home Appliances",
+              260395705.88,
+              824032636.93,
+              31.6
+            ]
+          ]
+        }
+      }
+    },
+    "icl-semantic": {
+      "verdict": "pass",
+      "analytical_verdict": "pass",
+      "reason": "The candidate returns the same six parent accounts, leading categories, and amounts in the required order, with only minor percentage rounding and an ignorable extra total column.",
+      "skipped_judge": false,
+      "outputs": [
+        {
+          "type": "table",
+          "result_id": "query_dab3688f31369e63",
+          "config": {
+            "query_id": "query_dab3688f31369e63",
+            "chart_type": "table",
+            "title": "Leading product category by parent account — Actual 2009",
+            "conditional_formats": {
+              "pct_of_parent_total": {
+                "type": "color-scale",
+                "color": "#2f7ed8"
+              }
+            }
+          }
+        },
+        {
+          "type": "text",
+          "text": "Six parent accounts have Actual facts booked on their direct children in 2009 (source: `FactStrategyPlan`, `ScenarioKey = 1`, calendar 2009; parent linkage via `DimAccount.ParentAccountKey`, only immediate children — grandchildren excluded).\n\n**Home Appliances is the top-contributing category for every parent account**, at roughly 30–32% of each parent's direct-child Actual total.\n\n| Parent account | Leading category | Amount (2009 Actual) | % of parent's direct-child total |\n|---|---|---:|---:|\n| Expense | Home Appliances | 492,965,510.82 | 30.34% |\n| Holiday Ad Cost | Home Appliances | 77,030,587.20 | 31.60% |\n| Income | Home Appliances | 1,120,727,501.92 | 29.96% |\n| Marketing Cost | Home Appliances | 33,966,876.77 | 31.60% |\n| Profit and Loss after tax | Home Appliances | 110,915,323.31 | 31.60% |\n| Selling, General & Administrative Expenses | Home Appliances | 260,395,705.88 | 31.60% |\n\nNotes on scope:\n- Direct children carrying facts: Income→Sale Revenue (4); Expense→Cost of Goods Sold (5); SG&A→Administration, IT Cost, Human Capital, Light/Heat/Communication, Property Costs, Other Expenses (7–12); Marketing Cost→Spring/BTS/Business/TaxTime Ad Cost (15–18); Holiday Ad Cost→Radio & TV, Print, Internet, Other (20–23); Profit and Loss after tax→Taxation (19).\n- Accounts 13 (Marketing Cost) and 14 (Holiday Ad Cost) have no facts of their own, so a parent's direct-child total equals its full roll-up of immediate children; grandchildren (e.g. 20–23 under Holiday Ad Cost) are NOT counted for Marketing Cost, per \"direct-child\".\n- Computers is a close second everywhere (e.g. <citation-number id=\"query_be2bed47b67ce159\" column=\"amount\">1072783640</citation-number> for Income), so the ranking is not driven by ties.\n\nWant me to add a second-place gap analysis or break the same figures down by entity/scenario? Just say the word, or pick one of the options below."
+        }
+      ],
+      "results": {
+        "query_dab3688f31369e63": {
+          "sql": "WITH child AS (\n  SELECT a.AccountKey AS ChildAccountKey, a.ParentAccountKey\n  FROM internal.retail.DimAccount a\n  WHERE a.ParentAccountKey IS NOT NULL\n),\ncat AS (\n  SELECT p.AccountKey AS ParentAccountKey,\n         p.AccountName AS ParentAccount,\n         c.ProductCategoryName AS LeadingCategory,\n         SUM(f.Amount) AS amount\n  FROM internal.retail.FactStrategyPlan f\n  JOIN child ch ON f.AccountKey = ch.ChildAccountKey\n  JOIN internal.retail.DimAccount p ON ch.ParentAccountKey = p.AccountKey\n  JOIN internal.retail.DimProductCategory c ON f.ProductCategoryKey = c.ProductCategoryKey\n  WHERE f.ScenarioKey = 1\n    AND f.DateKey >= '2009-01-01' AND f.DateKey < '2010-01-01'\n  GROUP BY p.AccountKey, p.AccountName, c.ProductCategoryName\n),\ntot AS (\n  SELECT ParentAccountKey, SUM(amount) AS parent_total FROM cat GROUP BY ParentAccountKey\n),\nranked AS (\n  SELECT cat.ParentAccountKey, cat.ParentAccount, cat.LeadingCategory, cat.amount,\n         tot.parent_total,\n         cat.amount / tot.parent_total * 100 AS pct_of_parent_total,\n         ROW_NUMBER() OVER (PARTITION BY cat.ParentAccountKey ORDER BY cat.amount DESC, cat.LeadingCategory) AS rn\n  FROM cat JOIN tot ON cat.ParentAccountKey = tot.ParentAccountKey\n)\nSELECT ParentAccount, LeadingCategory,\n       ROUND(amount, 2) AS amount,\n       ROUND(pct_of_parent_total, 2) AS pct_of_parent_total,\n       ROUND(parent_total, 2) AS parent_direct_child_total\nFROM ranked\nWHERE rn = 1\nORDER BY ParentAccount",
+          "columns": [
+            "ParentAccount",
+            "LeadingCategory",
+            "amount",
+            "pct_of_parent_total",
+            "parent_direct_child_total"
+          ],
+          "row_count": 6,
+          "rows": [
+            [
+              "Expense",
+              "Home Appliances",
+              492965510.82,
+              30.34,
+              1624640793.35
+            ],
+            [
+              "Holiday Ad Cost",
+              "Home Appliances",
+              77030587.2,
+              31.6,
+              243766376.97
+            ],
+            [
+              "Income",
+              "Home Appliances",
+              1120727501.92,
+              29.96,
+              3740483119.18
+            ],
+            [
+              "Marketing Cost",
+              "Home Appliances",
+              33966876.77,
+              31.6,
+              107489541.57
+            ],
+            [
+              "Profit and Loss after tax",
+              "Home Appliances",
+              110915323.31,
+              31.6,
+              350995981.43
+            ],
+            [
+              "Selling, General & Administrative Expenses",
+              "Home Appliances",
+              260395705.88,
+              31.6,
+              824032636.93
+            ]
+          ]
+        },
+        "query_be2bed47b67ce159": {
+          "sql": "SELECT a.ParentAccountName, c.ProductCategoryName, ROUND(SUM(f.Amount),0) AS amount\nFROM internal.retail.FactStrategyPlan f\nJOIN internal.retail.DimAccount ch ON f.AccountKey = ch.AccountKey\nJOIN internal.retail.DimAccount p ON ch.ParentAccountKey = p.AccountKey\nJOIN (SELECT AccountKey, AccountName AS ParentAccountName FROM internal.retail.DimAccount) a ON a.AccountKey = p.AccountKey\nJOIN internal.retail.DimProductCategory c ON f.ProductCategoryKey = c.ProductCategoryKey\nWHERE f.ScenarioKey = 1 AND f.DateKey >= '2009-01-01' AND f.DateKey < '2010-01-01'\nGROUP BY a.ParentAccountName, c.ProductCategoryName\nORDER BY a.ParentAccountName, amount DESC",
+          "columns": [
+            "ParentAccountName",
+            "ProductCategoryName",
+            "amount"
+          ],
+          "row_count": 48,
+          "rows": [
+            [
+              "Expense",
+              "Home Appliances",
+              492965511
+            ],
+            [
+              "Expense",
+              "Computers",
+              463238019
+            ],
+            [
+              "Expense",
+              "Cameras and camcorders",
+              263685070
+            ],
+            [
+              "Expense",
+              "TV and Video",
+              205564804
+            ],
+            [
+              "Expense",
+              "Cell phones",
+              122118946
+            ],
+            [
+              "Expense",
+              "Games and Toys",
+              31384816
+            ],
+            [
+              "Expense",
+              "Audio",
+              30253858
+            ],
+            [
+              "Expense",
+              "Music, Movies and Audio Books",
+              15429770
+            ],
+            [
+              "Holiday Ad Cost",
+              "Home Appliances",
+              77030587
+            ],
+            [
+              "Holiday Ad Cost",
+              "Computers",
+              63023361
+            ],
+            [
+              "Holiday Ad Cost",
+              "Cameras and camcorders",
+              50310333
+            ],
+            [
+              "Holiday Ad Cost",
+              "TV and Video",
+              26708631
+            ],
+            [
+              "Holiday Ad Cost",
+              "Cell phones",
+              17520740
+            ],
+            [
+              "Holiday Ad Cost",
+              "Music, Movies and Audio Books",
+              3255899
+            ],
+            [
+              "Holiday Ad Cost",
+              "Audio",
+              2977244
+            ],
+            [
+              "Holiday Ad Cost",
+              "Games and Toys",
+              2939582
+            ],
+            [
+              "Income",
+              "Home Appliances",
+              1120727502
+            ],
+            [
+              "Income",
+              "Computers",
+              1072783640
+            ],
+            [
+              "Income",
+              "Cameras and camcorders",
+              641426024
+            ],
+            [
+              "Income",
+              "TV and Video",
+              460183911
+            ],
+            [
+              "Income",
+              "Cell phones",
+              273552011
+            ],
+            [
+              "Income",
+              "Audio",
+              68947296
+            ],
+            [
+              "Income",
+              "Games and Toys",
+              65337762
+            ],
+            [
+              "Income",
+              "Music, Movies and Audio Books",
+              37524973
+            ],
+            [
+              "Marketing Cost",
+              "Home Appliances",
+              33966877
+            ],
+            [
+              "Marketing Cost",
+              "Computers",
+              27790347
+            ],
+            [
+              "Marketing Cost",
+              "Cameras and camcorders",
+              22184498
+            ],
+            [
+              "Marketing Cost",
+              "TV and Video",
+              11777254
+            ],
+            [
+              "Marketing Cost",
+              "Cell phones",
+              7725825
+            ],
+            [
+              "Marketing Cost",
+              "Music, Movies and Audio Books",
+              1435699
+            ],
+            [
+              "Marketing Cost",
+              "Audio",
+              1312825
+            ],
+            [
+              "Marketing Cost",
+              "Games and Toys",
+              1296218
+            ],
+            [
+              "Profit and Loss after tax",
+              "Home Appliances",
+              110915323
+            ],
+            [
+              "Profit and Loss after tax",
+              "Computers",
+              90746504
+            ],
+            [
+              "Profit and Loss after tax",
+              "Cameras and camcorders",
+              72441183
+            ],
+            [
+              "Profit and Loss after tax",
+              "TV and Video",
+              38457404
+            ],
+            [
+              "Profit and Loss after tax",
+              "Cell phones",
+              25227882
+            ],
+            [
+              "Profit and Loss after tax",
+              "Music, Movies and Audio Books",
+              4688126
+            ],
+            [
+              "Profit and Loss after tax",
+              "Audio",
+              4286894
+            ],
+            [
+              "Profit and Loss after tax",
+              "Games and Toys",
+              4232665
+            ],
+            [
+              "Selling, General & Administrative Expenses",
+              "Home Appliances",
+              260395706
+            ],
+            [
+              "Selling, General & Administrative Expenses",
+              "Computers",
+              213045405
+            ],
+            [
+              "Selling, General & Administrative Expenses",
+              "Cameras and camcorders",
+              170070037
+            ],
+            [
+              "Selling, General & Administrative Expenses",
+              "TV and Video",
+              90286379
+            ],
+            [
+              "Selling, General & Administrative Expenses",
+              "Cell phones",
+              59227454
+            ],
+            [
+              "Selling, General & Administrative Expenses",
+              "Music, Movies and Audio Books",
+              11006304
+            ],
+            [
+              "Selling, General & Administrative Expenses",
+              "Audio",
+              10064333
+            ],
+            [
+              "Selling, General & Administrative Expenses",
+              "Games and Toys",
+              9937020
+            ]
+          ]
+        }
+      }
+    },
+    "icl-pairs": {
+      "verdict": "pass",
+      "analytical_verdict": "pass",
+      "reason": "The candidate returns the same six parent accounts, leading categories, and amounts in the required order, with percentages differing only by display rounding well within tolerance.",
+      "skipped_judge": false,
+      "outputs": [
+        {
+          "type": "table",
+          "result_id": "query_4e8e0c6aaafca694",
+          "config": {
+            "query_id": "query_4e8e0c6aaafca694",
+            "chart_type": "table",
+            "x_axis_key": "parent_account",
+            "series": [
+              {
+                "data_key": "amount",
+                "value_format": {
+                  "d3_format": ",.2f",
+                  "compact": "financial",
+                  "prefix": "$"
+                }
+              },
+              {
+                "data_key": "pct_of_parent_direct_actual",
+                "value_format": {
+                  "d3_format": ".2f",
+                  "suffix": "%"
+                }
+              }
+            ],
+            "title": "Leading product category by parent account — 2009 Actual, direct children"
+          }
+        },
+        {
+          "type": "text",
+          "text": "**Method:** `FactStrategyPlan` filtered to Scenario = Actual (ScenarioKey 1) and 2009, joined to `DimAccount` so each fact is attributed to its account's **direct parent** (`ParentAccountKey`). Actual facts exist only on leaf accounts (4, 5, 7–12, 15–18, 19, 20–23), so exactly 6 parent accounts qualify. Amounts are summed per (parent, product category); the top category is picked by amount (ties broken by category key), and the percentage divides by the parent's direct-child Actual total across all categories.\n\n**Result:** Home Appliances is the leading category for all six parent accounts, each contributing roughly 30–32% of the parent's direct-child Actual total.\n\nKey figures:\n- Profit and Loss after tax (child: Taxation) — Home Appliances <citation-number id=\"query_4e8e0c6aaafca694\" column=\"amount\">110,915,323.31</citation-number>, <citation-number id=\"query_4e8e0c6aaafca694\" column=\"pct_of_parent_direct_actual\">31.6</citation-number>%\n- Income (child: Sale Revenue) — <citation-number id=\"query_4e8e0c6aaafca694\" column=\"amount\">1,120,727,501.92</citation-number>, <citation-number id=\"query_4e8e0c6aaafca694\" column=\"pct_of_parent_direct_actual\">29.96</citation-number>%\n- Expense (child: Cost of Goods Sold) — <citation-number id=\"query_4e8e0c6aaafca694\" column=\"amount\">492,965,510.82</citation-number>, <citation-number id=\"query_4e8e0c6aaafca694\" column=\"pct_of_parent_direct_actual\">30.34</citation-number>%\n- Selling, General & Administrative Expenses — <citation-number id=\"query_4e8e0c6aaafca694\" column=\"amount\">260,395,705.88</citation-number>, <citation-number id=\"query_4e8e0c6aaafca694\" column=\"pct_of_parent_direct_actual\">31.6</citation-number>%\n- Marketing Cost — <citation-number id=\"query_4e8e0c6aaafca694\" column=\"amount\">33,966,876.77</citation-number>, <citation-number id=\"query_4e8e0c6aaafca694\" column=\"pct_of_parent_direct_actual\">31.6</citation-number>%\n- Holiday Ad Cost — <citation-number id=\"query_4e8e0c6aaafca694\" column=\"amount\">77,030,587.20</citation-number>, <citation-number id=\"query_4e8e0c6aaafca694\" column=\"pct_of_parent_direct_actual\">31.6</citation-number>%\n\nNote: \"Profit and Loss before tax\" (AccountKey 24) and the intermediate ad-cost parents (14's parent 13) do not appear because their direct children carry no Actual facts of their own.\n\nThe full table is shown above — let me know if you'd like the same view for Budget or Forecast, or a like-for-like comparison across scenarios."
+        }
+      ],
+      "results": {
+        "query_4e8e0c6aaafca694": {
+          "sql": "WITH child_facts AS (\n  SELECT a.ParentAccountKey AS parent_key, f.ProductCategoryKey, f.Amount\n  FROM internal.retail.FactStrategyPlan AS f\n  JOIN internal.retail.DimAccount AS a ON a.AccountKey = f.AccountKey\n  WHERE f.ScenarioKey = 1 AND YEAR(f.DateKey) = 2009 AND NOT a.ParentAccountKey IS NULL\n), cat AS (\n  SELECT parent_key, ProductCategoryKey, SUM(Amount) AS amount\n  FROM child_facts GROUP BY parent_key, ProductCategoryKey\n), tot AS (\n  SELECT parent_key, SUM(amount) AS parent_total FROM cat GROUP BY parent_key\n), ranked AS (\n  SELECT c.parent_key, c.ProductCategoryKey, c.amount, t.parent_total,\n         ROW_NUMBER() OVER (PARTITION BY c.parent_key ORDER BY c.amount DESC, c.ProductCategoryKey) AS rn\n  FROM cat AS c JOIN tot AS t ON t.parent_key = c.parent_key\n)\nSELECT pa.AccountName AS parent_account,\n       pc.ProductCategoryName AS leading_category,\n       ROUND(r.amount, 2) AS amount,\n       ROUND(r.amount * 100.0 / NULLIF(r.parent_total, 0), 2) AS pct_of_parent_direct_actual\nFROM ranked AS r\nJOIN internal.retail.DimAccount AS pa ON pa.AccountKey = CAST(r.parent_key AS INT)\nJOIN internal.retail.DimProductCategory AS pc ON pc.ProductCategoryKey = r.ProductCategoryKey\nWHERE r.rn = 1\nORDER BY parent_account",
+          "columns": [
+            "parent_account",
+            "leading_category",
+            "amount",
+            "pct_of_parent_direct_actual"
+          ],
+          "row_count": 6,
+          "rows": [
+            [
+              "Expense",
+              "Home Appliances",
+              492965510.82,
+              30.34
+            ],
+            [
+              "Holiday Ad Cost",
+              "Home Appliances",
+              77030587.2,
+              31.6
+            ],
+            [
+              "Income",
+              "Home Appliances",
+              1120727501.92,
+              29.96
+            ],
+            [
+              "Marketing Cost",
+              "Home Appliances",
+              33966876.77,
+              31.6
+            ],
+            [
+              "Profit and Loss after tax",
+              "Home Appliances",
+              110915323.31,
+              31.6
+            ],
+            [
+              "Selling, General & Administrative Expenses",
+              "Home Appliances",
+              260395705.88,
+              31.6
+            ]
+          ]
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,13 @@
+{
+  "question_id": 74,
+  "verdict": "fail",
+  "analytical_verdict": "fail",
+  "reason": "The candidate uses FactSales instead of the reference's FactOnlineSales, producing different stores, products, sales, and shares that do not aggregate to the expected answer.",
+  "skipped_judge": false,
+  "judge_tokens_in": 4966,
+  "judge_tokens_out": 159,
+  "judge_latency_ms": 2518,
+  "judge_model": "k3.2-flash",
+  "judge_protocol": "cube-4c37310-kimi",
+  "system": "codex_deepseek_flash_raw"
+}

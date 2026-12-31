@@ -22,9 +22,9 @@ from benchmarks.text_to_sql.clickhouse_client import ClickHouseError, make_clien
 from benchmarks.text_to_sql.config import REPO_ROOT
 
 MODEL = "claude-opus-4-7"
-SCHEMA_FIXTURE = REPO_ROOT / "fixtures" / "retail_schema.sql"
+SCHEMA_FIXTURE = REPO_ROOT / "fixtures" / "retail_schema_clickhouse.sql"
 SEMANTIC_FIXTURE = REPO_ROOT / "fixtures" / "semantic_layer.md"
-BENCHMARK_JSON = REPO_ROOT / "text_to_sql_benchmark.json"
+BENCHMARK_JSON = REPO_ROOT / "fixtures/text_to_sql_benchmark.json"
 OUT_DIR = REPO_ROOT / "candidates"
 
 TIER_GUIDE = {

@@ -1,0 +1,122 @@
+{
+  "question_id": 81,
+  "model": "deepseek-flash",
+  "context": "cappy",
+  "delivery": {
+    "outputs": [
+      {
+        "type": "text",
+        "text": "I'll start with the project playbooks and metric definitions before touching the data."
+      },
+      {
+        "type": "table",
+        "result_id": "query_11d9fa9c7c9eef26",
+        "config": {
+          "query_id": "query_11d9fa9c7c9eef26",
+          "chart_type": "table",
+          "title": "平均客户终身价值 — 按首次购买年份分组（2007–2009）"
+        }
+      },
+      {
+        "type": "table",
+        "result_id": "query_6c735c4856d37e8f",
+        "config": {
+          "query_id": "query_6c735c4856d37e8f",
+          "chart_type": "table",
+          "title": "平均客户终身价值 — 按首次购买月份分组（补充口径）"
+        }
+      },
+      {
+        "type": "text",
+        "text": "**Average customer lifetime value by first-purchase cohort year** — I used `FactOnlineSales` (the project default for unqualified \"customer purchases\"; online channel, all USD). CLV = each customer's cumulative gross `SalesAmount` from their first purchase (`MIN(DateKey)` per `CustomerKey`) through the dataset's final date (2009-12-31), then averaged within the cohort.\n\nThe year-level breakdown is nearly degenerate:\n\n| Cohort year | Customers | Avg CLV | Total CLV |\n|---|---|---|---|\n| 2007 | 18,868 | $144,060.93 | $2,718,141,697.93 |\n| 2009 | 1 | $60,931.88 | $60,931.88 |\n\n- The 2007 cohort holds <citation-number id=\"query_11d9fa9c7c9eef26\" column=\"customers\">18,868</citation-number> customers, an average lifetime value of <citation-number id=\"query_11d9fa9c7c9eef26\" column=\"avg_clv\">144,060.93</citation-number>, and averages <citation-number id=\"query_11d9fa9c7c9eef26\" column=\"avg_orders\">88.8</citation-number> orders per customer.\n- The 2009 cohort is a single customer worth <citation-number id=\"query_11d9fa9c7c9eef26\" column=\"avg_clv\">60,931.88</citation-number>.\n- **There is no 2008 cohort at all.** The online sales history starts 2007-01-01, so essentially every customer's first purchase lands in 2007. Cohort value sums to $2.718B, matching total online sales of <citation-number id=\"query_2800eb6e989edfb6\" column=\"total_sales_amount\">2,718,202,629.8</citation-number> — no customers were dropped or double counted.\n\n**Supplementary: monthly cohorts (far more informative here)**\n\nFirst purchases cluster in just four months, and average CLV declines sharply for later acquisition dates:\n\n- 2007-01: <citation-number id=\"query_6c735c4856d37e8f\" column=\"customers\">13,140</citation-number> customers, avg CLV <citation-number id=\"query_6c735c4856d37e8f\" column=\"avg_clv\">167,286.43</citation-number>\n- 2007-02: 2,770 customers, avg CLV 113,916.14\n- 2007-03: 2,105 customers, avg CLV 84,483.33\n- 2007-04: 853 customers, avg CLV 31,199.18\n\nThat gradient is mostly an observation-window artifact, not a quality-of-acquisition signal: a customer acquired in January 2007 has ~33 months of purchasing inside the dataset versus ~29 for April 2007, and both tables measure lifetime value over an unequal, right-censored window. Netting returns changes nothing material (avg CLV net of returns is ~1% lower, e.g. 165,453.60 for the 2007-01 cohort).\n\nWant me to run a same-window comparison (e.g. first-12-month value per cohort) so the cohorts are measured over equal time, or extend this to all channels with `FactSales`?"
+      }
+    ],
+    "linked_data": {
+      "query_11d9fa9c7c9eef26": {
+        "sql": "WITH cust AS (\n  SELECT CustomerKey,\n         MIN(DateKey) AS first_purchase_date,\n         SUM(SalesAmount) AS lifetime_value,\n         COUNT(DISTINCT SalesOrderNumber) AS orders\n  FROM internal.retail.FactOnlineSales\n  GROUP BY CustomerKey\n)\nSELECT YEAR(first_purchase_date) AS cohort_year,\n       COUNT(*) AS customers,\n       ROUND(AVG(lifetime_value), 2) AS avg_clv,\n       ROUND(SUM(lifetime_value), 2) AS total_clv,\n       ROUND(AVG(orders), 1) AS avg_orders\nFROM cust\nGROUP BY YEAR(first_purchase_date)\nORDER BY cohort_year",
+        "rows": [
+          [
+            2007,
+            18868,
+            144060.93,
+            2718141697.93,
+            88.8
+          ],
+          [
+            2009,
+            1,
+            60931.88,
+            60931.88,
+            2
+          ]
+        ],
+        "columns": [
+          "cohort_year",
+          "customers",
+          "avg_clv",
+          "total_clv",
+          "avg_orders"
+        ],
+        "row_count": 2
+      },
+      "query_6c735c4856d37e8f": {
+        "sql": "WITH cust AS (\n  SELECT CustomerKey,\n         MIN(DateKey) AS first_dt,\n         SUM(SalesAmount) AS lifetime_value,\n         SUM(SalesAmount) - SUM(ReturnAmount) AS net_lifetime_value\n  FROM internal.retail.FactOnlineSales\n  GROUP BY CustomerKey\n)\nSELECT DATE_FORMAT(first_dt, '%Y-%m') AS cohort_month,\n       COUNT(*) AS customers,\n       ROUND(AVG(lifetime_value), 2) AS avg_clv,\n       ROUND(AVG(net_lifetime_value), 2) AS avg_clv_net_of_returns\nFROM cust\nGROUP BY DATE_FORMAT(first_dt, '%Y-%m')\nORDER BY cohort_month",
+        "rows": [
+          [
+            "2007-01",
+            13140,
+            167286.43,
+            165453.6
+          ],
+          [
+            "2007-02",
+            2770,
+            113916.14,
+            112753.88
+          ],
+          [
+            "2007-03",
+            2105,
+            84483.33,
+            83663.07
+          ],
+          [
+            "2007-04",
+            853,
+            31199.18,
+            30948
+          ],
+          [
+            "2009-12",
+            1,
+            60931.88,
+            60325.48
+          ]
+        ],
+        "columns": [
+          "cohort_month",
+          "customers",
+          "avg_clv",
+          "avg_clv_net_of_returns"
+        ],
+        "row_count": 5
+      },
+      "query_2800eb6e989edfb6": {
+        "sql": "SELECT COUNT(*) AS row_count, ROUND(SUM(SalesAmount), 2) AS total_sales_amount, ROUND(AVG(SalesAmount), 2) AS avg_line_amount\nFROM internal.retail.FactOnlineSales",
+        "rows": [
+          [
+            12627608,
+            2718202629.8,
+            215.26
+          ]
+        ],
+        "columns": [
+          "row_count",
+          "total_sales_amount",
+          "avg_line_amount"
+        ],
+        "row_count": 1
+      }
+    }
+  }
+}

@@ -1,0 +1,91 @@
+{
+  "question_id": 72,
+  "model": "deepseek-flash",
+  "sql": "SELECT\n    d.CalendarYear AS Year,\n    d.CalendarQuarterLabel AS Quarter,\n    sum(s.SalesAmount) AS QuarterlySales,\n    sum(sum(s.SalesAmount)) OVER (\n        ORDER BY d.CalendarYear, d.CalendarQuarterLabel\n        ROWS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW\n    ) AS CumulativeSales\nFROM retail.FactOnlineSales AS s\nJOIN retail.DimDate AS d ON s.DateKey = d.DateKey\nWHERE d.CalendarYear BETWEEN 2007 AND 2009\nGROUP BY d.CalendarYear, d.CalendarQuarterLabel\nORDER BY Year, Quarter",
+  "tokens_in": 5934,
+  "tokens_out": 1798,
+  "latency_ms_gen": 12839,
+  "latency_ms_exec": 68,
+  "variant": "semantic",
+  "rows": [
+    [
+      2007,
+      "Q1",
+      245958338.86377603,
+      245958338.86377603
+    ],
+    [
+      2007,
+      "Q2",
+      273913970.8970244,
+      519872309.7608004
+    ],
+    [
+      2007,
+      "Q3",
+      260994081.97699153,
+      780866391.737792
+    ],
+    [
+      2007,
+      "Q4",
+      229937003.3003899,
+      1010803395.0381819
+    ],
+    [
+      2008,
+      "Q1",
+      177970951.07279444,
+      1188774346.1109762
+    ],
+    [
+      2008,
+      "Q2",
+      229982830.92513162,
+      1418757177.0361078
+    ],
+    [
+      2008,
+      "Q3",
+      231094485.09060004,
+      1649851662.1267078
+    ],
+    [
+      2008,
+      "Q4",
+      210622936.33531353,
+      1860474598.4620214
+    ],
+    [
+      2009,
+      "Q1",
+      178152181.58773744,
+      2038626780.049759
+    ],
+    [
+      2009,
+      "Q2",
+      233793837.51224235,
+      2272420617.562001
+    ],
+    [
+      2009,
+      "Q3",
+      235064027.54752445,
+      2507484645.1095257
+    ],
+    [
+      2009,
+      "Q4",
+      210717984.69804952,
+      2718202629.807575
+    ]
+  ],
+  "columns": [
+    "Year",
+    "Quarter",
+    "QuarterlySales",
+    "CumulativeSales"
+  ],
+  "row_count": 12
+}

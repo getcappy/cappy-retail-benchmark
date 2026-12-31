@@ -1,0 +1,65 @@
+{
+  "question_id": 77,
+  "model": "gpt-6.3-astra",
+  "sql": "WITH monthly_sales AS\n(\n    SELECT\n        toStartOfMonth(DateKey) AS month,\n        sum(SalesAmount) AS total_sales\n    FROM retail.FactOnlineSales\n    WHERE DateKey >= '2008-12-01'\n      AND DateKey < '2010-01-01'\n    GROUP BY month\n),\nsales_with_previous AS\n(\n    SELECT\n        month,\n        total_sales,\n        lagInFrame(total_sales, 1) OVER (ORDER BY month) AS previous_month_sales\n    FROM monthly_sales\n)\nSELECT\n    month,\n    round(100.0 * (total_sales - previous_month_sales) / nullIf(previous_month_sales, 0), 2) AS mom_growth_rate_pct\nFROM sales_with_previous\nWHERE toYear(month) = 2009\nORDER BY month;",
+  "tokens_in": 13093,
+  "tokens_out": 175,
+  "latency_ms_gen": 35331,
+  "latency_ms_exec": 12,
+  "variant": "raw",
+  "rows": [
+    [
+      "2009-01-01",
+      -20.22
+    ],
+    [
+      "2009-02-01",
+      4.24
+    ],
+    [
+      "2009-03-01",
+      1.53
+    ],
+    [
+      "2009-04-01",
+      14.93
+    ],
+    [
+      "2009-05-01",
+      17.45
+    ],
+    [
+      "2009-06-01",
+      -0.32
+    ],
+    [
+      "2009-07-01",
+      1.17
+    ],
+    [
+      "2009-08-01",
+      -6.26
+    ],
+    [
+      "2009-09-01",
+      -3.76
+    ],
+    [
+      "2009-10-01",
+      0.71
+    ],
+    [
+      "2009-11-01",
+      -10.69
+    ],
+    [
+      "2009-12-01",
+      1.72
+    ]
+  ],
+  "columns": [
+    "month",
+    "mom_growth_rate_pct"
+  ],
+  "row_count": 12
+}

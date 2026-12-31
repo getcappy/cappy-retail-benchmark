@@ -1,0 +1,31 @@
+{
+  "question_id": 2,
+  "model": "deepseek-flash",
+  "context": "cappy",
+  "delivery": {
+    "outputs": [
+      {
+        "type": "text",
+        "text": "Total online sales amount across all order lines is **$2,718,202,629.79** (about $2.72B), from <citation-number id=\"query_8352014f3d68ad54\" column=\"row_count\">12,627,608</citation-number> order lines totaling <citation-number id=\"query_8352014f3d68ad54\" column=\"total_sales_quantity\">12,527,442</citation-number> units sold (`FactOnlineSales.SalesAmount`, all USD).\n\nNote this is gross sales amount — it does not net out `ReturnAmount`.\n\nWould you like to break this down further — by year, category, or top products?"
+      }
+    ],
+    "linked_data": {
+      "query_8352014f3d68ad54": {
+        "sql": "SELECT SUM(`SalesAmount`) AS total_sales_amount, SUM(`SalesQuantity`) AS total_sales_quantity, COUNT(*) AS row_count FROM `internal`.`retail`.`FactOnlineSales`",
+        "rows": [
+          [
+            2718202629.792866,
+            12527442,
+            12627608
+          ]
+        ],
+        "columns": [
+          "total_sales_amount",
+          "total_sales_quantity",
+          "row_count"
+        ],
+        "row_count": 1
+      }
+    }
+  }
+}

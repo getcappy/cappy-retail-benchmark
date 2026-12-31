@@ -1,0 +1,13 @@
+{
+  "question_id": 23,
+  "verdict": "pass",
+  "analytical_verdict": "pass",
+  "reason": "Candidate matches the reference query and monthly cumulative values, with only negligible floating-point rounding differences.",
+  "skipped_judge": false,
+  "judge_tokens_in": 4349,
+  "judge_tokens_out": 71,
+  "judge_latency_ms": 1813,
+  "judge_model": "k3.2-flash",
+  "judge_protocol": "cube-4c37310-kimi",
+  "system": "codex_deepseek_flash_semantic"
+}

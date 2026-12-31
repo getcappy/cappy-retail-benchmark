@@ -1,0 +1,13 @@
+{
+  "question_id": 30,
+  "verdict": "fail",
+  "analytical_verdict": "fail",
+  "reason": "The candidate includes late-November sales in the window, producing different moving averages for December 1–6 rather than matching the reference or providing an acceptable aggregation of it.",
+  "skipped_judge": false,
+  "judge_tokens_in": 4687,
+  "judge_tokens_out": 643,
+  "judge_latency_ms": 6110,
+  "judge_model": "k3.2-flash",
+  "judge_protocol": "cube-4c37310-kimi",
+  "system": "codex_gpt_6_3_astra_semantic"
+}

@@ -1,0 +1,19 @@
+{
+  "question_id": 53,
+  "model": "deepseek-flash",
+  "sql": "SELECT count(DISTINCT SalesOrderNumber) AS OnlineOrders\nFROM retail.FactOnlineSales\nWHERE toYear(DateKey) = 2009",
+  "tokens_in": 3405,
+  "tokens_out": 86,
+  "latency_ms_gen": 1293,
+  "latency_ms_exec": 28,
+  "variant": "raw",
+  "rows": [
+    [
+      378070
+    ]
+  ],
+  "columns": [
+    "OnlineOrders"
+  ],
+  "row_count": 1
+}

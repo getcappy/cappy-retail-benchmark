@@ -1,0 +1,31 @@
+{
+  "question_id": 96,
+  "model": "deepseek-flash",
+  "sql": "WITH customer_yearly_activity AS (\n  SELECT\n    CustomerKey,\n    YEAR(DateKey) AS purchase_year\n  FROM internal.retail.FactOnlineSales\n  GROUP BY CustomerKey, YEAR(DateKey)\n),\ncustomer_cohorts AS (\n  SELECT\n    CustomerKey,\n    MIN(purchase_year) AS cohort_year,\n    MAX(purchase_year) AS last_purchase_year\n  FROM customer_yearly_activity\n  GROUP BY CustomerKey\n)\nSELECT\n  cohort_year,\n  COUNT(*) AS cohort_customers,\n  SUM(CASE WHEN last_purchase_year > cohort_year THEN 1 ELSE 0 END) AS returning_customers,\n  CAST(SUM(CASE WHEN last_purchase_year > cohort_year THEN 1 ELSE 0 END) AS DOUBLE) / COUNT(*) AS returning_fraction\nFROM customer_cohorts\nGROUP BY cohort_year\nORDER BY cohort_year;",
+  "tokens_in": 65003,
+  "tokens_out": 1431,
+  "latency_ms_gen": 9650,
+  "latency_ms_exec": 147,
+  "variant": "raw",
+  "rows": [
+    [
+      2007,
+      18868,
+      18861,
+      0.999629001483994
+    ],
+    [
+      2009,
+      1,
+      0,
+      0.0
+    ]
+  ],
+  "columns": [
+    "cohort_year",
+    "cohort_customers",
+    "returning_customers",
+    "returning_fraction"
+  ],
+  "row_count": 2
+}

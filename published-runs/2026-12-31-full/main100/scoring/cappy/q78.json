@@ -1,0 +1,13 @@
+{
+  "question_id": 78,
+  "verdict": "fail",
+  "analytical_verdict": "pass",
+  "reason": "The Store row matches the reference amount and 100% share, and the extra No Discount row is a zero-discount no-promotion bucket, which is acceptable analytically but not for strict row matching.",
+  "skipped_judge": false,
+  "judge_tokens_in": 7383,
+  "judge_tokens_out": 424,
+  "judge_latency_ms": 3807,
+  "judge_model": "k3.2-flash",
+  "judge_protocol": "analytical-v10",
+  "system": "cappy"
+}

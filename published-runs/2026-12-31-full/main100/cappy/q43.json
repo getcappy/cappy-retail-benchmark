@@ -1,0 +1,293 @@
+{
+  "question_id": 43,
+  "model": "deepseek-flash",
+  "context": "cappy",
+  "delivery": {
+    "outputs": [
+      {
+        "type": "table",
+        "result_id": "query_30352cf7fa2286fb",
+        "config": {
+          "query_id": "query_30352cf7fa2286fb",
+          "chart_type": "table",
+          "title": "Gross margin by region — online sales, all dates",
+          "conditional_formats": {
+            "gross_margin": {
+              "type": "color-scale",
+              "color": "#2E7D32"
+            },
+            "gross_margin_pct": {
+              "type": "color-scale",
+              "color": "#1565C0"
+            }
+          }
+        }
+      },
+      {
+        "type": "table",
+        "result_id": "query_470fdb3f712de06d",
+        "config": {
+          "query_id": "query_470fdb3f712de06d",
+          "chart_type": "table",
+          "title": "Gross margin by country within region"
+        }
+      },
+      {
+        "type": "text",
+        "text": "**Gross margin by region** — online sales, all years, customer geography (region = continent).\n\n| Region | Revenue | Gross margin | Margin % |\n|---|---|---|---|\n| North America | 1,031.8M | 524.3M | 50.8% |\n| Asia | 849.6M | 429.7M | 50.6% |\n| Europe | 836.7M | 419.9M | 50.2% |\n\nNorth America leads on margin dollars (<citation-number id=\"query_30352cf7fa2286fb\" column=\"gross_margin\">524349037</citation-number>), but the margin rate is nearly flat across the three regions — Asia is at <citation-number id=\"query_30352cf7fa2286fb\" column=\"gross_margin_pct\">50.6</citation-number>% and Europe at <citation-number id=\"query_30352cf7fa2286fb\" column=\"gross_margin_pct\">50.2</citation-number>%, so the region gap is driven by volume, not pricing.\n\nAssumptions applied:\n- **Fact table:** `FactOnlineSales` (default for an unqualified sales/margin question).\n- **Region:** `DimGeography.ContinentName` — the only three values in the dimension, with full coverage (no unmatched rows). Country-level detail is shown in the second table; note the standout spreads there: India 56.3%, Portugal 57.3% vs. France 45.1%.\n- No date filter, so all 3 years of data are included.\n\nLet me know if you'd rather see this on `FactSales` (all channels, in-store included) or sliced by year/quarter."
+      }
+    ],
+    "linked_data": {
+      "query_30352cf7fa2286fb": {
+        "sql": "SELECT g.ContinentName AS region,\n       SUM(f.SalesAmount) AS revenue,\n       SUM(f.TotalCost) AS total_cost,\n       SUM(f.SalesAmount) - SUM(f.TotalCost) AS gross_margin,\n       (SUM(f.SalesAmount) - SUM(f.TotalCost)) / NULLIF(SUM(f.SalesAmount), 0) * 100 AS gross_margin_pct\nFROM internal.retail.FactOnlineSales f\nJOIN internal.retail.DimCustomer c ON f.CustomerKey = c.CustomerKey\nJOIN internal.retail.DimGeography g ON c.GeographyKey = g.GeographyKey\nGROUP BY g.ContinentName\nORDER BY gross_margin DESC",
+        "rows": [
+          [
+            "North America",
+            1031817655.7990385,
+            507468618.6400188,
+            524349037.1590197,
+            50.81799426595045
+          ],
+          [
+            "Asia",
+            849639649.1761539,
+            419922659.2499985,
+            429716989.9261554,
+            50.57638145098654
+          ],
+          [
+            "Europe",
+            836745324.8330889,
+            416863629.82999206,
+            419881695.0030968,
+            50.18034550558779
+          ]
+        ],
+        "columns": [
+          "region",
+          "revenue",
+          "total_cost",
+          "gross_margin",
+          "gross_margin_pct"
+        ],
+        "row_count": 3
+      },
+      "query_470fdb3f712de06d": {
+        "sql": "SELECT g.ContinentName AS region,\n       g.RegionCountryName AS country,\n       SUM(f.SalesAmount) AS revenue,\n       SUM(f.SalesAmount) - SUM(f.TotalCost) AS gross_margin,\n       (SUM(f.SalesAmount) - SUM(f.TotalCost)) / NULLIF(SUM(f.SalesAmount), 0) * 100 AS gross_margin_pct\nFROM internal.retail.FactOnlineSales f\nJOIN internal.retail.DimCustomer c ON f.CustomerKey = c.CustomerKey\nJOIN internal.retail.DimGeography g ON c.GeographyKey = g.GeographyKey\nGROUP BY g.ContinentName, g.RegionCountryName\nORDER BY gross_margin DESC",
+        "rows": [
+          [
+            "North America",
+            "United States",
+            953619327.9235436,
+            487286320.0835242,
+            51.09862036296651
+          ],
+          [
+            "Asia",
+            "Australia",
+            597895913.4902221,
+            297744642.4002235,
+            49.79874183486835
+          ],
+          [
+            "Europe",
+            "United Kingdom",
+            344840923.73749614,
+            175314924.7675117,
+            50.83936177510271
+          ],
+          [
+            "Europe",
+            "Germany",
+            245542232.75631565,
+            124880482.26629105,
+            50.85906439167499
+          ],
+          [
+            "Europe",
+            "France",
+            120282308.43229344,
+            54227832.71230258,
+            45.083797791283054
+          ],
+          [
+            "North America",
+            "Canada",
+            78198327.87550217,
+            37062717.07549932,
+            47.39579231733197
+          ],
+          [
+            "Asia",
+            "Japan",
+            65383370.2920138,
+            35541222.24201569,
+            54.3581985500017
+          ],
+          [
+            "Asia",
+            "China",
+            46976106.777503595,
+            24065082.09750401,
+            51.228345106343596
+          ],
+          [
+            "Asia",
+            "India",
+            29501320.34801224,
+            16618375.418012168,
+            56.330954757189
+          ],
+          [
+            "Europe",
+            "Russia",
+            23635814.671998642,
+            11587937.961997654,
+            49.02703005082321
+          ],
+          [
+            "Asia",
+            "South Korea",
+            21359978.45060409,
+            11509890.900604643,
+            53.88531138840699
+          ],
+          [
+            "Europe",
+            "Spain",
+            13624008.93600553,
+            7730718.126006087,
+            56.7433430374179
+          ],
+          [
+            "Europe",
+            "Portugal",
+            13020482.359004417,
+            7459042.639004514,
+            57.286991628587046
+          ],
+          [
+            "Europe",
+            "Ireland",
+            12886836.462006938,
+            7217944.252007078,
+            56.010210677283546
+          ],
+          [
+            "Europe",
+            "Switzerland",
+            13504432.46020322,
+            6997879.370202887,
+            51.81912968816151
+          ],
+          [
+            "Europe",
+            "Italy",
+            12933040.402004613,
+            6868263.70200631,
+            53.106334539415286
+          ],
+          [
+            "Europe",
+            "Greece",
+            13096318.10469993,
+            6771797.824700079,
+            51.70764615338609
+          ],
+          [
+            "Asia",
+            "Singapore",
+            11235199.702004854,
+            6451386.382005001,
+            57.42119902731938
+          ],
+          [
+            "Europe",
+            "the Netherlands",
+            11803685.799096653,
+            5478107.919096833,
+            46.4101469010305
+          ],
+          [
+            "Europe",
+            "Poland",
+            11575240.711999172,
+            5346763.461999353,
+            46.19138033524236
+          ],
+          [
+            "Asia",
+            "Pakistan",
+            9423419.85900214,
+            4859592.329002319,
+            51.569307127496586
+          ],
+          [
+            "Asia",
+            "Taiwan",
+            8921717.028098272,
+            4688027.798098209,
+            52.54625071982916
+          ],
+          [
+            "Asia",
+            "Syria",
+            8432194.825601352,
+            4282090.98560147,
+            50.78263814067042
+          ],
+          [
+            "Asia",
+            "Kyrgyzstan",
+            8787155.089998968,
+            4129688.2099994114,
+            46.99687404743298
+          ],
+          [
+            "Asia",
+            "Iran",
+            8356473.265998568,
+            4124117.825999112,
+            49.352372642411545
+          ],
+          [
+            "Asia",
+            "Bhutan",
+            8522927.499996673,
+            4112908.2999969684,
+            48.256990335756974
+          ],
+          [
+            "Asia",
+            "Turkmenistan",
+            8808346.209198482,
+            4080068.3291992387,
+            46.32048096541048
+          ],
+          [
+            "Asia",
+            "Thailand",
+            8554068.063898575,
+            3949977.6938988157,
+            46.176598834526764
+          ],
+          [
+            "Asia",
+            "Armenia",
+            7481458.273998163,
+            3559919.013998253,
+            47.58322353237958
+          ]
+        ],
+        "columns": [
+          "region",
+          "country",
+          "revenue",
+          "gross_margin",
+          "gross_margin_pct"
+        ],
+        "row_count": 29
+      }
+    }
+  }
+}

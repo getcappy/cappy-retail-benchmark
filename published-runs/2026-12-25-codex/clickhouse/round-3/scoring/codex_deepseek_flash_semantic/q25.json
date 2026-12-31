@@ -1,0 +1,13 @@
+{
+  "question_id": 25,
+  "verdict": "fail",
+  "analytical_verdict": "fail",
+  "reason": "The candidate filters sales by customer geography and averages over zero-filled calendar days, producing a different season and value rather than the highest NorthAmericaSeason average daily sales.",
+  "skipped_judge": false,
+  "judge_tokens_in": 4147,
+  "judge_tokens_out": 161,
+  "judge_latency_ms": 2389,
+  "judge_model": "k3.2-flash",
+  "judge_protocol": "cube-4c37310-kimi",
+  "system": "codex_deepseek_flash_semantic"
+}

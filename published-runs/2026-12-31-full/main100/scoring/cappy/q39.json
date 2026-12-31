@@ -1,0 +1,13 @@
+{
+  "question_id": 39,
+  "verdict": "fail",
+  "analytical_verdict": "pass",
+  "reason": "The candidate does not match the reference rows, but its complete, supported open-analysis uses a valid alternative existing-product definition and compares pre/post introduction sales by subcategory while respecting the June 1 exclusion.",
+  "skipped_judge": false,
+  "judge_tokens_in": 12749,
+  "judge_tokens_out": 311,
+  "judge_latency_ms": 3704,
+  "judge_model": "k3.2-flash",
+  "judge_protocol": "analytical-v10",
+  "system": "cappy"
+}

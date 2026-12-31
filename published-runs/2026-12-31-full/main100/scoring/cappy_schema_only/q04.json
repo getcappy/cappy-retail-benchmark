@@ -1,0 +1,13 @@
+{
+  "question_id": 4,
+  "verdict": "pass",
+  "analytical_verdict": "pass",
+  "reason": "The candidate applies the same BrandName = 'Contoso' filter and returns all 710 matching products; extra columns and ordering are permitted, and coverage confirms a full match.",
+  "skipped_judge": false,
+  "judge_tokens_in": 11494,
+  "judge_tokens_out": 384,
+  "judge_latency_ms": 4099,
+  "judge_model": "k3.2-flash",
+  "judge_protocol": "analytical-v10",
+  "system": "cappy_schema_only"
+}

@@ -1,0 +1,28 @@
+{
+  "question_id": 17,
+  "model": "deepseek-flash",
+  "sql": "SELECT\n  CASE\n    WHEN d.CalendarDayOfWeekLabel IN ('Saturday', 'Sunday') THEN 'Weekend'\n    ELSE 'Weekday'\n  END AS DayType,\n  SUM(f.SalesAmount) AS TotalSales,\n  ROUND(\n    SUM(f.SalesAmount) * 100.0 /\n    SUM(SUM(f.SalesAmount)) OVER (),\n    2\n  ) AS SalesPercentage\nFROM internal.retail.FactSales f\nJOIN internal.retail.DimDate d\n  ON f.DateKey = d.DateKey\nGROUP BY\n  CASE\n    WHEN d.CalendarDayOfWeekLabel IN ('Saturday', 'Sunday') THEN 'Weekend'\n    ELSE 'Weekday'\n  END\nORDER BY DayType;",
+  "tokens_in": 64997,
+  "tokens_out": 539,
+  "latency_ms_gen": 5889,
+  "latency_ms_exec": 46,
+  "variant": "raw",
+  "rows": [
+    [
+      "Weekday",
+      8875597203.061716,
+      71.5
+    ],
+    [
+      "Weekend",
+      3538060405.8259096,
+      28.5
+    ]
+  ],
+  "columns": [
+    "DayType",
+    "TotalSales",
+    "SalesPercentage"
+  ],
+  "row_count": 2
+}

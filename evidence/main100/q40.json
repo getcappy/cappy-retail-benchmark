@@ -1,0 +1,376 @@
+{
+  "question_id": 40,
+  "reference": {
+    "sql": "/* Convert each source currency to USD, then USD to EUR, using the latest rates on or before each sale date */ WITH sales AS (SELECT DateKey, CurrencyKey, SUM(SalesAmount) AS sales_source FROM internal.retail.FactOnlineSales GROUP BY DateKey, CurrencyKey), source_as_of AS (SELECT s.DateKey, s.CurrencyKey, s.sales_source, MAX(r.DateKey) AS source_rate_date, MAX_BY(r.EndOfDayRate, r.DateKey) AS source_rate FROM sales AS s CROSS JOIN internal.retail.FactExchangeRate AS r WHERE r.CurrencyKey = s.CurrencyKey AND r.DateKey <= s.DateKey GROUP BY s.DateKey, s.CurrencyKey, s.sales_source), converted AS (SELECT s.DateKey, s.CurrencyKey, s.sales_source, s.source_rate, MAX(e.DateKey) AS eur_rate_date, MAX_BY(e.EndOfDayRate, e.DateKey) AS eur_rate FROM source_as_of AS s CROSS JOIN internal.retail.FactExchangeRate AS e WHERE e.CurrencyKey = (SELECT CurrencyKey FROM internal.retail.DimCurrency WHERE CurrencyName = 'EUR') AND e.DateKey <= s.DateKey GROUP BY s.DateKey, s.CurrencyKey, s.sales_source, s.source_rate) SELECT SUM(sales_source / NULLIF(source_rate, 0) * eur_rate) AS sales_eur FROM converted",
+    "columns": [
+      "sales_eur"
+    ],
+    "row_count": 1,
+    "rows": [
+      [
+        1935245135.5096173
+      ]
+    ]
+  },
+  "arms": {
+    "cappy-raw": {
+      "verdict": "pass",
+      "analytical_verdict": "pass",
+      "reason": "The stated total of €1,935,245,136 matches the reference after rounding, and the yearly EUR values also sum to the reference total.",
+      "skipped_judge": false,
+      "outputs": [
+        {
+          "type": "table",
+          "result_id": "query_e7027d942eb84bf2",
+          "config": {
+            "query_id": "query_e7027d942eb84bf2",
+            "chart_type": "table",
+            "title": "Online sales by year: USD vs EUR at end-of-day rates"
+          }
+        },
+        {
+          "type": "text",
+          "text": "**Answer: about €1.935 billion** for the full online-sales history (2007-01-01 → 2009-12-31).\n\n**How it was computed**\n\n- Every `FactOnlineSales` row is booked in **USD** (CurrencyKey 1 only — no other currency appears in the fact), so EUR is a pure conversion of USD amounts.\n- `FactExchangeRate` for EUR (CurrencyKey 7) stores the rate as **EUR per 1 USD** (0.6334 – 0.7909 over the period), so EUR = `SalesAmount × EndOfDayRate`.\n- Rates exist only on the **1st of each month** (31 dates, 2007-01-01 → 2009-07-01), so each sale was converted with the latest end-of-day rate on or before its date (as-of / carry-forward).\n\n| Measure | USD | EUR @ EOD rate |\n|---|---|---|\n| Covered period 2007-01 → 2009-07 (10.45M lines, exact rate available) | 2,355,200,103 | 1,679,146,853 |\n| Aug–Dec 2009, rate carried forward from 2009-07-01 (2.18M lines) | 363,002,527 | 256,098,282 |\n| **Total 2007 → 2009 (12.63M lines)** | 2,718,202,630 | **1,935,245,136** |\n\nImplied weighted average rate: 1.4046 USD per EUR. For reference, converting with `AverageRate` instead of `EndOfDayRate` gives €1,929,051,276 — a 0.3% difference.\n\nChart: yearly split above — 2007 €734.8M, 2008 €580.2M, 2009 €620.2M (the 2009 figure includes the five carried-forward months).\n\n**Assumption to confirm:** exchange rates stop in July 2009, so Aug–Dec 2009 sales (13.4% of the USD total) are converted at the last known rate, 0.7055 EUR/USD. If you prefer to exclude that period, the answer is €1.679 billion.\n\nLet me know if you'd like this at a finer grain (monthly, by product category, or by geography) or a dashboard version."
+        }
+      ],
+      "results": {
+        "query_e7027d942eb84bf2": {
+          "sql": "WITH months AS (\n  SELECT DATE_FORMAT(DateKey,'%Y-%m') AS ym,\n         YEAR(DateKey) AS yr,\n         CAST(CONCAT(DATE_FORMAT(DateKey,'%Y-%m'),'-01') AS DATE) AS month_start,\n         SUM(SalesAmount) AS usd_sales, COUNT(*) AS lines_cnt\n  FROM internal.retail.FactOnlineSales GROUP BY 1,2,3\n),\nrates AS (SELECT DateKey AS rate_date, EndOfDayRate FROM internal.retail.FactExchangeRate WHERE CurrencyKey = 7),\njoined AS (\n  SELECT m.*, r.rate_date, r.EndOfDayRate,\n         ROW_NUMBER() OVER (PARTITION BY m.ym ORDER BY r.rate_date DESC) AS rn\n  FROM months m LEFT JOIN rates r ON r.rate_date <= m.month_start\n)\nSELECT yr, SUM(lines_cnt) AS lines_cnt, SUM(usd_sales) AS usd_sales,\n       SUM(usd_sales * EndOfDayRate) AS eur_sales_eod\nFROM joined WHERE rn = 1\nGROUP BY 1 ORDER BY 1",
+          "columns": [
+            "yr",
+            "lines_cnt",
+            "usd_sales",
+            "eur_sales_eod"
+          ],
+          "row_count": 3,
+          "rows": [
+            [
+              2007,
+              4000025,
+              1010803395.0381795,
+              734823791.8460225
+            ],
+            [
+              2008,
+              3626523,
+              849671203.4237602,
+              580201948.7226263
+            ],
+            [
+              2009,
+              5001060,
+              857728031.3453561,
+              620219394.9403248
+            ]
+          ]
+        }
+      }
+    },
+    "cappy-sem": {
+      "verdict": "fail",
+      "analytical_verdict": "pass",
+      "reason": "Although it leads with a partial-period figure, it explicitly delivers the full-period end-of-day conversion of €1,935,245,135.51 using last-rate carryforward, which matches the reference.",
+      "skipped_judge": false,
+      "outputs": [
+        {
+          "type": "text",
+          "text": "I'll start with the relevant playbooks and table docs."
+        },
+        {
+          "type": "chart",
+          "result_id": "query_0a11b0d4eda2c703",
+          "config": {
+            "query_id": "query_0a11b0d4eda2c703",
+            "chart_type": "line",
+            "x_axis_key": "sales_month",
+            "x_axis_type": "category",
+            "series": [
+              {
+                "data_key": "sales_usd",
+                "label": "Online sales (USD)",
+                "value_format": {
+                  "d3_format": ",.0f",
+                  "compact": "financial",
+                  "prefix": "$"
+                }
+              },
+              {
+                "data_key": "sales_eur",
+                "label": "Online sales (EUR, EOD rate)",
+                "value_format": {
+                  "d3_format": ",.0f",
+                  "compact": "financial",
+                  "prefix": "€"
+                }
+              }
+            ],
+            "y_axis_label": "销售额",
+            "title": "月度线上销售额：美元原值与按月末汇率折算的欧元值（2007-01—2009-12）"
+          }
+        },
+        {
+          "type": "text",
+          "text": "Online sales = **FactOnlineSales** (all USD, `CurrencyKey = 1`), converted line-by-line with `FactExchangeRate.EndOfDayRate` for EUR (CurrencyKey 7), matched on the month of the sale date (the rate table stores one end-of-day rate per month, dated at the 1st).\n\n**Headline:** online sales for 2007-01 → 2009-07 convert to <citation-number id=\"query_17c4c30c1f2985c8\" column=\"covered_sales_eur\">1,679,146,853.02</citation-number> EUR, from <citation-number id=\"query_17c4c30c1f2985c8\" column=\"covered_sales_usd\">2,355,200,103.25</citation-number> USD at a blended rate of <citation-number id=\"query_17c4c30c1f2985c8\" column=\"effective_eur_rate\">0.712953</citation-number> EUR per USD.\n\n| Measure | Value |\n|---|---|\n| Total online sales, 2007-01–2009-12 (USD) | 2,718,202,629.81 |\n| Months with a published EUR rate | 31 of 36 |\n| EUR-converted sales, 2007-01–2009-07 | 1,679,146,853.02 |\n| USD sales in Aug–Dec 2009 (no rate available) | 363,002,526.56 |\n| Full period carrying the last rate (0.7055) forward | 1,935,245,135.51 |\n\n**Data caveat:** the FX table ends at 2009-07-01, so the last five months of online sales (2009-08 → 2009-12, <citation-number id=\"query_17c4c30c1f2985c8\" column=\"uncovered_sales_usd\">363,002,526.56</citation-number> USD) have no published rate. The 1.68bn figure covers only rated months; the 1.94bn figure is a full-period estimate that assumes the July 2009 rate of 0.7055 held through year-end. For reference, applying that single rate to the whole period would give 1,917,691,955.33 EUR — the month-by-month rates add about 18M EUR versus a flat conversion.\n\nThe monthly chart above shows the USD series against its EUR conversion; the EUR line stops after 2009-07 for exactly this reason.\n\nLet me know if you'd like the same conversion at `AverageRate` instead, or the EUR figures by product category, country or quarter."
+        }
+      ],
+      "results": {
+        "query_0a11b0d4eda2c703": {
+          "sql": "SELECT DATE_FORMAT(s.DateKey, '%Y-%m') AS sales_month,\n       SUM(s.SalesAmount) AS sales_usd,\n       r.EndOfDayRate AS eur_eod_rate,\n       SUM(s.SalesAmount) * r.EndOfDayRate AS sales_eur\nFROM `internal`.`retail`.`FactOnlineSales` s\nLEFT JOIN `internal`.`retail`.`FactExchangeRate` r\n  ON r.CurrencyKey = 7\n AND r.DateKey = STR_TO_DATE(CONCAT(DATE_FORMAT(s.DateKey, '%Y-%m'), '-01'), '%Y-%m-%d')\nGROUP BY DATE_FORMAT(s.DateKey, '%Y-%m'), r.EndOfDayRate\nORDER BY sales_month",
+          "columns": [
+            "sales_month",
+            "sales_usd",
+            "eur_eod_rate",
+            "sales_eur"
+          ],
+          "row_count": 36,
+          "rows": [
+            [
+              "2007-01",
+              79705136.26139703,
+              0.76746,
+              61170503.87517177
+            ],
+            [
+              "2007-02",
+              83333931.06020348,
+              0.7559,
+              62992118.48840781
+            ],
+            [
+              "2007-03",
+              82919271.54244076,
+              0.7514,
+              62305540.63698998
+            ],
+            [
+              "2007-04",
+              90563578.33862801,
+              0.7327,
+              66355933.84871274
+            ],
+            [
+              "2007-05",
+              96285905.62855302,
+              0.7432,
+              71559685.0631406
+            ],
+            [
+              "2007-06",
+              87064486.92967767,
+              0.74,
+              64427720.327961475
+            ],
+            [
+              "2007-07",
+              94654688.57752635,
+              0.7308,
+              69173646.41245626
+            ],
+            [
+              "2007-08",
+              84164617.46133217,
+              0.7335,
+              61734746.90788715
+            ],
+            [
+              "2007-09",
+              82174775.93792714,
+              0.7028,
+              57752432.52917519
+            ],
+            [
+              "2007-10",
+              74038857.69841124,
+              0.6906,
+              51131235.1265228
+            ],
+            [
+              "2007-11",
+              77117117.81448428,
+              0.6772,
+              52223712.18396876
+            ],
+            [
+              "2007-12",
+              78781027.78745313,
+              0.6854,
+              53996516.44552038
+            ],
+            [
+              "2008-01",
+              56738060.4071805,
+              0.6734,
+              38207409.87819535
+            ],
+            [
+              "2008-02",
+              60673391.7663154,
+              0.659,
+              39983765.17400185
+            ],
+            [
+              "2008-03",
+              60559498.8993293,
+              0.6334,
+              38358386.60283517
+            ],
+            [
+              "2008-04",
+              75567228.1484159,
+              0.64,
+              48363026.01498617
+            ],
+            [
+              "2008-05",
+              77899819.79756664,
+              0.6432,
+              50105164.09379486
+            ],
+            [
+              "2008-06",
+              76515782.9791685,
+              0.6347,
+              48564567.45687825
+            ],
+            [
+              "2008-07",
+              84399362.09032992,
+              0.6407,
+              54074671.29127438
+            ],
+            [
+              "2008-08",
+              74672334.95433761,
+              0.6827,
+              50978803.07332628
+            ],
+            [
+              "2008-09",
+              72022788.04575364,
+              0.7095,
+              51100168.11846221
+            ],
+            [
+              "2008-10",
+              69434585.45283082,
+              0.7849,
+              54499206.12192691
+            ],
+            [
+              "2008-11",
+              69174095.22245587,
+              0.7868,
+              54426178.12102829
+            ],
+            [
+              "2008-12",
+              72014255.66007626,
+              0.7157,
+              51540602.77591658
+            ],
+            [
+              "2009-01",
+              57453262.781151734,
+              0.764099,
+              43899980.63781526
+            ],
+            [
+              "2009-02",
+              59891424.71164506,
+              0.790889,
+              47367468.99876825
+            ],
+            [
+              "2009-03",
+              60807494.09501168,
+              0.751428,
+              45692453.67282644
+            ],
+            [
+              "2009-04",
+              69888328.73795743,
+              0.753296,
+              52646598.48498838
+            ],
+            [
+              "2009-05",
+              82082708.71228632,
+              0.70932,
+              58222906.94379893
+            ],
+            [
+              "2009-06",
+              81822800.06191623,
+              0.707514,
+              57890776.5630066
+            ],
+            [
+              "2009-07",
+              82779485.68629484,
+              0.7055,
+              58400927.15168101
+            ],
+            [
+              "2009-08",
+              77599793.89808954,
+              null,
+              null
+            ],
+            [
+              "2009-09",
+              74684747.9629281,
+              null,
+              null
+            ],
+            [
+              "2009-10",
+              75213262.40722078,
+              null,
+              null
+            ],
+            [
+              "2009-11",
+              67175159.95182696,
+              null,
+              null
+            ],
+            [
+              "2009-12",
+              68329562.33902736,
+              null,
+              null
+            ]
+          ]
+        },
+        "query_17c4c30c1f2985c8": {
+          "sql": "WITH m AS (\n  SELECT DATE_FORMAT(s.DateKey, '%Y-%m') AS sales_month,\n         SUM(s.SalesAmount) AS sales_usd,\n         r.EndOfDayRate AS eur_eod_rate\n  FROM `internal`.`retail`.`FactOnlineSales` s\n  LEFT JOIN `internal`.`retail`.`FactExchangeRate` r\n    ON r.CurrencyKey = 7\n   AND r.DateKey = STR_TO_DATE(CONCAT(DATE_FORMAT(s.DateKey, '%Y-%m'), '-01'), '%Y-%m-%d')\n  GROUP BY DATE_FORMAT(s.DateKey, '%Y-%m'), r.EndOfDayRate\n)\nSELECT COUNT(*) AS months_total,\n       SUM(CASE WHEN eur_eod_rate IS NOT NULL THEN 1 ELSE 0 END) AS months_with_rate,\n       SUM(sales_usd) AS total_sales_usd,\n       ROUND(SUM(CASE WHEN eur_eod_rate IS NOT NULL THEN sales_usd * eur_eod_rate END), 2) AS covered_sales_eur,\n       ROUND(SUM(CASE WHEN eur_eod_rate IS NOT NULL THEN sales_usd END), 2) AS covered_sales_usd,\n       ROUND(SUM(CASE WHEN eur_eod_rate IS NULL THEN sales_usd ELSE 0 END), 2) AS uncovered_sales_usd,\n       ROUND(SUM(CASE WHEN eur_eod_rate IS NOT NULL THEN sales_usd * eur_eod_rate END)\n             / SUM(CASE WHEN eur_eod_rate IS NOT NULL THEN sales_usd END), 6) AS effective_eur_rate,\n       ROUND(SUM(sales_usd) * 0.7055, 2) AS all_period_eur_at_last_rate,\n       ROUND(SUM(CASE WHEN eur_eod_rate IS NOT NULL THEN sales_usd * eur_eod_rate END)\n             + SUM(CASE WHEN eur_eod_rate IS NULL THEN sales_usd ELSE 0 END) * 0.7055, 2) AS covered_plus_carryforward_eur\nFROM m",
+          "columns": [
+            "months_total",
+            "months_with_rate",
+            "total_sales_usd",
+            "covered_sales_eur",
+            "covered_sales_usd",
+            "uncovered_sales_usd",
+            "effective_eur_rate",
+            "all_period_eur_at_last_rate",
+            "covered_plus_carryforward_eur"
+          ],
+          "row_count": 1,
+          "rows": [
+            [
+              36,
+              31,
+              2718202629.8071504,
+              1679146853.02,
+              2355200103.25,
+              363002526.56,
+              0.712953,
+              1917691955.33,
+              1935245135.51
+            ]
+          ]
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,13 @@
+{
+  "question_id": 2,
+  "verdict": "pass",
+  "analytical_verdict": "pass",
+  "reason": "The candidate’s summed online SalesAmount matches the reference total within negligible rounding differences.",
+  "skipped_judge": false,
+  "judge_tokens_in": 5210,
+  "judge_tokens_out": 200,
+  "judge_latency_ms": 2445,
+  "judge_model": "k3.2-flash",
+  "judge_protocol": "analytical-v10",
+  "system": "cappy_schema_only"
+}

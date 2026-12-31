@@ -1,0 +1,13 @@
+{
+  "question_id": 72,
+  "verdict": "pass",
+  "analytical_verdict": "pass",
+  "reason": "The candidate delivers all 12 quarters in order with matching quarterly and cumulative sales values within ordinary rounding differences.",
+  "skipped_judge": false,
+  "judge_tokens_in": 6728,
+  "judge_tokens_out": 181,
+  "judge_latency_ms": 2457,
+  "judge_model": "k3.2-flash",
+  "judge_protocol": "analytical-v10",
+  "system": "cappy"
+}

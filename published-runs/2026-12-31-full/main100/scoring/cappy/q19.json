@@ -1,0 +1,13 @@
+{
+  "question_id": 19,
+  "verdict": "pass",
+  "analytical_verdict": "pass",
+  "reason": "The candidate returns both genders with average order values matching the reference within rounding and displays the complete correct results.",
+  "skipped_judge": false,
+  "judge_tokens_in": 5621,
+  "judge_tokens_out": 168,
+  "judge_latency_ms": 2288,
+  "judge_model": "k3.2-flash",
+  "judge_protocol": "analytical-v10",
+  "system": "cappy"
+}

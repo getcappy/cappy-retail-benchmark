@@ -1,0 +1,19 @@
+{
+  "question_id": 1,
+  "model": "deepseek-flash",
+  "sql": "SELECT COUNT(DISTINCT ProductKey) AS product_count FROM internal.retail.DimProduct",
+  "tokens_in": 67571,
+  "tokens_out": 54,
+  "latency_ms_gen": 4663,
+  "latency_ms_exec": 11,
+  "variant": "semantic",
+  "rows": [
+    [
+      2517
+    ]
+  ],
+  "columns": [
+    "product_count"
+  ],
+  "row_count": 1
+}

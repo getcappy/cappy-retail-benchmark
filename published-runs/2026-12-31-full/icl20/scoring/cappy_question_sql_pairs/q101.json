@@ -1,0 +1,13 @@
+{
+  "question_id": 101,
+  "verdict": "pass",
+  "analytical_verdict": "pass",
+  "reason": "The complete table matches all eight expected categories, values, and required ordering, with only a mapped alias difference for below_safety_pairs.",
+  "skipped_judge": false,
+  "judge_tokens_in": 6376,
+  "judge_tokens_out": 755,
+  "judge_latency_ms": 6068,
+  "judge_model": "k3.2-flash",
+  "judge_protocol": "analytical-v10",
+  "system": "cappy_question_sql_pairs"
+}

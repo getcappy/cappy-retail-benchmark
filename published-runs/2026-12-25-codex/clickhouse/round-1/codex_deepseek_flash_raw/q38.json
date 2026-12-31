@@ -1,0 +1,27 @@
+{
+  "question_id": 38,
+  "model": "deepseek-flash",
+  "sql": "WITH\n    forecast AS (\n        SELECT sum(q.SalesAmountQuota) AS total_forecast\n        FROM retail.FactSalesQuota AS q\n        INNER JOIN retail.DimScenario AS sc ON q.ScenarioKey = sc.ScenarioKey\n        WHERE q.DateKey >= toDate('2009-10-01')\n          AND q.DateKey <= toDate('2009-12-31')\n          AND lower(sc.ScenarioName) LIKE '%forecast%'\n    ),\n    actual AS (\n        SELECT sum(SalesAmount) AS total_actual\n        FROM retail.FactSales\n        WHERE DateKey >= toDate('2009-10-01')\n          AND DateKey <= toDate('2009-12-31')\n    )\nSELECT\n    round(f.total_forecast, 2) AS TotalForecast,\n    round(a.total_actual, 2) AS TotalActual,\n    round(a.total_actual - f.total_forecast, 2) AS Variance,\n    round(100 * (a.total_actual - f.total_forecast) / nullIf(f.total_forecast, 0), 2) AS VariancePercent,\n    round(100 * (1 - abs(a.total_actual - f.total_forecast) / nullIf(f.total_forecast, 0)), 2) AS AccuracyPercent\nFROM forecast AS f\nCROSS JOIN actual AS a",
+  "tokens_in": 3411,
+  "tokens_out": 3481,
+  "latency_ms_gen": 13194,
+  "latency_ms_exec": 20,
+  "variant": "raw",
+  "rows": [
+    [
+      866462167.28,
+      979737005.16,
+      113274837.88,
+      13.07,
+      86.93
+    ]
+  ],
+  "columns": [
+    "TotalForecast",
+    "TotalActual",
+    "Variance",
+    "VariancePercent",
+    "AccuracyPercent"
+  ],
+  "row_count": 1
+}

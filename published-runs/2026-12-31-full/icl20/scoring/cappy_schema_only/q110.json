@@ -1,0 +1,13 @@
+{
+  "question_id": 110,
+  "verdict": "fail",
+  "analytical_verdict": "fail",
+  "reason": "The candidate filters inventory to a single global date instead of using each store-product's latest snapshot, producing substantially different units, values, and margins.",
+  "skipped_judge": false,
+  "judge_tokens_in": 6582,
+  "judge_tokens_out": 151,
+  "judge_latency_ms": 1857,
+  "judge_model": "k3.2-flash",
+  "judge_protocol": "analytical-v10",
+  "system": "cappy_schema_only"
+}

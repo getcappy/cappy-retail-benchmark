@@ -1,0 +1,25 @@
+{
+  "question_id": 17,
+  "model": "gpt-6.3-astra",
+  "sql": "SELECT\n    CASE d.IsWorkDay\n        WHEN 'WeekEnd' THEN 'Weekend'\n        WHEN 'WorkDay' THEN 'Weekday'\n    END AS day_type,\n    ROUND(100.0 * SUM(s.SalesAmount) / NULLIF(SUM(SUM(s.SalesAmount)) OVER (), 0), 2) AS sales_percentage\nFROM internal.retail.FactOnlineSales s\nJOIN internal.retail.DimDate d ON s.DateKey = d.DateKey\nGROUP BY d.IsWorkDay\nORDER BY sales_percentage DESC;",
+  "tokens_in": 21169,
+  "tokens_out": 117,
+  "latency_ms_gen": 10149,
+  "latency_ms_exec": 116,
+  "variant": "semantic",
+  "rows": [
+    [
+      "Weekday",
+      71.53
+    ],
+    [
+      "Weekend",
+      28.47
+    ]
+  ],
+  "columns": [
+    "day_type",
+    "sales_percentage"
+  ],
+  "row_count": 2
+}

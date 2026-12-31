@@ -1,0 +1,19 @@
+{
+  "question_id": 54,
+  "model": "deepseek-flash",
+  "sql": "SELECT sum(ReturnAmount) AS TotalReturnAmount FROM retail.FactOnlineSales",
+  "tokens_in": 5926,
+  "tokens_out": 29,
+  "latency_ms_gen": 1283,
+  "latency_ms_exec": 6,
+  "variant": "semantic",
+  "rows": [
+    [
+      29244318.2048
+    ]
+  ],
+  "columns": [
+    "TotalReturnAmount"
+  ],
+  "row_count": 1
+}

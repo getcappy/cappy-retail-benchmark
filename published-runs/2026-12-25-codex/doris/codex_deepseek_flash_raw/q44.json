@@ -1,0 +1,49 @@
+{
+  "question_id": 44,
+  "model": "deepseek-flash",
+  "sql": "WITH yearly_online_sales AS (\n  SELECT\n    YEAR(DateKey) AS sales_year,\n    SUM(SalesAmount) AS gross_sales_amount,\n    SUM(SalesAmount - ReturnAmount) AS net_sales_amount,\n    SUM(SalesQuantity - ReturnQuantity) AS net_sales_quantity\n  FROM internal.retail.FactOnlineSales\n  GROUP BY YEAR(DateKey)\n)\nSELECT\n  sales_year,\n  gross_sales_amount,\n  net_sales_amount,\n  net_sales_quantity,\n  LAG(net_sales_amount) OVER (ORDER BY sales_year) AS prior_year_net_sales,\n  CASE\n    WHEN LAG(net_sales_amount) OVER (ORDER BY sales_year) > 0\n      THEN ROUND(\n        (net_sales_amount - LAG(net_sales_amount) OVER (ORDER BY sales_year))\n        / LAG(net_sales_amount) OVER (ORDER BY sales_year) * 100,\n        2\n      )\n  END AS yoy_net_sales_growth_pct,\n  CASE\n    WHEN LAG(net_sales_amount) OVER (ORDER BY sales_year) IS NULL THEN 'No prior year'\n    WHEN net_sales_amount > LAG(net_sales_amount) OVER (ORDER BY sales_year) THEN 'Growing'\n    WHEN net_sales_amount < LAG(net_sales_amount) OVER (ORDER BY sales_year) THEN 'Declining'\n    ELSE 'Flat'\n  END AS growth_status\nFROM yearly_online_sales\nORDER BY sales_year;",
+  "tokens_in": 64993,
+  "tokens_out": 703,
+  "latency_ms_gen": 5881,
+  "latency_ms_exec": 169,
+  "variant": "raw",
+  "rows": [
+    [
+      2007,
+      1010803395.0555927,
+      1001737873.6982405,
+      3930235,
+      null,
+      null,
+      "No prior year"
+    ],
+    [
+      2008,
+      849671203.4273841,
+      839863206.2136087,
+      3560081,
+      1001737873.6982405,
+      -16.16,
+      "Declining"
+    ],
+    [
+      2009,
+      857728031.3611187,
+      847357231.7270957,
+      4936960,
+      839863206.2136087,
+      0.89,
+      "Growing"
+    ]
+  ],
+  "columns": [
+    "sales_year",
+    "gross_sales_amount",
+    "net_sales_amount",
+    "net_sales_quantity",
+    "prior_year_net_sales",
+    "yoy_net_sales_growth_pct",
+    "growth_status"
+  ],
+  "row_count": 3
+}

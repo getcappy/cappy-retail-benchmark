@@ -1,0 +1,13 @@
+{
+  "question_id": 52,
+  "verdict": "pass",
+  "analytical_verdict": "pass",
+  "reason": "The candidate returns the exact maximum unit price of 3199.99 from DimProduct, matching the reference.",
+  "skipped_judge": false,
+  "judge_tokens_in": 5014,
+  "judge_tokens_out": 81,
+  "judge_latency_ms": 1874,
+  "judge_model": "k3.2-flash",
+  "judge_protocol": "analytical-v10",
+  "system": "codex_deepseek_flash_raw"
+}

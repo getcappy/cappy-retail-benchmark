@@ -1,0 +1,13 @@
+{
+  "question_id": 112,
+  "verdict": "pass",
+  "analytical_verdict": "pass",
+  "reason": "The candidate returns the same six parent accounts, leading categories, and amounts in the required order, with only minor percentage rounding and an ignorable extra total column.",
+  "skipped_judge": false,
+  "judge_tokens_in": 7624,
+  "judge_tokens_out": 323,
+  "judge_latency_ms": 3406,
+  "judge_model": "k3.2-flash",
+  "judge_protocol": "analytical-v10",
+  "system": "cappy_semantic"
+}

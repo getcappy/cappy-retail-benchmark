@@ -1,0 +1,10 @@
+{
+  "question_id": 33,
+  "verdict": "excluded",
+  "analytical_verdict": "excluded",
+  "reason": "paper reference timeout",
+  "skipped_judge": true,
+  "judge_model": "k3.2-flash",
+  "judge_protocol": "cube-4c37310-kimi",
+  "system": "codex_deepseek_flash_raw"
+}

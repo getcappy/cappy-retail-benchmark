@@ -1,0 +1,13 @@
+{
+  "question_id": 14,
+  "verdict": "pass",
+  "analytical_verdict": "pass",
+  "reason": "The candidate applies the same customer grouping, sales total, and >$10,000 filter, differing only by an extra CustomerKey column and result ordering.",
+  "skipped_judge": false,
+  "judge_tokens_in": 4329,
+  "judge_tokens_out": 364,
+  "judge_latency_ms": 4143,
+  "judge_model": "k3.2-flash",
+  "judge_protocol": "cube-4c37310-kimi",
+  "system": "codex_deepseek_flash_semantic"
+}

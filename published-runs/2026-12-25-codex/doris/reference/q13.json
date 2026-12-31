@@ -1,0 +1,615 @@
+{
+  "question_id": 13,
+  "exec_ms": 54,
+  "error": null,
+  "sql": "SELECT s.StoreName, SUM(f.SalesAmount) AS total_sales, SUM(f.SalesQuantity) AS total_sales_quantity, SUM(f.TotalCost) AS total_cost FROM internal.retail.FactSales AS f JOIN internal.retail.DimStore AS s ON f.StoreKey = s.StoreKey GROUP BY s.StoreKey, s.StoreName ORDER BY total_sales DESC, CASE WHEN s.StoreName IS NULL THEN 1 ELSE 0 END, s.StoreName",
+  "rows": [
+    [
+      "Contoso Catalog Store",
+      1078007547.2265751,
+      4454373,
+      465463702.6799824
+    ],
+    [
+      "Contoso North America Online Store",
+      984249404.2532536,
+      4681642,
+      426728409.7000101
+    ],
+    [
+      "Contoso Asia Online Store",
+      887049174.4334031,
+      4232977,
+      386711429.24000293
+    ],
+    [
+      "Contoso Europe Online Store",
+      806300456.387811,
+      3591444,
+      349854524.19000036
+    ],
+    [
+      "Contoso North America Reseller",
+      628168708.5232573,
+      2607295,
+      271087533.8200038
+    ],
+    [
+      "Contoso Asia Reseller",
+      563941179.6899539,
+      2452197,
+      245299141.4100001
+    ],
+    [
+      "Contoso Europe Reseller",
+      523087943.22873825,
+      2211078,
+      227172192.11000326
+    ],
+    [
+      "Contoso Sydney No.1 Store",
+      37929553.43049978,
+      161198,
+      16355074.71999999
+    ],
+    [
+      "Contoso Tehran No.2 Store",
+      37733360.95599978,
+      159138,
+      16296034.070000026
+    ],
+    [
+      "Contoso Sydney  No.2 Store",
+      37719118.164999686,
+      169673,
+      16304383.229999997
+    ],
+    [
+      "Contoso Kolkata Store",
+      37649289.01199966,
+      161005,
+      16310510.900000067
+    ],
+    [
+      "Contoso Taipei  Store",
+      37610056.37849991,
+      166351,
+      16260177.649999969
+    ],
+    [
+      "Contoso Bishkek Store",
+      37599400.74299991,
+      160189,
+      16267635.959999971
+    ],
+    [
+      "Contoso Urumqi Store",
+      37523589.58949974,
+      163896,
+      16260523.310000038
+    ],
+    [
+      "Contoso Damascus No.2 Store",
+      37502773.74849988,
+      166509,
+      16282453.940000024
+    ],
+    [
+      "Contoso Tehran No.1 Store",
+      37483598.35949961,
+      163250,
+      16139962.39999998
+    ],
+    [
+      "Contoso Moscow  No.2 Store",
+      37426777.63739977,
+      168041,
+      16069229.33999999
+    ],
+    [
+      "Contoso New Delhi Store",
+      37417079.49099988,
+      165303,
+      16263580.039999966
+    ],
+    [
+      "Contoso Bangkok No.2 Store",
+      37416713.12349981,
+      163474,
+      16198430.959999999
+    ],
+    [
+      "Contoso Tokyo No.1 Store",
+      37382717.14749986,
+      166442,
+      16213600.19999999
+    ],
+    [
+      "Contoso Yerevan Store",
+      37267993.46999985,
+      169793,
+      16157931.720000006
+    ],
+    [
+      "Contoso Osaka No.1 Store",
+      37080959.84999974,
+      163027,
+      16054264.019999983
+    ],
+    [
+      "Contoso Ashgabat No.1 Store",
+      37053783.24599975,
+      163541,
+      16087204.090000005
+    ],
+    [
+      "Contoso Islamabad No.1 Store",
+      37016662.74549979,
+      161652,
+      16114310.120000001
+    ],
+    [
+      "Contoso Tokyo No.2 Store",
+      36945141.56399976,
+      165184,
+      16025889.950000012
+    ],
+    [
+      "Contoso Hong Kong No.1 Store",
+      36915837.557499774,
+      166228,
+      16050847.139999991
+    ],
+    [
+      "Contoso Canberra Store",
+      36913603.69049968,
+      168596,
+      15976335.510000035
+    ],
+    [
+      "Contoso Thimphu No.2 Store",
+      36887032.72649969,
+      165581,
+      15956102.149999982
+    ],
+    [
+      "Contoso Mumbai Store",
+      36852710.28349986,
+      167028,
+      16000287.209999964
+    ],
+    [
+      "Contoso Shanghai No.1 Store",
+      36834657.19099971,
+      168139,
+      15985278.290000038
+    ],
+    [
+      "Contoso Shanghai No.2 Store",
+      36782308.132499754,
+      166051,
+      16013294.710000088
+    ],
+    [
+      "Contoso Ashgabat  No.2 Store",
+      36758701.42049965,
+      160581,
+      15915173.560000012
+    ],
+    [
+      "Contoso Busan Store",
+      36573180.105499536,
+      163445,
+      15895560.810000032
+    ],
+    [
+      "Contoso Yokohama Store",
+      36436543.234999746,
+      164705,
+      15800887.799999954
+    ],
+    [
+      "Contoso Singapore Store",
+      36263091.30349982,
+      167800,
+      15749438.789999984
+    ],
+    [
+      "Contoso Hong Kong No.2 Store",
+      35666112.20199977,
+      162820,
+      15462996.44000005
+    ],
+    [
+      "Contoso Osaka No.2 Store",
+      34489779.818499684,
+      158527,
+      14926680.330000028
+    ],
+    [
+      "Contoso Sapporo Store",
+      31217723.44849994,
+      138396,
+      13499571.12999995
+    ],
+    [
+      "Contoso Damascus No.1 Store",
+      29213300.336999957,
+      137352,
+      12648298.520000001
+    ],
+    [
+      "Contoso Islamabad  No.2 Store",
+      27299295.452500015,
+      123592,
+      11789655.70999997
+    ],
+    [
+      "Contoso Ridgely Store",
+      23776552.144999843,
+      98683,
+      10210633.789999971
+    ],
+    [
+      "Contoso Sheboygan Store",
+      23714383.065999866,
+      93634,
+      10132783.940000027
+    ],
+    [
+      "Contoso Sebring Store",
+      23555460.483499847,
+      95795,
+      10055270.250000065
+    ],
+    [
+      "Contoso Calgary  Store",
+      23493114.432999928,
+      97177,
+      10152608.080000024
+    ],
+    [
+      "Contoso North Harford Store",
+      23485872.851999816,
+      97885,
+      10086344.21999999
+    ],
+    [
+      "Contoso Vancouver  No.1 Store",
+      23440233.261499934,
+      93712,
+      10013322.760000013
+    ],
+    [
+      "Contoso East Troy Store",
+      23434287.785999693,
+      95734,
+      10048049.72000001
+    ],
+    [
+      "Contoso Lowell Store",
+      23429062.90749992,
+      94946,
+      10048580.550000006
+    ],
+    [
+      "Contoso Fort Collins Store",
+      23397040.10899978,
+      96196,
+      10066887.14000003
+    ],
+    [
+      "Contoso Charleston Store",
+      23372585.87399983,
+      95335,
+      9972305.249999996
+    ],
+    [
+      "Contoso Denton Store",
+      23349814.31849973,
+      89152,
+      9983091.43000002
+    ],
+    [
+      "Contoso Loveland Store",
+      23277716.326999806,
+      94628,
+      9989124.490000047
+    ],
+    [
+      "Contoso Midland Store",
+      23273211.940499816,
+      99638,
+      9999212.130000012
+    ],
+    [
+      "Contoso Thornton Store",
+      23254190.62349983,
+      97407,
+      9977029.73999998
+    ],
+    [
+      "Contoso Newark No.2 Store",
+      23248998.266499754,
+      93332,
+      9972443.540000027
+    ],
+    [
+      "Contoso Rochester No.1 Store",
+      23244748.62749984,
+      92957,
+      9950450.030000024
+    ],
+    [
+      "Contoso Framingham Store",
+      23239851.72199981,
+      95504,
+      9985794.149999985
+    ],
+    [
+      "Contoso Northampton Store",
+      23230910.275999818,
+      94178,
+      9963095.790000053
+    ],
+    [
+      "Contoso Annapolis Store",
+      23220581.860499803,
+      94081,
+      9947111.660000054
+    ],
+    [
+      "Contoso North Bend Store",
+      23216442.86199987,
+      94277,
+      10040921.46000004
+    ],
+    [
+      "Contoso Sedalia Store",
+      23204157.961999856,
+      91880,
+      9960030.579999972
+    ],
+    [
+      "Contoso Desoto Store",
+      23195677.54549977,
+      96295,
+      9994164.01
+    ],
+    [
+      "Contoso Morristown Store",
+      23191297.161999766,
+      92201,
+      9990675.410000011
+    ],
+    [
+      "Contoso Nantucket Store",
+      23170240.77499989,
+      93544,
+      9968289.639999988
+    ],
+    [
+      "Contoso Milwaukee No.1 Store",
+      23169860.714499936,
+      94419,
+      9924318.899999991
+    ],
+    [
+      "Contoso Orono Store",
+      23153727.460999914,
+      95087,
+      9949437.450000044
+    ],
+    [
+      "Contoso Port Washington Store",
+      23120182.999999885,
+      96378,
+      9930373.530000027
+    ],
+    [
+      "Contoso Boulder Store",
+      23113009.594999783,
+      93949,
+      9903951.520000003
+    ],
+    [
+      "Contoso Bacliff Store",
+      23112797.98299981,
+      92301,
+      9866395.230000023
+    ],
+    [
+      "Contoso Beaumont No.1 Store",
+      23112373.887999773,
+      99145,
+      9972020.910000034
+    ],
+    [
+      "Contoso Denver No.3 Store",
+      23111475.588499855,
+      94783,
+      9896658.030000035
+    ],
+    [
+      "Contoso Waukesha No.2 Store",
+      23094079.149499882,
+      94271,
+      9858812.149999982
+    ],
+    [
+      "Contoso Cle Elum Store",
+      23092694.338999867,
+      93202,
+      9896987.58000002
+    ],
+    [
+      "Contoso Austin Store",
+      23092451.724999838,
+      94794,
+      9930763.220000032
+    ],
+    [
+      "Contoso Fort Atkinson Store",
+      23091486.970999874,
+      94381,
+      9962058.040000036
+    ],
+    [
+      "Contoso Hackensack Store",
+      23075662.582499918,
+      93787,
+      9951114.77000001
+    ],
+    [
+      "Contoso Newark No.1 Store",
+      23069439.140999813,
+      93112,
+      9955675.07000002
+    ],
+    [
+      "Contoso Stoughton Store",
+      23061108.656999726,
+      92012,
+      9929773.180000052
+    ],
+    [
+      "Contoso Richardson Store",
+      23060800.8649998,
+      90803,
+      9922065.259999977
+    ],
+    [
+      "Contoso Vancouver  No.2 Store",
+      23058497.854999892,
+      93691,
+      9878773.400000017
+    ],
+    [
+      "Contoso Wapato Store",
+      23038106.46649988,
+      100804,
+      9882676.529999988
+    ],
+    [
+      "Contoso Berthoud Store",
+      23031618.490999877,
+      92481,
+      9877178.310000006
+    ],
+    [
+      "Contoso Toronto No.1 Store",
+      23027554.894999817,
+      92756,
+      9900965.449999977
+    ],
+    [
+      "Contoso Fort Worth Store",
+      23019433.78949995,
+      94081,
+      9870481.000000024
+    ],
+    [
+      "Contoso Toppenish Store",
+      23001652.78899984,
+      92121,
+      9909901.63000001
+    ],
+    [
+      "Contoso Georgetown Store",
+      23000135.431499887,
+      96171,
+      9843077.340000004
+    ],
+    [
+      "Contoso Seattle No.1 Store",
+      22994925.16949991,
+      91999,
+      9887071.940000031
+    ],
+    [
+      "Contoso Cape Canaveral Store",
+      22992894.754499845,
+      93880,
+      9859580.039999994
+    ],
+    [
+      "Contoso Beaumont No.2 Store",
+      22986908.84449981,
+      92876,
+      9830609.579999993
+    ],
+    [
+      "Contoso Ottawa No.2 Store",
+      22982409.600999825,
+      91802,
+      9888133.209999992
+    ],
+    [
+      "Contoso Greeley No.2 Store",
+      22975399.04099981,
+      91917,
+      9838201.140000014
+    ],
+    [
+      "Contoso Milliken Store",
+      22972604.72599983,
+      93316,
+      9836261.010000002
+    ],
+    [
+      "Contoso Plattsburgh Store",
+      22969249.306499876,
+      90476,
+      9836615.420000022
+    ],
+    [
+      "Contoso New York No.1 Store",
+      22967683.935499877,
+      98388,
+      9895787.010000007
+    ],
+    [
+      "Contoso Provincetown Store",
+      22943490.14949987,
+      96810,
+      9847869.410000036
+    ],
+    [
+      "Contoso Grand Junction Store",
+      22929282.37199981,
+      90479,
+      9875095.820000041
+    ],
+    [
+      "Contoso South Portland Store",
+      22928230.121999852,
+      93835,
+      9895351.290000036
+    ],
+    [
+      "Contoso Marshall Store",
+      22919012.717999794,
+      93440,
+      9811006.650000023
+    ],
+    [
+      "Contoso Greenville Store",
+      22917396.124499816,
+      93599,
+      9903306.720000038
+    ],
+    [
+      "Contoso Yakima Store",
+      22903891.260999896,
+      93067,
+      9900429.93999997
+    ]
+  ],
+  "columns": [
+    "StoreName",
+    "total_sales",
+    "total_sales_quantity",
+    "total_cost"
+  ],
+  "row_count": 306
+}

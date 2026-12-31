@@ -1,0 +1,518 @@
+{
+  "question_id": 34,
+  "model": "gpt-6.3-astra",
+  "sql": "WITH ProductSales AS (\n    SELECT\n        ProductKey,\n        SUM(TotalCost) AS CostOfGoodsSold\n    FROM internal.retail.FactSales\n    WHERE YEAR(DateKey) = 2009\n    GROUP BY ProductKey\n),\nDailyInventory AS (\n    SELECT\n        ProductKey,\n        DateKey,\n        SUM(OnHandQuantity * UnitCost) AS InventoryValue\n    FROM internal.retail.FactInventory\n    WHERE YEAR(DateKey) = 2009\n    GROUP BY ProductKey, DateKey\n),\nAverageInventory AS (\n    SELECT\n        ProductKey,\n        AVG(InventoryValue) AS AvgInventoryValue\n    FROM DailyInventory\n    GROUP BY ProductKey\n)\nSELECT\n    p.ProductKey,\n    p.ProductName,\n    COALESCE(s.CostOfGoodsSold, 0) / NULLIF(i.AvgInventoryValue, 0) AS InventoryTurnoverRatio\nFROM internal.retail.DimProduct p\nJOIN AverageInventory i ON p.ProductKey = i.ProductKey\nLEFT JOIN ProductSales s ON p.ProductKey = s.ProductKey\nORDER BY InventoryTurnoverRatio DESC;",
+  "tokens_in": 18783,
+  "tokens_out": 235,
+  "latency_ms_gen": 11455,
+  "latency_ms_exec": 65,
+  "variant": "raw",
+  "rows": [
+    [
+      1803,
+      "MGS Combat Flight Simulator 2009 E159",
+      81.15463917525767
+    ],
+    [
+      1786,
+      "MGS Zoo Tycoon 2008 E142",
+      78.51762385999491
+    ],
+    [
+      1777,
+      "MGS Flight Simulator X 2008 E133",
+      75.9200096957943
+    ],
+    [
+      1817,
+      "MGS MechCommander 2009 E173",
+      75.27807486631023
+    ],
+    [
+      1808,
+      "MGS Classic Flight Collection2009 E164",
+      74.76181649675631
+    ],
+    [
+      1735,
+      "MGS Flight Simulator 2004: A Century of Flight E111",
+      74.4416796267497
+    ],
+    [
+      1738,
+      "MGS Impossible Creatures E114",
+      74.19550173010386
+    ],
+    [
+      1772,
+      "MGS Flight Simulator X Acceleration Expansion Pack 2009 E128",
+      73.67519415258127
+    ],
+    [
+      1757,
+      "MGS MechCommander 2 E123",
+      72.81395348837209
+    ],
+    [
+      1764,
+      "MGS Age of Empires II: The Age of Kings E126",
+      72.62227298686481
+    ],
+    [
+      1742,
+      "MGS Age of Mythology E118",
+      72.30290456431538
+    ],
+    [
+      1710,
+      "MGS Age of Empires III: The Asian Dynasties M180",
+      72.24477307496176
+    ],
+    [
+      1727,
+      "MGS Rise of Nations: Gold Edition M300",
+      72.17227217227217
+    ],
+    [
+      1713,
+      "MGS Zoo Tycoon 2: Extinct Animals M210",
+      71.23419755731733
+    ],
+    [
+      1813,
+      "MGS Racing Madness 2009 E169",
+      70.74556213017759
+    ],
+    [
+      1800,
+      "MGS MechCollection2009 E156",
+      70.24812122705443
+    ],
+    [
+      1741,
+      "MGS MechWarrior 4: Mercenaries E117",
+      70.15695433843283
+    ],
+    [
+      1744,
+      "MGS Zoo Tycoon Marine Mania E120",
+      70.09197229476558
+    ],
+    [
+      1737,
+      "MGS Freelancer E113",
+      70.06798655211067
+    ],
+    [
+      1799,
+      "MGS RalliSport Challenge2009 E155",
+      70.06147068079292
+    ],
+    [
+      1712,
+      "MGS Flight Simulator X Acceleration Expansion Pack M200",
+      69.89714285714285
+    ],
+    [
+      1826,
+      "MGS Age of Empires, 2009 E182",
+      69.77767129851463
+    ],
+    [
+      1804,
+      "MGS Zoo Tycoon Marine Mania 2009 E160",
+      69.77356469580126
+    ],
+    [
+      1796,
+      "MGS Rise of Nations2009 E152",
+      69.57208987241712
+    ],
+    [
+      1771,
+      "MGS Age of Empires III: The Asian Dynasties 2009 E127",
+      69.38019015525344
+    ],
+    [
+      1762,
+      "MGS Age of Empires II: The Conquerors Expansion E125",
+      69.33748238609677
+    ],
+    [
+      1807,
+      "MGS Dungeon Siege 2009 E163",
+      69.09494949494953
+    ],
+    [
+      1736,
+      "MGS Rise of Nations E112",
+      69.07778981581805
+    ],
+    [
+      1739,
+      "MGS RalliSport Challenge E115",
+      68.93261885759898
+    ],
+    [
+      1782,
+      "MGS Zoo Tycoon 2: End Range Species Expansion Pack 2008 E138",
+      68.60381246779998
+    ],
+    [
+      1726,
+      "MGS Zoo Tycoon 2 E108",
+      68.56199862479944
+    ],
+    [
+      1790,
+      "MGS Dungeon Siege: Legends of Aranna 2009 E146",
+      68.46141096032308
+    ],
+    [
+      1809,
+      "MGS Bicycle Board Games2009 E165",
+      68.41027893696463
+    ],
+    [
+      1814,
+      "MGS Zoo Tycoon2009 E170",
+      68.3645141822571
+    ],
+    [
+      1823,
+      "MGS Flight Simulator 2009 E179",
+      68.27913129754164
+    ],
+    [
+      1774,
+      "MGS Halo 2 for Windows Vista 2009 E130",
+      68.10327966607028
+    ],
+    [
+      1756,
+      "MGS Age of Empires II Gold Edition E122",
+      67.7806451612902
+    ],
+    [
+      1825,
+      "MGS Age of Empires Expansion: The Rise of Rome 2009 E181",
+      67.74320065367111
+    ],
+    [
+      1768,
+      "MGS Empires Collector's 2008 M440",
+      67.67478790515554
+    ],
+    [
+      1709,
+      "MGS Gears of War M170",
+      67.5716476774759
+    ],
+    [
+      1793,
+      "MGS Halo: Combat Evolved2009 E149",
+      67.33573276346853
+    ],
+    [
+      1743,
+      "MGS Combat Flight Simulator 3 E119",
+      67.16865039338313
+    ],
+    [
+      1733,
+      "MGS Halo: Combat Evolved E109",
+      67.14095744680849
+    ],
+    [
+      1731,
+      "MGS King& Myths: The Age Collection M340",
+      66.79365079365076
+    ],
+    [
+      1781,
+      "MGS Rise of Nations: Rise of Legends 2008 E137",
+      66.79250367466916
+    ],
+    [
+      1820,
+      "MGS Return of Arcade Anniversary Edition 2009 E176",
+      66.67209775967417
+    ],
+    [
+      1724,
+      "MGS Fable: The Lost Chapters E107",
+      66.63794009458752
+    ],
+    [
+      1811,
+      "MGS Bicycle Casino Games2009 E167",
+      66.59830604178433
+    ],
+    [
+      1810,
+      "MGS Bicycle Card Games2009 E166",
+      66.28989562035946
+    ],
+    [
+      1784,
+      "MGS Fable: The Lost Chapters2008 E140",
+      66.25595722422395
+    ],
+    [
+      1795,
+      "MGS Flight Simulator 2009: A Century of Flight E151",
+      66.24784679298803
+    ],
+    [
+      1766,
+      "MGS Age of Empires 2008new M420",
+      66.24474906035827
+    ],
+    [
+      1787,
+      "MGS Rise of Nations: Gold Edition 2009 E143",
+      66.12921801220766
+    ],
+    [
+      1773,
+      "MGS Zoo Tycoon 2: Extinct Animals 2008 E129",
+      66.04658385093155
+    ],
+    [
+      1734,
+      "MGS Zoo Tycoon Complete Collection E110",
+      65.95960492731113
+    ],
+    [
+      1824,
+      "MGS Age of Empires II: The Age of Kings 2009 E180",
+      65.88267500977716
+    ],
+    [
+      1801,
+      "MGS MechWarrior4: Mercenaries2009 E157",
+      65.82791586998093
+    ],
+    [
+      1794,
+      "MGS Zoo Tycoon Complete Collection2009 E150",
+      65.61834229481579
+    ],
+    [
+      1822,
+      "MGS Age of Empires II: The Conquerors Expansion 2009 E178",
+      65.43342712436699
+    ],
+    [
+      1721,
+      "MGS Rise of Nations: Rise of Legends M290",
+      65.2774847014138
+    ],
+    [
+      1788,
+      "MGS Age of Mythology: Gold Edition 2009 E144",
+      65.26052600542508
+    ],
+    [
+      1740,
+      "MGS MechCollection E116",
+      65.1943684796922
+    ],
+    [
+      1819,
+      "MGS MechWarrior 4: Vengeance 2009 E175",
+      64.87385421213448
+    ],
+    [
+      1806,
+      "MGS Zoo Tycoon Dinosaur Digs2009 E162",
+      64.67490842490845
+    ],
+    [
+      1711,
+      "MGS Age of Empires III: The Asian Dynasties M190",
+      64.56022187004754
+    ],
+    [
+      1821,
+      "MGS Combat Flight Simulator 2009 E177",
+      64.528770789524
+    ],
+    [
+      1792,
+      "MGS Age of Mythology: The Titans Expansion 2009 E148",
+      63.7501212532737
+    ],
+    [
+      1776,
+      "MGS Age of Empires III: The War Chiefs 2007 E132",
+      63.55851569933382
+    ],
+    [
+      1780,
+      "MGS Zoo Tycoon 2: African Adventure 2008 E136",
+      63.01812987583773
+    ],
+    [
+      1783,
+      "MGS Age of Empires III 2008 E139",
+      63.00748342954879
+    ],
+    [
+      1763,
+      "MGS Flight Simulator 2000 M410",
+      62.94216101694924
+    ],
+    [
+      1754,
+      "MGS Zoo Tycoon M380",
+      62.85270049099832
+    ],
+    [
+      1770,
+      "MGS Age of Empires III: The Asian Dynasties 2008 E126",
+      62.85087800799047
+    ],
+    [
+      1728,
+      "MGS Age of Mythology: Gold Edition M310",
+      62.743950039031986
+    ],
+    [
+      1723,
+      "MGS Age of Empires III: The Asian Dynasties E106",
+      62.617389350707626
+    ],
+    [
+      1718,
+      "MGS Zoo Tycoon 2: Zookeeper Collection M260",
+      62.59600614439324
+    ],
+    [
+      1714,
+      "MGS Halo 2 for Windows Vista M220",
+      62.563985374771484
+    ],
+    [
+      1785,
+      "MGS Dungeon 2007 E141",
+      62.49116072330528
+    ],
+    [
+      1816,
+      "MGS Age of Empires II Gold Edition2009 E172",
+      62.409065155807376
+    ],
+    [
+      1725,
+      "MGS Dungeon Siege II E105",
+      62.229747812660854
+    ],
+    [
+      1802,
+      "MGS Age of Mythology 2009 E158",
+      62.186528497409306
+    ],
+    [
+      1797,
+      "MGS Freelancer 2009 E153",
+      62.1510926118625
+    ],
+    [
+      1752,
+      "MGS Flight Simulator 2002 M360",
+      61.95652173913039
+    ],
+    [
+      1791,
+      "MGS Kings & Myths: The Age Collection2009 E147",
+      61.905233941316304
+    ],
+    [
+      1759,
+      "MGS MechWarrior 4: Vengeance X800",
+      61.60679611650485
+    ],
+    [
+      1789,
+      "MGS Rise of Nations: Thrones and Patriots2009 E145",
+      60.61873536299752
+    ],
+    [
+      1707,
+      "MGS Dal of Honor Airborne M150",
+      60.365441010602304
+    ],
+    [
+      1760,
+      "MGS Return of Arcade Anniversary Edition M390",
+      60.225600986233786
+    ],
+    [
+      1755,
+      "MGS MechWarrior 4: Knight E121",
+      60.21184266780662
+    ],
+    [
+      1767,
+      "MGS Dal of Honor Airborne 2008 M430",
+      60.20558588828225
+    ],
+    [
+      1805,
+      "MGS MechWarrior 4 Mach Paks2009 E161",
+      60.125507717303094
+    ],
+    [
+      1729,
+      "MGS Rise of Nations: Thrones and Patriots M320",
+      60.06204878048785
+    ],
+    [
+      1730,
+      "MGS Dungeon Siege: Legends of Aranna M330",
+      60.04327790022044
+    ],
+    [
+      1779,
+      "MGS Zoo Tycoon2: Marine Mania Expansion Pack 2008 E135",
+      59.83679174282323
+    ],
+    [
+      1818,
+      "MGS Train Simulator 2009 E174",
+      59.72384277508732
+    ],
+    [
+      1753,
+      "MGS Racing Madness 2 M370",
+      59.65029729134558
+    ],
+    [
+      1765,
+      "MGS Age of Empires Expansion: The Rise of Rome X900",
+      59.269704023944264
+    ],
+    [
+      1769,
+      "MGS Gears of War 2008 M450",
+      58.963327032136156
+    ],
+    [
+      1716,
+      "MGS Age of Empires III: The War Chiefs M240",
+      58.81919686581782
+    ],
+    [
+      1758,
+      "MGS Train Simulator E124",
+      58.75718186783176
+    ]
+  ],
+  "columns": [
+    "ProductKey",
+    "ProductName",
+    "InventoryTurnoverRatio"
+  ],
+  "row_count": 2508
+}

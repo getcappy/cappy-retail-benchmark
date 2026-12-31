@@ -1,0 +1,13 @@
+{
+  "question_id": 54,
+  "verdict": "pass",
+  "analytical_verdict": "pass",
+  "reason": "The candidate reports the correct total online sales return amount, differing from the reference only by display rounding.",
+  "skipped_judge": false,
+  "judge_tokens_in": 5489,
+  "judge_tokens_out": 143,
+  "judge_latency_ms": 1992,
+  "judge_model": "k3.2-flash",
+  "judge_protocol": "analytical-v10",
+  "system": "cappy"
+}

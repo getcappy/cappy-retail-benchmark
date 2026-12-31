@@ -1,0 +1,13 @@
+{
+  "question_id": 35,
+  "verdict": "fail",
+  "analytical_verdict": "pass",
+  "reason": "The complete 293-row self-join correctly maps every employee to the same manager, with the manager’s first and last names combined into one full-name column.",
+  "skipped_judge": false,
+  "judge_tokens_in": 10884,
+  "judge_tokens_out": 1600,
+  "judge_latency_ms": 12585,
+  "judge_model": "k3.2-flash",
+  "judge_protocol": "analytical-v10",
+  "system": "cappy_schema_only"
+}

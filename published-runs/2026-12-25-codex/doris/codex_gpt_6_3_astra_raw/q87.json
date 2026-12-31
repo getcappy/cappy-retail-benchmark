@@ -1,0 +1,160 @@
+{
+  "question_id": 87,
+  "model": "gpt-6.3-astra",
+  "sql": "WITH current_inventory AS (\n    SELECT\n        ProductKey,\n        SUM(OnHandQuantity) AS on_hand_quantity\n    FROM internal.retail.FactInventory\n    WHERE DateKey = (\n        SELECT MAX(DateKey)\n        FROM internal.retail.FactInventory\n        WHERE DateKey <= '2009-12-31'\n    )\n    GROUP BY ProductKey\n),\ndaily_sales AS (\n    SELECT\n        ProductKey,\n        SUM(SalesQuantity) / 90.0 AS avg_daily_sales\n    FROM internal.retail.FactSales\n    WHERE DateKey BETWEEN '2009-10-03' AND '2009-12-31'\n    GROUP BY ProductKey\n    HAVING SUM(SalesQuantity) > 0\n)\nSELECT\n    p.ProductKey,\n    p.ProductName,\n    i.on_hand_quantity,\n    s.avg_daily_sales,\n    i.on_hand_quantity / s.avg_daily_sales AS days_of_inventory_coverage\nFROM current_inventory i\nJOIN daily_sales s ON i.ProductKey = s.ProductKey\nJOIN internal.retail.DimProduct p ON i.ProductKey = p.ProductKey\nORDER BY days_of_inventory_coverage ASC, p.ProductKey ASC\nLIMIT 20;",
+  "tokens_in": 18816,
+  "tokens_out": 250,
+  "latency_ms_gen": 10619,
+  "latency_ms_exec": 63,
+  "variant": "raw",
+  "rows": [
+    [
+      1756,
+      "MGS Age of Empires II Gold Edition E122",
+      21,
+      "36.4000",
+      "0.5769"
+    ],
+    [
+      1809,
+      "MGS Bicycle Board Games2009 E165",
+      37,
+      "34.2222",
+      "1.0811"
+    ],
+    [
+      188,
+      "SV 16xDVD M350 Silver",
+      14,
+      "10.8555",
+      "1.2896"
+    ],
+    [
+      1732,
+      "MGS Age of Mythology: The Titans Expansion M350",
+      24,
+      "14.6777",
+      "1.6351"
+    ],
+    [
+      1805,
+      "MGS MechWarrior 4 Mach Paks2009 E161",
+      61,
+      "36.9777",
+      "1.6496"
+    ],
+    [
+      1738,
+      "MGS Impossible Creatures E114",
+      84,
+      "41.6222",
+      "2.0181"
+    ],
+    [
+      1715,
+      "MGS Shadow-run M230",
+      36,
+      "17.6333",
+      "2.0415"
+    ],
+    [
+      1774,
+      "MGS Halo 2 for Windows Vista 2009 E130",
+      80,
+      "38.6000",
+      "2.0725"
+    ],
+    [
+      1798,
+      "MGS Impossible Creatures2009 E154",
+      59,
+      "28.0666",
+      "2.1021"
+    ],
+    [
+      1807,
+      "MGS Dungeon Siege 2009 E163",
+      69,
+      "32.6222",
+      "2.1151"
+    ],
+    [
+      1758,
+      "MGS Train Simulator E124",
+      63,
+      "29.1555",
+      "2.1608"
+    ],
+    [
+      1813,
+      "MGS Racing Madness 2009 E169",
+      75,
+      "33.4000",
+      "2.2455"
+    ],
+    [
+      1747,
+      "MGS Dungeon Siege X300",
+      22,
+      "9.1000",
+      "2.4175"
+    ],
+    [
+      1764,
+      "MGS Age of Empires II: The Age of Kings E126",
+      98,
+      "40.1777",
+      "2.4391"
+    ],
+    [
+      1781,
+      "MGS Rise of Nations: Rise of Legends 2008 E137",
+      94,
+      "37.5333",
+      "2.5044"
+    ],
+    [
+      1782,
+      "MGS Zoo Tycoon 2: End Range Species Expansion Pack 2008 E138",
+      96,
+      "36.5777",
+      "2.6245"
+    ],
+    [
+      1820,
+      "MGS Return of Arcade Anniversary Edition 2009 E176",
+      106,
+      "39.7777",
+      "2.6648"
+    ],
+    [
+      1814,
+      "MGS Zoo Tycoon2009 E170",
+      89,
+      "32.9333",
+      "2.7024"
+    ],
+    [
+      1808,
+      "MGS Classic Flight Collection2009 E164",
+      102,
+      "37.3333",
+      "2.7321"
+    ],
+    [
+      1759,
+      "MGS MechWarrior 4: Vengeance X800",
+      28,
+      "10.0888",
+      "2.7753"
+    ]
+  ],
+  "columns": [
+    "ProductKey",
+    "ProductName",
+    "on_hand_quantity",
+    "avg_daily_sales",
+    "days_of_inventory_coverage"
+  ],
+  "row_count": 20
+}

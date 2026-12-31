@@ -1,0 +1,25 @@
+{
+  "question_id": 93,
+  "model": "deepseek-flash",
+  "sql": "WITH promotion_performance AS (\n    SELECT\n        p.PromotionKey,\n        p.PromotionName,\n        p.DiscountPercent,\n        SUM(f.SalesQuantity) AS units_sold,\n        COUNT(DISTINCT f.DateKey) AS active_days\n    FROM internal.retail.FactOnlineSales f\n    INNER JOIN internal.retail.DimPromotion p\n        ON f.PromotionKey = p.PromotionKey\n    WHERE f.PromotionKey <> 1\n      AND p.DiscountPercent > 0\n    GROUP BY\n        p.PromotionKey,\n        p.PromotionName,\n        p.DiscountPercent\n),\npromotion_metrics AS (\n    SELECT\n        DiscountPercent,\n        units_sold,\n        CAST(units_sold AS DOUBLE) / NULLIF(active_days, 0) AS units_per_active_day\n    FROM promotion_performance\n)\nSELECT\n    COUNT(*) AS promotion_count,\n    SUM(units_sold) AS total_units_sold,\n    ROUND(\n        CORR(\n            CAST(DiscountPercent AS DOUBLE),\n            CAST(units_sold AS DOUBLE)\n        ),\n        4\n    ) AS corr_discount_pct_vs_total_units,\n    ROUND(\n        CORR(\n            CAST(DiscountPercent AS DOUBLE),\n            units_per_active_day\n        ),\n        4\n    ) AS corr_discount_pct_vs_units_per_active_day\nFROM promotion_metrics;",
+  "tokens_in": 67582,
+  "tokens_out": 9656,
+  "latency_ms_gen": 48852,
+  "latency_ms_exec": 329,
+  "variant": "semantic",
+  "rows": [
+    [
+      27,
+      8659238,
+      -0.0041,
+      -0.1434
+    ]
+  ],
+  "columns": [
+    "promotion_count",
+    "total_units_sold",
+    "corr_discount_pct_vs_total_units",
+    "corr_discount_pct_vs_units_per_active_day"
+  ],
+  "row_count": 1
+}

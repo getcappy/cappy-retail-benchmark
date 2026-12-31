@@ -1,0 +1,13 @@
+{
+  "question_id": 66,
+  "verdict": "pass",
+  "analytical_verdict": "pass",
+  "reason": "The candidate matches all quarterly discount totals within negligible floating-point precision, ignoring the reference's extra order-count column.",
+  "skipped_judge": false,
+  "judge_tokens_in": 4036,
+  "judge_tokens_out": 96,
+  "judge_latency_ms": 1628,
+  "judge_model": "k3.2-flash",
+  "judge_protocol": "cube-4c37310-kimi",
+  "system": "codex_gpt_6_3_astra_semantic"
+}

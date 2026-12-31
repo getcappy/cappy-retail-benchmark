@@ -1,0 +1,19 @@
+{
+  "question_id": 47,
+  "model": "deepseek-flash",
+  "sql": "SELECT avg(store_downtime) AS avg_machine_downtime_per_store\nFROM (\n    SELECT StoreKey, sum(DownTime) AS store_downtime\n    FROM retail.FactITSLA\n    GROUP BY StoreKey\n)",
+  "tokens_in": 5925,
+  "tokens_out": 259,
+  "latency_ms_gen": 2438,
+  "latency_ms_exec": 3,
+  "variant": "semantic",
+  "rows": [
+    [
+      1326.752508361204
+    ]
+  ],
+  "columns": [
+    "avg_machine_downtime_per_store"
+  ],
+  "row_count": 1
+}

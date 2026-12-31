@@ -1,0 +1,13 @@
+{
+  "question_id": 96,
+  "verdict": "fail",
+  "analytical_verdict": "pass",
+  "reason": "The candidate matches all cohort rows and expresses the same retention ratios as decimals rather than the reference's percentages.",
+  "skipped_judge": false,
+  "judge_tokens_in": 5486,
+  "judge_tokens_out": 301,
+  "judge_latency_ms": 3371,
+  "judge_model": "k3.2-flash",
+  "judge_protocol": "analytical-v10",
+  "system": "codex_deepseek_flash_raw"
+}

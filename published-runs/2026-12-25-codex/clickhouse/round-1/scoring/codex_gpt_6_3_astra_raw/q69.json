@@ -1,0 +1,13 @@
+{
+  "question_id": 69,
+  "verdict": "pass",
+  "analytical_verdict": "pass",
+  "reason": "The category and revenue match, and the candidate's 13.0% average discount is within 1% of the reference's 13.1087%; the missing total_discount column is not required by the question.",
+  "skipped_judge": false,
+  "judge_tokens_in": 4063,
+  "judge_tokens_out": 834,
+  "judge_latency_ms": 7356,
+  "judge_model": "k3.2-flash",
+  "judge_protocol": "cube-4c37310-kimi",
+  "system": "codex_gpt_6_3_astra_raw"
+}

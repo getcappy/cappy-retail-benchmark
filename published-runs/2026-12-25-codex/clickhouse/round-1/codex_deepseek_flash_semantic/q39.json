@@ -1,0 +1,832 @@
+{
+  "question_id": 39,
+  "model": "deepseek-flash",
+  "sql": "WITH product_first_sale AS (\n    SELECT\n        ProductKey,\n        toYear(MIN(DateKey)) AS first_sale_year\n    FROM retail.FactOnlineSales\n    GROUP BY ProductKey\n)\nSELECT\n    dc.ProductCategoryName AS ProductCategory,\n    ds.ProductSubcategoryName AS ProductSubcategory,\n    toYear(f.DateKey) AS CalendarYear,\n    round(sum(f.SalesAmount), 2) AS TotalSales,\n    round(sumIf(f.SalesAmount, pfs.first_sale_year = toYear(f.DateKey)), 2) AS NewProductSales,\n    round(sumIf(f.SalesAmount, pfs.first_sale_year < toYear(f.DateKey)), 2) AS ExistingProductSales,\n    round(100.0 * sumIf(f.SalesAmount, pfs.first_sale_year < toYear(f.DateKey)) / nullIf(sum(f.SalesAmount), 0), 1) AS ExistingProductSharePct\nFROM retail.FactOnlineSales AS f\nINNER JOIN product_first_sale AS pfs ON f.ProductKey = pfs.ProductKey\nINNER JOIN retail.DimProduct AS p ON f.ProductKey = p.ProductKey\nINNER JOIN retail.DimProductSubcategory AS ds ON toInt32(p.ProductSubcategoryKey) = ds.ProductSubcategoryKey\nINNER JOIN retail.DimProductCategory AS dc ON ds.ProductCategoryKey = dc.ProductCategoryKey\nGROUP BY ProductCategory, ProductSubcategory, CalendarYear\nORDER BY ProductCategory, ProductSubcategory, CalendarYear",
+  "tokens_in": 5928,
+  "tokens_out": 3227,
+  "latency_ms_gen": 14374,
+  "latency_ms_exec": 128,
+  "variant": "semantic",
+  "rows": [
+    [
+      "Audio",
+      "Bluetooth Headphones",
+      2007,
+      2298374.1,
+      2298374.1,
+      0.0,
+      0.0
+    ],
+    [
+      "Audio",
+      "Bluetooth Headphones",
+      2008,
+      2825149.04,
+      1721607.3,
+      1103541.74,
+      39.1
+    ],
+    [
+      "Audio",
+      "Bluetooth Headphones",
+      2009,
+      5476681.37,
+      936969.71,
+      4539711.67,
+      82.9
+    ],
+    [
+      "Audio",
+      "MP4&MP3",
+      2007,
+      6441081.32,
+      6441081.32,
+      0.0,
+      0.0
+    ],
+    [
+      "Audio",
+      "MP4&MP3",
+      2008,
+      4552731.92,
+      1940553.13,
+      2612178.79,
+      57.4
+    ],
+    [
+      "Audio",
+      "MP4&MP3",
+      2009,
+      6199726.49,
+      1592856.1,
+      4606870.39,
+      74.3
+    ],
+    [
+      "Audio",
+      "Recording Pen",
+      2007,
+      1563717.7,
+      1563717.7,
+      0.0,
+      0.0
+    ],
+    [
+      "Audio",
+      "Recording Pen",
+      2008,
+      3079958.14,
+      1581164.64,
+      1498793.5,
+      48.7
+    ],
+    [
+      "Audio",
+      "Recording Pen",
+      2009,
+      4419299.39,
+      705957.92,
+      3713341.47,
+      84.0
+    ],
+    [
+      "Cameras and camcorders",
+      "Camcorders",
+      2007,
+      83677411.58,
+      83677411.58,
+      0.0,
+      0.0
+    ],
+    [
+      "Cameras and camcorders",
+      "Camcorders",
+      2008,
+      90985532.03,
+      218095.2,
+      90767436.83,
+      99.8
+    ],
+    [
+      "Cameras and camcorders",
+      "Camcorders",
+      2009,
+      73068729.83,
+      0.0,
+      73068729.83,
+      100.0
+    ],
+    [
+      "Cameras and camcorders",
+      "Cameras & Camcorders Accessories",
+      2007,
+      62395478.96,
+      62395478.96,
+      0.0,
+      0.0
+    ],
+    [
+      "Cameras and camcorders",
+      "Cameras & Camcorders Accessories",
+      2008,
+      1811987.87,
+      144860.53,
+      1667127.33,
+      92.0
+    ],
+    [
+      "Cameras and camcorders",
+      "Cameras & Camcorders Accessories",
+      2009,
+      5397207.5,
+      2016822.02,
+      3380385.48,
+      62.6
+    ],
+    [
+      "Cameras and camcorders",
+      "Digital Cameras",
+      2007,
+      23850491.17,
+      23850491.17,
+      0.0,
+      0.0
+    ],
+    [
+      "Cameras and camcorders",
+      "Digital Cameras",
+      2008,
+      21492969.25,
+      979496.0,
+      20513473.24,
+      95.4
+    ],
+    [
+      "Cameras and camcorders",
+      "Digital Cameras",
+      2009,
+      21999626.0,
+      1242106.78,
+      20757519.21,
+      94.4
+    ],
+    [
+      "Cameras and camcorders",
+      "Digital SLR Cameras",
+      2007,
+      116693730.33,
+      116693730.33,
+      0.0,
+      0.0
+    ],
+    [
+      "Cameras and camcorders",
+      "Digital SLR Cameras",
+      2008,
+      47999078.35,
+      2130833.79,
+      45868244.56,
+      95.6
+    ],
+    [
+      "Cameras and camcorders",
+      "Digital SLR Cameras",
+      2009,
+      48962745.83,
+      2610950.89,
+      46351794.94,
+      94.7
+    ],
+    [
+      "Cell phones",
+      "Cell phones Accessories",
+      2007,
+      2825319.67,
+      2825319.67,
+      0.0,
+      0.0
+    ],
+    [
+      "Cell phones",
+      "Cell phones Accessories",
+      2008,
+      4753825.24,
+      0.0,
+      4753825.24,
+      100.0
+    ],
+    [
+      "Cell phones",
+      "Cell phones Accessories",
+      2009,
+      15003897.67,
+      7206741.32,
+      7797156.35,
+      52.0
+    ],
+    [
+      "Cell phones",
+      "Home & Office Phones",
+      2007,
+      3213885.61,
+      3213885.61,
+      0.0,
+      0.0
+    ],
+    [
+      "Cell phones",
+      "Home & Office Phones",
+      2008,
+      2954375.04,
+      211534.93,
+      2742840.11,
+      92.8
+    ],
+    [
+      "Cell phones",
+      "Home & Office Phones",
+      2009,
+      2720716.39,
+      169819.98,
+      2550896.41,
+      93.8
+    ],
+    [
+      "Cell phones",
+      "Smart phones & PDAs",
+      2007,
+      28193006.79,
+      28193006.79,
+      0.0,
+      0.0
+    ],
+    [
+      "Cell phones",
+      "Smart phones & PDAs",
+      2008,
+      24312121.48,
+      1303505.32,
+      23008616.16,
+      94.6
+    ],
+    [
+      "Cell phones",
+      "Smart phones & PDAs",
+      2009,
+      24839157.88,
+      4035423.22,
+      20803734.66,
+      83.8
+    ],
+    [
+      "Cell phones",
+      "Touch Screen Phones",
+      2007,
+      18491514.87,
+      18491514.87,
+      0.0,
+      0.0
+    ],
+    [
+      "Cell phones",
+      "Touch Screen Phones",
+      2008,
+      18720704.61,
+      2172863.54,
+      16547841.07,
+      88.4
+    ],
+    [
+      "Cell phones",
+      "Touch Screen Phones",
+      2009,
+      19684686.74,
+      1092026.88,
+      18592659.86,
+      94.5
+    ],
+    [
+      "Computers",
+      "Computers Accessories",
+      2007,
+      1296964.7,
+      1296964.7,
+      0.0,
+      0.0
+    ],
+    [
+      "Computers",
+      "Computers Accessories",
+      2008,
+      1860432.7,
+      260199.43,
+      1600233.27,
+      86.0
+    ],
+    [
+      "Computers",
+      "Computers Accessories",
+      2009,
+      3006752.5,
+      536566.76,
+      2470185.74,
+      82.2
+    ],
+    [
+      "Computers",
+      "Laptops",
+      2007,
+      47403590.1,
+      47403590.1,
+      0.0,
+      0.0
+    ],
+    [
+      "Computers",
+      "Laptops",
+      2008,
+      52584935.72,
+      0.0,
+      52584935.72,
+      100.0
+    ],
+    [
+      "Computers",
+      "Laptops",
+      2009,
+      66922899.67,
+      0.0,
+      66922899.67,
+      100.0
+    ],
+    [
+      "Computers",
+      "Monitors",
+      2007,
+      8804503.66,
+      8804503.66,
+      0.0,
+      0.0
+    ],
+    [
+      "Computers",
+      "Monitors",
+      2008,
+      19438427.32,
+      9706556.63,
+      9731870.69,
+      50.1
+    ],
+    [
+      "Computers",
+      "Monitors",
+      2009,
+      25316411.5,
+      4380399.65,
+      20936011.85,
+      82.7
+    ],
+    [
+      "Computers",
+      "Printers, Scanners & Fax",
+      2007,
+      18689132.44,
+      18689132.44,
+      0.0,
+      0.0
+    ],
+    [
+      "Computers",
+      "Printers, Scanners & Fax",
+      2008,
+      16476990.57,
+      1219663.36,
+      15257327.21,
+      92.6
+    ],
+    [
+      "Computers",
+      "Printers, Scanners & Fax",
+      2009,
+      16265530.55,
+      2142265.67,
+      14123264.88,
+      86.8
+    ],
+    [
+      "Computers",
+      "Projectors & Screens",
+      2007,
+      71093446.86,
+      71093446.86,
+      0.0,
+      0.0
+    ],
+    [
+      "Computers",
+      "Projectors & Screens",
+      2008,
+      65883426.95,
+      11289979.77,
+      54593447.18,
+      82.9
+    ],
+    [
+      "Computers",
+      "Projectors & Screens",
+      2009,
+      67523354.94,
+      7292871.48,
+      60230483.46,
+      89.2
+    ],
+    [
+      "Games and Toys",
+      "Boxed Games",
+      2007,
+      1993138.73,
+      1993138.73,
+      0.0,
+      0.0
+    ],
+    [
+      "Games and Toys",
+      "Boxed Games",
+      2008,
+      1996970.13,
+      114559.78,
+      1882410.36,
+      94.3
+    ],
+    [
+      "Games and Toys",
+      "Boxed Games",
+      2009,
+      2057197.89,
+      224643.32,
+      1832554.57,
+      89.1
+    ],
+    [
+      "Home Appliances",
+      "Air Conditioners",
+      2007,
+      15525562.28,
+      15525562.28,
+      0.0,
+      0.0
+    ],
+    [
+      "Home Appliances",
+      "Air Conditioners",
+      2008,
+      23788430.83,
+      9379477.69,
+      14408953.14,
+      60.6
+    ],
+    [
+      "Home Appliances",
+      "Air Conditioners",
+      2009,
+      22763070.66,
+      1807947.85,
+      20955122.81,
+      92.1
+    ],
+    [
+      "Home Appliances",
+      "Coffee Machines",
+      2007,
+      13274388.68,
+      13274388.68,
+      0.0,
+      0.0
+    ],
+    [
+      "Home Appliances",
+      "Coffee Machines",
+      2008,
+      30818190.73,
+      17548023.49,
+      13270167.23,
+      43.1
+    ],
+    [
+      "Home Appliances",
+      "Coffee Machines",
+      2009,
+      39700534.95,
+      9882543.0,
+      29817991.95,
+      75.1
+    ],
+    [
+      "Home Appliances",
+      "Fans",
+      2007,
+      1607205.32,
+      1607205.32,
+      0.0,
+      0.0
+    ],
+    [
+      "Home Appliances",
+      "Fans",
+      2008,
+      3602167.03,
+      520077.99,
+      3082089.05,
+      85.6
+    ],
+    [
+      "Home Appliances",
+      "Fans",
+      2009,
+      7068738.21,
+      1697380.08,
+      5371358.13,
+      76.0
+    ],
+    [
+      "Home Appliances",
+      "Lamps",
+      2007,
+      22421688.4,
+      22421688.4,
+      0.0,
+      0.0
+    ],
+    [
+      "Home Appliances",
+      "Lamps",
+      2008,
+      39898489.77,
+      16534576.0,
+      23363913.78,
+      58.6
+    ],
+    [
+      "Home Appliances",
+      "Lamps",
+      2009,
+      39060917.82,
+      506419.76,
+      38554498.06,
+      98.7
+    ],
+    [
+      "Home Appliances",
+      "Microwaves",
+      2007,
+      18420548.81,
+      18420548.81,
+      0.0,
+      0.0
+    ],
+    [
+      "Home Appliances",
+      "Microwaves",
+      2008,
+      19508208.07,
+      4166977.64,
+      15341230.43,
+      78.6
+    ],
+    [
+      "Home Appliances",
+      "Microwaves",
+      2009,
+      23792157.79,
+      5817232.3,
+      17974925.49,
+      75.5
+    ],
+    [
+      "Home Appliances",
+      "Refrigerators",
+      2007,
+      36421595.32,
+      36421595.32,
+      0.0,
+      0.0
+    ],
+    [
+      "Home Appliances",
+      "Refrigerators",
+      2008,
+      55569073.1,
+      13926310.11,
+      41642762.99,
+      74.9
+    ],
+    [
+      "Home Appliances",
+      "Refrigerators",
+      2009,
+      62920032.85,
+      16438860.63,
+      46481172.22,
+      73.9
+    ],
+    [
+      "Home Appliances",
+      "Washers & Dryers",
+      2007,
+      103118398.83,
+      103118398.83,
+      0.0,
+      0.0
+    ],
+    [
+      "Home Appliances",
+      "Washers & Dryers",
+      2008,
+      113494012.84,
+      28149265.63,
+      85344747.21,
+      75.2
+    ],
+    [
+      "Home Appliances",
+      "Washers & Dryers",
+      2009,
+      64400719.66,
+      10038217.8,
+      54362501.86,
+      84.4
+    ],
+    [
+      "Home Appliances",
+      "Water Heaters",
+      2007,
+      24280771.72,
+      24280771.72,
+      0.0,
+      0.0
+    ],
+    [
+      "Home Appliances",
+      "Water Heaters",
+      2008,
+      29951599.17,
+      7328616.75,
+      22622982.42,
+      75.5
+    ],
+    [
+      "Home Appliances",
+      "Water Heaters",
+      2009,
+      22505275.7,
+      0.0,
+      22505275.7,
+      100.0
+    ],
+    [
+      "Music, Movies and Audio Books",
+      "Movie DVD",
+      2007,
+      10918079.08,
+      10918079.08,
+      0.0,
+      0.0
+    ],
+    [
+      "Music, Movies and Audio Books",
+      "Movie DVD",
+      2008,
+      10569776.35,
+      315787.49,
+      10253988.86,
+      97.0
+    ],
+    [
+      "Music, Movies and Audio Books",
+      "Movie DVD",
+      2009,
+      8857910.87,
+      525093.91,
+      8332816.96,
+      94.1
+    ],
+    [
+      "TV and Video",
+      "Car Video",
+      2007,
+      17849783.4,
+      17849783.4,
+      0.0,
+      0.0
+    ],
+    [
+      "TV and Video",
+      "Car Video",
+      2008,
+      19710417.07,
+      2855203.78,
+      16855213.29,
+      85.5
+    ],
+    [
+      "TV and Video",
+      "Car Video",
+      2009,
+      20935974.63,
+      1403694.9,
+      19532279.73,
+      93.3
+    ],
+    [
+      "TV and Video",
+      "Home Theater System",
+      2007,
+      34323146.56,
+      34323146.56,
+      0.0,
+      0.0
+    ],
+    [
+      "TV and Video",
+      "Home Theater System",
+      2008,
+      50316494.74,
+      8740881.75,
+      41575612.99,
+      82.6
+    ],
+    [
+      "TV and Video",
+      "Home Theater System",
+      2009,
+      52866813.41,
+      3186605.08,
+      49680208.33,
+      94.0
+    ],
+    [
+      "TV and Video",
+      "Televisions",
+      2007,
+      125168712.15,
+      125168712.15,
+      0.0,
+      0.0
+    ],
+    [
+      "TV and Video",
+      "Televisions",
+      2008,
+      21181746.06,
+      13153781.52,
+      8027964.53,
+      37.9
+    ],
+    [
+      "TV and Video",
+      "Televisions",
+      2009,
+      31463974.33,
+      9495725.21,
+      21968249.13,
+      69.8
+    ],
+    [
+      "TV and Video",
+      "VCD & DVD",
+      2007,
+      33025656.33,
+      33025656.33,
+      0.0,
+      0.0
+    ],
+    [
+      "TV and Video",
+      "VCD & DVD",
+      2008,
+      2200097.72,
+      183789.02,
+      2016308.7,
+      91.6
+    ],
+    [
+      "TV and Video",
+      "VCD & DVD",
+      2009,
+      3261383.42,
+      494815.42,
+      2766568.0,
+      84.8
+    ]
+  ],
+  "columns": [
+    "ProductCategory",
+    "ProductSubcategory",
+    "CalendarYear",
+    "TotalSales",
+    "NewProductSales",
+    "ExistingProductSales",
+    "ExistingProductSharePct"
+  ],
+  "row_count": 90
+}

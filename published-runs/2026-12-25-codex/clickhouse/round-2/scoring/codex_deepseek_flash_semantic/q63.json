@@ -1,0 +1,13 @@
+{
+  "question_id": 63,
+  "verdict": "pass",
+  "analytical_verdict": "pass",
+  "reason": "The candidate returns the same occupation groups and average order values within negligible precision drift, with matching order.",
+  "skipped_judge": false,
+  "judge_tokens_in": 4109,
+  "judge_tokens_out": 100,
+  "judge_latency_ms": 2802,
+  "judge_model": "k3.2-flash",
+  "judge_protocol": "cube-4c37310-kimi",
+  "system": "codex_deepseek_flash_semantic"
+}

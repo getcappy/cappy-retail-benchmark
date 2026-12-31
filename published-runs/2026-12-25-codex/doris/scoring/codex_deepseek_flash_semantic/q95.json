@@ -1,0 +1,13 @@
+{
+  "question_id": 95,
+  "verdict": "pass",
+  "analytical_verdict": "pass",
+  "reason": "The candidate returns the same eight categories with matching revenues, ratios, and discounts, differing only in row order and negligible floating-point precision.",
+  "skipped_judge": false,
+  "judge_tokens_in": 6221,
+  "judge_tokens_out": 139,
+  "judge_latency_ms": 2541,
+  "judge_model": "k3.2-flash",
+  "judge_protocol": "analytical-v10",
+  "system": "codex_deepseek_flash_semantic"
+}

@@ -1,0 +1,13 @@
+{
+  "question_id": 61,
+  "verdict": "pass",
+  "analytical_verdict": "pass",
+  "reason": "The candidate returns the same 32 subcategories and sales totals, with only negligible floating-point differences, in the expected order.",
+  "skipped_judge": false,
+  "judge_tokens_in": 6137,
+  "judge_tokens_out": 100,
+  "judge_latency_ms": 1986,
+  "judge_model": "k3.2-flash",
+  "judge_protocol": "analytical-v10",
+  "system": "codex_deepseek_flash_raw"
+}

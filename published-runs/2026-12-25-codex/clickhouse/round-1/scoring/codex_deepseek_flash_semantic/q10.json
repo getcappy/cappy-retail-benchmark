@@ -1,0 +1,13 @@
+{
+  "question_id": 10,
+  "verdict": "pass",
+  "analytical_verdict": "pass",
+  "reason": "Both queries return the expected count of 294 stores.",
+  "skipped_judge": false,
+  "judge_tokens_in": 3837,
+  "judge_tokens_out": 74,
+  "judge_latency_ms": 1506,
+  "judge_model": "k3.2-flash",
+  "judge_protocol": "cube-4c37310-kimi",
+  "system": "codex_deepseek_flash_semantic"
+}

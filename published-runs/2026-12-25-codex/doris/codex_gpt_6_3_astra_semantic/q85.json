@@ -1,0 +1,83 @@
+{
+  "question_id": 85,
+  "model": "gpt-6.3-astra",
+  "sql": "WITH actual_sales AS (\n    SELECT\n        StoreKey,\n        SUM(SalesAmount) AS actual_sales\n    FROM internal.retail.FactOnlineSales\n    WHERE DateKey >= '2009-01-01'\n      AND DateKey < '2010-01-01'\n    GROUP BY StoreKey\n),\nstore_quotas AS (\n    SELECT\n        q.StoreKey,\n        SUM(q.SalesAmountQuota) AS sales_quota\n    FROM internal.retail.FactSalesQuota q\n    JOIN internal.retail.DimChannel c\n        ON q.ChannelKey = c.ChannelKey\n    WHERE q.DateKey >= '2009-01-01'\n      AND q.DateKey < '2010-01-01'\n      AND c.ChannelName = 'Online'\n    GROUP BY q.StoreKey\n    HAVING SUM(q.SalesAmountQuota) > 0\n),\nattainment AS (\n    SELECT\n        s.StoreKey,\n        s.StoreName,\n        COALESCE(a.actual_sales, 0) AS actual_sales,\n        q.sales_quota,\n        COALESCE(a.actual_sales, 0) / NULLIF(q.sales_quota, 0) AS quota_attainment\n    FROM store_quotas q\n    JOIN internal.retail.DimStore s\n        ON q.StoreKey = s.StoreKey\n    LEFT JOIN actual_sales a\n        ON q.StoreKey = a.StoreKey\n),\nranked AS (\n    SELECT\n        *,\n        ROW_NUMBER() OVER (ORDER BY quota_attainment DESC, StoreKey) AS top_rank,\n        ROW_NUMBER() OVER (ORDER BY quota_attainment ASC, StoreKey) AS bottom_rank\n    FROM attainment\n)\nSELECT\n    'Top 5' AS performance_group,\n    top_rank AS performance_rank,\n    StoreKey,\n    StoreName,\n    actual_sales,\n    sales_quota,\n    quota_attainment,\n    ROUND(quota_attainment * 100, 2) AS quota_attainment_pct\nFROM ranked\nWHERE top_rank <= 5\nUNION ALL\nSELECT\n    'Bottom 5' AS performance_group,\n    bottom_rank AS performance_rank,\n    StoreKey,\n    StoreName,\n    actual_sales,\n    sales_quota,\n    quota_attainment,\n    ROUND(quota_attainment * 100, 2) AS quota_attainment_pct\nFROM ranked\nWHERE bottom_rank <= 5\nORDER BY performance_group DESC, performance_rank ASC;",
+  "tokens_in": 21183,
+  "tokens_out": 533,
+  "latency_ms_gen": 23233,
+  "latency_ms_exec": 100,
+  "variant": "semantic",
+  "rows": [
+    [
+      "Top 5",
+      1,
+      307,
+      "Contoso Asia Online Store",
+      301493699.6703879,
+      895087322.958302,
+      0.3368316050705961,
+      33.68
+    ],
+    [
+      "Top 5",
+      2,
+      306,
+      "Contoso Europe Online Store",
+      248148102.50818464,
+      744867948.6668012,
+      0.33314375112035827,
+      33.31
+    ],
+    [
+      "Top 5",
+      3,
+      199,
+      "Contoso North America Online Store",
+      308086229.16956604,
+      929497154.3133013,
+      0.33145473091542227,
+      33.15
+    ],
+    [
+      "Bottom 5",
+      1,
+      199,
+      "Contoso North America Online Store",
+      308086229.16956604,
+      929497154.3133013,
+      0.33145473091542227,
+      33.15
+    ],
+    [
+      "Bottom 5",
+      2,
+      306,
+      "Contoso Europe Online Store",
+      248148102.50818464,
+      744867948.6668012,
+      0.33314375112035827,
+      33.31
+    ],
+    [
+      "Bottom 5",
+      3,
+      307,
+      "Contoso Asia Online Store",
+      301493699.6703879,
+      895087322.958302,
+      0.3368316050705961,
+      33.68
+    ]
+  ],
+  "columns": [
+    "performance_group",
+    "performance_rank",
+    "StoreKey",
+    "StoreName",
+    "actual_sales",
+    "sales_quota",
+    "quota_attainment",
+    "quota_attainment_pct"
+  ],
+  "row_count": 6
+}

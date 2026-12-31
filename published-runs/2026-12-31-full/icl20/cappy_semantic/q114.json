@@ -1,0 +1,107 @@
+{
+  "question_id": 114,
+  "model": "deepseek-flash",
+  "context": "cappy_semantic",
+  "delivery": {
+    "outputs": [
+      {
+        "type": "table",
+        "result_id": "query_9de77d4cd6be455d",
+        "config": {
+          "query_id": "query_9de77d4cd6be455d",
+          "chart_type": "table",
+          "title": "Top 10 managers by share of direct reports without a sales-territory assignment"
+        }
+      },
+      {
+        "type": "text",
+        "text": "Six of the eleven managers in the hierarchy have **every** direct report without a sales-territory assignment — these are the Sales Region/Group Managers whose reports are themselves managers, while the five Sales State Managers' reports are salespeople, each tied to a territory.\n\n**Assumptions:** an employee counts as territory-assigned if a `DimSalesTerritory` row references their `EmployeeKey` (one employee, key 66, has two territory rows, so counts use DISTINCT to avoid double-counting a direct report); all 293 employees have `Status = 'Current'`, so no population filter was applied. The 0% group is a five-way tie broken by manager key ascending, which excludes manager key 10 (David Probst, 44 reports, 0.00%).\n\nAny further follow-up you'd like to explore?"
+      }
+    ],
+    "linked_data": {
+      "query_9de77d4cd6be455d": {
+        "sql": "WITH reports AS (\n  SELECT e.EmployeeKey, e.ParentEmployeeKey AS ManagerKey,\n         CASE WHEN EXISTS (SELECT 1 FROM `internal`.`retail`.`DimSalesTerritory` t WHERE t.EmployeeKey = e.EmployeeKey) THEN 1 ELSE 0 END AS has_territory\n  FROM `internal`.`retail`.`DimEmployee` e\n  WHERE e.ParentEmployeeKey IS NOT NULL\n)\nSELECT r.ManagerKey AS manager_key,\n       CONCAT(m.FirstName, ' ', m.LastName) AS manager_name,\n       COUNT(DISTINCT r.EmployeeKey) AS direct_report_count,\n       SUM(CASE WHEN r.has_territory = 0 THEN 1 ELSE 0 END) AS unassigned_report_count,\n       ROUND(100.0 * SUM(CASE WHEN r.has_territory = 0 THEN 1 ELSE 0 END) / COUNT(DISTINCT r.EmployeeKey), 2) AS unassigned_pct\nFROM reports r\nJOIN `internal`.`retail`.`DimEmployee` m ON m.EmployeeKey = r.ManagerKey\nGROUP BY r.ManagerKey, m.FirstName, m.LastName\nORDER BY unassigned_pct DESC, manager_key ASC\nLIMIT 10",
+        "rows": [
+          [
+            1,
+            "Kim Abercrombie",
+            7,
+            7,
+            "100.00"
+          ],
+          [
+            2,
+            "Sagiv Hadaya",
+            6,
+            6,
+            "100.00"
+          ],
+          [
+            3,
+            "Luka Abrus",
+            5,
+            5,
+            "100.00"
+          ],
+          [
+            4,
+            "Kirk Nason",
+            3,
+            3,
+            "100.00"
+          ],
+          [
+            5,
+            "Humberto Acevedo",
+            3,
+            3,
+            "100.00"
+          ],
+          [
+            18,
+            "Pieter Uittenbogaard",
+            5,
+            5,
+            "100.00"
+          ],
+          [
+            6,
+            "Yoichiro Okada",
+            65,
+            0,
+            "0.00"
+          ],
+          [
+            7,
+            "Pilar Ackerman",
+            33,
+            0,
+            "0.00"
+          ],
+          [
+            8,
+            "Aaron Painter",
+            33,
+            0,
+            "0.00"
+          ],
+          [
+            9,
+            "Terry Adams",
+            89,
+            0,
+            "0.00"
+          ]
+        ],
+        "columns": [
+          "manager_key",
+          "manager_name",
+          "direct_report_count",
+          "unassigned_report_count",
+          "unassigned_pct"
+        ],
+        "row_count": 10
+      }
+    }
+  }
+}

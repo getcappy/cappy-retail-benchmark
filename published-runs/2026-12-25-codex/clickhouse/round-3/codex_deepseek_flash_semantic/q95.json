@@ -1,0 +1,11 @@
+{
+  "question_id": 95,
+  "model": "deepseek-flash",
+  "sql": "WITH category_revenue AS (\n    SELECT\n        pc.ProductCategoryName AS product_category,\n        sumIf(f.SalesAmount, f.PromotionKey = 1) AS full_price_revenue,\n        sumIf(f.SalesAmount, f.PromotionKey != 1) AS promoted_revenue\n    FROM retail.FactOnlineSales AS f\n    INNER JOIN retail.DimProduct AS p\n        ON f.ProductKey = p.ProductKey\n    INNER JOIN retail.DimProductSubcategory AS ps\n        ON toInt32OrNull(p.ProductSubcategoryKey) = ps.ProductSubcategoryKey\n    INNER JOIN retail.DimProductCategory AS pc\n        ON ps.ProductCategoryKey = pc.ProductCategoryKey\n    GROUP BY pc.ProductCategoryName\n)\nSELECT\n    product_category,\n    full_price_revenue,\n    promoted_revenue,\n    promoted_revenue - full_price_revenue AS incremental_revenue,\n    round(\n        (promoted_revenue - full_price_revenue) * 100.0 / nullIf(full_price_revenue, 0),\n        2\n    ) AS incremental_pct_vs_full_price\nFROM category_revenue\nORDER BY incremental_revenue DESC",
+  "tokens_in": 5937,
+  "tokens_out": 1623,
+  "latency_ms_gen": 7408,
+  "latency_ms_exec": 3,
+  "variant": "semantic",
+  "sql_error": "ClickHouse 43 (ILLEGAL_TYPE_OF_ARGUMENT)"
+}

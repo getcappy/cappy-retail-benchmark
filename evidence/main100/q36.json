@@ -1,0 +1,149 @@
+{
+  "question_id": 36,
+  "reference": {
+    "sql": "WITH max_date AS (SELECT MAX(DateKey) AS data_end FROM internal.retail.FactOnlineSales), customer_last AS (SELECT CustomerKey, MAX(DateKey) AS last_purchase FROM internal.retail.FactOnlineSales GROUP BY CustomerKey) SELECT CASE WHEN TIMESTAMPDIFF(MONTH, cl.last_purchase, md.data_end) <= 6 THEN 'Active' WHEN TIMESTAMPDIFF(MONTH, cl.last_purchase, md.data_end) <= 12 THEN 'At Risk' ELSE 'Churned' END AS segment, COUNT() AS customers FROM customer_last AS cl CROSS JOIN max_date AS md GROUP BY segment",
+    "columns": [
+      "segment",
+      "customers"
+    ],
+    "row_count": 3,
+    "rows": [
+      [
+        "Active",
+        16890
+      ],
+      [
+        "At Risk",
+        1841
+      ],
+      [
+        "Churned",
+        138
+      ]
+    ]
+  },
+  "arms": {
+    "cappy-raw": {
+      "verdict": "fail",
+      "analytical_verdict": "fail",
+      "reason": "The candidate uses 90/180-day thresholds instead of the reference’s 6/12-month thresholds, producing materially different segment counts that do not reduce to the expected rows.",
+      "skipped_judge": false,
+      "outputs": [
+        {
+          "type": "text",
+          "text": "I'll start by checking for any relevant playbooks and metrics on customer segmentation."
+        },
+        {
+          "type": "text",
+          "text": "No playbooks or metrics exist. Let me read the relevant table docs to identify the customer and transaction data."
+        },
+        {
+          "type": "text",
+          "text": "Let me check the data's date range and customer coverage to anchor the recency calculation."
+        },
+        {
+          "type": "text",
+          "text": "All 18,869 customers have order history, spanning 2007-01-01 to 2009-12-31. I'll anchor recency to the data's latest date (2009-12-31) rather than today's calendar date, since the dataset is historical. Segmenting with standard recency thresholds:\n\n- **Active**: last purchase ≤ 90 days ago\n- **At Risk**: 91–180 days ago\n- **Churned**: > 180 days ago"
+        },
+        {
+          "type": "text",
+          "text": "Segmentation complete across all 18,869 customers."
+        },
+        {
+          "type": "table",
+          "result_id": "query_3295603cc92f74c2",
+          "config": {
+            "query_id": "query_3295603cc92f74c2",
+            "chart_type": "table",
+            "title": "Customer segments by recency (as of 2009-12-31)"
+          }
+        },
+        {
+          "type": "text",
+          "text": "Based on recency (days since each customer's last online purchase), anchored to the latest date in the data (**2009-12-31**):\n\n- **Active** (last purchase ≤ 90 days ago): <citation-number id=\"query_3295603cc92f74c2\" column=\"customer_count\">16815</citation-number> customers — 89.1%\n- **Churned** (last purchase > 180 days ago): <citation-number id=\"query_3295603cc92f74c2\" column=\"customer_count\">1996</citation-number> customers — 10.6%\n- **At Risk** (last purchase 91–180 days ago): <citation-number id=\"query_3295603cc92f74c2\" column=\"customer_count\">58</citation-number> customers — 0.3%\n\nA few notes on the assumptions:\n- **Reference date**: The dataset is historical (2007–2009), so I measured recency against the last date present (2009-12-31), not today's calendar date. Using today's date would mark every customer as churned.\n- **Thresholds**: I used standard 90 / 180 day cutoffs. If you prefer different boundaries (e.g., 60/120 days) or a value-tiered RFM segmentation, I can rerun it.\n- **Population**: All 18,869 customers in DimCustomer have order history in FactOnlineSales, so every customer is classified.\n\nWant me to break these segments down further, e.g., by geography or purchase value?"
+        }
+      ],
+      "results": {
+        "query_3295603cc92f74c2": {
+          "sql": "WITH last_purchase AS (\n  SELECT CustomerKey, MAX(DateKey) AS last_order_date\n  FROM internal.retail.FactOnlineSales\n  GROUP BY CustomerKey\n),\nrecency AS (\n  SELECT CustomerKey,\n         last_order_date,\n         DATEDIFF('2009-12-31', last_order_date) AS days_since_last_purchase\n  FROM last_purchase\n)\nSELECT CASE\n         WHEN days_since_last_purchase <= 90  THEN 'Active'\n         WHEN days_since_last_purchase <= 180 THEN 'At Risk'\n         ELSE 'Churned'\n       END AS segment,\n       COUNT(*) AS customer_count,\n       ROUND(100.0 * COUNT(*) / SUM(COUNT(*)) OVER (), 1) AS pct_of_customers\nFROM recency\nGROUP BY 1\nORDER BY customer_count DESC",
+          "columns": [
+            "segment",
+            "customer_count",
+            "pct_of_customers"
+          ],
+          "row_count": 3,
+          "rows": [
+            [
+              "Active",
+              16815,
+              "89.1"
+            ],
+            [
+              "Churned",
+              1996,
+              "10.6"
+            ],
+            [
+              "At Risk",
+              58,
+              "0.3"
+            ]
+          ]
+        }
+      }
+    },
+    "cappy-sem": {
+      "verdict": "pass",
+      "analytical_verdict": "pass",
+      "reason": "The candidate delivers the same three recency segments and exact customer counts as the reference, with only an additional percentage column and an inactive extra label that does not appear in the results.",
+      "skipped_judge": false,
+      "outputs": [
+        {
+          "type": "text",
+          "text": "I'll start with the customer recency definitions, then look at the customer table schema."
+        },
+        {
+          "type": "table",
+          "result_id": "query_ead64a2293969eb4",
+          "config": {
+            "query_id": "query_ead64a2293969eb4",
+            "chart_type": "table",
+            "title": "Customer recency segments as of 2009-12-31"
+          }
+        },
+        {
+          "type": "text",
+          "text": "All 18,869 customers have online purchase history, so every one of them lands in a segment. Using the dataset's reference date of **2009-12-31**:\n\n- **Active** (last purchase ≤ 6 months ago): <citation-number id=\"query_ead64a2293969eb4\" column=\"customers\">16890</citation-number> customers — 89.5%\n- **At Risk** (7–12 months): <citation-number id=\"query_ead64a2293969eb4\" column=\"customers\">1841</citation-number> customers — 9.8%\n- **Churned** (> 12 months): <citation-number id=\"query_ead64a2293969eb4\" column=\"customers\">138</citation-number> customers — 0.7%\n\nRecency is measured as months since the customer's most recent `FactOnlineSales` order line, per the Customer Recency definition.\n\nThe base is very recent-skewed — nearly nine in ten customers bought within the last six months, and only 138 have gone quiet for over a year.\n\nWant me to add the profile of each segment (income, geography, product categories) or value metrics like revenue at risk from the At Risk group?"
+        }
+      ],
+      "results": {
+        "query_ead64a2293969eb4": {
+          "sql": "WITH last_purchase AS (\n  SELECT CustomerKey, MAX(DateKey) AS last_purchase_date\n  FROM internal.retail.FactOnlineSales\n  WHERE CustomerKey IS NOT NULL\n  GROUP BY CustomerKey\n),\nseg AS (\n  SELECT\n    c.CustomerKey,\n    l.last_purchase_date,\n    CASE WHEN l.last_purchase_date IS NULL THEN NULL\n         ELSE TIMESTAMPDIFF(MONTH, l.last_purchase_date, CAST('2009-12-31' AS DATE)) END AS months_since_last_purchase\n  FROM internal.retail.DimCustomer c\n  LEFT JOIN last_purchase l ON l.CustomerKey = c.CustomerKey\n)\nSELECT\n  CASE WHEN months_since_last_purchase IS NULL THEN 'No Purchase History'\n       WHEN months_since_last_purchase <= 6 THEN 'Active'\n       WHEN months_since_last_purchase <= 12 THEN 'At Risk'\n       ELSE 'Churned' END AS recency_segment,\n  COUNT(*) AS customers,\n  ROUND(100.0 * COUNT(*) / (SELECT COUNT(*) FROM seg), 1) AS pct_of_all_customers\nFROM seg\nGROUP BY 1\nORDER BY customers DESC",
+          "columns": [
+            "recency_segment",
+            "customers",
+            "pct_of_all_customers"
+          ],
+          "row_count": 3,
+          "rows": [
+            [
+              "Active",
+              16890,
+              "89.5"
+            ],
+            [
+              "At Risk",
+              1841,
+              "9.8"
+            ],
+            [
+              "Churned",
+              138,
+              "0.7"
+            ]
+          ]
+        }
+      }
+    }
+  }
+}

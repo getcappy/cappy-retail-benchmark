@@ -1,0 +1,13 @@
+{
+  "question_id": 4,
+  "verdict": "pass",
+  "analytical_verdict": "pass",
+  "reason": "Candidate filters to the same Contoso products and includes all expected ProductName values; extra columns and ordering are irrelevant.",
+  "skipped_judge": false,
+  "judge_tokens_in": 4203,
+  "judge_tokens_out": 125,
+  "judge_latency_ms": 1625,
+  "judge_model": "k3.2-flash",
+  "judge_protocol": "cube-4c37310-kimi",
+  "system": "codex_gpt_6_3_astra_semantic"
+}

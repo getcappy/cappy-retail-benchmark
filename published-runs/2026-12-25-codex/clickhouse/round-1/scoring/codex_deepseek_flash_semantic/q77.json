@@ -1,0 +1,13 @@
+{
+  "question_id": 77,
+  "verdict": "pass",
+  "analytical_verdict": "pass",
+  "reason": "The candidate returns the same monthly online sales and month-over-month growth rates, differing only in equivalent month labeling and numeric rounding.",
+  "skipped_judge": false,
+  "judge_tokens_in": 4600,
+  "judge_tokens_out": 305,
+  "judge_latency_ms": 4364,
+  "judge_model": "k3.2-flash",
+  "judge_protocol": "cube-4c37310-kimi",
+  "system": "codex_deepseek_flash_semantic"
+}

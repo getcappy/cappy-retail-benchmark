@@ -1,0 +1,13 @@
+{
+  "question_id": 35,
+  "verdict": "fail",
+  "analytical_verdict": "pass",
+  "reason": "The candidate returns the same complete set of employee–manager relationships, differing only in name formatting and extra identifier columns, which does not affect its analytical correctness.",
+  "skipped_judge": false,
+  "judge_tokens_in": 8819,
+  "judge_tokens_out": 1298,
+  "judge_latency_ms": 11779,
+  "judge_model": "k3.2-flash",
+  "judge_protocol": "analytical-v10",
+  "system": "codex_deepseek_flash_raw"
+}

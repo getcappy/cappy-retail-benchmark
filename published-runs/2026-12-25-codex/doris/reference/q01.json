@@ -1,0 +1,15 @@
+{
+  "question_id": 1,
+  "exec_ms": 16,
+  "error": null,
+  "sql": "SELECT COUNT() FROM internal.retail.DimProduct",
+  "rows": [
+    [
+      2517
+    ]
+  ],
+  "columns": [
+    "COUNT()"
+  ],
+  "row_count": 1
+}

@@ -1,0 +1,78 @@
+{
+  "question_id": 12,
+  "model": "deepseek-flash",
+  "sql": "SELECT\n    d.CalendarYear,\n    d.MonthNumber,\n    sum(fos.SalesAmount) AS MonthlyOnlineSales\nFROM retail.FactOnlineSales AS fos\nINNER JOIN retail.DimDate AS d ON fos.DateKey = d.DateKey\nWHERE d.CalendarYear = 2008\nGROUP BY d.CalendarYear, d.MonthNumber\nORDER BY d.MonthNumber",
+  "tokens_in": 3405,
+  "tokens_out": 128,
+  "latency_ms_gen": 2303,
+  "latency_ms_exec": 39,
+  "variant": "raw",
+  "rows": [
+    [
+      2008,
+      1,
+      56738060.407197766
+    ],
+    [
+      2008,
+      2,
+      60673391.76630069
+    ],
+    [
+      2008,
+      3,
+      60559498.89930235
+    ],
+    [
+      2008,
+      4,
+      75567228.14837596
+    ],
+    [
+      2008,
+      5,
+      77899819.79761827
+    ],
+    [
+      2008,
+      6,
+      76515782.97919704
+    ],
+    [
+      2008,
+      7,
+      84399362.09040985
+    ],
+    [
+      2008,
+      8,
+      74672334.95440686
+    ],
+    [
+      2008,
+      9,
+      72022788.04581176
+    ],
+    [
+      2008,
+      10,
+      69434585.45281564
+    ],
+    [
+      2008,
+      11,
+      69174095.22248814
+    ],
+    [
+      2008,
+      12,
+      72014255.66008234
+    ]
+  ],
+  "columns": [
+    "CalendarYear",
+    "MonthNumber",
+    "MonthlyOnlineSales"
+  ],
+  "row_count": 12
+}

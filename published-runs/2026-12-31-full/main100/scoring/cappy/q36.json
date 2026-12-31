@@ -1,0 +1,13 @@
+{
+  "question_id": 36,
+  "verdict": "pass",
+  "analytical_verdict": "pass",
+  "reason": "The candidate delivers the same three recency segments and exact customer counts as the reference, with only an additional percentage column and an inactive extra label that does not appear in the results.",
+  "skipped_judge": false,
+  "judge_tokens_in": 5869,
+  "judge_tokens_out": 153,
+  "judge_latency_ms": 1866,
+  "judge_model": "k3.2-flash",
+  "judge_protocol": "analytical-v10",
+  "system": "cappy"
+}

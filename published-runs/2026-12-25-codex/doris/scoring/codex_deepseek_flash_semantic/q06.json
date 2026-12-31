@@ -1,0 +1,13 @@
+{
+  "question_id": 6,
+  "verdict": "pass",
+  "analytical_verdict": "pass",
+  "reason": "The candidate uses the same measure and year filter and returns the reference total within negligible numeric precision drift.",
+  "skipped_judge": false,
+  "judge_tokens_in": 5042,
+  "judge_tokens_out": 133,
+  "judge_latency_ms": 1711,
+  "judge_model": "k3.2-flash",
+  "judge_protocol": "analytical-v10",
+  "system": "codex_deepseek_flash_semantic"
+}

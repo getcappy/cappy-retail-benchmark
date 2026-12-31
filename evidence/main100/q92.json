@@ -1,0 +1,353 @@
+{
+  "question_id": 92,
+  "reference": {
+    "sql": "SELECT p.BrandName, SUM(f.SalesAmount) AS revenue, SUM(f.SalesAmount - f.TotalCost) AS gross_margin_dollars, SUM(f.SalesAmount - f.TotalCost) / NULLIF(SUM(f.SalesAmount), 0) * 100 AS gross_margin_pct FROM internal.retail.FactOnlineSales AS f JOIN internal.retail.DimProduct AS p ON p.ProductKey = f.ProductKey WHERE f.DateKey BETWEEN CAST('2009-10-01' AS DATE) AND CAST('2009-12-31' AS DATE) AND NOT p.BrandName IS NULL GROUP BY p.BrandName ORDER BY gross_margin_dollars DESC LIMIT 10",
+    "columns": [
+      "BrandName",
+      "revenue",
+      "gross_margin_dollars",
+      "gross_margin_pct"
+    ],
+    "row_count": 10,
+    "rows": [
+      [
+        "Contoso",
+        48209934.590917476,
+        23547071.211046003,
+        48.842777761167426
+      ],
+      [
+        "Fabrikam",
+        39588159.28448483,
+        20332736.69449909,
+        51.36065192722356
+      ],
+      [
+        "Litware",
+        25655528.507992197,
+        12492043.597998466,
+        48.69142958449268
+      ],
+      [
+        "Adventure Works",
+        24111395.690494403,
+        12031825.320500474,
+        49.90099069729033
+      ],
+      [
+        "Wide World Importers",
+        17799671.106000274,
+        8850951.47599918,
+        49.72536527944902
+      ],
+      [
+        "Proseware",
+        17878095.90649859,
+        8814022.4164995,
+        49.30067755870831
+      ],
+      [
+        "The Phone Company",
+        10319758.800002534,
+        4965669.200001412,
+        48.11807423251203
+      ],
+      [
+        "A. Datum",
+        9281605.100000223,
+        4831477.620000709,
+        52.054332929986344
+      ],
+      [
+        "Southridge Video",
+        9062325.953503072,
+        4154881.213499275,
+        45.84784562834216
+      ],
+      [
+        "Northwind Traders",
+        4996094.433000175,
+        2345100.6130002285,
+        46.93867668934324
+      ]
+    ]
+  },
+  "arms": {
+    "cappy-raw": {
+      "verdict": "fail",
+      "analytical_verdict": "fail",
+      "reason": "The candidate uses FactSales and a different return-adjusted profit measure instead of the reference’s online-sales gross margin, producing different values and a different required ranking.",
+      "skipped_judge": false,
+      "outputs": [
+        {
+          "type": "table",
+          "result_id": "query_13d430931cc3ff13",
+          "config": {
+            "query_id": "query_13d430931cc3ff13",
+            "chart_type": "table",
+            "title": "2009 年 Q4 品牌毛利 TOP 10",
+            "conditional_formats": {
+              "gross_profit": {
+                "type": "color-scale",
+                "color": "hsl(210, 70%, 55%)"
+              }
+            }
+          }
+        },
+        {
+          "type": "text",
+          "text": "**Assumption:** sales data ends on 2009-12-31, so the most recent quarter with data is **2009 Q4 (Oct–Dec 2009)** — that's what I treat as \"last quarter\". Profit is measured as **gross profit = (SalesAmount − ReturnAmount) − TotalCost**; TotalCost is already net of returned units in this table, so returns are deducted once."
+        }
+      ],
+      "results": {
+        "query_13d430931cc3ff13": {
+          "sql": "SELECT\n  ROW_NUMBER() OVER (ORDER BY SUM(f.SalesAmount - f.ReturnAmount - f.TotalCost) DESC, p.BrandName ASC) AS rank_no,\n  p.BrandName AS brand,\n  ROUND(SUM(f.SalesAmount - f.ReturnAmount - f.TotalCost), 0) AS gross_profit,\n  ROUND(SUM(f.SalesAmount - f.ReturnAmount), 0) AS net_revenue,\n  ROUND(SUM(f.TotalCost), 0) AS total_cost,\n  ROUND(100.0 * SUM(f.SalesAmount - f.ReturnAmount - f.TotalCost) / NULLIF(SUM(f.SalesAmount - f.ReturnAmount), 0), 1) AS margin_pct,\n  SUM(f.SalesQuantity - f.ReturnQuantity) AS net_units\nFROM internal.retail.FactSales f\nJOIN internal.retail.DimDate d ON f.DateKey = d.DateKey\nJOIN internal.retail.DimProduct p ON f.ProductKey = p.ProductKey\nWHERE d.CalendarYear = 2009 AND d.CalendarQuarterLabel = 'Q4'\nGROUP BY p.BrandName\nORDER BY gross_profit DESC, brand ASC\nLIMIT 10",
+          "columns": [
+            "rank_no",
+            "brand",
+            "gross_profit",
+            "net_revenue",
+            "total_cost",
+            "margin_pct",
+            "net_units"
+          ],
+          "row_count": 10,
+          "rows": [
+            [
+              1,
+              "Contoso",
+              112063680,
+              204418997,
+              92355317,
+              54.8,
+              2209890
+            ],
+            [
+              2,
+              "Fabrikam",
+              108275180,
+              190113899,
+              81838719,
+              57,
+              388468
+            ],
+            [
+              3,
+              "Adventure Works",
+              71033882,
+              127328529,
+              56294647,
+              55.8,
+              323365
+            ],
+            [
+              4,
+              "Litware",
+              59788666,
+              109608193,
+              49819527,
+              54.5,
+              399436
+            ],
+            [
+              5,
+              "Wide World Importers",
+              50827787,
+              90691471,
+              39863684,
+              56,
+              276839
+            ],
+            [
+              6,
+              "Proseware",
+              47918914,
+              86377406,
+              38458492,
+              55.5,
+              353155
+            ],
+            [
+              7,
+              "The Phone Company",
+              25031194,
+              45897073,
+              20865878,
+              54.5,
+              175690
+            ],
+            [
+              8,
+              "A. Datum",
+              24429148,
+              42135577,
+              17706429,
+              58,
+              171578
+            ],
+            [
+              9,
+              "Southridge Video",
+              20692468,
+              39134672,
+              18442204,
+              52.9,
+              448063
+            ],
+            [
+              10,
+              "Northwind Traders",
+              8202298,
+              16084679,
+              7882380,
+              51,
+              58093
+            ]
+          ]
+        }
+      }
+    },
+    "cappy-sem": {
+      "verdict": "pass",
+      "analytical_verdict": "pass",
+      "reason": "The candidate returns the same top 10 brands in the correct gross-margin order, with matching values and only additional columns.",
+      "skipped_judge": false,
+      "outputs": [
+        {
+          "type": "table",
+          "result_id": "query_4ea1178c4fa8af03",
+          "config": {
+            "query_id": "query_4ea1178c4fa8af03",
+            "chart_type": "table",
+            "title": "Top 10 品牌毛利排名 — 2009 年 Q4（线上销售）",
+            "conditional_formats": {
+              "gross_margin": {
+                "type": "color-scale",
+                "color": "#2a78d6"
+              }
+            }
+          }
+        },
+        {
+          "type": "text",
+          "text": "**Last quarter in this dataset is Q4 2009** (data ends 2009-12-31), and unqualified sales questions default to the online fact, so the numbers below come from `FactOnlineSales`, with gross margin computed as SalesAmount minus TotalCost."
+        },
+        {
+          "type": "table",
+          "result_id": "query_4ea1178c4fa8af03",
+          "config": {
+            "query_id": "query_4ea1178c4fa8af03",
+            "chart_type": "table",
+            "title": "2009 Q4 top 10 brands by gross margin",
+            "conditional_formats": {
+              "gross_margin": {
+                "type": "color-scale",
+                "color": "#2a78d6"
+              }
+            }
+          }
+        },
+        {
+          "type": "text",
+          "text": "Contoso led the quarter with <citation-number id=\"query_4ea1178c4fa8af03\" column=\"gross_margin\">23547071</citation-number> in gross margin, followed by Fabrikam at <citation-number id=\"query_4ea1178c4fa8af03\" column=\"gross_margin\">20332737</citation-number> — together roughly a third of the top-10 total.\n\nNotes:\n- The 10 brands shown are the complete top 10 of 11 brand groups; Northwind Traders ranks 10th at <citation-number id=\"query_4ea1178c4fa8af03\" column=\"gross_margin\">2345101</citation-number>, with Tailspin Toys 11th at ~1.68M — no tie at the cutoff.\n- Margin *rate* is fairly uniform (46–52%), so the ranking is driven by volume, not by pricing. A. Datum has the highest rate at <citation-number id=\"query_4ea1178c4fa8af03\" column=\"gross_margin_pct\">52.05</citation-number>%, Southridge Video the lowest among the top 10 at <citation-number id=\"query_4ea1178c4fa8af03\" column=\"gross_margin_pct\">45.85</citation-number>%.\n\nIf you meant all channels (in-store + online + catalog + reseller) or last calendar quarter of today's date (Q4 2026), say the word and I'll rerun it on `FactSales`.\n\nThat's the full ranking — let me know if you'd like it sliced another way."
+        }
+      ],
+      "results": {
+        "query_4ea1178c4fa8af03": {
+          "sql": "SELECT p.BrandName,\n       SUM(f.SalesAmount) AS revenue,\n       SUM(f.TotalCost) AS total_cost,\n       SUM(f.SalesAmount) - SUM(f.TotalCost) AS gross_margin,\n       (SUM(f.SalesAmount) - SUM(f.TotalCost)) / SUM(f.SalesAmount) * 100 AS gross_margin_pct,\n       SUM(f.SalesQuantity) AS units_sold\nFROM internal.retail.FactOnlineSales f\nJOIN internal.retail.DimProduct p ON f.ProductKey = p.ProductKey\nJOIN internal.retail.DimDate d ON f.DateKey = d.DateKey\nWHERE d.CalendarYear = 2009 AND d.MonthNumber IN (10, 11, 12)\nGROUP BY p.BrandName\nORDER BY gross_margin DESC\nLIMIT 10",
+          "columns": [
+            "BrandName",
+            "revenue",
+            "total_cost",
+            "gross_margin",
+            "gross_margin_pct",
+            "units_sold"
+          ],
+          "row_count": 10,
+          "rows": [
+            [
+              "Contoso",
+              48209934.59100061,
+              24662863.380000003,
+              23547071.211000606,
+              48.84277776098904,
+              545043
+            ],
+            [
+              "Fabrikam",
+              39588159.284499876,
+              19255422.5900001,
+              20332736.694499776,
+              51.36065192720577,
+              91326
+            ],
+            [
+              "Litware",
+              25655528.507999804,
+              13163484.91000002,
+              12492043.597999783,
+              48.69142958448337,
+              99298
+            ],
+            [
+              "Adventure Works",
+              24111395.690499872,
+              12079570.370000003,
+              12031825.320499869,
+              49.900990697276505,
+              71324
+            ],
+            [
+              "Wide World Importers",
+              17799671.105999842,
+              8948719.62999999,
+              8850951.475999853,
+              49.72536527945401,
+              64967
+            ],
+            [
+              "Proseware",
+              17878095.906499755,
+              9064073.489999965,
+              8814022.41649979,
+              49.300677558706724,
+              85237
+            ],
+            [
+              "The Phone Company",
+              10319758.800000025,
+              5354089.600000023,
+              4965669.200000002,
+              48.11807423251007,
+              44476
+            ],
+            [
+              "A. Datum",
+              9281605.10000005,
+              4450127.479999994,
+              4831477.620000056,
+              52.05433292998028,
+              43053
+            ],
+            [
+              "Southridge Video",
+              9062325.953499997,
+              4907444.740000002,
+              4154881.213499995,
+              45.84784562836566,
+              118461
+            ],
+            [
+              "Northwind Traders",
+              4996094.433000001,
+              2650993.8200000003,
+              2345100.613000001,
+              46.93867668934032,
+              15603
+            ]
+          ]
+        }
+      }
+    }
+  }
+}

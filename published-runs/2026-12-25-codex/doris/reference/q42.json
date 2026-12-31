@@ -1,0 +1,29 @@
+{
+  "question_id": 42,
+  "exec_ms": 59,
+  "error": null,
+  "sql": "WITH annual AS (\n  SELECT YEAR(s.DateKey) AS yr, SUM(s.SalesAmount) AS sales\n  FROM internal.retail.FactOnlineSales s JOIN internal.retail.DimProduct p ON s.ProductKey=p.ProductKey\n  JOIN internal.retail.DimProductSubcategory ps ON ps.ProductSubcategoryKey=p.ProductSubcategoryKey\n  JOIN internal.retail.DimProductCategory pc ON pc.ProductCategoryKey=ps.ProductCategoryKey\n  WHERE pc.ProductCategoryName='Cameras and camcorders' GROUP BY YEAR(s.DateKey)\n)\nSELECT yr AS year, sales, sales-COALESCE(LAG(sales) OVER(ORDER BY yr),0) AS yoy_change\nFROM annual ORDER BY yr",
+  "rows": [
+    [
+      2007,
+      288272579.60113966,
+      288272579.60113966
+    ],
+    [
+      2008,
+      163097876.39018255,
+      -125174703.21095711
+    ],
+    [
+      2009,
+      150579692.86317432,
+      -12518183.527008235
+    ]
+  ],
+  "columns": [
+    "year",
+    "sales",
+    "yoy_change"
+  ],
+  "row_count": 3
+}

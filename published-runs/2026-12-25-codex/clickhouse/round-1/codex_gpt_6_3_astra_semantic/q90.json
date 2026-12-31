@@ -1,0 +1,11 @@
+{
+  "question_id": 90,
+  "model": "gpt-6.3-astra",
+  "sql": "WITH annual_margins AS\n(\n    SELECT\n        c.ProductCategoryKey,\n        c.ProductCategoryName,\n        toYear(s.DateKey) AS sales_year,\n        (sum(s.SalesAmount) - sum(s.TotalCost)) * 100.0\n            / nullIf(sum(s.SalesAmount), 0) AS gross_margin_pct\n    FROM retail.FactOnlineSales AS s\n    INNER JOIN retail.DimProduct AS p\n        ON s.ProductKey = p.ProductKey\n    INNER JOIN retail.DimProductSubcategory AS sc\n        ON p.ProductSubcategoryKey = sc.ProductSubcategoryKey\n    INNER JOIN retail.DimProductCategory AS c\n        ON sc.ProductCategoryKey = c.ProductCategoryKey\n    WHERE s.DateKey >= toDate('2007-01-01')\n      AND s.DateKey < toDate('2010-01-01')\n    GROUP BY\n        c.ProductCategoryKey,\n        c.ProductCategoryName,\n        sales_year\n)\nSELECT\n    ProductCategoryName,\n    sales_year,\n    round(gross_margin_pct, 2) AS gross_margin_percentage,\n    round(\n        gross_margin_pct - lagInFrame(gross_margin_pct, 1, NULL) OVER (\n            PARTITION BY ProductCategoryKey\n            ORDER BY sales_year\n            RANGE BETWEEN 1 PRECEDING AND CURRENT ROW\n        ),\n        2\n    ) AS yoy_margin_change_pp\nFROM annual_margins\nORDER BY ProductCategoryName, sales_year;",
+  "tokens_in": 15563,
+  "tokens_out": 312,
+  "latency_ms_gen": 25585,
+  "latency_ms_exec": 3,
+  "variant": "semantic",
+  "sql_error": "ClickHouse 47 (UNKNOWN_IDENTIFIER)"
+}

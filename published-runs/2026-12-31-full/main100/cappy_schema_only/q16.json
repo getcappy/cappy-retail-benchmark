@@ -1,0 +1,64 @@
+{
+  "question_id": 16,
+  "model": "deepseek-flash",
+  "context": "cappy_schema_only",
+  "delivery": {
+    "outputs": [
+      {
+        "type": "text",
+        "text": "Both years are fully covered (Jan 1 – Dec 31, all 12 months), so the comparison is like-for-like."
+      },
+      {
+        "type": "table",
+        "result_id": "query_384aeccca1011f4e",
+        "config": {
+          "query_id": "query_384aeccca1011f4e",
+          "chart_type": "table",
+          "title": "Online sales 2008 vs 2009"
+        }
+      },
+      {
+        "type": "text",
+        "text": "**Online sales barely grew in 2009: gross sales rose just 0.9% to $857.7M, even though order volume jumped 38%.**\n\n| Metric | 2008 | 2009 | Change |\n|---|---|---|---|\n| Order lines | 3,626,523 | 5,001,060 | +37.9% |\n| Units sold | 3,593,302 | 4,969,010 | +38.3% |\n| Gross sales amount | $849,671,203 | $857,728,031 | +$8,056,828 (+0.9%) |\n| Return amount | $9,807,997 | $10,370,800 | +5.7% |\n| Net sales (gross − returns) | $839,863,206 | $847,357,232 | +$7,494,026 (+0.9%) |\n| Discount amount | $85,713,129 | $84,164,892 | −1.8% |\n\nReading the numbers:\n- Gross online sales came in at <citation-number id=\"query_384aeccca1011f4e\" column=\"gross_sales_amount\">857728031</citation-number> in 2009 versus <citation-number id=\"query_384aeccca1011f4e\" column=\"gross_sales_amount\">849671203</citation-number> in 2008 — a gain of only ~$8.1M.\n- Volume grew far faster than value (<citation-number id=\"query_384aeccca1011f4e\" column=\"order_lines\">5001060</citation-number> order lines vs <citation-number id=\"query_384aeccca1011f4e\" column=\"order_lines\">3626523</citation-number>), which means **average revenue per order line fell sharply**, from ~$234 to ~$172. Average unit price dropped from ~$236 to ~$173.\n- Returns stayed low in both years (~<citation-number id=\"query_384aeccca1011f4e\" column=\"return_amount\">10370799</citation-number> in 2009), so net sales tracks gross closely.\n\nAssumption: \"total online sales\" = `SUM(SalesAmount)` on `FactOnlineSales`; net-of-returns figures are shown alongside.\n\nWant me to break this down by month, product category, or sales territory to see where the volume-for-price trade-off is happening?"
+      }
+    ],
+    "linked_data": {
+      "query_384aeccca1011f4e": {
+        "sql": "SELECT YEAR(DateKey) AS sales_year,\n       COUNT(*) AS order_lines,\n       SUM(SalesQuantity) AS units_sold,\n       SUM(SalesAmount) AS gross_sales_amount,\n       SUM(ReturnQuantity) AS return_units,\n       SUM(ReturnAmount) AS return_amount,\n       SUM(SalesAmount) - SUM(ReturnAmount) AS net_sales_amount,\n       SUM(DiscountAmount) AS discount_amount\nFROM internal.retail.FactOnlineSales\nWHERE DateKey >= '2008-01-01' AND DateKey < '2010-01-01'\nGROUP BY YEAR(DateKey)\nORDER BY sales_year",
+        "rows": [
+          [
+            2008,
+            3626523,
+            3593302,
+            849671203.4292574,
+            33221,
+            9807997.213700742,
+            839863206.2155566,
+            85713129.0076564
+          ],
+          [
+            2009,
+            5001060,
+            4969010,
+            857728031.3602138,
+            32050,
+            10370799.6339007,
+            847357231.7263131,
+            84164891.87011455
+          ]
+        ],
+        "columns": [
+          "sales_year",
+          "order_lines",
+          "units_sold",
+          "gross_sales_amount",
+          "return_units",
+          "return_amount",
+          "net_sales_amount",
+          "discount_amount"
+        ],
+        "row_count": 2
+      }
+    }
+  }
+}

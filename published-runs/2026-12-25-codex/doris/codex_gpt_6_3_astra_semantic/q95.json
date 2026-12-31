@@ -1,0 +1,76 @@
+{
+  "question_id": 95,
+  "model": "gpt-6.3-astra",
+  "sql": "SELECT\n    c.ProductCategoryName,\n    SUM(IF(s.PromotionKey <> 1, s.SalesAmount, 0)) AS promoted_revenue,\n    SUM(IF(s.PromotionKey = 1, s.SalesAmount, 0)) AS full_price_revenue,\n    SUM(IF(s.PromotionKey <> 1, s.SalesAmount, 0))\n        / NULLIF(SUM(IF(s.PromotionKey = 1, s.SalesAmount, 0)), 0) AS promoted_to_full_price_ratio,\n    SUM(IF(s.PromotionKey <> 1, s.DiscountAmount, 0)) AS total_discount\nFROM internal.retail.FactOnlineSales s\nJOIN internal.retail.DimProduct p\n    ON s.ProductKey = p.ProductKey\nJOIN internal.retail.DimProductSubcategory sc\n    ON p.ProductSubcategoryKey = sc.ProductSubcategoryKey\nJOIN internal.retail.DimProductCategory c\n    ON sc.ProductCategoryKey = c.ProductCategoryKey\nGROUP BY c.ProductCategoryKey, c.ProductCategoryName\nORDER BY c.ProductCategoryName;",
+  "tokens_in": 21189,
+  "tokens_out": 231,
+  "latency_ms_gen": 18497,
+  "latency_ms_exec": 909,
+  "variant": "semantic",
+  "rows": [
+    [
+      "Audio",
+      23801094.0817001,
+      13055625.37999816,
+      1.823052775255371,
+      3642558.3030999973
+    ],
+    [
+      "Cameras and camcorders",
+      399757840.4445,
+      202192308.40999985,
+      1.9771169516195561,
+      59601377.71180046
+    ],
+    [
+      "Cell phones",
+      109166238.33160046,
+      58368264.55001013,
+      1.8703012531418757,
+      16732170.921900067
+    ],
+    [
+      "Computers",
+      395478355.44649976,
+      206396175.28000548,
+      1.9161128102784737,
+      60215615.17319972
+    ],
+    [
+      "Games and Toys",
+      22133124.397699937,
+      11291858.819998115,
+      1.9600957424743672,
+      3392332.452399978
+    ],
+    [
+      "Home Appliances",
+      537421310.2833005,
+      296490468.26005465,
+      1.8126090644233566,
+      82304322.14610016
+    ],
+    [
+      "Music, Movies and Audio Books",
+      19896830.903400064,
+      10448935.400001753,
+      1.9041969484658432,
+      3043383.5898999977
+    ],
+    [
+      "TV and Video",
+      274775186.64949954,
+      137529013.17001337,
+      1.9979434180177127,
+      39972357.092599764
+    ]
+  ],
+  "columns": [
+    "ProductCategoryName",
+    "promoted_revenue",
+    "full_price_revenue",
+    "promoted_to_full_price_ratio",
+    "total_discount"
+  ],
+  "row_count": 8
+}

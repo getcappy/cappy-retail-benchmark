@@ -1,0 +1,84 @@
+{
+  "question_id": 101,
+  "model": "deepseek-flash",
+  "context": "cappy_schema_only",
+  "delivery": {
+    "outputs": [
+      {
+        "type": "table",
+        "result_id": "query_84a2996f734e5cb0",
+        "config": {
+          "query_id": "query_84a2996f734e5cb0",
+          "chart_type": "table",
+          "title": "各产品类别低于安全库存情况（2009-12-26 快照）"
+        }
+      },
+      {
+        "type": "text",
+        "text": "**Current stock snapshot: 2009-12-26**. The latest inventory snapshot is the only date with current data, so I treated the current stock as that date. A store-product pair counts as \"below safety stock\" when `OnHandQuantity < SafetyStockQuantity`. Units short = safety stock minus on-hand. Cost value = units short × `DimProduct.UnitCost` (the catalog unit cost, not the snapshot's local-currency `FactInventory.UnitCost`). The query returned <citation-number id=\"query_84a2996f734e5cb0\" column=\"store_product_pairs_below_safety_stock\">915</citation-number> pairs for the top category.\n\nAcross all categories, <citation-number id=\"query_84a2996f734e5cb0\" column=\"shortfall_cost_value\">1655177.58</citation-number> is the largest shortfall cost, held by Music, Movies and Audio Books; that category alone accounts for about 45% of total shortfall cost. Cell phones has more below-safety-stock pairs (1,336 vs 915) but a lower cost value. Games and Toys shows the widest gap between unit shortfall and cost: 18,578 units short for just 146,025.69 in cost, reflecting low unit costs."
+      }
+    ],
+    "linked_data": {
+      "query_84a2996f734e5cb0": {
+        "sql": "SELECT c.ProductCategoryName AS product_category,\n       COUNT(*) AS store_product_pairs_below_safety_stock,\n       SUM(f.SafetyStockQuantity - f.OnHandQuantity) AS shortfall_units,\n       ROUND(SUM((f.SafetyStockQuantity - f.OnHandQuantity) * p.UnitCost), 2) AS shortfall_cost_value\nFROM internal.retail.FactInventory f\nJOIN internal.retail.DimProduct p ON f.ProductKey = p.ProductKey\nJOIN internal.retail.DimProductSubcategory sc ON p.ProductSubcategoryKey = sc.ProductSubcategoryKey\nJOIN internal.retail.DimProductCategory c ON sc.ProductCategoryKey = c.ProductCategoryKey\nWHERE f.DateKey = '2009-12-26'\n  AND f.OnHandQuantity < f.SafetyStockQuantity\nGROUP BY c.ProductCategoryName\nORDER BY shortfall_cost_value DESC, product_category ASC",
+        "rows": [
+          [
+            "Music, Movies and Audio Books",
+            915,
+            39532,
+            1655177.58
+          ],
+          [
+            "Cell phones",
+            1336,
+            24414,
+            1110193.02
+          ],
+          [
+            "Computers",
+            455,
+            1911,
+            260020.19
+          ],
+          [
+            "Home Appliances",
+            392,
+            1573,
+            191124.17
+          ],
+          [
+            "Games and Toys",
+            440,
+            18578,
+            146025.69
+          ],
+          [
+            "TV and Video",
+            162,
+            697,
+            137693.82
+          ],
+          [
+            "Cameras and camcorders",
+            216,
+            879,
+            135445.49
+          ],
+          [
+            "Audio",
+            294,
+            1807,
+            96917
+          ]
+        ],
+        "columns": [
+          "product_category",
+          "store_product_pairs_below_safety_stock",
+          "shortfall_units",
+          "shortfall_cost_value"
+        ],
+        "row_count": 8
+      }
+    }
+  }
+}

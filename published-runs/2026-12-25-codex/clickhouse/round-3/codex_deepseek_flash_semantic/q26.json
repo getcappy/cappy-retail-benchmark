@@ -1,0 +1,25 @@
+{
+  "question_id": 26,
+  "model": "deepseek-flash",
+  "sql": "SELECT concat('Q', toString(toQuarter(first_purchase_date))) AS Quarter, count() AS NewCustomers\nFROM (\n    SELECT CustomerKey, MIN(DateKey) AS first_purchase_date\n    FROM retail.FactOnlineSales\n    GROUP BY CustomerKey\n)\nWHERE toYear(first_purchase_date) = 2007\nGROUP BY Quarter\nORDER BY Quarter",
+  "tokens_in": 5931,
+  "tokens_out": 243,
+  "latency_ms_gen": 2862,
+  "latency_ms_exec": 17,
+  "variant": "semantic",
+  "rows": [
+    [
+      "Q1",
+      18015
+    ],
+    [
+      "Q2",
+      853
+    ]
+  ],
+  "columns": [
+    "Quarter",
+    "NewCustomers"
+  ],
+  "row_count": 2
+}

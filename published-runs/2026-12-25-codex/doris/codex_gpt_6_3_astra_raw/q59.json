@@ -1,0 +1,19 @@
+{
+  "question_id": 59,
+  "model": "gpt-6.3-astra",
+  "sql": "SELECT COUNT(*) AS HolidayCount\nFROM internal.retail.`DimDate`\nWHERE LOWER(`IsHoliday`) IN ('yes', 'true', '1', 'holiday');",
+  "tokens_in": 18785,
+  "tokens_out": 38,
+  "latency_ms_gen": 5642,
+  "latency_ms_exec": 9,
+  "variant": "raw",
+  "rows": [
+    [
+      731
+    ]
+  ],
+  "columns": [
+    "HolidayCount"
+  ],
+  "row_count": 1
+}

@@ -1,0 +1,13 @@
+{
+  "question_id": 4,
+  "verdict": "pass",
+  "analytical_verdict": "pass",
+  "reason": "Both queries filter the same 100 Contoso products; the extra ProductKey column and different row ordering are allowed.",
+  "skipped_judge": false,
+  "judge_tokens_in": 4153,
+  "judge_tokens_out": 146,
+  "judge_latency_ms": 2870,
+  "judge_model": "k3.2-flash",
+  "judge_protocol": "cube-4c37310-kimi",
+  "system": "codex_gpt_6_3_astra_raw"
+}

@@ -1,0 +1,103 @@
+{
+  "question_id": 95,
+  "model": "deepseek-flash",
+  "sql": "SELECT\n    pc.ProductCategoryName AS ProductCategory,\n    sumIf(fos.SalesAmount, fos.DiscountAmount > 0) AS PromotionalRevenue,\n    sumIf(fos.SalesAmount, fos.DiscountAmount = 0) AS FullPriceRevenue,\n    sumIf(fos.SalesQuantity, fos.DiscountAmount > 0) AS PromotedQuantity,\n    sumIf(fos.SalesQuantity, fos.DiscountAmount = 0) AS FullPriceQuantity,\n    sumIf(fos.DiscountAmount, fos.DiscountAmount > 0) AS TotalDiscountGiven,\n    sumIf(fos.SalesAmount, fos.DiscountAmount > 0) / nullIf(sumIf(fos.SalesAmount, fos.DiscountAmount = 0), 0) AS PromoToFullPriceRatio,\n    sum(fos.SalesAmount) AS TotalRevenue\nFROM retail.FactOnlineSales AS fos\nINNER JOIN retail.DimProduct AS dp ON fos.ProductKey = dp.ProductKey\nINNER JOIN retail.DimProductSubcategory AS dps ON dp.ProductSubcategoryKey = dps.ProductSubcategoryKey\nINNER JOIN retail.DimProductCategory AS pc ON dps.ProductCategoryKey = pc.ProductCategoryKey\nGROUP BY pc.ProductCategoryName\nORDER BY PromotionalRevenue DESC",
+  "tokens_in": 3415,
+  "tokens_out": 2248,
+  "latency_ms_gen": 11235,
+  "latency_ms_exec": 72,
+  "variant": "raw",
+  "rows": [
+    [
+      "Home Appliances",
+      537421310.2828267,
+      296490468.2599532,
+      1542006,
+      696739,
+      82304322.14606254,
+      1.8126090644223785,
+      833911778.5422959
+    ],
+    [
+      "Cameras and camcorders",
+      397299705.27250993,
+      201035283.40998444,
+      1058653,
+      466125,
+      59235341.27060646,
+      1.976268536216454,
+      598334988.6825651
+    ],
+    [
+      "Computers",
+      316131740.3800536,
+      166435059.79996967,
+      1094608,
+      492796,
+      48471951.99797568,
+      1.8994299684213,
+      482566800.18012816
+    ],
+    [
+      "TV and Video",
+      274775186.64915293,
+      137529013.16988635,
+      883495,
+      376401,
+      39972357.09266068,
+      1.9979434180170377,
+      412304199.82012206
+    ],
+    [
+      "Cell phones",
+      107974717.04557997,
+      57738494.95006654,
+      1827977,
+      850423,
+      16544005.575605433,
+      1.870064627402546,
+      165713211.99548128
+    ],
+    [
+      "Audio",
+      23801094.0816996,
+      13055625.379998684,
+      308920,
+      138511,
+      3642558.303100444,
+      1.8230527752552592,
+      36856719.46170978
+    ],
+    [
+      "Music, Movies and Audio Books",
+      19896830.903400496,
+      10448935.399999132,
+      210338,
+      93956,
+      3043383.5899002147,
+      1.9041969484663621,
+      30345766.303407423
+    ],
+    [
+      "Games and Toys",
+      4050585.4435005155,
+      1996721.3000000217,
+      546485,
+      235575,
+      616047.8558000088,
+      2.0286183372213595,
+      6047306.743497893
+    ]
+  ],
+  "columns": [
+    "ProductCategory",
+    "PromotionalRevenue",
+    "FullPriceRevenue",
+    "PromotedQuantity",
+    "FullPriceQuantity",
+    "TotalDiscountGiven",
+    "PromoToFullPriceRatio",
+    "TotalRevenue"
+  ],
+  "row_count": 8
+}

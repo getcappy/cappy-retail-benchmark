@@ -1,0 +1,17 @@
+{
+  "question_id": 32,
+  "exec_ms": 165,
+  "error": null,
+  "sql": "SELECT COUNT() AS customer_count, SUM(total_ltv) AS total_ltv FROM (SELECT CustomerKey, SUM(SalesAmount) AS total_ltv FROM internal.retail.FactOnlineSales GROUP BY CustomerKey HAVING COUNT(DISTINCT YEAR(DateKey)) = 3) AS _doris_subquery",
+  "rows": [
+    [
+      17671,
+      1191133222.2769127
+    ]
+  ],
+  "columns": [
+    "customer_count",
+    "total_ltv"
+  ],
+  "row_count": 1
+}

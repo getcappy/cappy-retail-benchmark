@@ -1,0 +1,78 @@
+{
+  "question_id": 64,
+  "model": "gpt-6.3-astra",
+  "sql": "SELECT\n    DATE_FORMAT(DateKey, '%Y-%m') AS sales_month,\n    SUM(SalesAmount) - SUM(TotalCost) AS gross_margin_dollars,\n    (SUM(SalesAmount) - SUM(TotalCost)) * 100.0\n        / NULLIF(SUM(SalesAmount), 0) AS gross_margin_percent\nFROM internal.retail.FactOnlineSales\nWHERE DateKey >= '2009-01-01'\n  AND DateKey < '2010-01-01'\nGROUP BY DATE_FORMAT(DateKey, '%Y-%m')\nORDER BY sales_month ASC;",
+  "tokens_in": 21523,
+  "tokens_out": 128,
+  "latency_ms_gen": 16151,
+  "latency_ms_exec": 140,
+  "variant": "semantic",
+  "rows": [
+    [
+      "2009-01",
+      28206957.48115744,
+      49.09548407824511
+    ],
+    [
+      "2009-02",
+      30544338.52162371,
+      50.99951899405654
+    ],
+    [
+      "2009-03",
+      31120046.54501828,
+      51.177978978028484
+    ],
+    [
+      "2009-04",
+      36688677.447940476,
+      52.49614364868063
+    ],
+    [
+      "2009-05",
+      45285640.81223628,
+      55.170743659268304
+    ],
+    [
+      "2009-06",
+      45351636.23190554,
+      55.42664904841076
+    ],
+    [
+      "2009-07",
+      45300954.78623859,
+      54.72485653984298
+    ],
+    [
+      "2009-08",
+      41652536.3880762,
+      53.67609151484965
+    ],
+    [
+      "2009-09",
+      40088287.282903984,
+      53.67667211357669
+    ],
+    [
+      "2009-10",
+      41266728.757214,
+      54.866292773991646
+    ],
+    [
+      "2009-11",
+      31166470.44181615,
+      46.395826171698914
+    ],
+    [
+      "2009-12",
+      31611047.899006456,
+      46.26262311202844
+    ]
+  ],
+  "columns": [
+    "sales_month",
+    "gross_margin_dollars",
+    "gross_margin_percent"
+  ],
+  "row_count": 12
+}

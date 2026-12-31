@@ -1,0 +1,13 @@
+{
+  "question_id": 25,
+  "verdict": "fail",
+  "analytical_verdict": "fail",
+  "reason": "The candidate uses store FactSales filtered by store geography instead of customer-filtered online sales, producing a different season and a value that cannot reconcile with the reference.",
+  "skipped_judge": false,
+  "judge_tokens_in": 5297,
+  "judge_tokens_out": 146,
+  "judge_latency_ms": 2322,
+  "judge_model": "k3.2-flash",
+  "judge_protocol": "analytical-v10",
+  "system": "codex_gpt_6_3_astra_raw"
+}

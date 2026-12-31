@@ -1,0 +1,13 @@
+{
+  "question_id": 100,
+  "verdict": "fail",
+  "analytical_verdict": "fail",
+  "reason": "The candidate returns a materially different set of customers, including extra customers and omitting expected ones, so its different percentile-cutoff interpretation is not supported by a reference-matching result.",
+  "skipped_judge": false,
+  "judge_tokens_in": 10648,
+  "judge_tokens_out": 2025,
+  "judge_latency_ms": 17367,
+  "judge_model": "k3.2-flash",
+  "judge_protocol": "analytical-v10",
+  "system": "codex_deepseek_flash_semantic"
+}

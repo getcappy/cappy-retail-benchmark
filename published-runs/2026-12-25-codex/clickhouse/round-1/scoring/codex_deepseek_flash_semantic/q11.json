@@ -1,0 +1,13 @@
+{
+  "question_id": 11,
+  "verdict": "pass",
+  "analytical_verdict": "pass",
+  "reason": "The candidate returns the same eight categories and matching sales totals within negligible numeric precision differences.",
+  "skipped_judge": false,
+  "judge_tokens_in": 4224,
+  "judge_tokens_out": 81,
+  "judge_latency_ms": 1940,
+  "judge_model": "k3.2-flash",
+  "judge_protocol": "cube-4c37310-kimi",
+  "system": "codex_deepseek_flash_semantic"
+}

@@ -1,0 +1,13 @@
+{
+  "question_id": 65,
+  "verdict": "fail",
+  "analytical_verdict": "pass",
+  "reason": "The candidate returns a valid store-level breakdown of the qualifying managers with useful extra detail, but its duplicate manager rows prevent an exact row-level match to the deduplicated reference.",
+  "skipped_judge": false,
+  "judge_tokens_in": 7454,
+  "judge_tokens_out": 2140,
+  "judge_latency_ms": 13483,
+  "judge_model": "k3.2-flash",
+  "judge_protocol": "analytical-v10",
+  "system": "codex_gpt_6_3_astra_semantic"
+}

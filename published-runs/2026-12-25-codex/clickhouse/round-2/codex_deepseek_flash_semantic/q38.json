@@ -1,0 +1,29 @@
+{
+  "question_id": 38,
+  "model": "deepseek-flash",
+  "sql": "SELECT\n    sumIf(p.Amount, p.ScenarioKey = 1) AS ActualSalesAmount,\n    sumIf(p.Amount, p.ScenarioKey = 3) AS ForecastSalesAmount,\n    sumIf(p.Amount, p.ScenarioKey = 3) - sumIf(p.Amount, p.ScenarioKey = 1) AS VarianceAmount,\n    (sumIf(p.Amount, p.ScenarioKey = 3) - sumIf(p.Amount, p.ScenarioKey = 1)) * 100.0 / nullIf(sumIf(p.Amount, p.ScenarioKey = 1), 0) AS VariancePct,\n    sumIf(p.Amount, p.ScenarioKey = 3) * 100.0 / nullIf(sumIf(p.Amount, p.ScenarioKey = 1), 0) AS ForecastToActualPct,\n    100.0 - abs((sumIf(p.Amount, p.ScenarioKey = 3) - sumIf(p.Amount, p.ScenarioKey = 1)) * 100.0 / nullIf(sumIf(p.Amount, p.ScenarioKey = 1), 0)) AS ForecastAccuracyPct\nFROM retail.FactStrategyPlan AS p\nINNER JOIN retail.DimDate AS d ON p.DateKey = d.DateKey\nWHERE p.AccountKey = 50\n  AND p.ScenarioKey IN (1, 3)\n  AND d.CalendarYear = 2009\n  AND d.CalendarQuarterLabel = 'Q4'",
+  "tokens_in": 5933,
+  "tokens_out": 791,
+  "latency_ms_gen": 3293,
+  "latency_ms_exec": 7,
+  "variant": "semantic",
+  "rows": [
+    [
+      0.0,
+      0.0,
+      0.0,
+      null,
+      null,
+      null
+    ]
+  ],
+  "columns": [
+    "ActualSalesAmount",
+    "ForecastSalesAmount",
+    "VarianceAmount",
+    "VariancePct",
+    "ForecastToActualPct",
+    "ForecastAccuracyPct"
+  ],
+  "row_count": 1
+}

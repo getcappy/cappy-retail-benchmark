@@ -1,0 +1,54 @@
+{
+  "question_id": 108,
+  "model": "deepseek-flash",
+  "context": "cappy_question_sql_pairs",
+  "delivery": {
+    "outputs": [
+      {
+        "type": "table",
+        "result_id": "query_e0409d29c0ac1833",
+        "config": {
+          "query_id": "query_e0409d29c0ac1833",
+          "chart_type": "table",
+          "title": "2009年线上销售：按门店所在大洲的营收与跨洲占比"
+        }
+      },
+      {
+        "type": "text",
+        "text": "**2009年线上销售额按门店所在地大洲统计**（跨洲指下单客户所属大洲与线上门店所在大洲不同）：\n\n- 总收入规模接近，北美最高（3.081亿），亚洲3.015亿，欧洲2.481亿。\n- 跨洲销售几乎不存在：北美仅 59,601.88 美元（占 0.0193%），欧洲 316.80 美元（0.0001%），亚洲 60.35 美元（0.0000%）。原因是 2009 年的线上销售只挂在每洲各 1 家线上门店（共 3 家）下，客户几乎全部来自同一大洲。\n- 数据完整性：门店与客户的地理信息均无缺失，三大洲名称也无重复/别名问题（地理维表中仅有 Asia、Europe、North America 三个取值），因此不会出现因 NULL 或名称不一致导致的漏算。\n\n口径说明：营收 = `SUM(SalesAmount)`，未扣除退货金额（ReturnAmount）；时间按 `DateKey` 取 2009 自然年。"
+      }
+    ],
+    "linked_data": {
+      "query_e0409d29c0ac1833": {
+        "sql": "SELECT sg.ContinentName AS store_continent,\n       ROUND(SUM(f.SalesAmount), 2) AS total_revenue,\n       ROUND(SUM(CASE WHEN cg.ContinentName <> sg.ContinentName THEN f.SalesAmount ELSE 0 END), 2) AS cross_continent_revenue,\n       ROUND(SUM(CASE WHEN cg.ContinentName <> sg.ContinentName THEN f.SalesAmount ELSE 0 END) * 100.0 / NULLIF(SUM(f.SalesAmount), 0), 4) AS cross_continent_pct\nFROM internal.retail.FactOnlineSales AS f\nJOIN internal.retail.DimStore AS s ON f.StoreKey = s.StoreKey\nLEFT JOIN internal.retail.DimGeography AS sg ON s.GeographyKey = sg.GeographyKey\nJOIN internal.retail.DimCustomer AS c ON f.CustomerKey = c.CustomerKey\nLEFT JOIN internal.retail.DimGeography AS cg ON c.GeographyKey = cg.GeographyKey\nWHERE YEAR(f.DateKey) = 2009\nGROUP BY sg.ContinentName\nORDER BY store_continent",
+        "rows": [
+          [
+            "Asia",
+            301493699.67,
+            60.35,
+            0
+          ],
+          [
+            "Europe",
+            248148102.51,
+            316.8,
+            0.0001
+          ],
+          [
+            "North America",
+            308086229.17,
+            59601.88,
+            0.0193
+          ]
+        ],
+        "columns": [
+          "store_continent",
+          "total_revenue",
+          "cross_continent_revenue",
+          "cross_continent_pct"
+        ],
+        "row_count": 3
+      }
+    }
+  }
+}

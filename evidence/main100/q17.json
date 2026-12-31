@@ -1,0 +1,247 @@
+{
+  "question_id": 17,
+  "reference": {
+    "sql": "SELECT d.IsWorkDay, SUM(s.SalesAmount) AS sales, ROUND(SUM(s.SalesAmount) * 100.0 / (SELECT SUM(SalesAmount) FROM internal.retail.FactOnlineSales), 2) AS percentage FROM internal.retail.FactOnlineSales AS s JOIN internal.retail.DimDate AS d ON s.DateKey = d.DateKey GROUP BY d.IsWorkDay",
+    "columns": [
+      "IsWorkDay",
+      "sales",
+      "percentage"
+    ],
+    "row_count": 2,
+    "rows": [
+      [
+        "WorkDay",
+        1944262271.843417,
+        71.53
+      ],
+      [
+        "WeekEnd",
+        773940358.0054042,
+        28.47
+      ]
+    ]
+  },
+  "arms": {
+    "cappy-raw": {
+      "verdict": "fail",
+      "analytical_verdict": "pass",
+      "reason": "The primary answer uses FactSales rather than the reference’s online-sales scope, but it also explicitly states and supports the complete matching online-sales split of 71.53% weekday and 28.47% weekend.",
+      "skipped_judge": false,
+      "outputs": [
+        {
+          "type": "chart",
+          "result_id": "query_ca5311b612132996",
+          "config": {
+            "query_id": "query_ca5311b612132996",
+            "chart_type": "donut",
+            "x_axis_key": "day_type",
+            "x_axis_type": "category",
+            "series": [
+              {
+                "data_key": "pct_of_total",
+                "label": "Share of sales amount",
+                "value_format": {
+                  "d3_format": ".1f",
+                  "suffix": "%"
+                }
+              }
+            ],
+            "title": "Share of sales: weekend vs weekday (2007–2009)"
+          }
+        },
+        {
+          "type": "table",
+          "result_id": "query_bb6e9e55ddf19258",
+          "config": {
+            "query_id": "query_bb6e9e55ddf19258",
+            "chart_type": "table",
+            "title": "Sales by day of week (2007–2009)",
+            "conditional_formats": {
+              "pct_of_total": {
+                "type": "color-scale",
+                "color": "#2563eb"
+              }
+            }
+          }
+        },
+        {
+          "type": "text",
+          "text": "**Weekdays account for 71.5% of sales amount; weekend days account for 28.5%** (FactSales, 2007-01-01 → 2009-12-31, total $12.41B). Weekend = Saturday + Sunday, taken from `DimDate.CalendarDayOfWeekNumber` (which matches `IsWorkDay = 'WeekEnd'` exactly — no holiday shifting).\n\nSales split across the week — weekend vs weekday (2007–2009): Weekday <citation-number id=\"query_ca5311b612132996\" column=\"pct_of_total\">71.5</citation-number>% / Weekend <citation-number id=\"query_ca5311b612132996\" column=\"pct_of_total\">28.5</citation-number>%. The split by quantity is identical (71.51% / 28.49%), so it isn't a price-mix effect.\n\nThe table below breaks sales down by day of week; it is sorted Monday through Sunday.\n\nHow to read it: sales are spread almost perfectly evenly across the seven days — each day carries <citation-number id=\"query_bb6e9e55ddf19258\" column=\"pct_of_total\">14.29</citation-number>–14.32% of the total and about $11.3M per day. The 71.5/28.5 split is simply the 5-vs-2 day-count ratio (5/7 = 71.4%, 2/7 = 28.6%), not a weekend effect. Note also the day counts are unequal in the data (784 weekday dates vs 312 weekend dates with sales), so if you prefer a per-day view rather than a per-calendar-day view, the average per day is effectively flat at ~$11.31M.\n\nSupplementary: online orders (`FactOnlineSales`) show the same pattern — 71.53% weekday / 28.47% weekend <citation-number id=\"query_3fed44afe6edf2fb\" column=\"pct_of_total\">28.47</citation-number>%, i.e. no weekend lift there either.\n\nLet me know if you'd like this split by month, by channel, or normalized per day to make the comparison fully apples-to-apples."
+        }
+      ],
+      "results": {
+        "query_ca5311b612132996": {
+          "sql": "SELECT CASE WHEN d.CalendarDayOfWeekNumber IN (6,7) THEN 'Weekend' ELSE 'Weekday' END AS day_type,\n       SUM(f.SalesAmount) AS sales_amount,\n       ROUND(100 * SUM(f.SalesAmount) / SUM(SUM(f.SalesAmount)) OVER (), 2) AS pct_of_total,\n       SUM(f.SalesQuantity) AS sales_quantity,\n       ROUND(100 * SUM(f.SalesQuantity) / SUM(SUM(f.SalesQuantity)) OVER (), 2) AS pct_of_quantity,\n       COUNT(DISTINCT f.DateKey) AS distinct_days\nFROM internal.retail.FactSales f\nJOIN internal.retail.DimDate d ON f.DateKey = d.DateKey\nGROUP BY 1\nORDER BY sales_amount DESC",
+          "columns": [
+            "day_type",
+            "sales_amount",
+            "pct_of_total",
+            "sales_quantity",
+            "pct_of_quantity",
+            "distinct_days"
+          ],
+          "row_count": 2,
+          "rows": [
+            [
+              "Weekday",
+              8875597203.061722,
+              71.5,
+              38127749,
+              71.51,
+              784
+            ],
+            [
+              "Weekend",
+              3538060405.8259077,
+              28.5,
+              15192705,
+              28.49,
+              312
+            ]
+          ]
+        },
+        "query_bb6e9e55ddf19258": {
+          "sql": "SELECT d.CalendarDayOfWeekLabel AS day_of_week,\n       d.CalendarDayOfWeekNumber AS dow_num,\n       SUM(f.SalesAmount) AS sales_amount,\n       ROUND(100 * SUM(f.SalesAmount) / SUM(SUM(f.SalesAmount)) OVER (), 2) AS pct_of_total,\n       COUNT(DISTINCT f.DateKey) AS distinct_days,\n       ROUND(SUM(f.SalesAmount) / COUNT(DISTINCT f.DateKey), 2) AS avg_sales_per_day\nFROM internal.retail.FactSales f\nJOIN internal.retail.DimDate d ON f.DateKey = d.DateKey\nGROUP BY 1,2\nORDER BY dow_num",
+          "columns": [
+            "day_of_week",
+            "dow_num",
+            "sales_amount",
+            "pct_of_total",
+            "distinct_days",
+            "avg_sales_per_day"
+          ],
+          "row_count": 7,
+          "rows": [
+            [
+              "Monday",
+              1,
+              1773540351.5921044,
+              14.29,
+              157,
+              11296435.36
+            ],
+            [
+              "Tuesday",
+              2,
+              1777798610.769104,
+              14.32,
+              157,
+              11323558.03
+            ],
+            [
+              "Wednesday",
+              3,
+              1776952131.655004,
+              14.31,
+              157,
+              11318166.44
+            ],
+            [
+              "Thursday",
+              4,
+              1775778042.284704,
+              14.31,
+              157,
+              11310688.17
+            ],
+            [
+              "Friday",
+              5,
+              1771528066.760805,
+              14.27,
+              156,
+              11355949.15
+            ],
+            [
+              "Saturday",
+              6,
+              1770840148.8380044,
+              14.27,
+              156,
+              11351539.42
+            ],
+            [
+              "Sunday",
+              7,
+              1767220256.987903,
+              14.24,
+              156,
+              11328334.98
+            ]
+          ]
+        },
+        "query_3fed44afe6edf2fb": {
+          "sql": "SELECT CASE WHEN d.CalendarDayOfWeekNumber IN (6,7) THEN 'Weekend' ELSE 'Weekday' END AS day_type,\n       SUM(o.SalesAmount) AS sales_amount,\n       ROUND(100 * SUM(o.SalesAmount) / SUM(SUM(o.SalesAmount)) OVER (), 2) AS pct_of_total\nFROM internal.retail.FactOnlineSales o\nJOIN internal.retail.DimDate d ON o.DateKey = d.DateKey\nGROUP BY 1\nORDER BY sales_amount DESC",
+          "columns": [
+            "day_type",
+            "sales_amount",
+            "pct_of_total"
+          ],
+          "row_count": 2,
+          "rows": [
+            [
+              "Weekday",
+              1944262271.8394759,
+              71.53
+            ],
+            [
+              "Weekend",
+              773940358.0018865,
+              28.47
+            ]
+          ]
+        }
+      }
+    },
+    "cappy-sem": {
+      "verdict": "pass",
+      "analytical_verdict": "pass",
+      "reason": "The candidate matches both day-type groups, sales amounts, and percentage shares (71.53% weekdays and 28.47% weekends); its extra columns do not affect the match.",
+      "skipped_judge": false,
+      "outputs": [
+        {
+          "type": "table",
+          "result_id": "query_892169d88054ed46",
+          "config": {
+            "query_id": "query_892169d88054ed46",
+            "chart_type": "table",
+            "title": "Weekend vs weekday online sales split"
+          }
+        },
+        {
+          "type": "text",
+          "text": "**Weekends account for 28.47% of online sales; weekdays take the other 71.53%** — a split that tracks volume closely: <citation-number id=\"query_892169d88054ed46\" column=\"pct_of_sales\">71.53</citation-number>% of sales value on weekdays vs <citation-number id=\"query_892169d88054ed46\" column=\"pct_of_sales\">28.47</citation-number>% on weekends, matching roughly 5 weekdays to 2 weekend days.\n\n<table><caption>Weekend vs weekday online sales split</caption><thead><tr><th>Day type</th><th>Sales amount</th><th>Sales quantity</th><th>Orders</th><th>% of sales</th></tr></thead><tbody><tr><td>WorkDay</td><td>1,944,262,271.86</td><td>8,962,899</td><td>1,199,282</td><td>71.53%</td></tr><tr><td>WeekEnd</td><td>773,940,358.00</td><td>3,564,543</td><td>475,038</td><td>28.47%</td></tr></tbody></table>\n\nAssumption: unqualified \"sales\" defaults to `FactOnlineSales` (transaction-level online orders, all periods in the dataset), with day type taken from `DimDate.IsWorkDay`. Per-day averages would show whether weekend days actually outperform weekdays — happy to run that next."
+        }
+      ],
+      "results": {
+        "query_892169d88054ed46": {
+          "sql": "SELECT d.IsWorkDay,\n       SUM(f.SalesAmount) AS sales_amount,\n       SUM(f.SalesQuantity) AS sales_quantity,\n       COUNT(DISTINCT f.SalesOrderNumber) AS orders,\n       ROUND(100 * SUM(f.SalesAmount) / SUM(SUM(f.SalesAmount)) OVER (), 2) AS pct_of_sales\nFROM internal.retail.FactOnlineSales f\nJOIN internal.retail.DimDate d ON f.DateKey = d.DateKey\nGROUP BY d.IsWorkDay\nORDER BY sales_amount DESC",
+          "columns": [
+            "IsWorkDay",
+            "sales_amount",
+            "sales_quantity",
+            "orders",
+            "pct_of_sales"
+          ],
+          "row_count": 2,
+          "rows": [
+            [
+              "WorkDay",
+              1944262271.8572607,
+              8962899,
+              1199282,
+              71.53
+            ],
+            [
+              "WeekEnd",
+              773940358.002519,
+              3564543,
+              475038,
+              28.47
+            ]
+          ]
+        }
+      }
+    }
+  }
+}

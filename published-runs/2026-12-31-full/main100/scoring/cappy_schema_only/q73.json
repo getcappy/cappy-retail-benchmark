@@ -1,0 +1,13 @@
+{
+  "question_id": 73,
+  "verdict": "fail",
+  "analytical_verdict": "fail",
+  "reason": "The candidate uses a single global snapshot date and absolute gaps, producing different products and values rather than the reference’s per-store latest-inventory gaps.",
+  "skipped_judge": false,
+  "judge_tokens_in": 7010,
+  "judge_tokens_out": 272,
+  "judge_latency_ms": 2927,
+  "judge_model": "k3.2-flash",
+  "judge_protocol": "analytical-v10",
+  "system": "cappy_schema_only"
+}

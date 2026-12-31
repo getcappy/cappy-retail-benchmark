@@ -1,0 +1,76 @@
+{
+  "question_id": 93,
+  "model": "gpt-6.3-astra",
+  "sql": "SELECT\n    p.DiscountPercent,\n    COUNT(DISTINCT p.PromotionKey) AS PromotionCount,\n    COUNT(*) AS SalesRecordCount,\n    SUM(s.SalesQuantity) AS TotalUnitsSold,\n    ROUND(AVG(s.SalesQuantity), 2) AS AvgUnitsPerSale,\n    ROUND(SUM(s.SalesQuantity) / COUNT(DISTINCT p.PromotionKey), 2) AS AvgUnitsPerPromotion,\n    ROUND(SUM(s.SalesAmount), 2) AS TotalSalesAmount\nFROM internal.retail.FactSales s\nJOIN internal.retail.DimPromotion p\n    ON s.PromotionKey = p.PromotionKey\nWHERE p.DiscountPercent IS NOT NULL\nGROUP BY p.DiscountPercent\nORDER BY p.DiscountPercent ASC;",
+  "tokens_in": 18794,
+  "tokens_out": 163,
+  "latency_ms_gen": 9268,
+  "latency_ms_exec": 68,
+  "variant": "raw",
+  "rows": [
+    [
+      0.0,
+      1,
+      1166300,
+      17272753,
+      14.81,
+      17272753.0,
+      4180838166.41
+    ],
+    [
+      0.05,
+      3,
+      464096,
+      6067102,
+      13.07,
+      2022367.33,
+      1401058550.23
+    ],
+    [
+      0.07,
+      3,
+      165728,
+      2854633,
+      17.22,
+      951544.33,
+      664333055.48
+    ],
+    [
+      0.1,
+      9,
+      706932,
+      12092280,
+      17.11,
+      1343586.67,
+      2781491665.13
+    ],
+    [
+      0.15,
+      3,
+      170995,
+      3568100,
+      20.87,
+      1189366.67,
+      758296368.1
+    ],
+    [
+      0.2,
+      9,
+      732038,
+      11465586,
+      15.66,
+      1273954.0,
+      2627639803.53
+    ]
+  ],
+  "columns": [
+    "DiscountPercent",
+    "PromotionCount",
+    "SalesRecordCount",
+    "TotalUnitsSold",
+    "AvgUnitsPerSale",
+    "AvgUnitsPerPromotion",
+    "TotalSalesAmount"
+  ],
+  "row_count": 6
+}

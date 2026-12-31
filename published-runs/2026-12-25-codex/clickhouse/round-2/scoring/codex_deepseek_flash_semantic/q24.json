@@ -1,0 +1,13 @@
+{
+  "question_id": 24,
+  "verdict": "fail",
+  "analytical_verdict": "pass",
+  "reason": "Candidate omits the return and sales totals and expresses rates as decimals, but each decimal ratio correctly matches the reference percentage per category.",
+  "skipped_judge": false,
+  "judge_tokens_in": 4299,
+  "judge_tokens_out": 295,
+  "judge_latency_ms": 3309,
+  "judge_model": "k3.2-flash",
+  "judge_protocol": "cube-4c37310-kimi",
+  "system": "codex_deepseek_flash_semantic"
+}

@@ -1,0 +1,19 @@
+{
+  "question_id": 1,
+  "model": "gpt-6.3-astra",
+  "sql": "SELECT countDistinct(ProductKey) AS product_count\nFROM retail.DimProduct;",
+  "tokens_in": 15533,
+  "tokens_out": 20,
+  "latency_ms_gen": 20854,
+  "latency_ms_exec": 3,
+  "variant": "semantic",
+  "rows": [
+    [
+      2233
+    ]
+  ],
+  "columns": [
+    "product_count"
+  ],
+  "row_count": 1
+}

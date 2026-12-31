@@ -1,0 +1,13 @@
+{
+  "question_id": 69,
+  "verdict": "fail",
+  "analytical_verdict": "fail",
+  "reason": "The candidate sums DiscountAmount instead of reporting online SalesAmount revenue and omits the reference revenue value, so it answers with a different measure despite returning the same category.",
+  "skipped_judge": false,
+  "judge_tokens_in": 4064,
+  "judge_tokens_out": 1116,
+  "judge_latency_ms": 9417,
+  "judge_model": "k3.2-flash",
+  "judge_protocol": "cube-4c37310-kimi",
+  "system": "codex_deepseek_flash_semantic"
+}

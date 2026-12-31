@@ -1,0 +1,112 @@
+{
+  "question_id": 85,
+  "model": "deepseek-flash",
+  "sql": "WITH actual AS\n(\n    SELECT\n        StoreKey,\n        sum(SalesAmount) AS ActualSales\n    FROM retail.FactSales\n    WHERE toYear(DateKey) = 2009\n    GROUP BY StoreKey\n),\nquota AS\n(\n    SELECT\n        StoreKey,\n        sum(SalesAmountQuota) AS QuotaAmount\n    FROM retail.FactSalesQuota\n    WHERE toYear(DateKey) = 2009\n    GROUP BY StoreKey\n),\ncombined AS\n(\n    SELECT\n        q.StoreKey AS StoreKey,\n        s.StoreName AS StoreName,\n        coalesce(a.ActualSales, 0) AS ActualSales,\n        q.QuotaAmount AS QuotaAmount,\n        coalesce(a.ActualSales, 0) / q.QuotaAmount AS Attainment\n    FROM quota AS q\n    LEFT JOIN actual AS a ON a.StoreKey = q.StoreKey\n    LEFT JOIN retail.DimStore AS s ON s.StoreKey = q.StoreKey\n    WHERE q.QuotaAmount > 0\n),\nranked AS\n(\n    SELECT\n        StoreKey,\n        StoreName,\n        ActualSales,\n        QuotaAmount,\n        Attainment,\n        row_number() OVER (ORDER BY Attainment DESC, StoreKey ASC) AS top_rank,\n        row_number() OVER (ORDER BY Attainment ASC, StoreKey ASC) AS bottom_rank\n    FROM combined\n)\nSELECT\n    StoreKey,\n    StoreName,\n    ActualSales,\n    QuotaAmount,\n    Attainment,\n    if(top_rank <= 5, 'Top 5', 'Bottom 5') AS PerformerGroup,\n    if(top_rank <= 5, top_rank, bottom_rank) AS Rank\nFROM ranked\nWHERE top_rank <= 5 OR bottom_rank <= 5\nORDER BY\n    if(PerformerGroup = 'Top 5', 0, 1),\n    Rank",
+  "tokens_in": 3422,
+  "tokens_out": 2683,
+  "latency_ms_gen": 12288,
+  "latency_ms_exec": 19,
+  "variant": "raw",
+  "rows": [
+    [
+      257,
+      "Contoso Kolkata Store",
+      13285310.85499999,
+      35040564.601299986,
+      0.3791408901701062,
+      "Top 5",
+      1
+    ],
+    [
+      292,
+      "Contoso Thimphu No.2 Store",
+      13339734.636999987,
+      35184109.610300004,
+      0.37914089015612984,
+      "Top 5",
+      2
+    ],
+    [
+      262,
+      "Contoso Bangkok No.1 Store",
+      12252554.356999991,
+      32316626.02250004,
+      0.3791408901557145,
+      "Top 5",
+      3
+    ],
+    [
+      277,
+      "Contoso Shanghai No.1 Store",
+      13428894.192499992,
+      35419271.677800015,
+      0.3791408901532245,
+      "Top 5",
+      4
+    ],
+    [
+      276,
+      "Contoso Bishkek Store",
+      13804578.112499991,
+      36410153.7741,
+      0.3791408901524536,
+      "Top 5",
+      5
+    ],
+    [
+      167,
+      "Contoso Bar Harbor Store",
+      5521889.476000001,
+      15119924.66789999,
+      0.3652061499832153,
+      "Bottom 5",
+      1
+    ],
+    [
+      192,
+      "Contoso Baltimore Store",
+      5330206.218500001,
+      14595061.497599993,
+      0.3652061499964559,
+      "Bottom 5",
+      2
+    ],
+    [
+      289,
+      "Contoso Vancouver  No.1 Store",
+      5974631.7625,
+      16359614.323399998,
+      0.3652061499979359,
+      "Bottom 5",
+      3
+    ],
+    [
+      11,
+      "Contoso Cle Elum Store",
+      5938246.982500001,
+      16259986.263999987,
+      0.3652061499982584,
+      "Bottom 5",
+      4
+    ],
+    [
+      40,
+      "Contoso Aurora Store",
+      5864273.593500001,
+      16057433.845099987,
+      0.36520615000319717,
+      "Bottom 5",
+      5
+    ]
+  ],
+  "columns": [
+    "StoreKey",
+    "StoreName",
+    "ActualSales",
+    "QuotaAmount",
+    "Attainment",
+    "PerformerGroup",
+    "Rank"
+  ],
+  "row_count": 10
+}

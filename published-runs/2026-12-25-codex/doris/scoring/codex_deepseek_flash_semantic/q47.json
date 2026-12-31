@@ -1,0 +1,13 @@
+{
+  "question_id": 47,
+  "verdict": "pass",
+  "analytical_verdict": "pass",
+  "reason": "The candidate returns the same per-store average downtime values (AVG ignores NULL downtime), with only an extra StoreKey column and irrelevant row-order difference.",
+  "skipped_judge": false,
+  "judge_tokens_in": 8518,
+  "judge_tokens_out": 339,
+  "judge_latency_ms": 4153,
+  "judge_model": "k3.2-flash",
+  "judge_protocol": "analytical-v10",
+  "system": "codex_deepseek_flash_semantic"
+}

@@ -1,0 +1,21 @@
+{
+  "question_id": 46,
+  "model": "deepseek-flash",
+  "sql": "WITH customer_recency AS (\n    SELECT\n        CustomerKey,\n        dateDiff('month', MAX(DateKey), toDate('2009-12-31')) AS months_since_last_purchase\n    FROM retail.FactOnlineSales\n    GROUP BY CustomerKey\n),\ncustomer_segment AS (\n    SELECT\n        CustomerKey,\n        multiIf(\n            months_since_last_purchase <= 6, 'Active',\n            months_since_last_purchase <= 12, 'At Risk',\n            'Churned'\n        ) AS segment\n    FROM customer_recency\n)\nSELECT\n    cs.segment AS customer_segment,\n    sum(f.SalesAmount - f.TotalCost) AS gross_profit\nFROM retail.FactOnlineSales AS f\nINNER JOIN customer_segment AS cs\n    ON f.CustomerKey = cs.CustomerKey\nGROUP BY cs.segment\nORDER BY gross_profit DESC\nLIMIT 1",
+  "tokens_in": 5924,
+  "tokens_out": 1610,
+  "latency_ms_gen": 8452,
+  "latency_ms_exec": 61,
+  "variant": "semantic",
+  "rows": [
+    [
+      "Active",
+      638779495.6098834
+    ]
+  ],
+  "columns": [
+    "customer_segment",
+    "gross_profit"
+  ],
+  "row_count": 1
+}

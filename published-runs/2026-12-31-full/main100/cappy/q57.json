@@ -1,0 +1,78 @@
+{
+  "question_id": 57,
+  "model": "deepseek-flash",
+  "context": "cappy",
+  "delivery": {
+    "outputs": [
+      {
+        "type": "table",
+        "result_id": "query_3929584d164de14f",
+        "config": {
+          "query_id": "query_3929584d164de14f",
+          "chart_type": "table",
+          "title": "Products per brand (DimProduct)"
+        }
+      },
+      {
+        "type": "text",
+        "text": "We carry **11 distinct brands** across the 2,517 products in the catalog, and no product is missing a brand value.\n\nBrand portfolio, by product count, is shown in the table above: Contoso leads with 710 products, while Northwind Traders is the smallest at 47.\n\nLet me know if you'd like to see this split by category, or ranked by sales instead of catalog count."
+      }
+    ],
+    "linked_data": {
+      "query_3929584d164de14f": {
+        "sql": "SELECT `BrandName` AS brand, COUNT(*) AS product_count FROM `internal`.`retail`.`DimProduct` GROUP BY `BrandName` ORDER BY product_count DESC",
+        "rows": [
+          [
+            "Contoso",
+            710
+          ],
+          [
+            "Fabrikam",
+            267
+          ],
+          [
+            "Litware",
+            264
+          ],
+          [
+            "Proseware",
+            244
+          ],
+          [
+            "Adventure Works",
+            192
+          ],
+          [
+            "Southridge Video",
+            192
+          ],
+          [
+            "Wide World Importers",
+            173
+          ],
+          [
+            "The Phone Company",
+            152
+          ],
+          [
+            "Tailspin Toys",
+            144
+          ],
+          [
+            "A. Datum",
+            132
+          ],
+          [
+            "Northwind Traders",
+            47
+          ]
+        ],
+        "columns": [
+          "brand",
+          "product_count"
+        ],
+        "row_count": 11
+      }
+    }
+  }
+}

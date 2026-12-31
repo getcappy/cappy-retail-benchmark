@@ -1,0 +1,13 @@
+{
+  "question_id": 114,
+  "verdict": "pass",
+  "analytical_verdict": "pass",
+  "reason": "The candidate returns the same ten managers in the required order with matching counts and equivalent percentages, differing only in percentage display precision and column aliases.",
+  "skipped_judge": false,
+  "judge_tokens_in": 6284,
+  "judge_tokens_out": 357,
+  "judge_latency_ms": 3549,
+  "judge_model": "k3.2-flash",
+  "judge_protocol": "analytical-v10",
+  "system": "cappy_semantic"
+}

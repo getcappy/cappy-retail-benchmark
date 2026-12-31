@@ -1,0 +1,13 @@
+{
+  "question_id": 56,
+  "verdict": "pass",
+  "analytical_verdict": "pass",
+  "reason": "The answer explicitly reports the correct average yearly income, 260,174.89, which matches the reference with ordinary rounding and is supported by the underlying query data.",
+  "skipped_judge": false,
+  "judge_tokens_in": 5969,
+  "judge_tokens_out": 1438,
+  "judge_latency_ms": 9617,
+  "judge_model": "k3.2-flash",
+  "judge_protocol": "analytical-v10",
+  "system": "cappy_schema_only"
+}

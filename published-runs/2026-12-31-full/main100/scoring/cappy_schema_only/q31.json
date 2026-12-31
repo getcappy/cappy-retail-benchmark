@@ -1,0 +1,13 @@
+{
+  "question_id": 31,
+  "verdict": "pass",
+  "analytical_verdict": "pass",
+  "reason": "The candidate provides all eight product categories with actual revenue and budget values matching the reference within negligible precision differences, despite extra comparison columns and different row order.",
+  "skipped_judge": false,
+  "judge_tokens_in": 6834,
+  "judge_tokens_out": 303,
+  "judge_latency_ms": 3089,
+  "judge_model": "k3.2-flash",
+  "judge_protocol": "analytical-v10",
+  "system": "cappy_schema_only"
+}

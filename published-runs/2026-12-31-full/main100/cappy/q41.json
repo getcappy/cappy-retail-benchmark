@@ -1,0 +1,100 @@
+{
+  "question_id": 41,
+  "model": "deepseek-flash",
+  "context": "cappy",
+  "delivery": {
+    "outputs": [
+      {
+        "type": "text",
+        "text": "**Q4 2009 — the dataset's final quarter, treated as \"last quarter\"** — online sales were <citation-number id=\"query_371f59526d55b4b8\" column=\"sales_amount\">210,717,984.70</citation-number> USD, from <citation-number id=\"query_371f59526d55b4b8\" column=\"sales_quantity\">1,316,049</citation-number> units across <citation-number id=\"query_371f59526d55b4b8\" column=\"orders\">92,698</citation-number> orders (<citation-number id=\"query_371f59526d55b4b8\" column=\"customers\">16,815</citation-number> customers, avg order value <citation-number id=\"query_371f59526d55b4b8\" column=\"avg_order_value\">2,273.17</citation-number> USD), with <citation-number id=\"query_371f59526d55b4b8\" column=\"return_amount\">2,526,446.54</citation-number> USD returned."
+      },
+      {
+        "type": "chart",
+        "result_id": "query_67a9e096f4343af3",
+        "config": {
+          "query_id": "query_67a9e096f4343af3",
+          "chart_type": "bar",
+          "x_axis_key": "month_label",
+          "x_axis_type": "category",
+          "series": [
+            {
+              "data_key": "sales_amount",
+              "label": "Sales amount (USD)",
+              "value_format": {
+                "d3_format": ",.2f",
+                "compact": "financial",
+                "prefix": "$"
+              }
+            }
+          ],
+          "show_data_labels": true,
+          "title": "Q4 2009 online sales by month"
+        }
+      },
+      {
+        "type": "text",
+        "text": "Monthly detail is in the chart: October led at <citation-number id=\"query_67a9e096f4343af3\" column=\"sales_amount\">75,213,262.41</citation-number> USD, then November <citation-number id=\"query_67a9e096f4343af3\" column=\"sales_amount\">67,175,159.95</citation-number> USD and December <citation-number id=\"query_67a9e096f4343af3\" column=\"sales_amount\">68,329,562.34</citation-number> USD — unit volume still rose each month (399k → 441k → 476k), so the Q4 revenue dip came from lower price per unit rather than softer demand.\n\nTwo notes on the basis: per project convention, unqualified \"sales\" means the online channel (`FactOnlineSales`); the warehouse covers 2007-01-01 to 2009-12-31, so Q4 2009 is the most recent quarter available. Say the word if you want the all-channel figure (store + online + catalog + reseller) instead."
+      }
+    ],
+    "linked_data": {
+      "query_371f59526d55b4b8": {
+        "sql": "SELECT\n  'Q4 2009' AS quarter,\n  ROUND(SUM(f.SalesAmount), 2) AS sales_amount,\n  SUM(f.SalesQuantity) AS sales_quantity,\n  COUNT(DISTINCT f.SalesOrderNumber) AS orders,\n  COUNT(DISTINCT f.CustomerKey) AS customers,\n  ROUND(SUM(f.SalesAmount) / COUNT(DISTINCT f.SalesOrderNumber), 2) AS avg_order_value,\n  ROUND(SUM(f.ReturnAmount), 2) AS return_amount,\n  MIN(f.DateKey) AS first_date,\n  MAX(f.DateKey) AS last_date\nFROM `internal`.`retail`.`FactOnlineSales` f\nJOIN `internal`.`retail`.`DimDate` d ON f.DateKey = d.DateKey\nWHERE d.CalendarYear = 2009 AND d.CalendarQuarterLabel = 'Q4'",
+        "rows": [
+          [
+            "Q4 2009",
+            210717984.7,
+            1316049,
+            92698,
+            16815,
+            2273.17,
+            2526446.54,
+            "2009-10-01",
+            "2009-12-31"
+          ]
+        ],
+        "columns": [
+          "quarter",
+          "sales_amount",
+          "sales_quantity",
+          "orders",
+          "customers",
+          "avg_order_value",
+          "return_amount",
+          "first_date",
+          "last_date"
+        ],
+        "row_count": 1
+      },
+      "query_67a9e096f4343af3": {
+        "sql": "SELECT\n  d.CalendarMonthLabel AS month_label,\n  ROUND(SUM(f.SalesAmount), 2) AS sales_amount,\n  SUM(f.SalesQuantity) AS sales_quantity,\n  COUNT(DISTINCT f.SalesOrderNumber) AS orders\nFROM `internal`.`retail`.`FactOnlineSales` f\nJOIN `internal`.`retail`.`DimDate` d ON f.DateKey = d.DateKey\nWHERE d.CalendarYear = 2009 AND d.CalendarQuarterLabel = 'Q4'\nGROUP BY d.CalendarMonthLabel, d.MonthNumber\nORDER BY d.MonthNumber",
+        "rows": [
+          [
+            "October",
+            75213262.41,
+            399358,
+            29576
+          ],
+          [
+            "November",
+            67175159.95,
+            441117,
+            31771
+          ],
+          [
+            "December",
+            68329562.34,
+            475574,
+            31351
+          ]
+        ],
+        "columns": [
+          "month_label",
+          "sales_amount",
+          "sales_quantity",
+          "orders"
+        ],
+        "row_count": 3
+      }
+    }
+  }
+}

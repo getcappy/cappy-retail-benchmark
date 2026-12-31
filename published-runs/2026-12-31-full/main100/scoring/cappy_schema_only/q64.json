@@ -1,0 +1,13 @@
+{
+  "question_id": 64,
+  "verdict": "pass",
+  "analytical_verdict": "pass",
+  "reason": "The delivered monthly table and chart match all 12 months' gross margin dollars and percentages within negligible floating-point differences, with extra columns and clearly labeled alternatives not affecting the primary result.",
+  "skipped_judge": false,
+  "judge_tokens_in": 7451,
+  "judge_tokens_out": 228,
+  "judge_latency_ms": 2692,
+  "judge_model": "k3.2-flash",
+  "judge_protocol": "analytical-v10",
+  "system": "cappy_schema_only"
+}

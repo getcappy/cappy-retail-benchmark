@@ -1,0 +1,13 @@
+{
+  "question_id": 94,
+  "verdict": "fail",
+  "analytical_verdict": "pass",
+  "reason": "The delivered table contains all 20 reference stores with matching values and declines, while its additional declining-store rows form a reasonable broader answer to this open-ended question.",
+  "skipped_judge": false,
+  "judge_tokens_in": 12498,
+  "judge_tokens_out": 1100,
+  "judge_latency_ms": 7252,
+  "judge_model": "k3.2-flash",
+  "judge_protocol": "analytical-v10",
+  "system": "cappy"
+}

@@ -1,0 +1,71 @@
+{
+  "question_id": 118,
+  "model": "deepseek-flash",
+  "context": "cappy_semantic",
+  "delivery": {
+    "outputs": [
+      {
+        "type": "table",
+        "result_id": "query_6f9e9c8ea5829534",
+        "config": {
+          "query_id": "query_6f9e9c8ea5829534",
+          "chart_type": "table",
+          "title": "2009 online sales daily-revenue volatility by North America season",
+          "conditional_formats": {
+            "cv": {
+              "type": "color-scale",
+              "color": "#d9534f"
+            }
+          }
+        }
+      },
+      {
+        "type": "text",
+        "text": "**2009 online sales daily-revenue volatility by North America season** (FactOnlineSales, USD; season from `DimDate.NorthAmericaSeason`; every calendar day in 2009 is included, so days with no orders count as \\$0 — there were none, all 365 days had sales):\n\n| Season | Calendar days | Avg daily revenue | Std dev (pop.) | CV (pop.) |\n|---|---|---|---|---|\n| No Season (Apr–Jun, Oct) | 122 | 2,532,845.08 | 209,967.34 | 0.0829 |\n| Spring/Back to Business (Jan–Mar) | 90 | 1,979,468.68 | 149,904.18 | 0.0757 |\n| Back to School (Jul–Sep) | 92 | 2,555,043.78 | 147,119.13 | 0.0576 |\n| Holiday (Nov–Dec) | 61 | 2,221,388.89 | 101,185.37 | 0.0456 |\n\n\"No Season\" is the most volatile bucket at <citation-number id=\"query_6f9e9c8ea5829534\" column=\"cv\">0.0829</citation-number>, while the Holiday season is the steadiest at <citation-number id=\"query_6f9e9c8ea5829534\" column=\"cv\">0.0456</citation-number> — its daily revenue varies least around its mean of <citation-number id=\"query_6f9e9c8ea5829534\" column=\"avg_daily_revenue\">2221388.89</citation-number>. Back to School carries the highest average daily revenue at <citation-number id=\"query_6f9e9c8ea5829534\" column=\"avg_daily_revenue\">2555043.78</citation-number> despite a mid-range CV.\n\nMethod notes: revenue = `SUM(SalesAmount)` per date across all online channels/customers; variance uses `STDDEV_POP` over the season's calendar days (zero-fill via `DimDate` LEFT JOIN), and CV = population std dev ÷ mean daily revenue.\n\nHappy to break this down further if you'd like — the suggestions below can take it from here."
+      }
+    ],
+    "linked_data": {
+      "query_6f9e9c8ea5829534": {
+        "sql": "WITH dates AS (\n  SELECT DateKey, NorthAmericaSeason\n  FROM internal.retail.DimDate\n  WHERE CalendarYear = 2009\n),\ndaily AS (\n  SELECT d.DateKey, d.NorthAmericaSeason, IFNULL(SUM(f.SalesAmount), 0) AS revenue\n  FROM dates d\n  LEFT JOIN internal.retail.FactOnlineSales f ON f.DateKey = d.DateKey\n  GROUP BY d.DateKey, d.NorthAmericaSeason\n)\nSELECT NorthAmericaSeason AS season,\n       COUNT(*) AS calendar_days,\n       ROUND(AVG(revenue), 2) AS avg_daily_revenue,\n       ROUND(STDDEV_POP(revenue), 2) AS stddev_daily_revenue,\n       ROUND(STDDEV_POP(revenue) / AVG(revenue), 4) AS cv\nFROM daily\nGROUP BY NorthAmericaSeason\nORDER BY cv DESC, season ASC",
+        "rows": [
+          [
+            "No Season",
+            122,
+            2532845.08,
+            209967.34,
+            0.0829
+          ],
+          [
+            "Spring/Back to Business",
+            90,
+            1979468.68,
+            149904.18,
+            0.0757
+          ],
+          [
+            "Back to School",
+            92,
+            2555043.78,
+            147119.13,
+            0.0576
+          ],
+          [
+            "Holiday",
+            61,
+            2221388.89,
+            101185.37,
+            0.0456
+          ]
+        ],
+        "columns": [
+          "season",
+          "calendar_days",
+          "avg_daily_revenue",
+          "stddev_daily_revenue",
+          "cv"
+        ],
+        "row_count": 4
+      }
+    }
+  }
+}

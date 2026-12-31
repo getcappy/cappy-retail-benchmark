@@ -1,0 +1,27 @@
+{
+  "question_id": 46,
+  "model": "deepseek-flash",
+  "sql": "SELECT\n  concat(\n    ifNull(c.Gender, 'Unknown'), ' / ',\n    ifNull(c.MaritalStatus, 'Unknown'), ' / ',\n    ifNull(c.Education, 'Unknown'), ' / ',\n    ifNull(c.Occupation, 'Unknown')\n  ) AS customer_segment,\n  sum(f.SalesAmount) AS total_sales,\n  sum(f.TotalCost) AS total_cost,\n  sum(f.SalesAmount) - sum(f.TotalCost) AS gross_margin,\n  (sum(f.SalesAmount) - sum(f.TotalCost)) * 100.0 / nullIf(sum(f.SalesAmount), 0) AS gross_margin_pct\nFROM retail.FactOnlineSales AS f\nINNER JOIN retail.DimCustomer AS c\n  ON f.CustomerKey = c.CustomerKey\nGROUP BY\n  c.Gender,\n  c.MaritalStatus,\n  c.Education,\n  c.Occupation\nORDER BY gross_margin DESC\nLIMIT 1",
+  "tokens_in": 5924,
+  "tokens_out": 1359,
+  "latency_ms_gen": 6737,
+  "latency_ms_exec": 119,
+  "variant": "semantic",
+  "rows": [
+    [
+      "M / M / Partial College / Professional",
+      76522158.71932222,
+      36962186.4600003,
+      39559972.25932192,
+      51.69740755017779
+    ]
+  ],
+  "columns": [
+    "customer_segment",
+    "total_sales",
+    "total_cost",
+    "gross_margin",
+    "gross_margin_pct"
+  ],
+  "row_count": 1
+}

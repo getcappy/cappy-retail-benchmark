@@ -1,0 +1,29 @@
+{
+  "question_id": 36,
+  "model": "gpt-6.3-astra",
+  "sql": "WITH customer_recency AS (\n    SELECT\n        CustomerKey,\n        DATEDIFF(MAX(MAX(DateKey)) OVER (), MAX(DateKey)) AS recency_days\n    FROM internal.retail.FactOnlineSales\n    GROUP BY CustomerKey\n),\ncustomer_segments AS (\n    SELECT\n        CustomerKey,\n        CASE\n            WHEN recency_days <= 90 THEN 'Active'\n            WHEN recency_days <= 180 THEN 'At Risk'\n            ELSE 'Churned'\n        END AS segment\n    FROM customer_recency\n)\nSELECT\n    segment,\n    COUNT(*) AS customer_count\nFROM customer_segments\nGROUP BY segment\nORDER BY CASE segment\n    WHEN 'Active' THEN 1\n    WHEN 'At Risk' THEN 2\n    WHEN 'Churned' THEN 3\nEND;",
+  "tokens_in": 18799,
+  "tokens_out": 169,
+  "latency_ms_gen": 8004,
+  "latency_ms_exec": 108,
+  "variant": "raw",
+  "rows": [
+    [
+      "Active",
+      16815
+    ],
+    [
+      "At Risk",
+      58
+    ],
+    [
+      "Churned",
+      1996
+    ]
+  ],
+  "columns": [
+    "segment",
+    "customer_count"
+  ],
+  "row_count": 3
+}

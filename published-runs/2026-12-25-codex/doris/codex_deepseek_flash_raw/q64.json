@@ -1,0 +1,78 @@
+{
+  "question_id": 64,
+  "model": "deepseek-flash",
+  "sql": "SELECT\n  MONTH(DateKey) AS Month,\n  SUM(SalesAmount - TotalCost) AS GrossMarginDollars,\n  SUM(SalesAmount - TotalCost) / NULLIF(SUM(SalesAmount), 0) * 100 AS GrossMarginPercent\nFROM internal.retail.FactOnlineSales\nWHERE YEAR(DateKey) = 2009\nGROUP BY MONTH(DateKey)\nORDER BY Month;",
+  "tokens_in": 65000,
+  "tokens_out": 286,
+  "latency_ms_gen": 4795,
+  "latency_ms_exec": 66,
+  "variant": "raw",
+  "rows": [
+    [
+      1,
+      28206957.48120871,
+      49.09548407834451
+    ],
+    [
+      2,
+      30544338.521600693,
+      50.99951899401728
+    ],
+    [
+      3,
+      31120046.544999395,
+      51.17797897802543
+    ],
+    [
+      4,
+      36688677.4478947,
+      52.49614364861299
+    ],
+    [
+      5,
+      45285640.81241751,
+      55.17074365948018
+    ],
+    [
+      6,
+      45351636.23201446,
+      55.42664904854478
+    ],
+    [
+      7,
+      45300954.786396086,
+      54.72485654005167
+    ],
+    [
+      8,
+      41652536.38821167,
+      53.676091515039026
+    ],
+    [
+      9,
+      40088287.28300333,
+      53.67667211371966
+    ],
+    [
+      10,
+      41266728.757194154,
+      54.86629277395748
+    ],
+    [
+      11,
+      31166470.441911515,
+      46.39582617183207
+    ],
+    [
+      12,
+      31611047.89911379,
+      46.26262311218964
+    ]
+  ],
+  "columns": [
+    "Month",
+    "GrossMarginDollars",
+    "GrossMarginPercent"
+  ],
+  "row_count": 12
+}

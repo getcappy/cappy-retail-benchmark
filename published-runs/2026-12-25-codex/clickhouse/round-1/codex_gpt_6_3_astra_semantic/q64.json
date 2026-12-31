@@ -1,0 +1,78 @@
+{
+  "question_id": 64,
+  "model": "gpt-6.3-astra",
+  "sql": "SELECT\n    toStartOfMonth(DateKey) AS month,\n    sum(SalesAmount) - sum(TotalCost) AS gross_margin_dollars,\n    (sum(SalesAmount) - sum(TotalCost)) * 100.0 / nullIf(sum(SalesAmount), 0) AS gross_margin_percent\nFROM retail.FactOnlineSales\nWHERE DateKey >= toDate('2009-01-01')\n  AND DateKey < toDate('2010-01-01')\nGROUP BY month\nORDER BY month ASC;",
+  "tokens_in": 15539,
+  "tokens_out": 114,
+  "latency_ms_gen": 40203,
+  "latency_ms_exec": 15,
+  "variant": "semantic",
+  "rows": [
+    [
+      "2009-01-01",
+      28206957.48114522,
+      49.09548407823421
+    ],
+    [
+      "2009-02-01",
+      30544338.52157531,
+      50.999518994021116
+    ],
+    [
+      "2009-03-01",
+      31120046.545008224,
+      51.17797897802079
+    ],
+    [
+      "2009-04-01",
+      36688677.44783423,
+      52.4961436486174
+    ],
+    [
+      "2009-05-01",
+      45285640.81235252,
+      55.170743659361676
+    ],
+    [
+      "2009-06-01",
+      45351636.23184078,
+      55.42664904836485
+    ],
+    [
+      "2009-07-01",
+      45300954.78637222,
+      54.72485653993391
+    ],
+    [
+      "2009-08-01",
+      41652536.3881888,
+      53.67609151492343
+    ],
+    [
+      "2009-09-01",
+      40088287.28299078,
+      53.676672113632456
+    ],
+    [
+      "2009-10-01",
+      41266728.757214375,
+      54.866292773981975
+    ],
+    [
+      "2009-11-01",
+      31166470.44185278,
+      46.39582617173908
+    ],
+    [
+      "2009-12-01",
+      31611047.89899484,
+      46.26262311201441
+    ]
+  ],
+  "columns": [
+    "month",
+    "gross_margin_dollars",
+    "gross_margin_percent"
+  ],
+  "row_count": 12
+}

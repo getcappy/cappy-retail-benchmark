@@ -1,0 +1,13 @@
+{
+  "question_id": 42,
+  "verdict": "fail",
+  "analytical_verdict": "pass",
+  "reason": "The candidate’s explicitly stated all-channel sales scope differs from the reference’s online-only figures, but it is a complete, well-supported answer to the open-ended category-performance question with internally consistent trends and breakdowns.",
+  "skipped_judge": false,
+  "judge_tokens_in": 10244,
+  "judge_tokens_out": 1440,
+  "judge_latency_ms": 10098,
+  "judge_model": "k3.2-flash",
+  "judge_protocol": "analytical-v10",
+  "system": "cappy_schema_only"
+}

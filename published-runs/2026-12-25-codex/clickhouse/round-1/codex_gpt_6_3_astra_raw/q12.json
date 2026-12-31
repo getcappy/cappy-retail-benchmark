@@ -1,0 +1,65 @@
+{
+  "question_id": 12,
+  "model": "gpt-6.3-astra",
+  "sql": "SELECT\n    toMonth(DateKey) AS month,\n    sum(SalesAmount) AS total_online_sales\nFROM retail.FactOnlineSales\nWHERE toYear(DateKey) = 2008\nGROUP BY month\nORDER BY month;",
+  "tokens_in": 13084,
+  "tokens_out": 52,
+  "latency_ms_gen": 8571,
+  "latency_ms_exec": 8,
+  "variant": "raw",
+  "rows": [
+    [
+      1,
+      56738060.40719965
+    ],
+    [
+      2,
+      60673391.76629989
+    ],
+    [
+      3,
+      60559498.899299495
+    ],
+    [
+      4,
+      75567228.1484038
+    ],
+    [
+      5,
+      77899819.79760565
+    ],
+    [
+      6,
+      76515782.97920679
+    ],
+    [
+      7,
+      84399362.09040862
+    ],
+    [
+      8,
+      74672334.9544042
+    ],
+    [
+      9,
+      72022788.04580349
+    ],
+    [
+      10,
+      69434585.452808
+    ],
+    [
+      11,
+      69174095.2225023
+    ],
+    [
+      12,
+      72014255.66010208
+    ]
+  ],
+  "columns": [
+    "month",
+    "total_online_sales"
+  ],
+  "row_count": 12
+}

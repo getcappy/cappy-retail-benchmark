@@ -1,0 +1,13 @@
+{
+  "question_id": 35,
+  "verdict": "fail",
+  "analytical_verdict": "pass",
+  "reason": "The candidate returns the same 100 employee–manager relationships but combines names into full strings and omits separate reference fields, so it answers the question despite not matching row values strictly.",
+  "skipped_judge": false,
+  "judge_tokens_in": 4332,
+  "judge_tokens_out": 437,
+  "judge_latency_ms": 4461,
+  "judge_model": "k3.2-flash",
+  "judge_protocol": "cube-4c37310-kimi",
+  "system": "codex_deepseek_flash_semantic"
+}

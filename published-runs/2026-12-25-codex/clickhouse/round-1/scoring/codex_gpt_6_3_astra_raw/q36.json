@@ -1,0 +1,13 @@
+{
+  "question_id": 36,
+  "verdict": "fail",
+  "analytical_verdict": "fail",
+  "reason": "The candidate returns customer-level rows using different day-based thresholds (90/180 days) instead of the reference's 6/12-month segment counts, so it does not aggregate to the expected results.",
+  "skipped_judge": false,
+  "judge_tokens_in": 4282,
+  "judge_tokens_out": 342,
+  "judge_latency_ms": 3745,
+  "judge_model": "k3.2-flash",
+  "judge_protocol": "cube-4c37310-kimi",
+  "system": "codex_gpt_6_3_astra_raw"
+}

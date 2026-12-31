@@ -1,0 +1,13 @@
+{
+  "question_id": 28,
+  "verdict": "pass",
+  "analytical_verdict": "pass",
+  "reason": "The candidate returns the same Store and Online average daily sales values as the reference, with only negligible floating-point differences and a different row order.",
+  "skipped_judge": false,
+  "judge_tokens_in": 5277,
+  "judge_tokens_out": 127,
+  "judge_latency_ms": 2242,
+  "judge_model": "k3.2-flash",
+  "judge_protocol": "analytical-v10",
+  "system": "codex_gpt_6_3_astra_semantic"
+}

@@ -1,0 +1,27 @@
+{
+  "question_id": 38,
+  "model": "gpt-6.3-astra",
+  "sql": "SELECT\n    sumIf(Amount, ScenarioKey = 1) AS actual_sales,\n    sumIf(Amount, ScenarioKey = 3) AS forecast_sales,\n    forecast_sales - actual_sales AS forecast_variance,\n    round(100.0 * (forecast_sales - actual_sales) / nullIf(actual_sales, 0), 2) AS forecast_error_pct,\n    round(100.0 * (1 - abs(forecast_sales - actual_sales) / nullIf(abs(actual_sales), 0)), 2) AS forecast_accuracy_pct\nFROM retail.FactStrategyPlan\nWHERE AccountKey = 50\n  AND ScenarioKey IN (1, 3)\n  AND DateKey >= toDate('2009-10-01')\n  AND DateKey < toDate('2010-01-01');",
+  "tokens_in": 15542,
+  "tokens_out": 172,
+  "latency_ms_gen": 11296,
+  "latency_ms_exec": 4,
+  "variant": "semantic",
+  "rows": [
+    [
+      0.0,
+      0.0,
+      0.0,
+      null,
+      null
+    ]
+  ],
+  "columns": [
+    "actual_sales",
+    "forecast_sales",
+    "forecast_variance",
+    "forecast_error_pct",
+    "forecast_accuracy_pct"
+  ],
+  "row_count": 1
+}

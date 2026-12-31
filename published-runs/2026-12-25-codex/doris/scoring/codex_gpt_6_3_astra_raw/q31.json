@@ -1,0 +1,13 @@
+{
+  "question_id": 31,
+  "verdict": "fail",
+  "analytical_verdict": "fail",
+  "reason": "The candidate filters for AccountName 'Sales Revenue' instead of 'Sale Revenue', returning zero rows and no comparison for any category.",
+  "skipped_judge": false,
+  "judge_tokens_in": 5548,
+  "judge_tokens_out": 109,
+  "judge_latency_ms": 2002,
+  "judge_model": "k3.2-flash",
+  "judge_protocol": "analytical-v10",
+  "system": "codex_gpt_6_3_astra_raw"
+}

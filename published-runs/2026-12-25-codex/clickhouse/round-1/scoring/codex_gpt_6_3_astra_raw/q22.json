@@ -1,0 +1,13 @@
+{
+  "question_id": 22,
+  "verdict": "pass",
+  "analytical_verdict": "pass",
+  "reason": "Candidate returns the same top five customers and spend values per country, with only row ordering and an added deterministic tie-break differing.",
+  "skipped_judge": false,
+  "judge_tokens_in": 4680,
+  "judge_tokens_out": 127,
+  "judge_latency_ms": 2290,
+  "judge_model": "k3.2-flash",
+  "judge_protocol": "cube-4c37310-kimi",
+  "system": "codex_gpt_6_3_astra_raw"
+}

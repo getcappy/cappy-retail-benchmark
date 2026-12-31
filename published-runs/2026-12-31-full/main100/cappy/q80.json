@@ -1,0 +1,240 @@
+{
+  "question_id": 80,
+  "model": "deepseek-flash",
+  "context": "cappy",
+  "delivery": {
+    "outputs": [
+      {
+        "type": "table",
+        "result_id": "query_81fc96aef9e31495",
+        "config": {
+          "query_id": "query_81fc96aef9e31495",
+          "chart_type": "table",
+          "title": "平均首购至最近一次购买天数（按国家，在线渠道）"
+        }
+      },
+      {
+        "type": "text",
+        "text": "**Answer:** Across all 29 countries, the average time between a customer's first and most recent purchase is close to **3 years (~990 days)** for the large customer bases. United States: <citation-number id=\"query_81fc96aef9e31495\" column=\"avg_days_first_to_last\">990.7</citation-number> days across <citation-number id=\"query_81fc96aef9e31495\" column=\"customers\">8086</citation-number> customers; Australia <citation-number id=\"query_81fc96aef9e31495\" column=\"avg_days_first_to_last\">988.3</citation-number>; Canada <citation-number id=\"query_81fc96aef9e31495\" column=\"avg_days_first_to_last\">987.7</citation-number>; Germany <citation-number id=\"query_81fc96aef9e31495\" column=\"avg_days_first_to_last\">1078.6</citation-number> and the United Kingdom <citation-number id=\"query_81fc96aef9e31495\" column=\"avg_days_first_to_last\">1078</citation-number>; France <citation-number id=\"query_81fc96aef9e31495\" column=\"avg_days_first_to_last\">1080.7</citation-number>.\n\nThe full country table is shown above, which I displayed with the full result.\n\nHow I computed it (assumptions):\n- **Fact table:** `internal.retail.FactOnlineSales` — the project default for an unqualified \"purchases\" question.\n- **Country:** customer geography (`DimCustomer.GeographyKey → DimGeography.RegionCountryName`), per the default for \"by country\".\n- **Span:** per `CustomerKey`, `DATEDIFF(MAX(DateKey), MIN(DateKey))` in days, then a simple (unweighted) average across customers in the country — so a customer with 1 order contributes 0 days. Only one customer in the whole dataset (Australia) has a single purchase, so the \"repeat customers only\" average is virtually identical (Australia <citation-number id=\"query_81fc96aef9e31495\" column=\"avg_days_repeat_only\">988.6</citation-number> vs <citation-number id=\"query_81fc96aef9e31495\" column=\"avg_days_first_to_last\">988.3</citation-number>).\n- **Caveat:** 16 of the 29 countries have 1–7 customers (e.g. Poland <citation-number id=\"query_81fc96aef9e31495\" column=\"avg_days_first_to_last\">1087</citation-number> with <citation-number id=\"query_81fc96aef9e31495\" column=\"customers\">1</citation-number> customer), so those rows are single-customer noise, not country-level behaviour. The dataset ends 2009-12-31, so spans are capped at the ~3-year window covered.\n\nHappy to rerun this on all channels (`FactSales`), or weighted by order count instead of per customer — just say which one you want."
+      }
+    ],
+    "linked_data": {
+      "query_81fc96aef9e31495": {
+        "sql": "WITH cust AS (\n  SELECT CustomerKey,\n         MIN(DateKey) AS first_date,\n         MAX(DateKey) AS last_date,\n         DATEDIFF(MAX(DateKey), MIN(DateKey)) AS span_days\n  FROM internal.retail.FactOnlineSales\n  WHERE CustomerKey IS NOT NULL\n  GROUP BY CustomerKey\n)\nSELECT g.RegionCountryName AS country,\n       COUNT(*) AS customers,\n       ROUND(AVG(c.span_days), 1) AS avg_days_first_to_last,\n       COUNT(CASE WHEN c.span_days > 0 THEN 1 END) AS repeat_customers,\n       ROUND(AVG(CASE WHEN c.span_days > 0 THEN c.span_days END), 1) AS avg_days_repeat_only\nFROM cust c\nJOIN internal.retail.DimCustomer dc ON dc.CustomerKey = c.CustomerKey\nJOIN internal.retail.DimGeography g ON g.GeographyKey = dc.GeographyKey\nGROUP BY g.RegionCountryName\nORDER BY avg_days_first_to_last DESC",
+        "rows": [
+          [
+            "Poland",
+            1,
+            1087,
+            1,
+            1087
+          ],
+          [
+            "France",
+            1814,
+            1080.7,
+            1814,
+            1080.7
+          ],
+          [
+            "Germany",
+            1791,
+            1078.6,
+            1791,
+            1078.6
+          ],
+          [
+            "United Kingdom",
+            1931,
+            1078,
+            1931,
+            1078
+          ],
+          [
+            "Armenia",
+            1,
+            1068,
+            1,
+            1068
+          ],
+          [
+            "Russia",
+            2,
+            1051.5,
+            2,
+            1051.5
+          ],
+          [
+            "Bhutan",
+            1,
+            1047,
+            1,
+            1047
+          ],
+          [
+            "Iran",
+            1,
+            1041,
+            1,
+            1041
+          ],
+          [
+            "Taiwan",
+            1,
+            1034,
+            1,
+            1034
+          ],
+          [
+            "Singapore",
+            1,
+            1024,
+            1,
+            1024
+          ],
+          [
+            "Italy",
+            1,
+            1021,
+            1,
+            1021
+          ],
+          [
+            "Spain",
+            1,
+            998,
+            1,
+            998
+          ],
+          [
+            "Japan",
+            7,
+            996.3,
+            7,
+            996.3
+          ],
+          [
+            "United States",
+            8086,
+            990.7,
+            8086,
+            990.7
+          ],
+          [
+            "Australia",
+            3631,
+            988.3,
+            3630,
+            988.6
+          ],
+          [
+            "Canada",
+            1579,
+            987.7,
+            1579,
+            987.7
+          ],
+          [
+            "Portugal",
+            1,
+            985,
+            1,
+            985
+          ],
+          [
+            "India",
+            3,
+            958.7,
+            3,
+            958.7
+          ],
+          [
+            "China",
+            5,
+            956.8,
+            5,
+            956.8
+          ],
+          [
+            "Ireland",
+            1,
+            954,
+            1,
+            954
+          ],
+          [
+            "South Korea",
+            2,
+            949,
+            2,
+            949
+          ],
+          [
+            "Pakistan",
+            1,
+            927,
+            1,
+            927
+          ],
+          [
+            "Syria",
+            1,
+            904,
+            1,
+            904
+          ],
+          [
+            "Switzerland",
+            1,
+            902,
+            1,
+            902
+          ],
+          [
+            "Greece",
+            1,
+            888,
+            1,
+            888
+          ],
+          [
+            "Kyrgyzstan",
+            1,
+            881,
+            1,
+            881
+          ],
+          [
+            "the Netherlands",
+            1,
+            881,
+            1,
+            881
+          ],
+          [
+            "Thailand",
+            1,
+            866,
+            1,
+            866
+          ],
+          [
+            "Turkmenistan",
+            1,
+            860,
+            1,
+            860
+          ]
+        ],
+        "columns": [
+          "country",
+          "customers",
+          "avg_days_first_to_last",
+          "repeat_customers",
+          "avg_days_repeat_only"
+        ],
+        "row_count": 29
+      }
+    }
+  }
+}

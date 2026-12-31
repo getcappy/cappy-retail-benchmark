@@ -1,0 +1,13 @@
+{
+  "question_id": 64,
+  "verdict": "pass",
+  "analytical_verdict": "pass",
+  "reason": "The candidate returns all 12 months for 2009 with matching gross margin dollars and percentages, using equivalent YYYY-MM month labels.",
+  "skipped_judge": false,
+  "judge_tokens_in": 5782,
+  "judge_tokens_out": 286,
+  "judge_latency_ms": 2884,
+  "judge_model": "k3.2-flash",
+  "judge_protocol": "analytical-v10",
+  "system": "codex_gpt_6_3_astra_semantic"
+}

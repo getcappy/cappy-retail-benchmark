@@ -1,0 +1,13 @@
+{
+  "question_id": 1,
+  "verdict": "pass",
+  "analytical_verdict": "pass",
+  "reason": "Both queries return the same product count of 2233.",
+  "skipped_judge": false,
+  "judge_tokens_in": 3832,
+  "judge_tokens_out": 74,
+  "judge_latency_ms": 1677,
+  "judge_model": "k3.2-flash",
+  "judge_protocol": "cube-4c37310-kimi",
+  "system": "codex_deepseek_flash_semantic"
+}

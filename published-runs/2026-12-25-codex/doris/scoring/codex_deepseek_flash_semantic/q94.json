@@ -1,0 +1,13 @@
+{
+  "question_id": 94,
+  "verdict": "fail",
+  "analytical_verdict": "pass",
+  "reason": "The candidate returns the complete, correctly ordered set of declining stores and includes all 20 reference rows with matching values, rather than applying the reference's unstated top-20 limit.",
+  "skipped_judge": false,
+  "judge_tokens_in": 10949,
+  "judge_tokens_out": 495,
+  "judge_latency_ms": 5241,
+  "judge_model": "k3.2-flash",
+  "judge_protocol": "analytical-v10",
+  "system": "codex_deepseek_flash_semantic"
+}

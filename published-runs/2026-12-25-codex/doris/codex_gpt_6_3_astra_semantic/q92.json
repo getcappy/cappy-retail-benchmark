@@ -1,0 +1,57 @@
+{
+  "question_id": 92,
+  "model": "gpt-6.3-astra",
+  "sql": "SELECT\n    p.BrandName,\n    SUM(s.SalesAmount) - SUM(s.TotalCost) AS GrossProfit\nFROM internal.retail.FactOnlineSales s\nJOIN internal.retail.DimProduct p ON s.ProductKey = p.ProductKey\nWHERE s.DateKey >= '2009-10-01'\n  AND s.DateKey < '2010-01-01'\n  AND p.BrandName IS NOT NULL\nGROUP BY p.BrandName\nORDER BY GrossProfit DESC\nLIMIT 10;",
+  "tokens_in": 21165,
+  "tokens_out": 107,
+  "latency_ms_gen": 15723,
+  "latency_ms_exec": 88,
+  "variant": "semantic",
+  "rows": [
+    [
+      "Contoso",
+      23547071.210978996
+    ],
+    [
+      "Fabrikam",
+      20332736.694499508
+    ],
+    [
+      "Litware",
+      12492043.597995356
+    ],
+    [
+      "Adventure Works",
+      12031825.320499474
+    ],
+    [
+      "Wide World Importers",
+      8850951.476000011
+    ],
+    [
+      "Proseware",
+      8814022.416500935
+    ],
+    [
+      "The Phone Company",
+      4965669.1999995
+    ],
+    [
+      "A. Datum",
+      4831477.619999729
+    ],
+    [
+      "Southridge Video",
+      4154881.2134986557
+    ],
+    [
+      "Northwind Traders",
+      2345100.6129999887
+    ]
+  ],
+  "columns": [
+    "BrandName",
+    "GrossProfit"
+  ],
+  "row_count": 10
+}

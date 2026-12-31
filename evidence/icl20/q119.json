@@ -1,0 +1,218 @@
+{
+  "question_id": 119,
+  "reference": {
+    "sql": "WITH countries AS (SELECT 'Japan' AS country UNION ALL SELECT 'Australia'), sales AS (SELECT g.RegionCountryName AS country, f.DateKey, SUM(f.SalesAmount) AS revenue, COUNT(DISTINCT f.SalesOrderNumber) AS orders FROM internal.retail.FactOnlineSales AS f JOIN internal.retail.DimCustomer AS c ON f.CustomerKey = c.CustomerKey JOIN internal.retail.DimGeography AS g ON c.GeographyKey = g.GeographyKey WHERE f.DateKey BETWEEN '2009-01-01' AND '2009-12-31' AND g.RegionCountryName IN ('Japan', 'Australia') GROUP BY country, f.DateKey), customers AS (SELECT g.RegionCountryName AS country, COUNT(DISTINCT f.CustomerKey) AS unique_customers FROM internal.retail.FactOnlineSales AS f JOIN internal.retail.DimCustomer AS c ON f.CustomerKey = c.CustomerKey JOIN internal.retail.DimGeography AS g ON c.GeographyKey = g.GeographyKey WHERE f.DateKey BETWEEN '2009-01-01' AND '2009-12-31' AND g.RegionCountryName IN ('Japan', 'Australia') GROUP BY country), daily AS (SELECT c.country AS country, d.DateKey, COALESCE(s.revenue, 0) AS revenue, COALESCE(s.orders, 0) AS orders, NOT s.DateKey IS NULL AS has_sale FROM countries AS c CROSS JOIN internal.retail.DimDate AS d LEFT JOIN sales AS s ON c.country = s.country AND d.DateKey = s.DateKey WHERE d.DateKey BETWEEN '2009-01-01' AND '2009-12-31') SELECT d.country, MAX(u.unique_customers) AS unique_customers, COUNT(CASE WHEN d.has_sale THEN 1 ELSE NULL END) AS selling_days, ROUND(COUNT(CASE WHEN d.has_sale THEN 1 ELSE NULL END) * 100.0 / COUNT(), 4) AS selling_day_coverage_pct, ROUND(SUM(d.orders) / NULLIF(COUNT(CASE WHEN d.has_sale THEN 1 ELSE NULL END), 0), 4) AS avg_orders_per_selling_day, ROUND(AVG(d.revenue), 2) AS avg_revenue_per_calendar_day FROM daily AS d LEFT JOIN customers AS u ON d.country = u.country GROUP BY d.country ORDER BY CASE WHEN d.country IS NULL THEN 1 ELSE 0 END, d.country",
+    "columns": [
+      "country",
+      "unique_customers",
+      "selling_days",
+      "selling_day_coverage_pct",
+      "avg_orders_per_selling_day",
+      "avg_revenue_per_calendar_day"
+    ],
+    "row_count": 2,
+    "rows": [
+      [
+        "Australia",
+        3605,
+        362,
+        "99.1781",
+        165.6326,
+        140145.82
+      ],
+      [
+        "Japan",
+        7,
+        205,
+        "56.1644",
+        4.322,
+        179094.64
+      ]
+    ]
+  },
+  "arms": {
+    "icl-schema": {
+      "verdict": "pass",
+      "analytical_verdict": "pass",
+      "reason": "All requested rows and measures match, with only minor display rounding differences below 1% and the correct country order.",
+      "skipped_judge": false,
+      "outputs": [
+        {
+          "type": "table",
+          "result_id": "query_03190530f5e9e09e",
+          "config": {
+            "query_id": "query_03190530f5e9e09e",
+            "chart_type": "table",
+            "title": "2009 年日本与澳大利亚线上客户活动对比（按客户所在国）"
+          }
+        },
+        {
+          "type": "text",
+          "text": "**Assumptions:** \"Online customers\" refers to customers in FactOnlineSales and their home country, taken from DimGeography.RegionCountryName; 2009 spans 365 calendar days in DimDate; revenue is SalesAmount; coverage percentage and per-calendar-day figures use all 365 calendar days, including zero-sales days.\n\n**2009 online activity by customer home country**\n\n| Country | Unique customers | Selling days | Selling-day coverage % | Avg distinct orders per selling day | Avg revenue per calendar day |\n|---|---|---|---|---|---|\n| Australia | 3,605 | 362 | 99.2% | 165.6 | $140,145.82 |\n| Japan | 7 | 205 | 56.2% | 4.3 | $179,094.64 |\n\nSupporting totals: Australia had 59,959 distinct orders and $51,153,224.33 revenue; Japan had 886 distinct orders and $65,369,545.26 revenue.\n\nKey observations:\n- Australia sold on nearly every day in 2009 (3 zero-sales days), with a large customer base and many small orders.\n- Japan's online selling began on 2009-05-05 (no sales in Jan–Apr), covering 205 of 365 days. It has only 7 customers in the customer dimension, yet higher revenue per calendar day — a very concentrated, high-volume-per-day pattern (about 4.3 orders/day but ~$1,830 per order line on average).\n- Because coverage differs sharply, \"per calendar day\" averages understate Japan's intensity on days it actually sold: Japan averaged about $318,875 per selling day vs. about $141,307 for Australia.\n\nWould you like me to look at the monthly trend, or at which products/divisions drive Japan's high revenue per order?"
+        }
+      ],
+      "results": {
+        "query_03190530f5e9e09e": {
+          "sql": "WITH base AS (\n  SELECT g.RegionCountryName AS country,\n         f.CustomerKey,\n         f.SalesOrderNumber,\n         f.DateKey,\n         f.SalesAmount\n  FROM internal.retail.FactOnlineSales f\n  JOIN internal.retail.DimCustomer c ON f.CustomerKey = c.CustomerKey\n  JOIN internal.retail.DimGeography g ON c.GeographyKey = g.GeographyKey\n  WHERE g.RegionCountryName IN ('Japan','Australia')\n    AND f.DateKey >= '2009-01-01' AND f.DateKey < '2010-01-01'\n)\nSELECT country,\n       COUNT(DISTINCT CustomerKey) AS unique_customers,\n       COUNT(DISTINCT DateKey) AS selling_days,\n       ROUND(COUNT(DISTINCT DateKey) / 365.0 * 100, 1) AS selling_day_coverage_pct,\n       COUNT(DISTINCT SalesOrderNumber) AS distinct_orders,\n       ROUND(COUNT(DISTINCT SalesOrderNumber) / COUNT(DISTINCT DateKey), 1) AS avg_orders_per_selling_day,\n       ROUND(SUM(SalesAmount), 2) AS total_revenue,\n       ROUND(SUM(SalesAmount) / 365.0, 2) AS avg_revenue_per_calendar_day\nFROM base\nGROUP BY country\nORDER BY country",
+          "columns": [
+            "country",
+            "unique_customers",
+            "selling_days",
+            "selling_day_coverage_pct",
+            "distinct_orders",
+            "avg_orders_per_selling_day",
+            "total_revenue",
+            "avg_revenue_per_calendar_day"
+          ],
+          "row_count": 2,
+          "rows": [
+            [
+              "Australia",
+              3605,
+              362,
+              "99.2",
+              59959,
+              165.6,
+              51153224.33,
+              140145.82
+            ],
+            [
+              "Japan",
+              7,
+              205,
+              "56.2",
+              886,
+              4.3,
+              65369545.26,
+              179094.64
+            ]
+          ]
+        }
+      }
+    },
+    "icl-semantic": {
+      "verdict": "pass",
+      "analytical_verdict": "pass",
+      "reason": "The candidate matches both countries and all measures, with only minor rounding differences well within 1% and the required Australia-then-Japan order.",
+      "skipped_judge": false,
+      "outputs": [
+        {
+          "type": "table",
+          "result_id": "query_16d8c9e2f96c26fd",
+          "config": {
+            "query_id": "query_16d8c9e2f96c26fd",
+            "chart_type": "table",
+            "title": "Online activity in 2009 by customer home country: Japan vs Australia"
+          }
+        },
+        {
+          "type": "text",
+          "text": "**2009 online activity, Japan vs Australia** (source: `FactOnlineSales`, customer home country via `DimCustomer` → `DimGeography`; calendar denominator = 365 days of 2009, zero-sales days included)\n\n| Country | Unique customers | Selling days | Selling-day coverage | Avg distinct orders / selling day | Avg revenue / calendar day |\n|---|---|---|---|---|---|\n| Australia | 3,605 | 362 | 99.17% | 165.63 | $140,145.82 |\n| Japan | 7 | 205 | 56.16% | 4.32 | $179,094.64 |\n\nKey points:\n\n- Australia is a broad-based market: <citation-number id=\"query_16d8c9e2f96c26fd\" column=\"unique_customers\">3605</citation-number> customers and near-continuous activity — sales occurred on <citation-number id=\"query_16d8c9e2f96c26fd\" column=\"selling_days\">362</citation-number> of 365 days (<citation-number id=\"query_16d8c9e2f96c26fd\" column=\"selling_day_coverage_pct\">99.17</citation-number>% coverage), generating <citation-number id=\"query_16d8c9e2f96c26fd\" column=\"distinct_orders\">59959</citation-number> orders and <citation-number id=\"query_16d8c9e2f96c26fd\" column=\"total_revenue\">51,153,224.33</citation-number> in revenue.\n- Japan is the opposite profile: only <citation-number id=\"query_16d8c9e2f96c26fd\" column=\"unique_customers\">7</citation-number> buying customers, activity on <citation-number id=\"query_16d8c9e2f96c26fd\" column=\"selling_days\">205</citation-number> days (<citation-number id=\"query_16d8c9e2f96c26fd\" column=\"selling_day_coverage_pct\">56.16</citation-number>%), yet higher revenue (<citation-number id=\"query_16d8c9e2f96c26fd\" column=\"total_revenue\">65,369,545.26</citation-number>) — so its per-calendar-day revenue (<citation-number id=\"query_16d8c9e2f96c26fd\" column=\"avg_revenue_per_calendar_day\">179,094.64</citation-number>) edges out Australia's, even after diluting for 160 zero-sales days.\n- Order flow differs hugely: <citation-number id=\"query_16d8c9e2f96c26fd\" column=\"avg_orders_per_selling_day\">165.63</citation-number> orders per selling day in Australia vs <citation-number id=\"query_16d8c9e2f96c26fd\" column=\"avg_orders_per_selling_day\">4.32</citation-number> in Japan — Japan's revenue comes from very large, infrequent orders rather than volume.\n- No selling day had zero net revenue in either country, so the zero-sales days are truly days with no transactions at all.\n\nWant me to break Japan's large orders down by product category or customer?"
+        }
+      ],
+      "results": {
+        "query_16d8c9e2f96c26fd": {
+          "sql": "WITH s AS (\n  SELECT g.RegionCountryName AS country,\n         f.DateKey,\n         f.CustomerKey,\n         f.SalesOrderNumber,\n         f.SalesAmount\n  FROM internal.retail.FactOnlineSales f\n  JOIN internal.retail.DimCustomer c ON f.CustomerKey = c.CustomerKey\n  JOIN internal.retail.DimGeography g ON c.GeographyKey = g.GeographyKey\n  WHERE f.DateKey >= '2009-01-01' AND f.DateKey <= '2009-12-31'\n    AND g.RegionCountryName IN ('Australia','Japan')\n),\nd AS (\n  SELECT country, DateKey, COUNT(DISTINCT SalesOrderNumber) AS orders, SUM(SalesAmount) AS rev\n  FROM s GROUP BY country, DateKey\n)\nSELECT s.country,\n       COUNT(DISTINCT s.CustomerKey) AS unique_customers,\n       COUNT(DISTINCT s.DateKey) AS selling_days,\n       ROUND(COUNT(DISTINCT s.DateKey) / 365.0 * 100, 2) AS selling_day_coverage_pct,\n       ROUND(COUNT(DISTINCT s.SalesOrderNumber) / COUNT(DISTINCT s.DateKey), 2) AS avg_orders_per_selling_day,\n       ROUND(SUM(s.SalesAmount) / 365.0, 2) AS avg_revenue_per_calendar_day,\n       COUNT(DISTINCT s.SalesOrderNumber) AS distinct_orders,\n       ROUND(SUM(s.SalesAmount), 2) AS total_revenue,\n       (SELECT COUNT(*) FROM d WHERE d.country = s.country AND d.rev = 0) AS zero_rev_selling_days\nFROM s\nGROUP BY s.country\nORDER BY s.country",
+          "columns": [
+            "country",
+            "unique_customers",
+            "selling_days",
+            "selling_day_coverage_pct",
+            "avg_orders_per_selling_day",
+            "avg_revenue_per_calendar_day",
+            "distinct_orders",
+            "total_revenue",
+            "zero_rev_selling_days"
+          ],
+          "row_count": 2,
+          "rows": [
+            [
+              "Australia",
+              3605,
+              362,
+              "99.17",
+              165.63,
+              140145.82,
+              59959,
+              51153224.33,
+              0
+            ],
+            [
+              "Japan",
+              7,
+              205,
+              "56.16",
+              4.32,
+              179094.64,
+              886,
+              65369545.26,
+              0
+            ]
+          ]
+        }
+      }
+    },
+    "icl-pairs": {
+      "verdict": "pass",
+      "analytical_verdict": "pass",
+      "reason": "Both countries match in the required order and all requested metrics agree within allowed display rounding, with only extra informational columns added.",
+      "skipped_judge": false,
+      "outputs": [
+        {
+          "type": "table",
+          "result_id": "query_b6ff3a0d61d2abd7",
+          "config": {
+            "query_id": "query_b6ff3a0d61d2abd7",
+            "chart_type": "table",
+            "title": "日本 vs 澳大利亚 2009 年线上客户活动（按客户所属国家）"
+          }
+        },
+        {
+          "type": "text",
+          "text": "Here is the 2009 online activity comparison by customer home country (Japan and Australia), measured over the 365 calendar days of 2009 with zero-sales days included in the denominators.\n\n**Assumptions:** \"Unique customers\" = customers with at least one online order in 2009; selling-day coverage = days with ≥1 online sale ÷ 365; \"average distinct orders per selling day\" = mean of daily distinct order counts across days that had sales; \"average revenue per calendar day\" = total 2009 revenue ÷ 365 (zero-sales days included as zeros).\n\n| Country | Unique customers | Selling days | Zero-sales days | Coverage % | Avg orders / selling day | Avg revenue / calendar day | Total revenue |\n|---|---|---|---|---|---|---|---|\n| Australia | 3,605 | 362 | 3 | 99.18 | 165.63 | $140,145.82 | $51,153,224.33 |\n| Japan | 7 | 205 | 160 | 56.16 | 4.32 | $179,094.64 | $65,369,545.26 |\n\nKey observations:\n\n- **Australia** behaves like a mature, high-frequency market: nearly every day of the year has sales (362 of 365 days, <citation-number id=\"query_b6ff3a0d61d2abd7\" column=\"selling_day_coverage_pct\">99.18</citation-number>% coverage), 3,605 active customers and ~165.6 distinct orders per selling day.\n- **Japan** is the mirror image: only 205 of 365 days have any online sale (56.16% coverage, 160 zero-sales days), which drags its orders-per-selling-day down to 4.32 — yet its revenue per calendar day is actually *higher* ($179,094.64). That is entirely driven by order size: 886 distinct orders generated $65.4M (~$73.8K per order) from just 7 customer records.\n- **Data caveat:** Japan has only 7 rows in DimCustomer (Australia: 3,631), so Japan's per-customer economics are extreme and any customer-level conclusion there rests on a very small base. Worth validating the Japan geography mapping before acting on it.\n\nLet me know if you'd like the same comparison for the other countries, or store-channel sales alongside for context."
+        }
+      ],
+      "results": {
+        "query_b6ff3a0d61d2abd7": {
+          "sql": "WITH base AS (\n  SELECT g.RegionCountryName AS country, f.DateKey, f.CustomerKey, f.SalesOrderNumber, f.SalesAmount\n  FROM internal.retail.FactOnlineSales AS f\n  JOIN internal.retail.DimCustomer AS c ON f.CustomerKey = c.CustomerKey\n  JOIN internal.retail.DimGeography AS g ON c.GeographyKey = g.GeographyKey\n  WHERE YEAR(f.DateKey) = 2009\n    AND g.RegionCountryName IN ('Japan', 'Australia')\n), daily AS (\n  SELECT country, DateKey, COUNT(DISTINCT SalesOrderNumber) AS day_orders, SUM(SalesAmount) AS day_sales\n  FROM base\n  GROUP BY country, DateKey\n), agg AS (\n  SELECT country, COUNT(DISTINCT CustomerKey) AS unique_customers, COUNT(DISTINCT SalesOrderNumber) AS distinct_orders, SUM(SalesAmount) AS total_revenue\n  FROM base GROUP BY country\n)\nSELECT d.country,\n       a.unique_customers,\n       a.distinct_orders,\n       COUNT(*) AS selling_days,\n       365 - COUNT(*) AS zero_sales_days,\n       ROUND(COUNT(*) * 100.0 / 365, 2) AS selling_day_coverage_pct,\n       ROUND(AVG(d.day_orders), 2) AS avg_orders_per_selling_day,\n       ROUND(a.total_revenue / 365, 2) AS avg_revenue_per_calendar_day,\n       ROUND(a.total_revenue, 2) AS total_revenue\nFROM daily AS d\nJOIN agg AS a ON a.country = d.country\nGROUP BY d.country, a.unique_customers, a.distinct_orders, a.total_revenue\nORDER BY d.country",
+          "columns": [
+            "country",
+            "unique_customers",
+            "distinct_orders",
+            "selling_days",
+            "zero_sales_days",
+            "selling_day_coverage_pct",
+            "avg_orders_per_selling_day",
+            "avg_revenue_per_calendar_day",
+            "total_revenue"
+          ],
+          "row_count": 2,
+          "rows": [
+            [
+              "Australia",
+              3605,
+              59959,
+              362,
+              3,
+              "99.18",
+              165.63,
+              140145.82,
+              51153224.33
+            ],
+            [
+              "Japan",
+              7,
+              886,
+              205,
+              160,
+              "56.16",
+              4.32,
+              179094.64,
+              65369545.26
+            ]
+          ]
+        }
+      }
+    }
+  }
+}

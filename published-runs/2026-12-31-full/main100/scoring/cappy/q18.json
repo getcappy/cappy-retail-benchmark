@@ -1,0 +1,13 @@
+{
+  "question_id": 18,
+  "verdict": "fail",
+  "analytical_verdict": "pass",
+  "reason": "The Seasonal Discount total matches within precision, and the only additional row is a zero-valued 'No Discount' category, which is acceptable as an analytical no-promotion bucket.",
+  "skipped_judge": false,
+  "judge_tokens_in": 6126,
+  "judge_tokens_out": 819,
+  "judge_latency_ms": 6652,
+  "judge_model": "k3.2-flash",
+  "judge_protocol": "analytical-v10",
+  "system": "cappy"
+}

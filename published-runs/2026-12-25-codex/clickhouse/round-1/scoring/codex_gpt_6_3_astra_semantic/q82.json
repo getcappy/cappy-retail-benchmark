@@ -1,0 +1,13 @@
+{
+  "question_id": 82,
+  "verdict": "fail",
+  "analytical_verdict": "pass",
+  "reason": "The candidate returns the same manager-level report counts and reasonable tenures in years, differing only by using a day-based average instead of the reference's whole-year dateDiff and rounding.",
+  "skipped_judge": false,
+  "judge_tokens_in": 4485,
+  "judge_tokens_out": 3350,
+  "judge_latency_ms": 26250,
+  "judge_model": "k3.2-flash",
+  "judge_protocol": "cube-4c37310-kimi",
+  "system": "codex_gpt_6_3_astra_semantic"
+}

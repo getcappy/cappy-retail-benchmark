@@ -1,0 +1,37 @@
+{
+  "question_id": 63,
+  "model": "deepseek-flash",
+  "sql": "SELECT\n    c.Occupation AS Occupation,\n    sum(f.SalesAmount) / nullif(countDistinct(f.SalesOrderNumber), 0) AS AvgOrderValue\nFROM retail.FactOnlineSales AS f\nINNER JOIN retail.DimCustomer AS c ON f.CustomerKey = c.CustomerKey\nGROUP BY c.Occupation\nORDER BY AvgOrderValue DESC",
+  "tokens_in": 5927,
+  "tokens_out": 128,
+  "latency_ms_gen": 2292,
+  "latency_ms_exec": 110,
+  "variant": "semantic",
+  "rows": [
+    [
+      "Management",
+      1848.7999003552645
+    ],
+    [
+      "Clerical",
+      1700.4820648465136
+    ],
+    [
+      "Professional",
+      1665.2560593515952
+    ],
+    [
+      "Manual",
+      1534.3909634728793
+    ],
+    [
+      "Skilled Manual",
+      1405.756821377551
+    ]
+  ],
+  "columns": [
+    "Occupation",
+    "AvgOrderValue"
+  ],
+  "row_count": 5
+}

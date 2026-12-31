@@ -1,0 +1,19 @@
+{
+  "question_id": 54,
+  "model": "gpt-6.3-astra",
+  "sql": "SELECT sum(ReturnAmount) AS total_return_amount\nFROM retail.FactOnlineSales;",
+  "tokens_in": 15538,
+  "tokens_out": 21,
+  "latency_ms_gen": 5695,
+  "latency_ms_exec": 7,
+  "variant": "semantic",
+  "rows": [
+    [
+      29244318.2048
+    ]
+  ],
+  "columns": [
+    "total_return_amount"
+  ],
+  "row_count": 1
+}

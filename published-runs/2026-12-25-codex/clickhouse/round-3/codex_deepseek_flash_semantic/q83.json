@@ -1,0 +1,23 @@
+{
+  "question_id": 83,
+  "model": "deepseek-flash",
+  "sql": "WITH cohort_2007 AS (\n    SELECT CustomerKey\n    FROM retail.FactOnlineSales\n    GROUP BY CustomerKey\n    HAVING toYear(MIN(DateKey)) = 2007\n),\nbought_2008 AS (\n    SELECT DISTINCT CustomerKey\n    FROM retail.FactOnlineSales\n    WHERE toYear(DateKey) = 2008\n),\nbought_2009 AS (\n    SELECT DISTINCT CustomerKey\n    FROM retail.FactOnlineSales\n    WHERE toYear(DateKey) = 2009\n)\nSELECT\n    (SELECT count() FROM cohort_2007) AS cohort_2007_size,\n    (SELECT count()\n     FROM cohort_2007 c\n     INNER JOIN bought_2008 b ON c.CustomerKey = b.CustomerKey) AS returned_in_2008,\n    (SELECT count()\n     FROM cohort_2007 c\n     INNER JOIN bought_2008 b ON c.CustomerKey = b.CustomerKey\n     INNER JOIN bought_2009 n ON c.CustomerKey = n.CustomerKey) AS returned_in_2009",
+  "tokens_in": 5955,
+  "tokens_out": 797,
+  "latency_ms_gen": 3246,
+  "latency_ms_exec": 83,
+  "variant": "semantic",
+  "rows": [
+    [
+      18868,
+      18723,
+      17671
+    ]
+  ],
+  "columns": [
+    "cohort_2007_size",
+    "returned_in_2008",
+    "returned_in_2009"
+  ],
+  "row_count": 1
+}

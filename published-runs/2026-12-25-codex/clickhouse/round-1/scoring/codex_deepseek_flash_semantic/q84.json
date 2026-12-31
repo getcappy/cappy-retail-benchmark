@@ -1,0 +1,13 @@
+{
+  "question_id": 84,
+  "verdict": "pass",
+  "analytical_verdict": "pass",
+  "reason": "Candidate returns the exact class counts matching the expected rows, omitting only the reference's extra revenue columns.",
+  "skipped_judge": false,
+  "judge_tokens_in": 4327,
+  "judge_tokens_out": 139,
+  "judge_latency_ms": 2918,
+  "judge_model": "k3.2-flash",
+  "judge_protocol": "cube-4c37310-kimi",
+  "system": "codex_deepseek_flash_semantic"
+}

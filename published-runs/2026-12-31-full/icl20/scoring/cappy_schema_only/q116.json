@@ -1,0 +1,13 @@
+{
+  "question_id": 116,
+  "verdict": "pass",
+  "analytical_verdict": "pass",
+  "reason": "The candidate returns the same top-ten subtypes and counts in the required order, with percentages and averages differing only by ordinary two-decimal rounding.",
+  "skipped_judge": false,
+  "judge_tokens_in": 6673,
+  "judge_tokens_out": 610,
+  "judge_latency_ms": 4626,
+  "judge_model": "k3.2-flash",
+  "judge_protocol": "analytical-v10",
+  "system": "cappy_schema_only"
+}

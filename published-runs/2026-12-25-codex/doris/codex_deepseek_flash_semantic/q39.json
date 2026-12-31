@@ -1,0 +1,343 @@
+{
+  "question_id": 39,
+  "model": "deepseek-flash",
+  "sql": "WITH params AS (\n    SELECT CAST('2007-06-01' AS DATE) AS cutoff_date\n),\nbounds AS (\n    SELECT MIN(DateKey) AS min_date,\n           MAX(DateKey) AS max_date\n    FROM internal.retail.FactOnlineSales\n),\nproducts AS (\n    SELECT ProductKey,\n           ProductSubcategoryKey,\n           CAST(NULLIF(TRIM(AvailableForSaleDate), '') AS DATE) AS available_date\n    FROM internal.retail.DimProduct\n),\nexisting_sales AS (\n    SELECT p.ProductSubcategoryKey,\n           SUM(CASE WHEN s.DateKey < pa.cutoff_date THEN s.SalesAmount ELSE 0 END) AS existing_pre_sales,\n           SUM(CASE WHEN s.DateKey > pa.cutoff_date THEN s.SalesAmount ELSE 0 END) AS existing_post_sales\n    FROM internal.retail.FactOnlineSales s\n    JOIN products p\n      ON s.ProductKey = p.ProductKey\n    CROSS JOIN params pa\n    WHERE p.available_date <= pa.cutoff_date\n    GROUP BY p.ProductSubcategoryKey\n),\nnew_products AS (\n    SELECT p.ProductSubcategoryKey,\n           COUNT(DISTINCT p.ProductKey) AS new_product_count\n    FROM products p\n    CROSS JOIN params pa\n    CROSS JOIN bounds b\n    WHERE p.available_date > pa.cutoff_date\n      AND p.available_date <= b.max_date\n    GROUP BY p.ProductSubcategoryKey\n),\nnew_product_sales AS (\n    SELECT p.ProductSubcategoryKey,\n           SUM(s.SalesAmount) AS new_product_post_sales\n    FROM internal.retail.FactOnlineSales s\n    JOIN products p\n      ON s.ProductKey = p.ProductKey\n    CROSS JOIN params pa\n    CROSS JOIN bounds b\n    WHERE p.available_date > pa.cutoff_date\n      AND p.available_date <= b.max_date\n      AND s.DateKey > pa.cutoff_date\n    GROUP BY p.ProductSubcategoryKey\n),\ncombined AS (\n    SELECT sc.ProductSubcategoryKey,\n           sc.ProductSubcategoryName,\n           pc.ProductCategoryName,\n           np.new_product_count,\n           COALESCE(es.existing_pre_sales, 0) AS existing_pre_sales,\n           COALESCE(es.existing_post_sales, 0) AS existing_post_sales,\n           COALESCE(nps.new_product_post_sales, 0) AS new_product_post_sales,\n           DATEDIFF(pa.cutoff_date, b.min_date) AS pre_days,\n           DATEDIFF(b.max_date, pa.cutoff_date) AS post_days\n    FROM new_products np\n    JOIN internal.retail.DimProductSubcategory sc\n      ON np.ProductSubcategoryKey = sc.ProductSubcategoryKey\n    JOIN internal.retail.DimProductCategory pc\n      ON sc.ProductCategoryKey = pc.ProductCategoryKey\n    LEFT JOIN existing_sales es\n      ON np.ProductSubcategoryKey = es.ProductSubcategoryKey\n    LEFT JOIN new_product_sales nps\n      ON np.ProductSubcategoryKey = nps.ProductSubcategoryKey\n    CROSS JOIN params pa\n    CROSS JOIN bounds b\n)\nSELECT ProductCategoryName,\n       ProductSubcategoryName,\n       new_product_count,\n       ROUND(existing_pre_sales / NULLIF(pre_days, 0), 2) AS existing_pre_avg_daily_sales,\n       ROUND(existing_post_sales / NULLIF(post_days, 0), 2) AS existing_post_avg_daily_sales,\n       ROUND(\n           (\n               existing_post_sales / NULLIF(post_days, 0)\n               - existing_pre_sales / NULLIF(pre_days, 0)\n           ) * 100.0\n           / NULLIF(existing_pre_sales / NULLIF(pre_days, 0), 0),\n           2\n       ) AS existing_sales_change_pct,\n       ROUND(new_product_post_sales, 2) AS new_product_post_sales,\n       ROUND(\n           new_product_post_sales * 100.0\n           / NULLIF(existing_post_sales, 0),\n           2\n       ) AS new_to_existing_post_sales_pct\nFROM combined\nWHERE new_product_count > 0\nORDER BY existing_sales_change_pct DESC;",
+  "tokens_in": 67588,
+  "tokens_out": 4811,
+  "latency_ms_gen": 22765,
+  "latency_ms_exec": 2250,
+  "variant": "semantic",
+  "rows": [
+    [
+      "Cell phones",
+      "Cell phones Accessories",
+      14,
+      6135.65,
+      12345.71,
+      101.21,
+      11820057.39,
+      101.42
+    ],
+    [
+      "Home Appliances",
+      "Fans",
+      40,
+      2191.69,
+      4406.27,
+      101.04,
+      7786771.62,
+      187.2
+    ],
+    [
+      "Computers",
+      "Laptops",
+      15,
+      101664.63,
+      145497.86,
+      43.12,
+      10585357.63,
+      7.71
+    ],
+    [
+      "Computers",
+      "Monitors",
+      32,
+      21414.5,
+      27467.12,
+      28.26,
+      24378802.57,
+      94.02
+    ],
+    [
+      "Games and Toys",
+      "Download Games",
+      24,
+      17702.28,
+      22433.46,
+      26.73,
+      3515799.98,
+      16.6
+    ],
+    [
+      "Audio",
+      "Recording Pen",
+      13,
+      3550.24,
+      4306.26,
+      21.29,
+      4453305.2,
+      109.55
+    ],
+    [
+      "Cameras and camcorders",
+      "Camcorders",
+      24,
+      137304.87,
+      165419.12,
+      20.48,
+      70585503.29,
+      45.2
+    ],
+    [
+      "Home Appliances",
+      "Water Heaters",
+      7,
+      49623.59,
+      59297.47,
+      19.49,
+      13155602.85,
+      23.5
+    ],
+    [
+      "TV and Video",
+      "Car Video",
+      6,
+      43980.06,
+      48354.67,
+      9.95,
+      6151519.85,
+      13.48
+    ],
+    [
+      "Home Appliances",
+      "Lamps",
+      51,
+      52172.51,
+      57194.4,
+      9.63,
+      39472302.54,
+      73.11
+    ],
+    [
+      "Home Appliances",
+      "Coffee Machines",
+      24,
+      36842.36,
+      39720.07,
+      7.81,
+      40688782.36,
+      108.52
+    ],
+    [
+      "Home Appliances",
+      "Air Conditioners",
+      22,
+      37375.49,
+      39757.12,
+      6.37,
+      18849477.87,
+      50.22
+    ],
+    [
+      "Home Appliances",
+      "Refrigerators",
+      29,
+      63603.9,
+      57204.56,
+      -10.06,
+      91194256.0,
+      168.87
+    ],
+    [
+      "TV and Video",
+      "Home Theater System",
+      49,
+      83270.17,
+      73027.34,
+      -12.3,
+      55909985.6,
+      81.1
+    ],
+    [
+      "Games and Toys",
+      "Boxed Games",
+      16,
+      5516.95,
+      4603.59,
+      -16.56,
+      866172.11,
+      19.93
+    ],
+    [
+      "Cell phones",
+      "Touch Screen Phones",
+      17,
+      48195.85,
+      40166.95,
+      -16.66,
+      11640607.9,
+      30.7
+    ],
+    [
+      "Home Appliances",
+      "Microwaves",
+      28,
+      52249.54,
+      42851.1,
+      -17.99,
+      13322067.04,
+      32.93
+    ],
+    [
+      "Cameras and camcorders",
+      "Digital Cameras",
+      21,
+      65393.23,
+      53037.53,
+      -18.89,
+      7348449.06,
+      14.68
+    ],
+    [
+      "Cameras and camcorders",
+      "Cameras & Camcorders Accessories",
+      28,
+      8102.51,
+      6502.93,
+      -19.74,
+      31190187.35,
+      508.09
+    ],
+    [
+      "Computers",
+      "Printers, Scanners & Fax",
+      24,
+      52243.27,
+      39873.41,
+      -23.68,
+      5823012.34,
+      15.47
+    ],
+    [
+      "Music, Movies and Audio Books",
+      "Movie DVD",
+      28,
+      27816.92,
+      20983.64,
+      -24.57,
+      6313721.13,
+      31.87
+    ],
+    [
+      "Cell phones",
+      "Home & Office Phones",
+      21,
+      8977.33,
+      6744.82,
+      -24.87,
+      1154005.01,
+      18.12
+    ],
+    [
+      "Computers",
+      "Projectors & Screens",
+      36,
+      197410.62,
+      147866.52,
+      -25.1,
+      34825799.5,
+      24.95
+    ],
+    [
+      "Cell phones",
+      "Smart phones & PDAs",
+      39,
+      73966.51,
+      55187.48,
+      -25.39,
+      14019577.67,
+      26.91
+    ],
+    [
+      "Home Appliances",
+      "Washers & Dryers",
+      24,
+      283695.42,
+      197148.21,
+      -30.51,
+      51743956.16,
+      27.8
+    ],
+    [
+      "Computers",
+      "Desktops",
+      16,
+      94581.64,
+      59514.06,
+      -37.08,
+      21262293.28,
+      37.85
+    ],
+    [
+      "Audio",
+      "Bluetooth Headphones",
+      34,
+      7476.59,
+      3553.38,
+      -52.47,
+      6109057.96,
+      182.12
+    ],
+    [
+      "Cameras and camcorders",
+      "Digital SLR Cameras",
+      21,
+      384515.42,
+      147056.21,
+      -61.76,
+      16540983.74,
+      11.92
+    ],
+    [
+      "Computers",
+      "Computers Accessories",
+      89,
+      49014.09,
+      18141.65,
+      -62.99,
+      9004008.17,
+      52.58
+    ],
+    [
+      "Audio",
+      "MP4&MP3",
+      30,
+      21084.43,
+      6810.52,
+      -67.7,
+      7555533.31,
+      117.52
+    ],
+    [
+      "TV and Video",
+      "Televisions",
+      24,
+      456143.95,
+      77639.89,
+      -82.98,
+      35373645.7,
+      48.26
+    ],
+    [
+      "TV and Video",
+      "VCD & DVD",
+      14,
+      121228.51,
+      18282.14,
+      -84.92,
+      2849881.96,
+      16.51
+    ]
+  ],
+  "columns": [
+    "ProductCategoryName",
+    "ProductSubcategoryName",
+    "new_product_count",
+    "existing_pre_avg_daily_sales",
+    "existing_post_avg_daily_sales",
+    "existing_sales_change_pct",
+    "new_product_post_sales",
+    "new_to_existing_post_sales_pct"
+  ],
+  "row_count": 32
+}

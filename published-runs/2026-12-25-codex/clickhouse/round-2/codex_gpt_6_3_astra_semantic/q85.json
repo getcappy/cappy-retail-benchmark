@@ -1,0 +1,11 @@
+{
+  "question_id": 85,
+  "model": "gpt-6.3-astra",
+  "sql": "WITH\n    actual_sales AS (\n        SELECT\n            StoreKey,\n            sum(SalesAmount) AS actual_sales_amount\n        FROM retail.FactOnlineSales\n        WHERE toYear(DateKey) = 2009\n        GROUP BY StoreKey\n    ),\n    quotas AS (\n        SELECT\n            StoreKey,\n            sum(SalesAmountQuota) AS sales_amount_quota\n        FROM retail.FactSalesQuota\n        WHERE toYear(DateKey) = 2009\n        GROUP BY StoreKey\n        HAVING sum(SalesAmountQuota) > 0\n    ),\n    attainment AS (\n        SELECT\n            s.StoreKey,\n            s.StoreName,\n            a.actual_sales_amount,\n            q.sales_amount_quota,\n            a.actual_sales_amount / nullIf(q.sales_amount_quota, 0) AS quota_attainment\n        FROM actual_sales AS a\n        INNER JOIN quotas AS q ON a.StoreKey = q.StoreKey\n        INNER JOIN retail.DimStore AS s ON a.StoreKey = s.StoreKey\n    ),\n    ranked AS (\n        SELECT\n            *,\n            row_number() OVER (ORDER BY quota_attainment DESC, StoreKey ASC) AS top_rank,\n            row_number() OVER (ORDER BY quota_attainment ASC, StoreKey ASC) AS bottom_rank\n        FROM attainment\n    )\nSELECT\n    performance_group,\n    performance_rank,\n    StoreKey,\n    StoreName,\n    actual_sales_amount,\n    sales_amount_quota,\n    round(quota_attainment * 100, 2) AS quota_attainment_pct\nFROM\n(\n    SELECT\n        'Top 5' AS performance_group,\n        top_rank AS performance_rank,\n        StoreKey,\n        StoreName,\n        actual_sales_amount,\n        sales_amount_quota,\n        quota_attainment\n    FROM ranked\n    WHERE top_rank <= 5\n    UNION ALL\n    SELECT\n        'Bottom 5' AS performance_group,\n        bottom_rank AS performance_rank,\n        StoreKey,\n        StoreName,\n        actual_sales_amount,\n        sales_amount_quota,\n        quota_attainment\n    FROM ranked\n    WHERE bottom_rank <= 5\n)\nORDER BY performance_group DESC, performance_rank ASC;",
+  "tokens_in": 15553,
+  "tokens_out": 495,
+  "latency_ms_gen": 16179,
+  "latency_ms_exec": 5,
+  "variant": "semantic",
+  "sql_error": "ClickHouse 47 (UNKNOWN_IDENTIFIER)"
+}

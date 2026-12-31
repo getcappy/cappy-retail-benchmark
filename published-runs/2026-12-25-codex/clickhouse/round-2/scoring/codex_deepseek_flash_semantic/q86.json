@@ -1,0 +1,13 @@
+{
+  "question_id": 86,
+  "verdict": "fail",
+  "analytical_verdict": "fail",
+  "reason": "Candidate correlates promotion-level pre-aggregated quantities rather than row-level sales quantities, yielding wildly different values (~-0.63 vs ~0.008) and a different set of subcategories that do not reduce to the reference.",
+  "skipped_judge": false,
+  "judge_tokens_in": 4557,
+  "judge_tokens_out": 636,
+  "judge_latency_ms": 5464,
+  "judge_model": "k3.2-flash",
+  "judge_protocol": "cube-4c37310-kimi",
+  "system": "codex_deepseek_flash_semantic"
+}

@@ -1,0 +1,13 @@
+{
+  "question_id": 109,
+  "verdict": "pass",
+  "analytical_verdict": "pass",
+  "reason": "The delivered main table matches all reference groups, values, and ordering within minor rounding, and the alternative company-wide denominator is clearly separated.",
+  "skipped_judge": false,
+  "judge_tokens_in": 6745,
+  "judge_tokens_out": 485,
+  "judge_latency_ms": 4287,
+  "judge_model": "k3.2-flash",
+  "judge_protocol": "analytical-v10",
+  "system": "cappy_schema_only"
+}

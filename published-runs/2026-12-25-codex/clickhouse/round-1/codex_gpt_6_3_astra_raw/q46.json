@@ -1,0 +1,25 @@
+{
+  "question_id": 46,
+  "model": "gpt-6.3-astra",
+  "sql": "SELECT\n    c.Occupation AS customer_segment,\n    uniqExact(s.CustomerKey) AS customer_count,\n    sum(s.SalesAmount) AS total_sales,\n    sum(s.SalesAmount - s.ReturnAmount - s.TotalCost) AS total_profit\nFROM retail.FactOnlineSales AS s\nINNER JOIN retail.DimCustomer AS c ON s.CustomerKey = c.CustomerKey\nWHERE c.Occupation IS NOT NULL AND c.Occupation != ''\nGROUP BY c.Occupation\nORDER BY total_profit DESC\nLIMIT 1;",
+  "tokens_in": 13080,
+  "tokens_out": 139,
+  "latency_ms_gen": 7930,
+  "latency_ms_exec": 70,
+  "variant": "raw",
+  "rows": [
+    [
+      "Professional",
+      5606,
+      671762629.0862669,
+      330618748.8753061
+    ]
+  ],
+  "columns": [
+    "customer_segment",
+    "customer_count",
+    "total_sales",
+    "total_profit"
+  ],
+  "row_count": 1
+}

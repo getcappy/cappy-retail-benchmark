@@ -1,0 +1,13 @@
+{
+  "question_id": 95,
+  "verdict": "pass",
+  "analytical_verdict": "pass",
+  "reason": "All eight categories and requested measures match the reference within ordinary rounding, with extra columns and different row order not affecting the answer.",
+  "skipped_judge": false,
+  "judge_tokens_in": 7254,
+  "judge_tokens_out": 450,
+  "judge_latency_ms": 3747,
+  "judge_model": "k3.2-flash",
+  "judge_protocol": "analytical-v10",
+  "system": "cappy_schema_only"
+}

@@ -1,0 +1,21 @@
+{
+  "question_id": 104,
+  "exec_ms": 54,
+  "error": null,
+  "sql": "WITH same_stores AS (SELECT StoreKey FROM internal.retail.FactSales WHERE DateKey BETWEEN '2008-10-01' AND '2008-12-31' INTERSECT DISTINCT SELECT StoreKey FROM internal.retail.FactSales WHERE DateKey BETWEEN '2009-10-01' AND '2009-12-31'), yearly AS (SELECT StoreKey, SUM(CASE WHEN DateKey BETWEEN '2008-10-01' AND '2008-12-31' THEN SalesAmount ELSE 0 END) AS revenue_2008, SUM(CASE WHEN DateKey BETWEEN '2009-10-01' AND '2009-12-31' THEN SalesAmount ELSE 0 END) AS revenue_2009 FROM internal.retail.FactSales WHERE (DateKey BETWEEN '2008-10-01' AND '2008-12-31') OR (DateKey BETWEEN '2009-10-01' AND '2009-12-31') GROUP BY StoreKey), totals AS (SELECT COUNT(CASE WHEN StoreKey IN (SELECT StoreKey FROM same_stores) THEN 1 ELSE NULL END) AS comparable_stores, SUM(CASE WHEN StoreKey IN (SELECT StoreKey FROM same_stores) THEN revenue_2008 ELSE 0 END) AS same_2008, SUM(CASE WHEN StoreKey IN (SELECT StoreKey FROM same_stores) THEN revenue_2009 ELSE 0 END) AS same_2009, SUM(revenue_2008) AS all_2008, SUM(revenue_2009) AS all_2009 FROM yearly) SELECT comparable_stores, ROUND((same_2009 - same_2008) * 100.0 / NULLIF(same_2008, 0), 4) AS comparable_growth_pct, ROUND((all_2009 - all_2008) * 100.0 / NULLIF(all_2008, 0), 4) AS all_store_growth_pct, ROUND((same_2009 - same_2008) * 100.0 / NULLIF(same_2008, 0) - (all_2009 - all_2008) * 100.0 / NULLIF(all_2008, 0), 4) AS growth_gap_pp FROM totals",
+  "rows": [
+    [
+      301,
+      -12.684,
+      -11.5846,
+      -1.0994
+    ]
+  ],
+  "columns": [
+    "comparable_stores",
+    "comparable_growth_pct",
+    "all_store_growth_pct",
+    "growth_gap_pp"
+  ],
+  "row_count": 1
+}

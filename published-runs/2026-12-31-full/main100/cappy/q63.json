@@ -1,0 +1,98 @@
+{
+  "question_id": 63,
+  "model": "deepseek-flash",
+  "context": "cappy",
+  "delivery": {
+    "outputs": [
+      {
+        "type": "table",
+        "result_id": "query_b0b18f58c1e2dc52",
+        "config": {
+          "query_id": "query_b0b18f58c1e2dc52",
+          "chart_type": "table",
+          "title": "Average online order value by customer occupation (all years)",
+          "conditional_formats": {
+            "avg_order_value": {
+              "type": "color-scale",
+              "color": "#2e7d32"
+            }
+          }
+        }
+      },
+      {
+        "type": "text",
+        "text": "Average online order value by customer occupation, based on `FactOnlineSales` (all periods, USD) with the metric defined as `SUM(SalesAmount) / COUNT(DISTINCT SalesOrderNumber)`:\n\n| Occupation | Orders | Total sales | Avg order value |\n|---|---|---|---|\n| Management | 263,193 | $486.59M | $1,848.80 |\n| Clerical | 351,214 | $597.23M | $1,700.48 |\n| Professional | 403,399 | $671.76M | $1,665.26 |\n| Manual | 289,971 | $444.93M | $1,534.39 |\n| Skilled Manual | 368,262 | $517.69M | $1,405.76 |\n\nManagement customers place the highest-value orders at <citation-number id=\"query_b0b18f58c1e2dc52\" column=\"avg_order_value\">1848.8</citation-number>, roughly 32% above Skilled Manual, the lowest at <citation-number id=\"query_b0b18f58c1e2dc52\" column=\"avg_order_value\">1405.76</citation-number>. The all-customer baseline is <citation-number id=\"query_f1720ac9dc04f0b7\" column=\"aov_all\">1623.47</citation-number> across <citation-number id=\"query_f1720ac9dc04f0b7\" column=\"distinct_orders_all\">1674320</citation-number> distinct online orders.\n\nNote: the per-occupation order counts sum slightly above the distinct total because a tiny share of order numbers appear under more than one customer occupation; sales amounts reconcile exactly.\n\nHappy to break this down by year or channel next — just say the word if one of the suggestions below looks useful."
+      }
+    ],
+    "linked_data": {
+      "query_b0b18f58c1e2dc52": {
+        "sql": "SELECT\n  c.Occupation,\n  COUNT(DISTINCT f.SalesOrderNumber) AS orders,\n  COUNT(DISTINCT f.CustomerKey) AS customers,\n  SUM(f.SalesAmount) AS total_sales,\n  ROUND(SUM(f.SalesAmount) / NULLIF(COUNT(DISTINCT f.SalesOrderNumber), 0), 2) AS avg_order_value\nFROM internal.retail.FactOnlineSales f\nJOIN internal.retail.DimCustomer c ON f.CustomerKey = c.CustomerKey\nGROUP BY c.Occupation\nORDER BY avg_order_value DESC",
+        "rows": [
+          [
+            "Management",
+            263193,
+            3147,
+            486591192.1746139,
+            1848.8
+          ],
+          [
+            "Clerical",
+            351214,
+            3014,
+            597233107.9247608,
+            1700.48
+          ],
+          [
+            "Professional",
+            403399,
+            5606,
+            671762629.0880339,
+            1665.26
+          ],
+          [
+            "Manual",
+            289971,
+            2453,
+            444928882.0687988,
+            1534.39
+          ],
+          [
+            "Skilled Manual",
+            368262,
+            4649,
+            517686818.55386174,
+            1405.76
+          ]
+        ],
+        "columns": [
+          "Occupation",
+          "orders",
+          "customers",
+          "total_sales",
+          "avg_order_value"
+        ],
+        "row_count": 5
+      },
+      "query_f1720ac9dc04f0b7": {
+        "sql": "SELECT COUNT(DISTINCT f.SalesOrderNumber) AS distinct_orders_all,\n       COUNT(DISTINCT f.CustomerKey) AS customers_all,\n       ROUND(SUM(f.SalesAmount), 2) AS total_sales_all,\n       ROUND(SUM(f.SalesAmount)/COUNT(DISTINCT f.SalesOrderNumber), 2) AS aov_all,\n       SUM(CASE WHEN c.Occupation IS NULL THEN 1 ELSE 0 END) AS unmatched_rows\nFROM internal.retail.FactOnlineSales f\nLEFT JOIN internal.retail.DimCustomer c ON f.CustomerKey = c.CustomerKey",
+        "rows": [
+          [
+            1674320,
+            18869,
+            2718202629.8,
+            1623.47,
+            0
+          ]
+        ],
+        "columns": [
+          "distinct_orders_all",
+          "customers_all",
+          "total_sales_all",
+          "aov_all",
+          "unmatched_rows"
+        ],
+        "row_count": 1
+      }
+    }
+  }
+}

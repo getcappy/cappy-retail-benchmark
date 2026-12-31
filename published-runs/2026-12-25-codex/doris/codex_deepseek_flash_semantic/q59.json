@@ -1,0 +1,19 @@
+{
+  "question_id": 59,
+  "model": "deepseek-flash",
+  "sql": "SELECT COUNT(*) AS holiday_count\nFROM internal.retail.DimDate\nWHERE IsHoliday = 'Yes'",
+  "tokens_in": 67998,
+  "tokens_out": 26,
+  "latency_ms_gen": 4586,
+  "latency_ms_exec": 11,
+  "variant": "semantic",
+  "rows": [
+    [
+      731
+    ]
+  ],
+  "columns": [
+    "holiday_count"
+  ],
+  "row_count": 1
+}

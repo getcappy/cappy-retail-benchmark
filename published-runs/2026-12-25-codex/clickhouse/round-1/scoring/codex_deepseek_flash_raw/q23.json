@@ -1,0 +1,13 @@
+{
+  "question_id": 23,
+  "verdict": "fail",
+  "analytical_verdict": "fail",
+  "reason": "Candidate uses FactSales instead of FactOnlineSales, producing entirely different monthly and cumulative sales values.",
+  "skipped_judge": false,
+  "judge_tokens_in": 4348,
+  "judge_tokens_out": 91,
+  "judge_latency_ms": 1649,
+  "judge_model": "k3.2-flash",
+  "judge_protocol": "cube-4c37310-kimi",
+  "system": "codex_deepseek_flash_raw"
+}

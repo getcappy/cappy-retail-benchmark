@@ -1,0 +1,13 @@
+{
+  "question_id": 27,
+  "verdict": "fail",
+  "analytical_verdict": "pass",
+  "reason": "The candidate uses the correct profit-margin ranking and count, with only an unrequested tie-break difference and an exactly tied product substituted at rank 10, which is acceptable analytically.",
+  "skipped_judge": false,
+  "judge_tokens_in": 6619,
+  "judge_tokens_out": 768,
+  "judge_latency_ms": 6293,
+  "judge_model": "k3.2-flash",
+  "judge_protocol": "analytical-v10",
+  "system": "cappy"
+}

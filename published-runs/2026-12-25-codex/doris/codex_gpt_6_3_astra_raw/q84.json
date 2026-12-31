@@ -1,0 +1,29 @@
+{
+  "question_id": 84,
+  "model": "gpt-6.3-astra",
+  "sql": "WITH product_revenue AS (\n    SELECT\n        ProductKey,\n        SUM(SalesAmount) AS revenue\n    FROM internal.retail.`FactSales`\n    WHERE YEAR(DateKey) = 2009\n    GROUP BY ProductKey\n),\ncumulative_revenue AS (\n    SELECT\n        ProductKey,\n        SUM(revenue) OVER (\n            ORDER BY revenue DESC, ProductKey\n            ROWS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW\n        ) / NULLIF(SUM(revenue) OVER (), 0) AS cumulative_ratio\n    FROM product_revenue\n),\nabc_classification AS (\n    SELECT\n        ProductKey,\n        CASE\n            WHEN cumulative_ratio <= 0.80 THEN 'A'\n            WHEN cumulative_ratio <= 0.95 THEN 'B'\n            ELSE 'C'\n        END AS abc_class\n    FROM cumulative_revenue\n)\nSELECT\n    abc_class,\n    COUNT(*) AS product_count\nFROM abc_classification\nGROUP BY abc_class\nORDER BY abc_class;",
+  "tokens_in": 18828,
+  "tokens_out": 210,
+  "latency_ms_gen": 12144,
+  "latency_ms_exec": 49,
+  "variant": "raw",
+  "rows": [
+    [
+      "A",
+      1119
+    ],
+    [
+      "B",
+      672
+    ],
+    [
+      "C",
+      713
+    ]
+  ],
+  "columns": [
+    "abc_class",
+    "product_count"
+  ],
+  "row_count": 3
+}

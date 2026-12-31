@@ -1,0 +1,13 @@
+{
+  "question_id": 77,
+  "verdict": "fail",
+  "analytical_verdict": "pass",
+  "reason": "Monthly sales and MoM growth rates match for February–December, but January's undefined growth is Infinity instead of NULL and months are returned as dates rather than month numbers.",
+  "skipped_judge": false,
+  "judge_tokens_in": 4538,
+  "judge_tokens_out": 482,
+  "judge_latency_ms": 5460,
+  "judge_model": "k3.2-flash",
+  "judge_protocol": "cube-4c37310-kimi",
+  "system": "codex_deepseek_flash_raw"
+}

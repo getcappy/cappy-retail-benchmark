@@ -1,0 +1,27 @@
+{
+  "question_id": 38,
+  "model": "deepseek-flash",
+  "sql": "SELECT\n  f.forecast_sales_amount,\n  a.actual_sales_amount,\n  a.actual_sales_amount - f.forecast_sales_amount AS variance_amount,\n  CASE\n    WHEN f.forecast_sales_amount = 0 THEN NULL\n    ELSE (a.actual_sales_amount - f.forecast_sales_amount) / f.forecast_sales_amount * 100\n  END AS variance_pct,\n  CASE\n    WHEN a.actual_sales_amount = 0 THEN NULL\n    ELSE (1 - ABS(a.actual_sales_amount - f.forecast_sales_amount) / a.actual_sales_amount) * 100\n  END AS forecast_accuracy_pct\nFROM (\n  SELECT SUM(SalesAmountQuota) AS forecast_sales_amount\n  FROM internal.retail.FactSalesQuota\n  WHERE YEAR(DateKey) = 2009\n    AND QUARTER(DateKey) = 4\n) f\nCROSS JOIN (\n  SELECT SUM(SalesAmount) AS actual_sales_amount\n  FROM internal.retail.FactSales\n  WHERE YEAR(DateKey) = 2009\n    AND QUARTER(DateKey) = 4\n) a;",
+  "tokens_in": 65430,
+  "tokens_out": 2890,
+  "latency_ms_gen": 15257,
+  "latency_ms_exec": 40,
+  "variant": "raw",
+  "rows": [
+    [
+      2653569866.5449963,
+      979737005.1571083,
+      -1673832861.387888,
+      -63.078529888766546,
+      -70.84511992271601
+    ]
+  ],
+  "columns": [
+    "forecast_sales_amount",
+    "actual_sales_amount",
+    "variance_amount",
+    "variance_pct",
+    "forecast_accuracy_pct"
+  ],
+  "row_count": 1
+}

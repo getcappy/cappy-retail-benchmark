@@ -1,0 +1,13 @@
+{
+  "question_id": 74,
+  "verdict": "pass",
+  "analytical_verdict": "pass",
+  "reason": "The candidate returns the complete 918 matching store-product rows with the correct within-store rankings and shares; extra columns and ordering stores by key rather than name do not violate the question.",
+  "skipped_judge": false,
+  "judge_tokens_in": 15154,
+  "judge_tokens_out": 263,
+  "judge_latency_ms": 3944,
+  "judge_model": "k3.2-flash",
+  "judge_protocol": "analytical-v10",
+  "system": "cappy"
+}

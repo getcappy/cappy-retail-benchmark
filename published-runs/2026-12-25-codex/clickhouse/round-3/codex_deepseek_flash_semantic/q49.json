@@ -1,0 +1,13 @@
+{
+  "question_id": 49,
+  "model": "deepseek-flash",
+  "sql": "WITH RECURSIVE entity_root AS (\n  SELECT\n    EntityKey,\n    EntityKey AS root_key,\n    toString(EntityName) AS root_name\n  FROM retail.DimEntity\n  WHERE isNull(ParentEntityKey)\n  UNION ALL\n  SELECT\n    e.EntityKey AS EntityKey,\n    er.root_key AS root_key,\n    er.root_name AS root_name\n  FROM retail.DimEntity e\n  INNER JOIN entity_root er ON toInt32(e.ParentEntityKey) = er.EntityKey\n)\nSELECT\n  er.root_key AS top_level_entity_key,\n  er.root_name AS top_level_entity,\n  sum(f.SalesAmount) AS total_sales\nFROM retail.FactOnlineSales f\nINNER JOIN retail.DimStore s ON f.StoreKey = s.StoreKey\nINNER JOIN entity_root er ON toInt32(s.EntityKey) = er.EntityKey\nGROUP BY er.root_key, er.root_name\nORDER BY total_sales DESC",
+  "tokens_in": 5924,
+  "tokens_out": 1746,
+  "latency_ms_gen": 6809,
+  "latency_ms_exec": 9,
+  "variant": "semantic",
+  "rows": [],
+  "columns": [],
+  "row_count": 0
+}

@@ -1,0 +1,13 @@
+{
+  "question_id": 20,
+  "verdict": "fail",
+  "analytical_verdict": "fail",
+  "reason": "The candidate’s main answer compares store-summed quantities on one global date and returns only 298 products, rather than the reference’s per-store/product comparisons of 2,416 products, and its supplementary store-level summary does not supply matching rows.",
+  "skipped_judge": false,
+  "judge_tokens_in": 15389,
+  "judge_tokens_out": 353,
+  "judge_latency_ms": 4272,
+  "judge_model": "k3.2-flash",
+  "judge_protocol": "analytical-v10",
+  "system": "cappy_schema_only"
+}

@@ -1,0 +1,13 @@
+{
+  "question_id": 29,
+  "verdict": "fail",
+  "analytical_verdict": "pass",
+  "reason": "Both queries compute the same holiday-versus-regular daily sales percentage difference, but the candidate omits the reference's two-decimal rounding (0.026279 vs 0.03).",
+  "skipped_judge": false,
+  "judge_tokens_in": 4108,
+  "judge_tokens_out": 310,
+  "judge_latency_ms": 3515,
+  "judge_model": "k3.2-flash",
+  "judge_protocol": "cube-4c37310-kimi",
+  "system": "codex_deepseek_flash_semantic"
+}

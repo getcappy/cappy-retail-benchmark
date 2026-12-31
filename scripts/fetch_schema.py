@@ -1,4 +1,4 @@
-"""Fetch all retail.* DDL from ClickHouse and write fixtures/retail_schema.sql.
+"""Fetch all retail.* DDL from ClickHouse and write fixtures/retail_schema_clickhouse.sql.
 
 Run once; the output is committed so every Claude-raw run sees identical prompt
 context. Re-run manually if the upstream dataset schema changes.
@@ -10,7 +10,7 @@ from rich.console import Console
 from benchmarks.text_to_sql.clickhouse_client import make_client
 from benchmarks.text_to_sql.config import REPO_ROOT
 
-FIXTURE_PATH = REPO_ROOT / "fixtures" / "retail_schema.sql"
+FIXTURE_PATH = REPO_ROOT / "fixtures" / "retail_schema_clickhouse.sql"
 DATABASE = "retail"
 
 

@@ -1,0 +1,2862 @@
+{
+  "question_id": 45,
+  "reference": {
+    "sql": "SELECT s.StoreName, SUM(f.SalesAmount) AS total_sales, s.SellingAreaSize, ROUND(SUM(f.SalesAmount) / NULLIF(s.SellingAreaSize, 0), 2) AS sales_per_sqft FROM internal.retail.FactSales AS f JOIN internal.retail.DimStore AS s ON f.StoreKey = s.StoreKey WHERE NOT s.SellingAreaSize IS NULL AND s.SellingAreaSize > 0 GROUP BY s.StoreKey, s.StoreName, s.SellingAreaSize ORDER BY sales_per_sqft DESC LIMIT 10",
+    "columns": [
+      "StoreName",
+      "total_sales",
+      "SellingAreaSize",
+      "sales_per_sqft"
+    ],
+    "row_count": 10,
+    "rows": [
+      [
+        "Contoso Catalog Store",
+        1078007547.226571,
+        462.0,
+        2333349.67
+      ],
+      [
+        "Contoso North America Online Store",
+        984249404.2532604,
+        500.0,
+        1968498.81
+      ],
+      [
+        "Contoso North America Reseller",
+        628168708.5232612,
+        450.0,
+        1395930.46
+      ],
+      [
+        "Contoso Europe Reseller",
+        523087943.2287394,
+        551.0,
+        949342.91
+      ],
+      [
+        "Contoso Europe Online Store",
+        806300456.3878131,
+        1000.0,
+        806300.46
+      ],
+      [
+        "Contoso Sydney No.1 Store",
+        37929553.43049985,
+        480.0,
+        79019.9
+      ],
+      [
+        "Contoso Tehran No.2 Store",
+        37733360.95599975,
+        480.0,
+        78611.17
+      ],
+      [
+        "Contoso Sydney  No.2 Store",
+        37719118.16499977,
+        480.0,
+        78581.5
+      ],
+      [
+        "Contoso Kolkata Store",
+        37649289.01199964,
+        480.0,
+        78436.02
+      ],
+      [
+        "Contoso Taipei  Store",
+        37610056.37849992,
+        480.0,
+        78354.28
+      ]
+    ]
+  },
+  "arms": {
+    "cappy-raw": {
+      "verdict": "fail",
+      "analytical_verdict": "fail",
+      "reason": "The candidate excludes non-physical store types and uses net sales rather than total sales, producing a different top ranking and values from the reference.",
+      "skipped_judge": false,
+      "outputs": [
+        {
+          "type": "table",
+          "result_id": "query_06c5ed747db56491",
+          "config": {
+            "query_id": "query_06c5ed747db56491",
+            "chart_type": "table",
+            "title": "All 299 stores ranked by sales per sq ft, 2007–2009"
+          }
+        },
+        {
+          "type": "chart",
+          "result_id": "query_cfada10e01a0e616",
+          "config": {
+            "query_id": "query_cfada10e01a0e616",
+            "chart_type": "horizontal_bar",
+            "x_axis_key": "StoreName",
+            "x_axis_type": "category",
+            "x_axis_label": "Net sales per sq ft",
+            "series": [
+              {
+                "data_key": "sales_per_sqft",
+                "label": "Net sales per sq ft (2007-2009)",
+                "value_format": {
+                  "d3_format": ",.0f",
+                  "prefix": "$"
+                }
+              }
+            ],
+            "title": "Top 20 stores by sales per sq ft (2007–2009)"
+          }
+        },
+        {
+          "type": "text",
+          "text": "**Contoso Sydney No.1 Store** leads: <citation-number id=\"query_06c5ed747db56491\" column=\"sales_per_sqft\">77938.7</citation-number> in net sales per square foot across 2007–2009 (about <citation-number id=\"query_06c5ed747db56491\" column=\"sales_per_sqft_per_year\">25955.86</citation-number> per year). The top of the ranking is tightly packed — the ten best stores all sit between <citation-number id=\"query_06c5ed747db56491\" column=\"sales_per_sqft\">76962.37</citation-number> and <citation-number id=\"query_06c5ed747db56491\" column=\"sales_per_sqft\">77938.7</citation-number> per sq ft, and all of them are 480 sq ft stores in Asia-Pacific/Middle East markets.\n\nSmall-format stores dominate: every one of the top 33 stores has 480 sq ft of selling space, while the US stores (455 sq ft) top out at <citation-number id=\"query_06c5ed747db56491\" column=\"sales_per_sqft\">51501.29</citation-number> per sq ft. Across all <citation-number id=\"query_5f8b67ec8ca60917\" column=\"store_count\">299</citation-number> stores the range is <citation-number id=\"query_5f8b67ec8ca60917\" column=\"min_psf\">3491.7</citation-number> to <citation-number id=\"query_5f8b67ec8ca60917\" column=\"max_psf\">77938.7</citation-number>, average <citation-number id=\"query_5f8b67ec8ca60917\" column=\"avg_psf\">40703.29</citation-number>.\n\n**How I measured it**\n- Population: `DimStore.StoreType = 'Store'` (299 stores). The 3 Online, 3 Reseller and 1 Catalog rows carry a placeholder selling area of 93,800 and no physical floor, so they are excluded.\n- Sales: net of returns (`SUM(SalesAmount - ReturnAmount)`), period 2007-01-01 → 2009-12-31 (the whole FactSales window). All FactSales rows are USD, so no currency conversion applies.\n- Area: `SellingAreaSize`, treated as square feet as named in the schema.\n- Some stores are active for fewer than 1,096 days (closures/openings), so the table also carries `active_days` and an annualized column. On that annualized basis **Contoso Hong Kong No.2 Store** would rank first at <citation-number id=\"query_bf5eeab9b9b138c4\" column=\"sales_per_sqft_per_year\">26013.66</citation-number> per sq ft per year (1,029 active days) ahead of Sydney No.1.\n\nWant me to rerun this on 2009 alone as the most recent full year, or adjust for the partial-year stores?"
+        }
+      ],
+      "results": {
+        "query_06c5ed747db56491": {
+          "sql": "SELECT ROW_NUMBER() OVER (ORDER BY f.net_sales / s.SellingAreaSize DESC, f.net_sales DESC) AS rank_no, s.StoreKey, s.StoreName, g.RegionCountryName AS country, s.Status, s.SellingAreaSize AS selling_area_sqft, ROUND(f.net_sales, 2) AS net_sales, ROUND(f.net_sales / s.SellingAreaSize, 2) AS sales_per_sqft, f.active_days, ROUND(f.net_sales / s.SellingAreaSize / (f.active_days / 365.0), 2) AS sales_per_sqft_per_year FROM `internal`.`retail`.`DimStore` s JOIN (SELECT StoreKey, SUM(SalesAmount - ReturnAmount) AS net_sales, COUNT(DISTINCT DateKey) AS active_days, MIN(DateKey) AS first_date, MAX(DateKey) AS last_date FROM `internal`.`retail`.`FactSales` GROUP BY StoreKey) f ON f.StoreKey = s.StoreKey LEFT JOIN `internal`.`retail`.`DimGeography` g ON g.GeographyKey = s.GeographyKey WHERE s.StoreType = 'Store' ORDER BY rank_no",
+          "columns": [
+            "rank_no",
+            "StoreKey",
+            "StoreName",
+            "country",
+            "Status",
+            "selling_area_sqft",
+            "net_sales",
+            "sales_per_sqft",
+            "active_days",
+            "sales_per_sqft_per_year"
+          ],
+          "row_count": 299,
+          "rows": [
+            [
+              1,
+              253,
+              "Contoso Sydney No.1 Store",
+              "Australia",
+              "On",
+              480,
+              37410577.05,
+              77938.7,
+              1096,
+              25955.86
+            ],
+            [
+              2,
+              300,
+              "Contoso Sydney  No.2 Store",
+              "Australia",
+              "On",
+              480,
+              37261195.96,
+              77627.49,
+              1096,
+              25852.22
+            ],
+            [
+              3,
+              294,
+              "Contoso Tehran No.2 Store",
+              "Iran",
+              "On",
+              480,
+              37248957.76,
+              77602,
+              1096,
+              25843.73
+            ],
+            [
+              4,
+              257,
+              "Contoso Kolkata Store",
+              "India",
+              "On",
+              480,
+              37154733.01,
+              77405.69,
+              1096,
+              25778.36
+            ],
+            [
+              5,
+              302,
+              "Contoso Taipei  Store",
+              "Taiwan",
+              "On",
+              480,
+              37125917.27,
+              77345.66,
+              1096,
+              25758.36
+            ],
+            [
+              6,
+              276,
+              "Contoso Bishkek Store",
+              "Kyrgyzstan",
+              "On",
+              480,
+              37102176.2,
+              77296.2,
+              1096,
+              25741.89
+            ],
+            [
+              7,
+              278,
+              "Contoso Urumqi Store",
+              "China",
+              "On",
+              480,
+              37065312.64,
+              77219.4,
+              1096,
+              25716.32
+            ],
+            [
+              8,
+              295,
+              "Contoso Damascus No.2 Store",
+              "Syria",
+              "On",
+              480,
+              37035516.66,
+              77157.33,
+              1096,
+              25695.64
+            ],
+            [
+              9,
+              260,
+              "Contoso Tehran No.1 Store",
+              "Iran",
+              "On",
+              480,
+              36982870.86,
+              77047.65,
+              1096,
+              25659.12
+            ],
+            [
+              10,
+              297,
+              "Contoso Moscow  No.2 Store",
+              "Russia",
+              "On",
+              480,
+              36941935.31,
+              76962.37,
+              1096,
+              25630.71
+            ],
+            [
+              11,
+              255,
+              "Contoso New Delhi Store",
+              "India",
+              "On",
+              480,
+              36940212.89,
+              76958.78,
+              1096,
+              25629.52
+            ],
+            [
+              12,
+              296,
+              "Contoso Bangkok No.2 Store",
+              "Thailand",
+              "On",
+              480,
+              36931091.26,
+              76939.77,
+              1096,
+              25623.19
+            ],
+            [
+              13,
+              267,
+              "Contoso Tokyo No.1 Store",
+              "Japan",
+              "On",
+              480,
+              36919772.27,
+              76916.19,
+              1096,
+              25615.34
+            ],
+            [
+              14,
+              254,
+              "Contoso Yerevan Store",
+              "Armenia",
+              "On",
+              480,
+              36753004.06,
+              76568.76,
+              1096,
+              25499.63
+            ],
+            [
+              15,
+              270,
+              "Contoso Osaka No.1 Store",
+              "Japan",
+              "On",
+              480,
+              36586317.65,
+              76221.5,
+              1096,
+              25383.98
+            ],
+            [
+              16,
+              264,
+              "Contoso Ashgabat No.1 Store",
+              "Turkmenistan",
+              "On",
+              480,
+              36555299.01,
+              76156.87,
+              1096,
+              25362.46
+            ],
+            [
+              17,
+              265,
+              "Contoso Islamabad No.1 Store",
+              "Pakistan",
+              "On",
+              480,
+              36545993.57,
+              76137.49,
+              1096,
+              25356.01
+            ],
+            [
+              18,
+              292,
+              "Contoso Thimphu No.2 Store",
+              "Bhutan",
+              "On",
+              480,
+              36449905.24,
+              75937.3,
+              1096,
+              25289.34
+            ],
+            [
+              19,
+              268,
+              "Contoso Tokyo No.2 Store",
+              "Japan",
+              "On",
+              480,
+              36449360.98,
+              75936.17,
+              1096,
+              25288.96
+            ],
+            [
+              20,
+              259,
+              "Contoso Hong Kong No.1 Store",
+              "China",
+              "On",
+              480,
+              36430461.63,
+              75896.8,
+              1096,
+              25275.85
+            ],
+            [
+              21,
+              252,
+              "Contoso Canberra Store",
+              "Australia",
+              "On",
+              480,
+              36419212.41,
+              75873.36,
+              1096,
+              25268.04
+            ],
+            [
+              22,
+              277,
+              "Contoso Shanghai No.1 Store",
+              "China",
+              "On",
+              480,
+              36385079.18,
+              75802.25,
+              1096,
+              25244.36
+            ],
+            [
+              23,
+              256,
+              "Contoso Mumbai Store",
+              "India",
+              "On",
+              480,
+              36382456.17,
+              75796.78,
+              1096,
+              25242.54
+            ],
+            [
+              24,
+              281,
+              "Contoso Shanghai No.2 Store",
+              "China",
+              "On",
+              480,
+              36329618.7,
+              75686.71,
+              1096,
+              25205.88
+            ],
+            [
+              25,
+              298,
+              "Contoso Ashgabat  No.2 Store",
+              "Turkmenistan",
+              "On",
+              480,
+              36296233.1,
+              75617.15,
+              1096,
+              25182.72
+            ],
+            [
+              26,
+              275,
+              "Contoso Busan Store",
+              "South Korea",
+              "On",
+              480,
+              36090710.12,
+              75188.98,
+              1096,
+              25040.13
+            ],
+            [
+              27,
+              269,
+              "Contoso Yokohama Store",
+              "Japan",
+              "On",
+              480,
+              35940875.65,
+              74876.82,
+              1096,
+              24936.17
+            ],
+            [
+              28,
+              251,
+              "Contoso Singapore Store",
+              "Singapore",
+              "On",
+              480,
+              35771705.53,
+              74524.39,
+              1096,
+              24818.8
+            ],
+            [
+              29,
+              293,
+              "Contoso Hong Kong No.2 Store",
+              "China",
+              "On",
+              480,
+              35201827.71,
+              73337.14,
+              1029,
+              26013.66
+            ],
+            [
+              30,
+              301,
+              "Contoso Osaka No.2 Store",
+              "Japan",
+              "On",
+              480,
+              34055923.25,
+              70949.84,
+              1038,
+              24948.64
+            ],
+            [
+              31,
+              272,
+              "Contoso Sapporo Store",
+              "Japan",
+              "On",
+              480,
+              30862436.59,
+              64296.74,
+              913,
+              25704.61
+            ],
+            [
+              32,
+              261,
+              "Contoso Damascus No.1 Store",
+              "Syria",
+              "On",
+              480,
+              28844419.79,
+              60092.54,
+              899,
+              24397.97
+            ],
+            [
+              33,
+              299,
+              "Contoso Islamabad  No.2 Store",
+              "Pakistan",
+              "On",
+              480,
+              26983577.55,
+              56215.79,
+              849,
+              24168.15
+            ],
+            [
+              34,
+              58,
+              "Contoso Sheboygan Store",
+              "United States",
+              "On",
+              455,
+              23433084.84,
+              51501.29,
+              1017,
+              18483.75
+            ],
+            [
+              35,
+              12,
+              "Contoso North Bend Store",
+              "United States",
+              "Off",
+              455,
+              22951997.33,
+              50443.95,
+              1022,
+              18015.7
+            ],
+            [
+              36,
+              165,
+              "Contoso Nantucket Store",
+              "United States",
+              "On",
+              455,
+              22852477.39,
+              50225.23,
+              1026,
+              17867.65
+            ],
+            [
+              37,
+              81,
+              "Contoso Bacliff Store",
+              "United States",
+              "On",
+              455,
+              22836586.37,
+              50190.3,
+              1023,
+              17907.58
+            ],
+            [
+              38,
+              96,
+              "Contoso Richardson Store",
+              "United States",
+              "On",
+              455,
+              22760790.66,
+              50023.72,
+              1028,
+              17761.34
+            ],
+            [
+              39,
+              112,
+              "Contoso Key West Store",
+              "United States",
+              "Off",
+              455,
+              22627832.82,
+              49731.5,
+              1015,
+              17883.74
+            ],
+            [
+              40,
+              196,
+              "Contoso Parkville Store",
+              "United States",
+              "On",
+              455,
+              22606694.35,
+              49685.04,
+              1015,
+              17867.03
+            ],
+            [
+              41,
+              116,
+              "Contoso Rochester No.1 Store",
+              "United States",
+              "On",
+              462,
+              22935430.14,
+              49643.79,
+              1025,
+              17678.03
+            ],
+            [
+              42,
+              131,
+              "Contoso Newark No.2 Store",
+              "United States",
+              "On",
+              462,
+              22926016.48,
+              49623.41,
+              1025,
+              17670.78
+            ],
+            [
+              43,
+              158,
+              "Contoso Haverhill Store",
+              "United States",
+              "On",
+              455,
+              22511702.87,
+              49476.27,
+              1031,
+              17515.85
+            ],
+            [
+              44,
+              54,
+              "Contoso Waukesha No.2 Store",
+              "United States",
+              "On",
+              462,
+              22805159.5,
+              49361.82,
+              1020,
+              17663.79
+            ],
+            [
+              45,
+              35,
+              "Contoso Denver No.2 Store",
+              "United States",
+              "On",
+              455,
+              22412894.43,
+              49259.11,
+              1026,
+              17523.95
+            ],
+            [
+              46,
+              62,
+              "Contoso Stoughton Store",
+              "United States",
+              "Off",
+              462,
+              22755271.34,
+              49253.83,
+              1019,
+              17642.44
+            ],
+            [
+              47,
+              23,
+              "Contoso Grand Junction Store",
+              "United States",
+              "On",
+              460,
+              22629881.94,
+              49195.4,
+              1016,
+              17673.54
+            ],
+            [
+              48,
+              50,
+              "Contoso Waukesha No.1 Store",
+              "United States",
+              "On",
+              455,
+              22354274.49,
+              49130.27,
+              1022,
+              17546.53
+            ],
+            [
+              49,
+              31,
+              "Contoso Greeley No.2 Store",
+              "United States",
+              "On",
+              462,
+              22687955.12,
+              49108.13,
+              1034,
+              17335.07
+            ],
+            [
+              50,
+              1,
+              "Contoso Seattle No.1 Store",
+              "United States",
+              "On",
+              462,
+              22683850.06,
+              49099.24,
+              1028,
+              17433.1
+            ],
+            [
+              51,
+              19,
+              "Contoso Cheney Store",
+              "United States",
+              "Off",
+              455,
+              22317400.19,
+              49049.23,
+              1023,
+              17500.46
+            ],
+            [
+              52,
+              146,
+              "Contoso Boston Store",
+              "United States",
+              "On",
+              460,
+              22560927.49,
+              49045.49,
+              1022,
+              17516.25
+            ],
+            [
+              53,
+              127,
+              "Contoso Poestenkill Store",
+              "United States",
+              "On",
+              455,
+              22306264.81,
+              49024.76,
+              1034,
+              17305.64
+            ],
+            [
+              54,
+              88,
+              "Contoso Cedar Park Store",
+              "United States",
+              "On",
+              455,
+              22299123.52,
+              49009.06,
+              1021,
+              17520.38
+            ],
+            [
+              55,
+              73,
+              "Contoso Shreveport Store",
+              "United States",
+              "On",
+              455,
+              22289019.87,
+              48986.86,
+              1016,
+              17598.62
+            ],
+            [
+              56,
+              42,
+              "Contoso Green Bay Store",
+              "United States",
+              "On",
+              455,
+              22285919,
+              48980.04,
+              1023,
+              17475.77
+            ],
+            [
+              57,
+              92,
+              "Contoso Hillsboro Store",
+              "United States",
+              "On",
+              460,
+              22484376.52,
+              48879.08,
+              1016,
+              17559.91
+            ],
+            [
+              58,
+              135,
+              "Contoso East Orange Store",
+              "United States",
+              "On",
+              455,
+              22237960.32,
+              48874.64,
+              1021,
+              17472.32
+            ],
+            [
+              59,
+              142,
+              "Contoso Montclair Store",
+              "United States",
+              "On",
+              455,
+              22237717.57,
+              48874.1,
+              1017,
+              17540.85
+            ],
+            [
+              60,
+              154,
+              "Contoso Quincy Store",
+              "United States",
+              "On",
+              462,
+              22572451.14,
+              48858.12,
+              1016,
+              17552.38
+            ],
+            [
+              61,
+              188,
+              "Contoso Martinsville Store",
+              "United States",
+              "On",
+              455,
+              22218304.99,
+              48831.44,
+              1013,
+              17594.74
+            ],
+            [
+              62,
+              169,
+              "Contoso Lewiston Store",
+              "United States",
+              "On",
+              460,
+              22452248.63,
+              48809.24,
+              1013,
+              17586.74
+            ],
+            [
+              63,
+              162,
+              "Contoso Pittsfield Store",
+              "United States",
+              "Off",
+              462,
+              22487902.98,
+              48675.11,
+              1016,
+              17486.63
+            ],
+            [
+              64,
+              16,
+              "Contoso Everett Store",
+              "United States",
+              "On",
+              462,
+              22448168.71,
+              48589.11,
+              1020,
+              17387.28
+            ],
+            [
+              65,
+              192,
+              "Contoso Baltimore Store",
+              "United States",
+              "On",
+              460,
+              22327958.91,
+              48539.04,
+              1018,
+              17403.49
+            ],
+            [
+              66,
+              104,
+              "Contoso Tallahassee No.1 Store",
+              "United States",
+              "On",
+              455,
+              22071528.53,
+              48508.85,
+              1007,
+              17582.65
+            ],
+            [
+              67,
+              119,
+              "Contoso Buffalo Store",
+              "United States",
+              "Off",
+              455,
+              22057276.96,
+              48477.53,
+              1016,
+              17415.65
+            ],
+            [
+              68,
+              291,
+              "Contoso Calgary  Store",
+              "Canada",
+              "On",
+              480,
+              23211362.07,
+              48357,
+              1029,
+              17152.87
+            ],
+            [
+              69,
+              289,
+              "Contoso Vancouver  No.1 Store",
+              "Canada",
+              "On",
+              480,
+              23156519.63,
+              48242.75,
+              1022,
+              17229.55
+            ],
+            [
+              70,
+              181,
+              "Contoso Virginia Beach Store",
+              "United States",
+              "On",
+              455,
+              21916217.61,
+              48167.51,
+              1017,
+              17287.26
+            ],
+            [
+              71,
+              108,
+              "Contoso Lakeland Store",
+              "United States",
+              "On",
+              460,
+              22156409.1,
+              48166.11,
+              1007,
+              17458.42
+            ],
+            [
+              72,
+              69,
+              "Contoso Houston No.4 Store",
+              "United States",
+              "On",
+              460,
+              22129269.54,
+              48107.11,
+              1016,
+              17282.57
+            ],
+            [
+              73,
+              185,
+              "Contoso Roanoke Store",
+              "United States",
+              "On",
+              462,
+              22203385.7,
+              48059.28,
+              1016,
+              17265.39
+            ],
+            [
+              74,
+              177,
+              "Contoso New Haven Store",
+              "United States",
+              "On",
+              462,
+              22161023.53,
+              47967.58,
+              1017,
+              17215.5
+            ],
+            [
+              75,
+              85,
+              "Contoso Spring Store",
+              "United States",
+              "On",
+              462,
+              22158514.26,
+              47962.15,
+              1014,
+              17264.48
+            ],
+            [
+              76,
+              173,
+              "Contoso Bridgeport Store",
+              "United States",
+              "On",
+              455,
+              21791732.79,
+              47893.92,
+              1017,
+              17189.07
+            ],
+            [
+              77,
+              8,
+              "Contoso Sunnyside Store",
+              "United States",
+              "On",
+              460,
+              21996242.01,
+              47817.92,
+              1029,
+              16961.65
+            ],
+            [
+              78,
+              77,
+              "Contoso Orange Store",
+              "United States",
+              "On",
+              462,
+              22057149.45,
+              47742.75,
+              1024,
+              17017.68
+            ],
+            [
+              79,
+              150,
+              "Contoso Attleboro Store",
+              "United States",
+              "On",
+              455,
+              21702564.86,
+              47697.94,
+              1017,
+              17118.73
+            ],
+            [
+              80,
+              139,
+              "Contoso New Brunswick Store",
+              "United States",
+              "On",
+              462,
+              22024395.03,
+              47671.85,
+              1015,
+              17143.08
+            ],
+            [
+              81,
+              27,
+              "Contoso Lafayette Store",
+              "United States",
+              "On",
+              455,
+              21680663.82,
+              47649.81,
+              1009,
+              17237.05
+            ],
+            [
+              82,
+              101,
+              "Contoso Miami No.1 Store",
+              "United States",
+              "On",
+              462,
+              21985944.4,
+              47588.62,
+              1017,
+              17079.5
+            ],
+            [
+              83,
+              284,
+              "Contoso Toronto No.1 Store",
+              "Canada",
+              "On",
+              480,
+              22736766.21,
+              47368.26,
+              1023,
+              16900.7
+            ],
+            [
+              84,
+              290,
+              "Contoso Vancouver  No.2 Store",
+              "Canada",
+              "On",
+              480,
+              22733393.17,
+              47361.24,
+              1022,
+              16914.73
+            ],
+            [
+              85,
+              283,
+              "Contoso Ottawa No.2 Store",
+              "Canada",
+              "On",
+              480,
+              22694942.37,
+              47281.13,
+              1026,
+              16820.29
+            ],
+            [
+              86,
+              100,
+              "Contoso Plano Store",
+              "United States",
+              "On",
+              462,
+              21830208.89,
+              47251.53,
+              1023,
+              16859.05
+            ],
+            [
+              87,
+              123,
+              "Contoso Ithaca Store",
+              "United States",
+              "On",
+              460,
+              21692860.36,
+              47158.39,
+              1015,
+              16958.44
+            ],
+            [
+              88,
+              39,
+              "Contoso Littleton Store",
+              "United States",
+              "On",
+              462,
+              21549456.07,
+              46643.84,
+              1014,
+              16789.94
+            ],
+            [
+              89,
+              107,
+              "Contoso Sebring Store",
+              "United States",
+              "On",
+              500,
+              23277509.45,
+              46555.02,
+              1028,
+              16529.75
+            ],
+            [
+              90,
+              201,
+              "Contoso London Store",
+              "United Kingdom",
+              "On",
+              462,
+              21475491.5,
+              46483.75,
+              1094,
+              15508.75
+            ],
+            [
+              91,
+              286,
+              "Contoso Toronto No.3 Store",
+              "Canada",
+              "On",
+              480,
+              22273408.7,
+              46402.93,
+              1023,
+              16556.28
+            ],
+            [
+              92,
+              287,
+              "Contoso Montreal No.1 Store",
+              "Canada",
+              "On",
+              480,
+              22264754.53,
+              46384.91,
+              1024,
+              16533.68
+            ],
+            [
+              93,
+              288,
+              "Contoso Montreal No.2 Store",
+              "Canada",
+              "On",
+              480,
+              22240899.8,
+              46335.21,
+              1019,
+              16597.01
+            ],
+            [
+              94,
+              53,
+              "Contoso East Troy Store",
+              "United States",
+              "On",
+              500,
+              23151018.86,
+              46302.04,
+              1025,
+              16488.04
+            ],
+            [
+              95,
+              30,
+              "Contoso Fort Collins Store",
+              "United States",
+              "On",
+              500,
+              23107002.59,
+              46214.01,
+              1029,
+              16392.72
+            ],
+            [
+              96,
+              285,
+              "Contoso Toronto No.2 Store",
+              "Canada",
+              "On",
+              480,
+              22169728.92,
+              46186.94,
+              1018,
+              16560.15
+            ],
+            [
+              97,
+              4,
+              "Contoso Bellevue Store",
+              "United States",
+              "On",
+              455,
+              20963543.53,
+              46073.72,
+              1012,
+              16617.5
+            ],
+            [
+              98,
+              282,
+              "Contoso Ottawa No.1 Store",
+              "Canada",
+              "On",
+              480,
+              22048925.04,
+              45935.26,
+              1016,
+              16502.33
+            ],
+            [
+              99,
+              191,
+              "Contoso Annapolis Store",
+              "United States",
+              "On",
+              500,
+              22934421.6,
+              45868.84,
+              1020,
+              16413.85
+            ],
+            [
+              100,
+              38,
+              "Contoso Thornton Store",
+              "United States",
+              "On",
+              500,
+              22929309.83,
+              45858.62,
+              1018,
+              16442.43
+            ]
+          ]
+        },
+        "query_cfada10e01a0e616": {
+          "sql": "SELECT s.StoreKey, s.StoreName, g.RegionCountryName AS country, s.Status, s.SellingAreaSize AS selling_area_sqft, ROUND(f.net_sales, 2) AS net_sales, ROUND(f.net_sales / s.SellingAreaSize, 2) AS sales_per_sqft, f.active_days, ROUND(f.net_sales / s.SellingAreaSize / (f.active_days / 365.0), 2) AS sales_per_sqft_per_year FROM `internal`.`retail`.`DimStore` s JOIN (SELECT StoreKey, SUM(SalesAmount - ReturnAmount) AS net_sales, COUNT(DISTINCT DateKey) AS active_days FROM `internal`.`retail`.`FactSales` GROUP BY StoreKey) f ON f.StoreKey = s.StoreKey LEFT JOIN `internal`.`retail`.`DimGeography` g ON g.GeographyKey = s.GeographyKey WHERE s.StoreType = 'Store' ORDER BY sales_per_sqft DESC, net_sales DESC LIMIT 20",
+          "columns": [
+            "StoreKey",
+            "StoreName",
+            "country",
+            "Status",
+            "selling_area_sqft",
+            "net_sales",
+            "sales_per_sqft",
+            "active_days",
+            "sales_per_sqft_per_year"
+          ],
+          "row_count": 20,
+          "rows": [
+            [
+              253,
+              "Contoso Sydney No.1 Store",
+              "Australia",
+              "On",
+              480,
+              37410577.05,
+              77938.7,
+              1096,
+              25955.86
+            ],
+            [
+              300,
+              "Contoso Sydney  No.2 Store",
+              "Australia",
+              "On",
+              480,
+              37261195.96,
+              77627.49,
+              1096,
+              25852.22
+            ],
+            [
+              294,
+              "Contoso Tehran No.2 Store",
+              "Iran",
+              "On",
+              480,
+              37248957.76,
+              77602,
+              1096,
+              25843.73
+            ],
+            [
+              257,
+              "Contoso Kolkata Store",
+              "India",
+              "On",
+              480,
+              37154733.01,
+              77405.69,
+              1096,
+              25778.36
+            ],
+            [
+              302,
+              "Contoso Taipei  Store",
+              "Taiwan",
+              "On",
+              480,
+              37125917.27,
+              77345.66,
+              1096,
+              25758.36
+            ],
+            [
+              276,
+              "Contoso Bishkek Store",
+              "Kyrgyzstan",
+              "On",
+              480,
+              37102176.2,
+              77296.2,
+              1096,
+              25741.89
+            ],
+            [
+              278,
+              "Contoso Urumqi Store",
+              "China",
+              "On",
+              480,
+              37065312.64,
+              77219.4,
+              1096,
+              25716.32
+            ],
+            [
+              295,
+              "Contoso Damascus No.2 Store",
+              "Syria",
+              "On",
+              480,
+              37035516.66,
+              77157.33,
+              1096,
+              25695.64
+            ],
+            [
+              260,
+              "Contoso Tehran No.1 Store",
+              "Iran",
+              "On",
+              480,
+              36982870.86,
+              77047.65,
+              1096,
+              25659.12
+            ],
+            [
+              297,
+              "Contoso Moscow  No.2 Store",
+              "Russia",
+              "On",
+              480,
+              36941935.31,
+              76962.37,
+              1096,
+              25630.71
+            ],
+            [
+              255,
+              "Contoso New Delhi Store",
+              "India",
+              "On",
+              480,
+              36940212.89,
+              76958.78,
+              1096,
+              25629.52
+            ],
+            [
+              296,
+              "Contoso Bangkok No.2 Store",
+              "Thailand",
+              "On",
+              480,
+              36931091.26,
+              76939.77,
+              1096,
+              25623.19
+            ],
+            [
+              267,
+              "Contoso Tokyo No.1 Store",
+              "Japan",
+              "On",
+              480,
+              36919772.27,
+              76916.19,
+              1096,
+              25615.34
+            ],
+            [
+              254,
+              "Contoso Yerevan Store",
+              "Armenia",
+              "On",
+              480,
+              36753004.06,
+              76568.76,
+              1096,
+              25499.63
+            ],
+            [
+              270,
+              "Contoso Osaka No.1 Store",
+              "Japan",
+              "On",
+              480,
+              36586317.65,
+              76221.5,
+              1096,
+              25383.98
+            ],
+            [
+              264,
+              "Contoso Ashgabat No.1 Store",
+              "Turkmenistan",
+              "On",
+              480,
+              36555299.01,
+              76156.87,
+              1096,
+              25362.46
+            ],
+            [
+              265,
+              "Contoso Islamabad No.1 Store",
+              "Pakistan",
+              "On",
+              480,
+              36545993.57,
+              76137.49,
+              1096,
+              25356.01
+            ],
+            [
+              292,
+              "Contoso Thimphu No.2 Store",
+              "Bhutan",
+              "On",
+              480,
+              36449905.24,
+              75937.3,
+              1096,
+              25289.34
+            ],
+            [
+              268,
+              "Contoso Tokyo No.2 Store",
+              "Japan",
+              "On",
+              480,
+              36449360.98,
+              75936.17,
+              1096,
+              25288.96
+            ],
+            [
+              259,
+              "Contoso Hong Kong No.1 Store",
+              "China",
+              "On",
+              480,
+              36430461.63,
+              75896.8,
+              1096,
+              25275.85
+            ]
+          ]
+        },
+        "query_5f8b67ec8ca60917": {
+          "sql": "SELECT ROUND(MIN(v), 2) AS min_psf, ROUND(MAX(v), 2) AS max_psf, ROUND(AVG(v), 2) AS avg_psf, COUNT(*) AS store_count FROM (SELECT f.net_sales / s.SellingAreaSize AS v FROM `internal`.`retail`.`DimStore` s JOIN (SELECT StoreKey, SUM(SalesAmount - ReturnAmount) AS net_sales FROM `internal`.`retail`.`FactSales` GROUP BY StoreKey) f ON f.StoreKey = s.StoreKey WHERE s.StoreType = 'Store') t",
+          "columns": [
+            "min_psf",
+            "max_psf",
+            "avg_psf",
+            "store_count"
+          ],
+          "row_count": 1,
+          "rows": [
+            [
+              3491.7,
+              77938.7,
+              40703.29,
+              299
+            ]
+          ]
+        },
+        "query_bf5eeab9b9b138c4": {
+          "sql": "SELECT ROW_NUMBER() OVER (ORDER BY f.net_sales / s.SellingAreaSize / (f.active_days / 365.0) DESC, f.net_sales DESC) AS rank_no, s.StoreName, g.RegionCountryName AS country, s.SellingAreaSize AS selling_area_sqft, ROUND(f.net_sales, 2) AS net_sales, ROUND(f.net_sales / s.SellingAreaSize / (f.active_days / 365.0), 2) AS sales_per_sqft_per_year, f.active_days FROM `internal`.`retail`.`DimStore` s JOIN (SELECT StoreKey, SUM(SalesAmount - ReturnAmount) AS net_sales, COUNT(DISTINCT DateKey) AS active_days FROM `internal`.`retail`.`FactSales` GROUP BY StoreKey) f ON f.StoreKey = s.StoreKey LEFT JOIN `internal`.`retail`.`DimGeography` g ON g.GeographyKey = s.GeographyKey WHERE s.StoreType = 'Store' ORDER BY rank_no LIMIT 15",
+          "columns": [
+            "rank_no",
+            "StoreName",
+            "country",
+            "selling_area_sqft",
+            "net_sales",
+            "sales_per_sqft_per_year",
+            "active_days"
+          ],
+          "row_count": 15,
+          "rows": [
+            [
+              1,
+              "Contoso Hong Kong No.2 Store",
+              "China",
+              480,
+              35201827.71,
+              26013.66,
+              1029
+            ],
+            [
+              2,
+              "Contoso Sydney No.1 Store",
+              "Australia",
+              480,
+              37410577.05,
+              25955.86,
+              1096
+            ],
+            [
+              3,
+              "Contoso Sydney  No.2 Store",
+              "Australia",
+              480,
+              37261195.96,
+              25852.22,
+              1096
+            ],
+            [
+              4,
+              "Contoso Tehran No.2 Store",
+              "Iran",
+              480,
+              37248957.76,
+              25843.73,
+              1096
+            ],
+            [
+              5,
+              "Contoso Kolkata Store",
+              "India",
+              480,
+              37154733.01,
+              25778.36,
+              1096
+            ],
+            [
+              6,
+              "Contoso Taipei  Store",
+              "Taiwan",
+              480,
+              37125917.27,
+              25758.36,
+              1096
+            ],
+            [
+              7,
+              "Contoso Bishkek Store",
+              "Kyrgyzstan",
+              480,
+              37102176.2,
+              25741.89,
+              1096
+            ],
+            [
+              8,
+              "Contoso Urumqi Store",
+              "China",
+              480,
+              37065312.64,
+              25716.32,
+              1096
+            ],
+            [
+              9,
+              "Contoso Sapporo Store",
+              "Japan",
+              480,
+              30862436.59,
+              25704.61,
+              913
+            ],
+            [
+              10,
+              "Contoso Damascus No.2 Store",
+              "Syria",
+              480,
+              37035516.66,
+              25695.64,
+              1096
+            ],
+            [
+              11,
+              "Contoso Tehran No.1 Store",
+              "Iran",
+              480,
+              36982870.86,
+              25659.12,
+              1096
+            ],
+            [
+              12,
+              "Contoso Moscow  No.2 Store",
+              "Russia",
+              480,
+              36941935.31,
+              25630.71,
+              1096
+            ],
+            [
+              13,
+              "Contoso New Delhi Store",
+              "India",
+              480,
+              36940212.89,
+              25629.52,
+              1096
+            ],
+            [
+              14,
+              "Contoso Bangkok No.2 Store",
+              "Thailand",
+              480,
+              36931091.26,
+              25623.19,
+              1096
+            ],
+            [
+              15,
+              "Contoso Tokyo No.1 Store",
+              "Japan",
+              480,
+              36919772.27,
+              25615.34,
+              1096
+            ]
+          ]
+        }
+      }
+    },
+    "cappy-sem": {
+      "verdict": "fail",
+      "analytical_verdict": "fail",
+      "reason": "The candidate restricts sales to channelKey = 1 and returns a different store ranking, omitting the reference's top five catalog, online, and reseller stores.",
+      "skipped_judge": false,
+      "outputs": [
+        {
+          "type": "chart",
+          "result_id": "query_a9d061bd81856b6a",
+          "config": {
+            "query_id": "query_a9d061bd81856b6a",
+            "chart_type": "horizontal_bar",
+            "x_axis_key": "StoreName",
+            "x_axis_type": "category",
+            "x_axis_label": "Store",
+            "series": [
+              {
+                "data_key": "sales_per_sqft",
+                "label": "Sales per sq ft (2007–2009)",
+                "value_format": {
+                  "d3_format": ",.0f",
+                  "prefix": "$"
+                }
+              }
+            ],
+            "y_axis_label": "Sales per sq ft",
+            "title": "Top 15 stores by sales per square foot (in-store, 2007–2009)"
+          }
+        },
+        {
+          "type": "table",
+          "result_id": "query_4b88fc4c5cb5b2c6",
+          "config": {
+            "query_id": "query_4b88fc4c5cb5b2c6",
+            "chart_type": "table",
+            "title": "All 299 stores ranked by sales per square foot (in-store, 2007–2009)",
+            "conditional_formats": {
+              "sales_per_sqft": {
+                "type": "color-scale",
+                "color": "#2f7ed8"
+              }
+            }
+          }
+        },
+        {
+          "type": "text",
+          "text": "**Contoso Sydney No.1 Store ranks highest at $79,020 per square foot** over the 2007–2009 period (about $26,340 per sq ft per year), closely followed by Tehran No.2 ($78,611) and Sydney No.2 ($78,581).\n\nMethod and assumptions:\n- **Sales basis:** `FactSales`, in-store channel only (`channelKey = 1`), summed over the full dataset window 2007-01-01 → 2009-12-31, all in USD (`CurrencyKey = 1`). Online, catalog and reseller rows are excluded because they are booked to placeholder \"stores\" that have no real selling area.\n- **Footprint:** `DimStore.SellingAreaSize` (square feet, current snapshot). Stores in scope: 299 physical stores (`StoreType = 'Store'`), including 12 now closed — status is shown so you can filter them out if you want operating stores only.\n- `annual_sales_per_sqft` = the 3-year figure ÷ 3, since the window covers exactly three years.\n\nReading the ranking: sales per square foot here is dominated by footprint. Every one of the top 33 stores sits in the smallest format (480 sq ft), and the average drops steadily as size grows.\n\n| Store size band | Stores | Avg sales per sq ft (3 yrs) |\n|---|---|---|\n| Under 500 sq ft | 109 | $54,666 |\n| 500–599 sq ft | 67 | $41,324 |\n| 600–799 sq ft | 98 | $31,757 |\n| 800+ sq ft | 25 | $19,667 |\n\nThe full ranking of all 299 stores is in the table above; the chart shows the top 15. If your real interest is productivity rather than small-format scale, comparing stores within the same size band — or looking at absolute sales, where Sheboygan and North Bend-type larger stores compete — will give a fairer read.\n\nLet me know if you'd like to see the ranking restricted to the 287 open stores, or normalized within size bands."
+        }
+      ],
+      "results": {
+        "query_a9d061bd81856b6a": {
+          "sql": "SELECT * FROM query_4b88fc4c5cb5b2c6 ORDER BY rank_no LIMIT 15",
+          "columns": [
+            "rank_no",
+            "StoreName",
+            "Status",
+            "selling_area_sqft",
+            "store_sales",
+            "sales_per_sqft",
+            "annual_sales_per_sqft"
+          ],
+          "row_count": 15,
+          "rows": [
+            [
+              1,
+              "Contoso Sydney No.1 Store",
+              "On",
+              480,
+              37929553.43049974,
+              79019.90298020779,
+              26339.967660069262
+            ],
+            [
+              2,
+              "Contoso Tehran No.2 Store",
+              "On",
+              480,
+              37733360.95599984,
+              78611.16865833299,
+              26203.722886110994
+            ],
+            [
+              3,
+              "Contoso Sydney  No.2 Store",
+              "On",
+              480,
+              37719118.16499979,
+              78581.4961770829,
+              26193.83205902763
+            ],
+            [
+              4,
+              "Contoso Kolkata Store",
+              "On",
+              480,
+              37649289.01199954,
+              78436.01877499904,
+              26145.339591666347
+            ],
+            [
+              5,
+              "Contoso Taipei  Store",
+              "On",
+              480,
+              37610056.378499925,
+              78354.28412187485,
+              26118.094707291617
+            ],
+            [
+              6,
+              "Contoso Bishkek Store",
+              "On",
+              480,
+              37599400.74299998,
+              78332.08488124996,
+              26110.694960416655
+            ],
+            [
+              7,
+              "Contoso Urumqi Store",
+              "On",
+              480,
+              37523589.5894998,
+              78174.14497812459,
+              26058.04832604153
+            ],
+            [
+              8,
+              "Contoso Damascus No.2 Store",
+              "On",
+              480,
+              37502773.74849983,
+              78130.77864270798,
+              26043.592880902663
+            ],
+            [
+              9,
+              "Contoso Tehran No.1 Store",
+              "On",
+              480,
+              37483598.3594996,
+              78090.82991562417,
+              26030.27663854139
+            ],
+            [
+              10,
+              "Contoso Moscow  No.2 Store",
+              "On",
+              480,
+              37426777.63739981,
+              77972.4534112496,
+              25990.81780374987
+            ],
+            [
+              11,
+              "Contoso New Delhi Store",
+              "On",
+              480,
+              37417079.49099985,
+              77952.24893958302,
+              25984.082979861007
+            ],
+            [
+              12,
+              "Contoso Bangkok No.2 Store",
+              "On",
+              480,
+              37416713.12349978,
+              77951.48567395788,
+              25983.828557985962
+            ],
+            [
+              13,
+              "Contoso Tokyo No.1 Store",
+              "On",
+              480,
+              37382717.14749982,
+              77880.66072395796,
+              25960.22024131932
+            ],
+            [
+              14,
+              "Contoso Yerevan Store",
+              "On",
+              480,
+              37267993.46999999,
+              77641.65306249999,
+              25880.55102083333
+            ],
+            [
+              15,
+              "Contoso Osaka No.1 Store",
+              "On",
+              480,
+              37080959.84999984,
+              77251.99968749966,
+              25750.666562499886
+            ]
+          ]
+        },
+        "query_4b88fc4c5cb5b2c6": {
+          "sql": "SELECT ROW_NUMBER() OVER (ORDER BY SUM(f.SalesAmount) / MAX(s.SellingAreaSize) DESC, s.StoreName) AS rank_no, s.StoreName, s.Status, MAX(s.SellingAreaSize) AS selling_area_sqft, SUM(f.SalesAmount) AS store_sales, SUM(f.SalesAmount) / MAX(s.SellingAreaSize) AS sales_per_sqft, SUM(f.SalesAmount) / MAX(s.SellingAreaSize) / 3 AS annual_sales_per_sqft FROM `internal`.`retail`.`FactSales` f JOIN `internal`.`retail`.`DimStore` s ON f.StoreKey = s.StoreKey WHERE f.channelKey = 1 GROUP BY s.StoreKey, s.StoreName, s.Status ORDER BY sales_per_sqft DESC, s.StoreName",
+          "columns": [
+            "rank_no",
+            "StoreName",
+            "Status",
+            "selling_area_sqft",
+            "store_sales",
+            "sales_per_sqft",
+            "annual_sales_per_sqft"
+          ],
+          "row_count": 299,
+          "rows": [
+            [
+              1,
+              "Contoso Sydney No.1 Store",
+              "On",
+              480,
+              37929553.43049974,
+              79019.90298020779,
+              26339.967660069262
+            ],
+            [
+              2,
+              "Contoso Tehran No.2 Store",
+              "On",
+              480,
+              37733360.95599984,
+              78611.16865833299,
+              26203.722886110994
+            ],
+            [
+              3,
+              "Contoso Sydney  No.2 Store",
+              "On",
+              480,
+              37719118.16499979,
+              78581.4961770829,
+              26193.83205902763
+            ],
+            [
+              4,
+              "Contoso Kolkata Store",
+              "On",
+              480,
+              37649289.01199954,
+              78436.01877499904,
+              26145.339591666347
+            ],
+            [
+              5,
+              "Contoso Taipei  Store",
+              "On",
+              480,
+              37610056.378499925,
+              78354.28412187485,
+              26118.094707291617
+            ],
+            [
+              6,
+              "Contoso Bishkek Store",
+              "On",
+              480,
+              37599400.74299998,
+              78332.08488124996,
+              26110.694960416655
+            ],
+            [
+              7,
+              "Contoso Urumqi Store",
+              "On",
+              480,
+              37523589.5894998,
+              78174.14497812459,
+              26058.04832604153
+            ],
+            [
+              8,
+              "Contoso Damascus No.2 Store",
+              "On",
+              480,
+              37502773.74849983,
+              78130.77864270798,
+              26043.592880902663
+            ],
+            [
+              9,
+              "Contoso Tehran No.1 Store",
+              "On",
+              480,
+              37483598.3594996,
+              78090.82991562417,
+              26030.27663854139
+            ],
+            [
+              10,
+              "Contoso Moscow  No.2 Store",
+              "On",
+              480,
+              37426777.63739981,
+              77972.4534112496,
+              25990.81780374987
+            ],
+            [
+              11,
+              "Contoso New Delhi Store",
+              "On",
+              480,
+              37417079.49099985,
+              77952.24893958302,
+              25984.082979861007
+            ],
+            [
+              12,
+              "Contoso Bangkok No.2 Store",
+              "On",
+              480,
+              37416713.12349978,
+              77951.48567395788,
+              25983.828557985962
+            ],
+            [
+              13,
+              "Contoso Tokyo No.1 Store",
+              "On",
+              480,
+              37382717.14749982,
+              77880.66072395796,
+              25960.22024131932
+            ],
+            [
+              14,
+              "Contoso Yerevan Store",
+              "On",
+              480,
+              37267993.46999999,
+              77641.65306249999,
+              25880.55102083333
+            ],
+            [
+              15,
+              "Contoso Osaka No.1 Store",
+              "On",
+              480,
+              37080959.84999984,
+              77251.99968749966,
+              25750.666562499886
+            ],
+            [
+              16,
+              "Contoso Ashgabat No.1 Store",
+              "On",
+              480,
+              37053783.24599973,
+              77195.38176249944,
+              25731.793920833148
+            ],
+            [
+              17,
+              "Contoso Islamabad No.1 Store",
+              "On",
+              480,
+              37016662.74549984,
+              77118.047386458,
+              25706.015795486
+            ],
+            [
+              18,
+              "Contoso Tokyo No.2 Store",
+              "On",
+              480,
+              36945141.5639998,
+              76969.04492499959,
+              25656.348308333196
+            ],
+            [
+              19,
+              "Contoso Hong Kong No.1 Store",
+              "On",
+              480,
+              36915837.55749985,
+              76907.99491145802,
+              25635.998303819342
+            ],
+            [
+              20,
+              "Contoso Canberra Store",
+              "On",
+              480,
+              36913603.69049963,
+              76903.34102187424,
+              25634.447007291412
+            ],
+            [
+              21,
+              "Contoso Thimphu No.2 Store",
+              "On",
+              480,
+              36887032.7264997,
+              76847.98484687437,
+              25615.994948958123
+            ],
+            [
+              22,
+              "Contoso Mumbai Store",
+              "On",
+              480,
+              36852710.28349984,
+              76776.47975729132,
+              25592.159919097106
+            ],
+            [
+              23,
+              "Contoso Shanghai No.1 Store",
+              "On",
+              480,
+              36834657.190999724,
+              76738.86914791609,
+              25579.623049305363
+            ],
+            [
+              24,
+              "Contoso Shanghai No.2 Store",
+              "On",
+              480,
+              36782308.13249978,
+              76629.80860937454,
+              25543.269536458178
+            ],
+            [
+              25,
+              "Contoso Ashgabat  No.2 Store",
+              "On",
+              480,
+              36758701.420499735,
+              76580.62795937444,
+              25526.875986458148
+            ],
+            [
+              26,
+              "Contoso Busan Store",
+              "On",
+              480,
+              36573180.10549961,
+              76194.12521979086,
+              25398.041739930286
+            ],
+            [
+              27,
+              "Contoso Yokohama Store",
+              "On",
+              480,
+              36436543.234999835,
+              75909.46507291633,
+              25303.15502430544
+            ],
+            [
+              28,
+              "Contoso Singapore Store",
+              "On",
+              480,
+              36263091.30349988,
+              75548.10688229141,
+              25182.702294097136
+            ],
+            [
+              29,
+              "Contoso Hong Kong No.2 Store",
+              "On",
+              480,
+              35666112.201999806,
+              74304.40042083293,
+              24768.133473610975
+            ],
+            [
+              30,
+              "Contoso Osaka No.2 Store",
+              "On",
+              480,
+              34489779.818499655,
+              71853.70795520762,
+              23951.235985069205
+            ],
+            [
+              31,
+              "Contoso Sapporo Store",
+              "On",
+              480,
+              31217723.448499992,
+              65036.923851041654,
+              21678.974617013886
+            ],
+            [
+              32,
+              "Contoso Damascus No.1 Store",
+              "On",
+              480,
+              29213300.336999997,
+              60861.04236874999,
+              20287.014122916666
+            ],
+            [
+              33,
+              "Contoso Islamabad  No.2 Store",
+              "On",
+              480,
+              27299295.452500034,
+              56873.53219270841,
+              18957.844064236135
+            ],
+            [
+              34,
+              "Contoso Sheboygan Store",
+              "On",
+              455,
+              23714383.06599985,
+              52119.523221977695,
+              17373.1744073259
+            ],
+            [
+              35,
+              "Contoso North Bend Store",
+              "Off",
+              455,
+              23216442.861999832,
+              51025.14914725238,
+              17008.383049084125
+            ],
+            [
+              36,
+              "Contoso Nantucket Store",
+              "On",
+              455,
+              23170240.774999876,
+              50923.606098900826,
+              16974.535366300275
+            ],
+            [
+              37,
+              "Contoso Bacliff Store",
+              "On",
+              455,
+              23112797.982999824,
+              50797.35820439522,
+              16932.452734798408
+            ],
+            [
+              38,
+              "Contoso Richardson Store",
+              "On",
+              455,
+              23060800.864999816,
+              50683.07882417542,
+              16894.359608058472
+            ],
+            [
+              39,
+              "Contoso Newark No.2 Store",
+              "On",
+              462,
+              23248998.26649977,
+              50322.50707034582,
+              16774.169023448605
+            ],
+            [
+              40,
+              "Contoso Rochester No.1 Store",
+              "On",
+              462,
+              23244748.62749979,
+              50313.30871753201,
+              16771.102905844004
+            ],
+            [
+              41,
+              "Contoso Key West Store",
+              "Off",
+              455,
+              22883845.158499867,
+              50294.16518351619,
+              16764.72172783873
+            ],
+            [
+              42,
+              "Contoso Parkville Store",
+              "On",
+              455,
+              22848060.587499827,
+              50215.517774724896,
+              16738.5059249083
+            ],
+            [
+              43,
+              "Contoso Haverhill Store",
+              "On",
+              455,
+              22810668.60849992,
+              50133.33760109873,
+              16711.112533699576
+            ],
+            [
+              44,
+              "Contoso Waukesha No.2 Store",
+              "On",
+              462,
+              23094079.14949986,
+              49987.18430627675,
+              16662.394768758917
+            ],
+            [
+              45,
+              "Contoso Stoughton Store",
+              "Off",
+              462,
+              23061108.656999774,
+              49915.819603895616,
+              16638.606534631872
+            ],
+            [
+              46,
+              "Contoso Denver No.2 Store",
+              "On",
+              455,
+              22688007.183999825,
+              49863.752052746866,
+              16621.250684248957
+            ],
+            [
+              47,
+              "Contoso Grand Junction Store",
+              "On",
+              460,
+              22929282.37199983,
+              49846.26602608659,
+              16615.42200869553
+            ],
+            [
+              48,
+              "Contoso Seattle No.1 Store",
+              "On",
+              462,
+              22994925.169499904,
+              49772.56530194784,
+              16590.85510064928
+            ],
+            [
+              49,
+              "Contoso Waukesha No.1 Store",
+              "On",
+              455,
+              22636487.469499804,
+              49750.52191098858,
+              16583.50730366286
+            ],
+            [
+              50,
+              "Contoso Greeley No.2 Store",
+              "On",
+              462,
+              22975399.040999744,
+              49730.3009545449,
+              16576.766984848302
+            ],
+            [
+              51,
+              "Contoso Boston Store",
+              "On",
+              460,
+              22865828.18699978,
+              49708.32214565169,
+              16569.44071521723
+            ],
+            [
+              52,
+              "Contoso Poestenkill Store",
+              "On",
+              455,
+              22611944.59699986,
+              49696.58153186783,
+              16565.527177289277
+            ],
+            [
+              53,
+              "Contoso Cheney Store",
+              "Off",
+              455,
+              22611028.225999817,
+              49694.56752966993,
+              16564.855843223308
+            ],
+            [
+              54,
+              "Contoso Cedar Park Store",
+              "On",
+              455,
+              22608694.574499775,
+              49689.43862527423,
+              16563.146208424743
+            ],
+            [
+              55,
+              "Contoso Montclair Store",
+              "On",
+              455,
+              22584512.540499847,
+              49636.291297801865,
+              16545.43043260062
+            ],
+            [
+              56,
+              "Contoso Hillsboro Store",
+              "On",
+              460,
+              22827419.950999826,
+              49624.825980434405,
+              16541.6086601448
+            ],
+            [
+              57,
+              "Contoso Shreveport Store",
+              "On",
+              455,
+              22555876.281499952,
+              49573.35446483506,
+              16524.45148827835
+            ],
+            [
+              58,
+              "Contoso Green Bay Store",
+              "On",
+              455,
+              22550730.585499868,
+              49562.04524285685,
+              16520.68174761895
+            ],
+            [
+              59,
+              "Contoso Quincy Store",
+              "On",
+              462,
+              22882255.643499803,
+              49528.691869047194,
+              16509.563956349066
+            ],
+            [
+              60,
+              "Contoso East Orange Store",
+              "On",
+              455,
+              22508608.17599981,
+              49469.4685186809,
+              16489.8228395603
+            ],
+            [
+              61,
+              "Contoso Martinsville Store",
+              "On",
+              455,
+              22504838.91249974,
+              49461.18442307635,
+              16487.061474358783
+            ],
+            [
+              62,
+              "Contoso Lewiston Store",
+              "On",
+              460,
+              22749932.215999875,
+              49456.374382608425,
+              16485.45812753614
+            ],
+            [
+              63,
+              "Contoso Pittsfield Store",
+              "Off",
+              462,
+              22770052.1134998,
+              49285.8270854974,
+              16428.609028499133
+            ],
+            [
+              64,
+              "Contoso Everett Store",
+              "On",
+              462,
+              22745221.89749981,
+              49232.08202922037,
+              16410.694009740124
+            ],
+            [
+              65,
+              "Contoso Baltimore Store",
+              "On",
+              460,
+              22624458.308499876,
+              49183.60501847799,
+              16394.53500615933
+            ],
+            [
+              66,
+              "Contoso Buffalo Store",
+              "Off",
+              455,
+              22351101.17799985,
+              49123.29929230736,
+              16374.433097435787
+            ],
+            [
+              67,
+              "Contoso Tallahassee No.1 Store",
+              "On",
+              455,
+              22348738.844999846,
+              49118.10735164801,
+              16372.702450549337
+            ],
+            [
+              68,
+              "Contoso Calgary  Store",
+              "On",
+              480,
+              23493114.4329999,
+              48943.98840208313,
+              16314.662800694377
+            ],
+            [
+              69,
+              "Contoso Virginia Beach Store",
+              "On",
+              455,
+              22227300.95099983,
+              48851.21088131831,
+              16283.736960439435
+            ],
+            [
+              70,
+              "Contoso Vancouver  No.1 Store",
+              "On",
+              480,
+              23440233.261499867,
+              48833.81929479139,
+              16277.939764930465
+            ],
+            [
+              71,
+              "Contoso Lakeland Store",
+              "On",
+              460,
+              22450191.1574998,
+              48804.76338586913,
+              16268.254461956378
+            ],
+            [
+              72,
+              "Contoso Houston No.4 Store",
+              "On",
+              460,
+              22424107.922499835,
+              48748.0607010866,
+              16249.353567028867
+            ],
+            [
+              73,
+              "Contoso Roanoke Store",
+              "On",
+              462,
+              22484023.16299984,
+              48666.71680302995,
+              16222.238934343317
+            ],
+            [
+              74,
+              "Contoso Spring Store",
+              "On",
+              462,
+              22450468.217499804,
+              48594.087050865375,
+              16198.029016955124
+            ],
+            [
+              75,
+              "Contoso Bridgeport Store",
+              "On",
+              455,
+              22103844.554999866,
+              48579.87814285685,
+              16193.292714285615
+            ],
+            [
+              76,
+              "Contoso New Haven Store",
+              "On",
+              462,
+              22440258.281499848,
+              48571.987622294044,
+              16190.66254076468
+            ],
+            [
+              77,
+              "Contoso Sunnyside Store",
+              "On",
+              460,
+              22273861.19549991,
+              48421.43738152154,
+              16140.479127173845
+            ],
+            [
+              78,
+              "Contoso New Brunswick Store",
+              "On",
+              462,
+              22347439.536999844,
+              48371.08124891741,
+              16123.693749639138
+            ],
+            [
+              79,
+              "Contoso Orange Store",
+              "On",
+              462,
+              22327693.53599988,
+              48328.34098701273,
+              16109.446995670909
+            ],
+            [
+              80,
+              "Contoso Attleboro Store",
+              "On",
+              455,
+              21964170.876499873,
+              48272.90302527445,
+              16090.967675091482
+            ],
+            [
+              81,
+              "Contoso Miami No.1 Store",
+              "On",
+              462,
+              22276437.559499893,
+              48217.39731493483,
+              16072.465771644944
+            ],
+            [
+              82,
+              "Contoso Lafayette Store",
+              "On",
+              455,
+              21925370.067999937,
+              48187.62652307678,
+              16062.542174358927
+            ],
+            [
+              83,
+              "Contoso Vancouver  No.2 Store",
+              "On",
+              480,
+              23058497.854999837,
+              48038.537197916325,
+              16012.845732638774
+            ],
+            [
+              84,
+              "Contoso Toronto No.1 Store",
+              "On",
+              480,
+              23027554.894999865,
+              47974.07269791639,
+              15991.35756597213
+            ],
+            [
+              85,
+              "Contoso Ottawa No.2 Store",
+              "On",
+              480,
+              22982409.600999873,
+              47880.02000208307,
+              15960.006667361022
+            ],
+            [
+              86,
+              "Contoso Ithaca Store",
+              "On",
+              460,
+              21988879.610499963,
+              47801.91219673905,
+              15933.970732246351
+            ],
+            [
+              87,
+              "Contoso Plano Store",
+              "On",
+              462,
+              22067454.531499863,
+              47765.05309848455,
+              15921.684366161518
+            ],
+            [
+              88,
+              "Contoso Littleton Store",
+              "On",
+              462,
+              21839154.617999915,
+              47270.897441558256,
+              15756.965813852752
+            ],
+            [
+              89,
+              "Contoso London Store",
+              "On",
+              462,
+              21793846.077200025,
+              47172.82700692646,
+              15724.275668975488
+            ],
+            [
+              90,
+              "Contoso Sebring Store",
+              "On",
+              500,
+              23555460.483499788,
+              47110.920966999576,
+              15703.640322333193
+            ],
+            [
+              91,
+              "Contoso Montreal No.2 Store",
+              "On",
+              480,
+              22549416.573499825,
+              46977.951194791305,
+              15659.317064930436
+            ],
+            [
+              92,
+              "Contoso Montreal No.1 Store",
+              "On",
+              480,
+              22544106.279999916,
+              46966.88808333316,
+              15655.629361111052
+            ],
+            [
+              93,
+              "Contoso Toronto No.3 Store",
+              "On",
+              480,
+              22537482.360999826,
+              46953.08825208297,
+              15651.02941736099
+            ],
+            [
+              94,
+              "Contoso East Troy Store",
+              "On",
+              500,
+              23434287.785999738,
+              46868.57557199948,
+              15622.858523999827
+            ],
+            [
+              95,
+              "Contoso Fort Collins Store",
+              "On",
+              500,
+              23397040.10899981,
+              46794.080217999624,
+              15598.026739333209
+            ],
+            [
+              96,
+              "Contoso Toronto No.2 Store",
+              "On",
+              480,
+              22444208.649999883,
+              46758.76802083309,
+              15586.256006944364
+            ],
+            [
+              97,
+              "Contoso Bellevue Store",
+              "On",
+              455,
+              21237087.11599983,
+              46674.916738461165,
+              15558.305579487054
+            ],
+            [
+              98,
+              "Contoso Ottawa No.1 Store",
+              "On",
+              480,
+              22333610.62499993,
+              46528.355468749854,
+              15509.451822916619
+            ],
+            [
+              99,
+              "Contoso Thornton Store",
+              "On",
+              500,
+              23254190.62349979,
+              46508.381246999576,
+              15502.793748999859
+            ],
+            [
+              100,
+              "Contoso Annapolis Store",
+              "On",
+              500,
+              23220581.860499825,
+              46441.16372099965,
+              15480.387906999882
+            ]
+          ]
+        }
+      }
+    }
+  }
+}

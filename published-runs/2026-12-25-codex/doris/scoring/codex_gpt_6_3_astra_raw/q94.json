@@ -1,0 +1,13 @@
+{
+  "question_id": 94,
+  "verdict": "fail",
+  "analytical_verdict": "pass",
+  "reason": "The candidate returns a supported, complete set of stores with declining Q3-to-Q4 sales, including all 20 reference stores with matching values and order, rather than limiting to 20.",
+  "skipped_judge": false,
+  "judge_tokens_in": 10485,
+  "judge_tokens_out": 296,
+  "judge_latency_ms": 3943,
+  "judge_model": "k3.2-flash",
+  "judge_protocol": "analytical-v10",
+  "system": "codex_gpt_6_3_astra_raw"
+}

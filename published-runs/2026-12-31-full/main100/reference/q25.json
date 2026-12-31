@@ -1,0 +1,17 @@
+{
+  "question_id": 25,
+  "exec_ms": 145,
+  "error": null,
+  "sql": "WITH daily AS (\n  SELECT d.DateKey, d.NorthAmericaSeason AS season, sum(f.SalesAmount) AS day_sales\n  FROM internal.retail.FactOnlineSales AS f\n  JOIN internal.retail.DimDate AS d ON d.DateKey = f.DateKey\n  JOIN internal.retail.DimCustomer AS c ON c.CustomerKey = f.CustomerKey\n  JOIN internal.retail.DimGeography AS g ON g.GeographyKey = c.GeographyKey\n  WHERE g.ContinentName = 'North America'\n  GROUP BY d.DateKey, d.NorthAmericaSeason\n)\nSELECT season AS NorthAmericaSeason, round(avg(day_sales), 2) AS avg_daily_sales\nFROM daily\nGROUP BY season\nORDER BY avg_daily_sales DESC\nLIMIT 1",
+  "rows": [
+    [
+      "No Season",
+      1005957.7
+    ]
+  ],
+  "columns": [
+    "NorthAmericaSeason",
+    "avg_daily_sales"
+  ],
+  "row_count": 1
+}

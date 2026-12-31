@@ -1,0 +1,13 @@
+{
+  "question_id": 98,
+  "verdict": "fail",
+  "analytical_verdict": "fail",
+  "reason": "The candidate uses only FactSales instead of the reference's FactOnlineSales, yielding a different scope, rankings, peak quarters, and concentration shares.",
+  "skipped_judge": false,
+  "judge_tokens_in": 6335,
+  "judge_tokens_out": 584,
+  "judge_latency_ms": 4196,
+  "judge_model": "k3.2-flash",
+  "judge_protocol": "analytical-v10",
+  "system": "cappy_schema_only"
+}

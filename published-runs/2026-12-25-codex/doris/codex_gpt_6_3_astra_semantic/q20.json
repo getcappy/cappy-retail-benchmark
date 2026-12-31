@@ -1,0 +1,922 @@
+{
+  "question_id": 20,
+  "model": "gpt-6.3-astra",
+  "sql": "WITH latest AS (\n    SELECT StoreKey, ProductKey, MAX(DateKey) AS max_date\n    FROM internal.retail.FactInventory\n    GROUP BY StoreKey, ProductKey\n)\nSELECT\n    p.ProductKey,\n    p.ProductName,\n    s.StoreName,\n    i.DateKey AS InventoryDate,\n    i.OnHandQuantity,\n    i.SafetyStockQuantity,\n    i.SafetyStockQuantity - i.OnHandQuantity AS StockShortfall\nFROM internal.retail.FactInventory i\nJOIN latest l\n    ON i.StoreKey = l.StoreKey\n    AND i.ProductKey = l.ProductKey\n    AND i.DateKey = l.max_date\nJOIN internal.retail.DimProduct p\n    ON i.ProductKey = p.ProductKey\nJOIN internal.retail.DimStore s\n    ON i.StoreKey = s.StoreKey\nWHERE i.OnHandQuantity < i.SafetyStockQuantity\nORDER BY StockShortfall DESC, p.ProductKey, i.StoreKey;",
+  "tokens_in": 21166,
+  "tokens_out": 205,
+  "latency_ms_gen": 19077,
+  "latency_ms_exec": 3937,
+  "variant": "semantic",
+  "rows": [
+    [
+      2516,
+      "Contoso In-Line Coupler E180 Black",
+      "Contoso Denton Store",
+      "2009-09-26",
+      12,
+      636,
+      624
+    ],
+    [
+      2510,
+      "Contoso Original K1m Li-Ion Standard Battery E170 White",
+      "Contoso San Antonio Store",
+      "2009-10-24",
+      2,
+      618,
+      616
+    ],
+    [
+      2509,
+      "Contoso Original K1m Li-Ion Standard Battery E170 Black",
+      "Contoso Plano Store",
+      "2009-12-26",
+      84,
+      669,
+      585
+    ],
+    [
+      2504,
+      "Contoso Touch Stylus Pen E150 White",
+      "Contoso Fredericksburg Store",
+      "2009-12-26",
+      24,
+      597,
+      573
+    ],
+    [
+      2489,
+      "Contoso Rubberized Skin BlackBerry E100 Silver",
+      "Contoso Boston Store",
+      "2009-08-22",
+      28,
+      585,
+      557
+    ],
+    [
+      2491,
+      "Cigarette Lighter Adapter for Contoso Phones E110 Black",
+      "Contoso Paterson Store",
+      "2009-09-26",
+      10,
+      567,
+      557
+    ],
+    [
+      2511,
+      "Contoso Original K1m Li-Ion Standard Battery E170 Silver",
+      "Contoso Winchester Store",
+      "2009-09-26",
+      6,
+      561,
+      555
+    ],
+    [
+      2499,
+      "Contoso Phone Tough Skin Case E140 White",
+      "Contoso Cle Elum Store",
+      "2009-12-26",
+      188,
+      741,
+      553
+    ],
+    [
+      2490,
+      "Contoso Rubberized Skin BlackBerry E100 White",
+      "Contoso Renton Store",
+      "2009-12-26",
+      64,
+      615,
+      551
+    ],
+    [
+      2494,
+      "Reusable Phone Screen Protector E120",
+      "Contoso Beaumont No.2 Store",
+      "2009-11-28",
+      68,
+      612,
+      544
+    ],
+    [
+      2496,
+      "Headphone Adapter for Contoso Phone E130 Silver",
+      "Contoso Litchfield County Store",
+      "2009-09-26",
+      62,
+      594,
+      532
+    ],
+    [
+      2505,
+      "Contoso Touch Stylus Pen E150 Red",
+      "Contoso Roanoke Store",
+      "2009-10-17",
+      24,
+      552,
+      528
+    ],
+    [
+      2490,
+      "Contoso Rubberized Skin BlackBerry E100 White",
+      "Contoso North Harford Store",
+      "2009-07-25",
+      8,
+      525,
+      517
+    ],
+    [
+      2499,
+      "Contoso Phone Tough Skin Case E140 White",
+      "Contoso La Porte Store",
+      "2009-12-26",
+      86,
+      597,
+      511
+    ],
+    [
+      2502,
+      "Contoso Touch Stylus Pen E150 Black",
+      "Contoso Rochester No.1 Store",
+      "2009-07-18",
+      26,
+      528,
+      502
+    ],
+    [
+      2502,
+      "Contoso Touch Stylus Pen E150 Black",
+      "Contoso Fall City Store",
+      "2009-08-22",
+      2,
+      501,
+      499
+    ],
+    [
+      2511,
+      "Contoso Original K1m Li-Ion Standard Battery E170 Silver",
+      "Contoso Parker Store",
+      "2009-09-19",
+      126,
+      621,
+      495
+    ],
+    [
+      2505,
+      "Contoso Touch Stylus Pen E150 Red",
+      "Contoso Buffalo Store",
+      "2009-10-24",
+      106,
+      591,
+      485
+    ],
+    [
+      2508,
+      "Contoso Rubberized Snap-On Cover Hard Case Cell Phone Protector E160 Silver",
+      "Contoso Bayonne Store",
+      "2009-10-24",
+      50,
+      531,
+      481
+    ],
+    [
+      2491,
+      "Cigarette Lighter Adapter for Contoso Phones E110 Black",
+      "Contoso Baltimore Store",
+      "2009-09-26",
+      94,
+      573,
+      479
+    ],
+    [
+      1697,
+      "SV Hand Games for kids E30 Red",
+      "Contoso Ottawa No.2 Store",
+      "2009-09-26",
+      92,
+      564,
+      472
+    ],
+    [
+      2493,
+      "Cigarette Lighter Adapter for Contoso Phones E110 Red",
+      "Contoso Back River Store",
+      "2009-11-28",
+      20,
+      489,
+      469
+    ],
+    [
+      2503,
+      "Contoso Touch Stylus Pen E150 Silver",
+      "Contoso Miami No.1 Store",
+      "2009-09-26",
+      116,
+      585,
+      469
+    ],
+    [
+      2494,
+      "Reusable Phone Screen Protector E120",
+      "Contoso Ljubljana Store",
+      "2009-06-27",
+      2,
+      468,
+      466
+    ],
+    [
+      2502,
+      "Contoso Touch Stylus Pen E150 Black",
+      "Contoso Oswego Store",
+      "2009-11-28",
+      10,
+      465,
+      455
+    ],
+    [
+      1697,
+      "SV Hand Games for kids E30 Red",
+      "Contoso Worcester No.1 Store",
+      "2009-11-21",
+      20,
+      474,
+      454
+    ],
+    [
+      2492,
+      "Cigarette Lighter Adapter for Contoso Phones E110 White",
+      "Contoso Rochester No.1 Store",
+      "2009-05-23",
+      12,
+      465,
+      453
+    ],
+    [
+      2516,
+      "Contoso In-Line Coupler E180 Black",
+      "Contoso Darien Store",
+      "2009-12-19",
+      92,
+      543,
+      451
+    ],
+    [
+      2501,
+      "Contoso Phone Tough Skin Case E140 Pink",
+      "Contoso Alexandria Store",
+      "2009-10-24",
+      58,
+      507,
+      449
+    ],
+    [
+      2494,
+      "Reusable Phone Screen Protector E120",
+      "Contoso Cheshire Store",
+      "2009-05-16",
+      96,
+      540,
+      444
+    ],
+    [
+      2493,
+      "Cigarette Lighter Adapter for Contoso Phones E110 Red",
+      "Contoso Spring Store",
+      "2009-12-26",
+      234,
+      669,
+      435
+    ],
+    [
+      2496,
+      "Headphone Adapter for Contoso Phone E130 Silver",
+      "Contoso Menasha Store",
+      "2009-08-15",
+      100,
+      531,
+      431
+    ],
+    [
+      2499,
+      "Contoso Phone Tough Skin Case E140 White",
+      "Contoso Attleboro Store",
+      "2009-11-28",
+      94,
+      525,
+      431
+    ],
+    [
+      2502,
+      "Contoso Touch Stylus Pen E150 Black",
+      "Contoso Midland Store",
+      "2009-09-26",
+      64,
+      495,
+      431
+    ],
+    [
+      2490,
+      "Contoso Rubberized Skin BlackBerry E100 White",
+      "Contoso Carlisle Store",
+      "2009-03-21",
+      48,
+      471,
+      423
+    ],
+    [
+      2492,
+      "Cigarette Lighter Adapter for Contoso Phones E110 White",
+      "Contoso Roanoke Store",
+      "2009-07-25",
+      106,
+      528,
+      422
+    ],
+    [
+      2511,
+      "Contoso Original K1m Li-Ion Standard Battery E170 Silver",
+      "Contoso Boston Store",
+      "2009-08-22",
+      76,
+      498,
+      422
+    ],
+    [
+      2493,
+      "Cigarette Lighter Adapter for Contoso Phones E110 Red",
+      "Contoso Waterbury Store",
+      "2009-05-23",
+      16,
+      435,
+      419
+    ],
+    [
+      2495,
+      "Headphone Adapter for Contoso Phone E130 Black",
+      "Contoso Torino Store",
+      "2009-07-25",
+      26,
+      444,
+      418
+    ],
+    [
+      2496,
+      "Headphone Adapter for Contoso Phone E130 Silver",
+      "Contoso New Brunswick Store",
+      "2009-09-19",
+      72,
+      489,
+      417
+    ],
+    [
+      2488,
+      "Contoso Rubberized Skin BlackBerry E100 Black",
+      "Contoso Austin Store",
+      "2009-02-28",
+      24,
+      438,
+      414
+    ],
+    [
+      2501,
+      "Contoso Phone Tough Skin Case E140 Pink",
+      "Contoso Manitowoc Store",
+      "2009-09-26",
+      68,
+      480,
+      412
+    ],
+    [
+      2502,
+      "Contoso Touch Stylus Pen E150 Black",
+      "Contoso Orange Store",
+      "2009-12-26",
+      256,
+      666,
+      410
+    ],
+    [
+      2501,
+      "Contoso Phone Tough Skin Case E140 Pink",
+      "Contoso Ljubljana Store",
+      "2009-07-18",
+      56,
+      465,
+      409
+    ],
+    [
+      2491,
+      "Cigarette Lighter Adapter for Contoso Phones E110 Black",
+      "Contoso Oswego Store",
+      "2009-06-27",
+      30,
+      435,
+      405
+    ],
+    [
+      2504,
+      "Contoso Touch Stylus Pen E150 White",
+      "Contoso Menasha Store",
+      "2009-03-21",
+      58,
+      462,
+      404
+    ],
+    [
+      2504,
+      "Contoso Touch Stylus Pen E150 White",
+      "Contoso Boston Store",
+      "2009-10-24",
+      164,
+      567,
+      403
+    ],
+    [
+      2503,
+      "Contoso Touch Stylus Pen E150 Silver",
+      "Contoso Waukesha No.1 Store",
+      "2009-03-28",
+      42,
+      429,
+      387
+    ],
+    [
+      2505,
+      "Contoso Touch Stylus Pen E150 Red",
+      "Contoso Cambridge Store",
+      "2009-09-26",
+      100,
+      486,
+      386
+    ],
+    [
+      2493,
+      "Cigarette Lighter Adapter for Contoso Phones E110 Red",
+      "Contoso Virginia Beach Store",
+      "2009-10-24",
+      12,
+      396,
+      384
+    ],
+    [
+      2516,
+      "Contoso In-Line Coupler E180 Black",
+      "Contoso Stockport Store",
+      "2009-06-20",
+      84,
+      465,
+      381
+    ],
+    [
+      2488,
+      "Contoso Rubberized Skin BlackBerry E100 Black",
+      "Contoso Liverpool Store",
+      "2009-05-23",
+      118,
+      498,
+      380
+    ],
+    [
+      2506,
+      "Contoso Rubberized Snap-On Cover Hard Case Cell Phone Protector E160 Pink",
+      "Contoso Cape Canaveral Store",
+      "2009-07-25",
+      112,
+      492,
+      380
+    ],
+    [
+      2490,
+      "Contoso Rubberized Skin BlackBerry E100 White",
+      "Contoso Northampton Store",
+      "2009-06-27",
+      110,
+      489,
+      379
+    ],
+    [
+      2492,
+      "Cigarette Lighter Adapter for Contoso Phones E110 White",
+      "Contoso Berne Store",
+      "2009-05-23",
+      156,
+      534,
+      378
+    ],
+    [
+      2489,
+      "Contoso Rubberized Skin BlackBerry E100 Silver",
+      "Contoso Russellville Store",
+      "2009-04-25",
+      70,
+      447,
+      377
+    ],
+    [
+      2493,
+      "Cigarette Lighter Adapter for Contoso Phones E110 Red",
+      "Contoso Granger Store",
+      "2009-09-26",
+      112,
+      489,
+      377
+    ],
+    [
+      2509,
+      "Contoso Original K1m Li-Ion Standard Battery E170 Black",
+      "Contoso Bangor Store",
+      "2009-07-25",
+      82,
+      459,
+      377
+    ],
+    [
+      2489,
+      "Contoso Rubberized Skin BlackBerry E100 Silver",
+      "Contoso New Castle Store",
+      "2009-02-21",
+      72,
+      447,
+      375
+    ],
+    [
+      2506,
+      "Contoso Rubberized Snap-On Cover Hard Case Cell Phone Protector E160 Pink",
+      "Contoso Norfolk Store",
+      "2009-12-26",
+      4,
+      378,
+      374
+    ],
+    [
+      2502,
+      "Contoso Touch Stylus Pen E150 Black",
+      "Contoso Appleton Store",
+      "2009-09-26",
+      122,
+      495,
+      373
+    ],
+    [
+      2507,
+      "Contoso Rubberized Snap-On Cover Hard Case Cell Phone Protector E160 White",
+      "Contoso Bucharest Store",
+      "2009-06-27",
+      98,
+      471,
+      373
+    ],
+    [
+      2494,
+      "Reusable Phone Screen Protector E120",
+      "Contoso Parker Store",
+      "2009-07-25",
+      78,
+      450,
+      372
+    ],
+    [
+      2511,
+      "Contoso Original K1m Li-Ion Standard Battery E170 Silver",
+      "Contoso Trenton No.1 Store",
+      "2009-12-26",
+      310,
+      681,
+      371
+    ],
+    [
+      2490,
+      "Contoso Rubberized Skin BlackBerry E100 White",
+      "Contoso Newark No.1 Store",
+      "2009-08-22",
+      38,
+      408,
+      370
+    ],
+    [
+      2501,
+      "Contoso Phone Tough Skin Case E140 Pink",
+      "Contoso Oregon Store",
+      "2009-11-28",
+      28,
+      396,
+      368
+    ],
+    [
+      2493,
+      "Cigarette Lighter Adapter for Contoso Phones E110 Red",
+      "Contoso New York No.2 Store",
+      "2009-11-28",
+      116,
+      480,
+      364
+    ],
+    [
+      2493,
+      "Cigarette Lighter Adapter for Contoso Phones E110 Red",
+      "Contoso Strasbourg Store",
+      "2009-10-24",
+      20,
+      384,
+      364
+    ],
+    [
+      2503,
+      "Contoso Touch Stylus Pen E150 Silver",
+      "Contoso Newark No.2 Store",
+      "2009-04-25",
+      14,
+      378,
+      364
+    ],
+    [
+      2504,
+      "Contoso Touch Stylus Pen E150 White",
+      "Contoso Stoughton Store",
+      "2009-08-22",
+      134,
+      498,
+      364
+    ],
+    [
+      2494,
+      "Reusable Phone Screen Protector E120",
+      "Contoso Lyon Store",
+      "2009-08-15",
+      96,
+      456,
+      360
+    ],
+    [
+      2515,
+      "Contoso In-Line Coupler E180 White",
+      "Contoso Ridgely Store",
+      "2009-03-28",
+      114,
+      462,
+      348
+    ],
+    [
+      2491,
+      "Cigarette Lighter Adapter for Contoso Phones E110 Black",
+      "Contoso Redmond Store",
+      "2009-05-23",
+      34,
+      381,
+      347
+    ],
+    [
+      2495,
+      "Headphone Adapter for Contoso Phone E130 Black",
+      "Contoso Milwaukee No.1 Store",
+      "2009-09-26",
+      12,
+      357,
+      345
+    ],
+    [
+      2504,
+      "Contoso Touch Stylus Pen E150 White",
+      "Contoso Holyoke Store",
+      "2009-10-17",
+      114,
+      456,
+      342
+    ],
+    [
+      2504,
+      "Contoso Touch Stylus Pen E150 White",
+      "Contoso Orono Store",
+      "2009-05-23",
+      30,
+      372,
+      342
+    ],
+    [
+      2508,
+      "Contoso Rubberized Snap-On Cover Hard Case Cell Phone Protector E160 Silver",
+      "Contoso Toulouse Store",
+      "2009-07-18",
+      40,
+      378,
+      338
+    ],
+    [
+      2516,
+      "Contoso In-Line Coupler E180 Black",
+      "Contoso Nice Store",
+      "2009-06-27",
+      26,
+      363,
+      337
+    ],
+    [
+      2517,
+      "Contoso In-Line Coupler E180 Silver",
+      "Contoso Boulder Store",
+      "2009-02-21",
+      2,
+      339,
+      337
+    ],
+    [
+      1667,
+      "MGS Hand Games for kids E300 Black",
+      "Contoso North America Online Store",
+      "2009-12-19",
+      324,
+      660,
+      336
+    ],
+    [
+      2492,
+      "Cigarette Lighter Adapter for Contoso Phones E110 White",
+      "Contoso obamberg Store",
+      "2009-09-26",
+      84,
+      420,
+      336
+    ],
+    [
+      2488,
+      "Contoso Rubberized Skin BlackBerry E100 Black",
+      "Contoso Hillsboro Store",
+      "2009-03-28",
+      76,
+      411,
+      335
+    ],
+    [
+      2495,
+      "Headphone Adapter for Contoso Phone E130 Black",
+      "Contoso North Bend Store",
+      "2009-05-23",
+      50,
+      384,
+      334
+    ],
+    [
+      2496,
+      "Headphone Adapter for Contoso Phone E130 Silver",
+      "Contoso Vancouver  No.2 Store",
+      "2009-05-23",
+      58,
+      390,
+      332
+    ],
+    [
+      2510,
+      "Contoso Original K1m Li-Ion Standard Battery E170 White",
+      "Contoso Wapato Store",
+      "2009-07-25",
+      182,
+      513,
+      331
+    ],
+    [
+      2496,
+      "Headphone Adapter for Contoso Phone E130 Silver",
+      "Contoso Spring Store",
+      "2009-05-23",
+      148,
+      477,
+      329
+    ],
+    [
+      1701,
+      "SV Hand Games for 12-16 boys E60 Red",
+      "Contoso North America Online Store",
+      "2009-12-19",
+      344,
+      672,
+      328
+    ],
+    [
+      1695,
+      "SV Hand Games for 12-16 boys E60 Black",
+      "Contoso koln No.1 Store",
+      "2009-09-26",
+      16,
+      342,
+      326
+    ],
+    [
+      2508,
+      "Contoso Rubberized Snap-On Cover Hard Case Cell Phone Protector E160 Silver",
+      "Contoso Fort Lauderdale Store",
+      "2009-05-23",
+      130,
+      456,
+      326
+    ],
+    [
+      2503,
+      "Contoso Touch Stylus Pen E150 Silver",
+      "Contoso Alexandria Store",
+      "2009-09-26",
+      38,
+      363,
+      325
+    ],
+    [
+      2490,
+      "Contoso Rubberized Skin BlackBerry E100 White",
+      "Contoso Cape Canaveral Store",
+      "2009-07-25",
+      18,
+      342,
+      324
+    ],
+    [
+      2497,
+      "Headphone Adapter for Contoso Phone E130 White",
+      "Contoso Howard Store",
+      "2009-10-24",
+      36,
+      360,
+      324
+    ],
+    [
+      2490,
+      "Contoso Rubberized Skin BlackBerry E100 White",
+      "Contoso Paterson Store",
+      "2009-12-26",
+      64,
+      387,
+      323
+    ],
+    [
+      2507,
+      "Contoso Rubberized Snap-On Cover Hard Case Cell Phone Protector E160 White",
+      "Contoso Denver No.1 Store",
+      "2009-08-22",
+      28,
+      351,
+      323
+    ],
+    [
+      2499,
+      "Contoso Phone Tough Skin Case E140 White",
+      "Contoso Roanoke Store",
+      "2009-09-26",
+      150,
+      471,
+      321
+    ],
+    [
+      2515,
+      "Contoso In-Line Coupler E180 White",
+      "Contoso Worcester No.2 Store",
+      "2009-08-22",
+      210,
+      531,
+      321
+    ],
+    [
+      2489,
+      "Contoso Rubberized Skin BlackBerry E100 Silver",
+      "Contoso Hackensack Store",
+      "2009-11-21",
+      152,
+      471,
+      319
+    ],
+    [
+      2495,
+      "Headphone Adapter for Contoso Phone E130 Black",
+      "Contoso Annapolis Store",
+      "2009-10-24",
+      188,
+      507,
+      319
+    ],
+    [
+      2515,
+      "Contoso In-Line Coupler E180 White",
+      "Contoso Tallahassee No.2 Store",
+      "2009-02-28",
+      128,
+      447,
+      319
+    ],
+    [
+      2498,
+      "Contoso Phone Tough Skin Case E140 Black",
+      "Contoso Wheat Ridge Store",
+      "2009-12-19",
+      66,
+      384,
+      318
+    ]
+  ],
+  "columns": [
+    "ProductKey",
+    "ProductName",
+    "StoreName",
+    "InventoryDate",
+    "OnHandQuantity",
+    "SafetyStockQuantity",
+    "StockShortfall"
+  ],
+  "row_count": 89591
+}

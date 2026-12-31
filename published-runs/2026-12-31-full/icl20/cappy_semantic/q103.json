@@ -1,0 +1,78 @@
+{
+  "question_id": 103,
+  "model": "deepseek-flash",
+  "context": "cappy_semantic",
+  "delivery": {
+    "outputs": [
+      {
+        "type": "table",
+        "result_id": "query_eb0312294e45e5fa",
+        "config": {
+          "query_id": "query_eb0312294e45e5fa",
+          "chart_type": "table",
+          "title": "Online customer recency segments (as of 2009-12-31)"
+        }
+      },
+      {
+        "type": "text",
+        "text": "Recency is measured against the dataset's cutoff date of 2009-12-31 (months since each customer's last online purchase: ≤6 Active, 7–12 At Risk, >12 Churned). The three segments cover all <citation-number id=\"query_7b6d20e0e5d9aeb3\" column=\"distinct_customers\">18869</citation-number> online customers with no overlap.\n\nThe table shows the six requested measures, sorted Active → At Risk → Churned. Return-unit share rises steadily as recency worsens: <citation-number id=\"query_eb0312294e45e5fa\" column=\"return_unit_pct\">0.62</citation-number>% for Active, <citation-number id=\"query_eb0312294e45e5fa\" column=\"return_unit_pct\">0.82</citation-number>% for At Risk and <citation-number id=\"query_eb0312294e45e5fa\" column=\"return_unit_pct\">1.13</citation-number>% for Churned. Churned customers are very few but extremely high-value per head — <citation-number id=\"query_eb0312294e45e5fa\" column=\"revenue_per_customer\">5,700,390.36</citation-number> gross lifetime revenue each versus <citation-number id=\"query_eb0312294e45e5fa\" column=\"revenue_per_customer\">76,861.79</citation-number> for Active customers.\n\nLet me know if you'd like this split by year, product category or region."
+      }
+    ],
+    "linked_data": {
+      "query_eb0312294e45e5fa": {
+        "sql": "WITH cust AS (\n  SELECT CustomerKey, MAX(DateKey) AS last_date\n  FROM internal.retail.FactOnlineSales\n  GROUP BY CustomerKey\n),\nseg AS (\n  SELECT CustomerKey,\n    CASE WHEN TIMESTAMPDIFF(MONTH, last_date, CAST('2009-12-31' AS DATE)) <= 6 THEN 'Active'\n         WHEN TIMESTAMPDIFF(MONTH, last_date, CAST('2009-12-31' AS DATE)) <= 12 THEN 'At Risk'\n         ELSE 'Churned' END AS segment\n  FROM cust\n)\nSELECT s.segment,\n       COUNT(DISTINCT s.CustomerKey) AS customers,\n       SUM(f.ReturnQuantity) AS returned_units,\n       ROUND(SUM(f.ReturnQuantity) / NULLIF(SUM(f.SalesQuantity), 0) * 100, 2) AS return_unit_pct,\n       ROUND(SUM(f.SalesAmount), 2) AS gross_lifetime_revenue,\n       ROUND(SUM(f.SalesAmount) / COUNT(DISTINCT s.CustomerKey), 2) AS revenue_per_customer\nFROM seg s\nJOIN internal.retail.FactOnlineSales f ON f.CustomerKey = s.CustomerKey\nGROUP BY s.segment\nORDER BY CASE s.segment WHEN 'Active' THEN 1 WHEN 'At Risk' THEN 2 ELSE 3 END",
+        "rows": [
+          [
+            "Active",
+            16890,
+            38288,
+            0.62,
+            1298195551.06,
+            76861.79
+          ],
+          [
+            "At Risk",
+            1841,
+            24976,
+            0.82,
+            633353209.45,
+            344026.73
+          ],
+          [
+            "Churned",
+            138,
+            36902,
+            1.13,
+            786653869.3,
+            5700390.36
+          ]
+        ],
+        "columns": [
+          "segment",
+          "customers",
+          "returned_units",
+          "return_unit_pct",
+          "gross_lifetime_revenue",
+          "revenue_per_customer"
+        ],
+        "row_count": 3
+      },
+      "query_7b6d20e0e5d9aeb3": {
+        "sql": "SELECT COUNT(*) AS total_rows, SUM(CASE WHEN CustomerKey IS NULL THEN 1 ELSE 0 END) AS null_customer_rows, COUNT(DISTINCT CustomerKey) AS distinct_customers FROM internal.retail.FactOnlineSales",
+        "rows": [
+          [
+            12627608,
+            0,
+            18869
+          ]
+        ],
+        "columns": [
+          "total_rows",
+          "null_customer_rows",
+          "distinct_customers"
+        ],
+        "row_count": 1
+      }
+    }
+  }
+}

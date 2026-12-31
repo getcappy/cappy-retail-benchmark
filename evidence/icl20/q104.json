@@ -1,0 +1,166 @@
+{
+  "question_id": 104,
+  "reference": {
+    "sql": "WITH same_stores AS (SELECT StoreKey FROM internal.retail.FactSales WHERE DateKey BETWEEN '2008-10-01' AND '2008-12-31' INTERSECT DISTINCT SELECT StoreKey FROM internal.retail.FactSales WHERE DateKey BETWEEN '2009-10-01' AND '2009-12-31'), yearly AS (SELECT StoreKey, SUM(CASE WHEN DateKey BETWEEN '2008-10-01' AND '2008-12-31' THEN SalesAmount ELSE 0 END) AS revenue_2008, SUM(CASE WHEN DateKey BETWEEN '2009-10-01' AND '2009-12-31' THEN SalesAmount ELSE 0 END) AS revenue_2009 FROM internal.retail.FactSales WHERE (DateKey BETWEEN '2008-10-01' AND '2008-12-31') OR (DateKey BETWEEN '2009-10-01' AND '2009-12-31') GROUP BY StoreKey), totals AS (SELECT COUNT(CASE WHEN StoreKey IN (SELECT StoreKey FROM same_stores) THEN 1 ELSE NULL END) AS comparable_stores, SUM(CASE WHEN StoreKey IN (SELECT StoreKey FROM same_stores) THEN revenue_2008 ELSE 0 END) AS same_2008, SUM(CASE WHEN StoreKey IN (SELECT StoreKey FROM same_stores) THEN revenue_2009 ELSE 0 END) AS same_2009, SUM(revenue_2008) AS all_2008, SUM(revenue_2009) AS all_2009 FROM yearly) SELECT comparable_stores, ROUND((same_2009 - same_2008) * 100.0 / NULLIF(same_2008, 0), 4) AS comparable_growth_pct, ROUND((all_2009 - all_2008) * 100.0 / NULLIF(all_2008, 0), 4) AS all_store_growth_pct, ROUND((same_2009 - same_2008) * 100.0 / NULLIF(same_2008, 0) - (all_2009 - all_2008) * 100.0 / NULLIF(all_2008, 0), 4) AS growth_gap_pp FROM totals",
+    "columns": [
+      "comparable_stores",
+      "comparable_growth_pct",
+      "all_store_growth_pct",
+      "growth_gap_pp"
+    ],
+    "row_count": 1,
+    "rows": [
+      [
+        301,
+        -12.684,
+        -11.5846,
+        -1.0994
+      ]
+    ]
+  },
+  "arms": {
+    "icl-schema": {
+      "verdict": "fail",
+      "analytical_verdict": "fail",
+      "reason": "The candidate uses a different comparable-store definition and returns 277 stores and -18.21% growth instead of the expected 301 stores and -12.684%, with a different percentage-point gap.",
+      "skipped_judge": false,
+      "outputs": [
+        {
+          "type": "table",
+          "result_id": "query_761f146a74f0b6b9",
+          "config": {
+            "query_id": "query_761f146a74f0b6b9",
+            "chart_type": "table",
+            "title": "Q4 2009 同店与全店全渠道营收增长对比（对比 Q4 2008）"
+          }
+        },
+        {
+          "type": "text",
+          "text": "**Assumption:** the sales data in `FactSales` runs from 2007-01-01 to 2009-12-31, so the latest complete quarter available is **Q4 2009 (Oct 1 – Dec 31, 2009)**, compared with **Q4 2008**. Comparable stores are Store-type stores open before the comparison quarter started (opened on or before 2008-10-01) and still open at the end of Q4 2009; the other stores (10 opened in Q4 2008–2009, 12 closed before/during the period) are excluded. Both measures use all channels (Store, Online, Catalog, Reseller).\n\nFor Q4 2009, comparable-store revenue fell <citation-number id=\"query_761f146a74f0b6b9\" column=\"comparable_store_growth_pct\">-18.21</citation-number>% while all-store revenue fell <citation-number id=\"query_761f146a74f0b6b9\" column=\"all_store_growth_pct\">-11.58</citation-number>% vs Q4 2008 — a gap of <citation-number id=\"query_761f146a74f0b6b9\" column=\"difference_pp\">-6.63</citation-number> pp, i.e. comparable stores underperformed the total business by 6.6 points.\n\nThe table above lists the requested row: <citation-number id=\"query_761f146a74f0b6b9\" column=\"comparable_stores\">277</citation-number> comparable stores, -18.21% comparable-store growth, -11.58% all-store growth, -6.63 pp difference.\n\nWhy the gap: the Store channel fell from 611.4M to 514.1M (-15.9%), dragged down by comp stores, while Online was essentially flat (244.4M → 245.2M) and Reseller fell less; new stores opened in 2009 added volume that lifts the all-store number but not the comp base.\n\nSupplementary — if \"previous quarter\" was meant as Q3 2009 (the quarter before the last one), the answer would be: 275 comparable stores, comparable-store growth -20.53%, all-store growth -11.57%, difference -8.96 pp.\n\nWant me to break the comp-store performance down by region, product category, or store?"
+        }
+      ],
+      "results": {
+        "query_761f146a74f0b6b9": {
+          "sql": "WITH comp AS (\n  SELECT StoreKey\n  FROM internal.retail.DimStore\n  WHERE StoreType = 'Store'\n    AND CAST(OpenDate AS DATE) <= '2008-10-01'\n    AND Status = 'On'\n    AND CAST(CloseDate AS DATE) > '2009-12-31'\n),\nagg AS (\n  SELECT\n    SUM(CASE WHEN f.DateKey BETWEEN '2009-10-01' AND '2009-12-31' AND c.StoreKey IS NOT NULL THEN f.SalesAmount ELSE 0 END) AS comp_cur,\n    SUM(CASE WHEN f.DateKey BETWEEN '2008-10-01' AND '2008-12-31' AND c.StoreKey IS NOT NULL THEN f.SalesAmount ELSE 0 END) AS comp_base,\n    SUM(CASE WHEN f.DateKey BETWEEN '2009-10-01' AND '2009-12-31' THEN f.SalesAmount ELSE 0 END) AS all_cur,\n    SUM(CASE WHEN f.DateKey BETWEEN '2008-10-01' AND '2008-12-31' THEN f.SalesAmount ELSE 0 END) AS all_base\n  FROM internal.retail.FactSales f\n  LEFT JOIN comp c ON f.StoreKey = c.StoreKey\n  WHERE f.DateKey BETWEEN '2008-10-01' AND '2009-12-31'\n)\nSELECT\n  (SELECT COUNT(*) FROM comp) AS comparable_stores,\n  ROUND(100.0*(comp_cur-comp_base)/comp_base, 2) AS comparable_store_growth_pct,\n  ROUND(100.0*(all_cur-all_base)/all_base, 2) AS all_store_growth_pct,\n  ROUND(100.0*(comp_cur-comp_base)/comp_base - 100.0*(all_cur-all_base)/all_base, 2) AS difference_pp\nFROM agg",
+          "columns": [
+            "comparable_stores",
+            "comparable_store_growth_pct",
+            "all_store_growth_pct",
+            "difference_pp"
+          ],
+          "row_count": 1,
+          "rows": [
+            [
+              277,
+              -18.21,
+              -11.58,
+              -6.63
+            ]
+          ]
+        }
+      }
+    },
+    "icl-semantic": {
+      "verdict": "pass",
+      "analytical_verdict": "pass",
+      "reason": "The candidate returns the same store count and growth values, differing only by allowed rounding to two decimal places.",
+      "skipped_judge": false,
+      "outputs": [
+        {
+          "type": "table",
+          "result_id": "query_2ed8d4e76424d77e",
+          "config": {
+            "query_id": "query_2ed8d4e76424d77e",
+            "chart_type": "table",
+            "title": "Q4 2009 vs Q4 2008：同店与全店全渠道营收增长对比"
+          }
+        },
+        {
+          "type": "text",
+          "text": "**Previous quarter (Q4 2009) vs. Q4 2008, all channels — FactSales**\n\n| Comparable store count | Comparable-store growth % | All-store growth % | Difference |\n|---|---|---|---|\n| 301 | -12.68 | -11.58 | -1.10 pp |\n\nAll-store revenue fell from $1,108.1M in Q4 2008 to $979.7M in Q4 2009 (<citation-number id=\"query_2ed8d4e76424d77e\" column=\"all_store_growth_pct\">-11.58</citation-number>%). The <citation-number id=\"query_2ed8d4e76424d77e\" column=\"comparable_store_count\">301</citation-number> comparable stores (those with sales in both Q4 2008 and Q4 2009) declined <citation-number id=\"query_2ed8d4e76424d77e\" column=\"comp_store_growth_pct\">-12.68</citation-number>%, so comparable-store growth trails the all-store figure by <citation-number id=\"query_2ed8d4e76424d77e\" column=\"difference_pp\">-1.1</citation-number> pp. The gap comes entirely from the 5 new stores that opened after Q4 2008 and contributed ~$12.2M in Q4 2009 revenue — they lift the all-store total even though existing stores shrank.\n\nAssumptions: per Contoso convention, \"previous quarter\" = Q4 2009 (the dataset's final quarter), compared with Q4 2008; \"all-channel\" uses FactSales (in-store + online + catalog + reseller) rather than online-only FactOnlineSales; comparable stores are those with sales in both compared quarters."
+        }
+      ],
+      "results": {
+        "query_2ed8d4e76424d77e": {
+          "sql": "WITH q AS (\n  SELECT StoreKey, YEAR(DateKey) AS yr, SUM(SalesAmount) AS amt\n  FROM internal.retail.FactSales\n  WHERE (DateKey >= '2008-10-01' AND DateKey < '2009-01-01')\n     OR (DateKey >= '2009-10-01' AND DateKey < '2010-01-01')\n  GROUP BY 1, 2\n),\ncomp AS (\n  SELECT StoreKey FROM q GROUP BY StoreKey HAVING COUNT(DISTINCT yr) = 2\n),\nagg AS (\n  SELECT\n    SUM(IF(q.yr = 2009, q.amt, 0)) AS cy_all,\n    SUM(IF(q.yr = 2008, q.amt, 0)) AS py_all,\n    SUM(IF(q.yr = 2009 AND q.StoreKey IN (SELECT StoreKey FROM comp), q.amt, 0)) AS cy_comp,\n    SUM(IF(q.yr = 2008 AND q.StoreKey IN (SELECT StoreKey FROM comp), q.amt, 0)) AS py_comp\n  FROM q\n)\nSELECT (SELECT COUNT(*) FROM comp) AS comparable_store_count,\n       ROUND((cy_comp - py_comp) * 100.0 / py_comp, 2) AS comp_store_growth_pct,\n       ROUND((cy_all - py_all) * 100.0 / py_all, 2) AS all_store_growth_pct,\n       ROUND(((cy_comp - py_comp) * 100.0 / py_comp) - ((cy_all - py_all) * 100.0 / py_all), 2) AS difference_pp\nFROM agg",
+          "columns": [
+            "comparable_store_count",
+            "comp_store_growth_pct",
+            "all_store_growth_pct",
+            "difference_pp"
+          ],
+          "row_count": 1,
+          "rows": [
+            [
+              301,
+              -12.68,
+              -11.58,
+              -1.1
+            ]
+          ]
+        }
+      }
+    },
+    "icl-pairs": {
+      "verdict": "pass",
+      "analytical_verdict": "pass",
+      "reason": "The candidate returns the same comparable-store count and growth figures, with only rounding to two decimals and additional columns.",
+      "skipped_judge": false,
+      "outputs": [
+        {
+          "type": "table",
+          "result_id": "query_3475ee0c62b45c01",
+          "config": {
+            "query_id": "query_3475ee0c62b45c01",
+            "chart_type": "table",
+            "title": "Comparable vs all-store all-channel revenue growth, Q4 2009 vs Q4 2008",
+            "conditional_formats": {
+              "comparable_growth_pct": {
+                "type": "color-scale",
+                "color": "#c0392b"
+              },
+              "all_store_growth_pct": {
+                "type": "color-scale",
+                "color": "#c0392b"
+              }
+            }
+          }
+        },
+        {
+          "type": "text",
+          "text": "**Previous quarter = Q4 2009** (the last quarter with data; the dataset ends 2009-12-31), compared against Q4 2008. All channels, `FactSales` (store + online).\n\n| Metric | Value |\n|---|---|\n| Comparable store count | 301 |\n| Comparable-store growth | −12.68% |\n| All-store growth | −11.58% |\n| Difference (comparable − all-store) | −1.10 pp |\n\nHow it was built: a store is \"comparable\" if it booked sales in **both** quarters — all <citation-number id=\"query_3475ee0c62b45c01\" column=\"comparable_store_count\">301</citation-number> of the Q4 2008 stores also sold in Q4 2009; five new stores (<citation-number id=\"query_3475ee0c62b45c01\" column=\"total_stores\">306</citation-number> total) brought in about $12.2M, lifting all-store growth 1.10 pp above the comparable-store trend.\n\nSo the underlying decline in the existing fleet is slightly worse than the headline all-channel number suggests: comparable revenue fell from $1,108.1M to $967.6M (<citation-number id=\"query_3475ee0c62b45c01\" column=\"comparable_growth_pct\">-12.68</citation-number>), while total revenue fell to $979.7M (<citation-number id=\"query_3475ee0c62b45c01\" column=\"all_store_growth_pct\">-11.58</citation-number>).\n\nWant me to break this same-store comparison out by channel (store vs online) or by store type?"
+        }
+      ],
+      "results": {
+        "query_3475ee0c62b45c01": {
+          "sql": "WITH q AS (\n  SELECT StoreKey,\n         SUM(CASE WHEN DateKey BETWEEN CAST('2009-10-01' AS DATE) AND CAST('2009-12-31' AS DATE) THEN SalesAmount ELSE 0 END) AS rev_2009q4,\n         SUM(CASE WHEN DateKey BETWEEN CAST('2008-10-01' AS DATE) AND CAST('2008-12-31' AS DATE) THEN SalesAmount ELSE 0 END) AS rev_2008q4\n  FROM internal.retail.FactSales\n  WHERE DateKey BETWEEN CAST('2008-10-01' AS DATE) AND CAST('2009-12-31' AS DATE)\n  GROUP BY StoreKey\n),\ncomp AS (\n  SELECT StoreKey, rev_2008q4, rev_2009q4\n  FROM q\n  WHERE rev_2008q4 > 0 AND rev_2009q4 > 0\n)\nSELECT\n  (SELECT COUNT() FROM comp) AS comparable_store_count,\n  (SELECT COUNT() FROM q) AS total_stores,\n  ROUND((SELECT SUM(rev_2009q4) FROM comp) * 100.0 / (SELECT SUM(rev_2008q4) FROM comp) - 100, 2) AS comparable_growth_pct,\n  ROUND((SELECT SUM(rev_2009q4) FROM q) * 100.0 / (SELECT SUM(rev_2008q4) FROM q) - 100, 2) AS all_store_growth_pct,\n  ROUND(((SELECT SUM(rev_2009q4) FROM comp) * 100.0 / (SELECT SUM(rev_2008q4) FROM comp) - 100)\n      - ((SELECT SUM(rev_2009q4) FROM q) * 100.0 / (SELECT SUM(rev_2008q4) FROM q) - 100), 2) AS difference_pp,\n  ROUND((SELECT SUM(rev_2008q4) FROM comp), 2) AS comp_rev_2008q4,\n  ROUND((SELECT SUM(rev_2009q4) FROM comp), 2) AS comp_rev_2009q4,\n  ROUND((SELECT SUM(rev_2008q4) FROM q), 2) AS all_rev_2008q4,\n  ROUND((SELECT SUM(rev_2009q4) FROM q), 2) AS all_rev_2009q4",
+          "columns": [
+            "comparable_store_count",
+            "total_stores",
+            "comparable_growth_pct",
+            "all_store_growth_pct",
+            "difference_pp",
+            "comp_rev_2008q4",
+            "comp_rev_2009q4",
+            "all_rev_2008q4",
+            "all_rev_2009q4"
+          ],
+          "row_count": 1,
+          "rows": [
+            [
+              301,
+              306,
+              -12.68,
+              -11.58,
+              -1.1,
+              1108106254.32,
+              967554593.55,
+              1108106254.32,
+              979737005.16
+            ]
+          ]
+        }
+      }
+    }
+  }
+}

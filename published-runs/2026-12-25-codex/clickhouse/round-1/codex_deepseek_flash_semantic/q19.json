@@ -1,0 +1,25 @@
+{
+  "question_id": 19,
+  "model": "deepseek-flash",
+  "sql": "SELECT c.Gender AS Gender, sum(f.SalesAmount) / nullif(countDistinct(f.SalesOrderNumber), 0) AS AverageOrderValue FROM retail.FactOnlineSales AS f INNER JOIN retail.DimCustomer AS c ON f.CustomerKey = c.CustomerKey GROUP BY c.Gender ORDER BY c.Gender",
+  "tokens_in": 5926,
+  "tokens_out": 99,
+  "latency_ms_gen": 1660,
+  "latency_ms_exec": 121,
+  "variant": "semantic",
+  "rows": [
+    [
+      "F",
+      1681.5959412309592
+    ],
+    [
+      "M",
+      1565.309251308279
+    ]
+  ],
+  "columns": [
+    "Gender",
+    "AverageOrderValue"
+  ],
+  "row_count": 2
+}

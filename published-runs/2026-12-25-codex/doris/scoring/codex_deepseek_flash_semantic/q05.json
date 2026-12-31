@@ -1,0 +1,13 @@
+{
+  "question_id": 5,
+  "verdict": "pass",
+  "analytical_verdict": "pass",
+  "reason": "The candidate returns all eight product categories with counts matching the reference, regardless of row order.",
+  "skipped_judge": false,
+  "judge_tokens_in": 5299,
+  "judge_tokens_out": 95,
+  "judge_latency_ms": 2061,
+  "judge_model": "k3.2-flash",
+  "judge_protocol": "analytical-v10",
+  "system": "codex_deepseek_flash_semantic"
+}

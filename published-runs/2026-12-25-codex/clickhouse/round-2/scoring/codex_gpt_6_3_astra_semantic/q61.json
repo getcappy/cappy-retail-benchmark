@@ -1,0 +1,13 @@
+{
+  "question_id": 61,
+  "verdict": "pass",
+  "analytical_verdict": "pass",
+  "reason": "The candidate applies the equivalent 2009 filter and returns the same subcategories and sales totals, with only negligible floating-point differences.",
+  "skipped_judge": false,
+  "judge_tokens_in": 4328,
+  "judge_tokens_out": 145,
+  "judge_latency_ms": 2508,
+  "judge_model": "k3.2-flash",
+  "judge_protocol": "cube-4c37310-kimi",
+  "system": "codex_gpt_6_3_astra_semantic"
+}

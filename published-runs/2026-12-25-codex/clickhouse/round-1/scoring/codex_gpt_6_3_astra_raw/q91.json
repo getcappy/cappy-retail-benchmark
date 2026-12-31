@@ -1,0 +1,13 @@
+{
+  "question_id": 91,
+  "verdict": "pass",
+  "analytical_verdict": "pass",
+  "reason": "Both queries return 18,869 customers and correlations differing by only about 0.018%, well within the allowed tolerance.",
+  "skipped_judge": false,
+  "judge_tokens_in": 4022,
+  "judge_tokens_out": 364,
+  "judge_latency_ms": 3978,
+  "judge_model": "k3.2-flash",
+  "judge_protocol": "cube-4c37310-kimi",
+  "system": "codex_gpt_6_3_astra_raw"
+}

@@ -1,0 +1,13 @@
+{
+  "question_id": 21,
+  "verdict": "pass",
+  "analytical_verdict": "pass",
+  "reason": "The candidate returns the same latest per-store, per-product on-hand inventory values, with only extra descriptive and inventory columns and a different row order.",
+  "skipped_judge": false,
+  "judge_tokens_in": 4774,
+  "judge_tokens_out": 413,
+  "judge_latency_ms": 4220,
+  "judge_model": "k3.2-flash",
+  "judge_protocol": "cube-4c37310-kimi",
+  "system": "codex_deepseek_flash_raw"
+}

@@ -1,0 +1,53 @@
+{
+  "question_id": 7,
+  "exec_ms": 19,
+  "error": null,
+  "sql": "SELECT ProductName, UnitPrice FROM internal.retail.DimProduct ORDER BY UnitPrice DESC, ProductName LIMIT 10",
+  "rows": [
+    [
+      "Fabrikam Refrigerator 24.7CuFt X9800 Blue",
+      3199.99
+    ],
+    [
+      "Fabrikam Refrigerator 24.7CuFt X9800 Brown",
+      3199.99
+    ],
+    [
+      "Fabrikam Refrigerator 24.7CuFt X9800 Green",
+      3199.99
+    ],
+    [
+      "Fabrikam Refrigerator 24.7CuFt X9800 Grey",
+      3199.99
+    ],
+    [
+      "Fabrikam Refrigerator 24.7CuFt X9800 Orange",
+      3199.99
+    ],
+    [
+      "Fabrikam Refrigerator 24.7CuFt X9800 Silver",
+      3199.99
+    ],
+    [
+      "Fabrikam Refrigerator 24.7CuFt X9800 White",
+      3199.99
+    ],
+    [
+      "Litware Refrigerator 24.7CuFt X980 Blue",
+      3199.99
+    ],
+    [
+      "Litware Refrigerator 24.7CuFt X980 Brown",
+      3199.99
+    ],
+    [
+      "Litware Refrigerator 24.7CuFt X980 Green",
+      3199.99
+    ]
+  ],
+  "columns": [
+    "ProductName",
+    "UnitPrice"
+  ],
+  "row_count": 10
+}

@@ -1,0 +1,135 @@
+{
+  "question_id": 87,
+  "exec_ms": 115,
+  "error": null,
+  "sql": "WITH online_stores AS (\n  SELECT StoreKey\n  FROM internal.retail.DimStore\n  WHERE StoreType = 'Online'\n), latest_stock AS (\n  SELECT StoreKey, ProductKey, MAX_BY(OnHandQuantity, DateKey) AS latest_on_hand\n  FROM internal.retail.FactInventory\n  WHERE StoreKey IN (SELECT StoreKey FROM online_stores)\n    AND DateKey <= '2009-12-31'\n  GROUP BY StoreKey, ProductKey\n), inventory AS (\n  SELECT ProductKey, sum(latest_on_hand) AS on_hand\n  FROM latest_stock\n  GROUP BY ProductKey\n  HAVING COUNT(*) = (SELECT COUNT(*) FROM online_stores)\n), demand AS (\n  SELECT ProductKey, sum(SalesQuantity) AS units_90d\n  FROM internal.retail.FactOnlineSales\n  WHERE DateKey BETWEEN '2009-10-03' AND '2009-12-31'\n    AND StoreKey IN (SELECT StoreKey FROM online_stores)\n  GROUP BY ProductKey\n  HAVING units_90d > 0\n)\nSELECT p.ProductName, i.on_hand,\n       round(d.units_90d / 90.0, 2) AS avg_daily_qty,\n       round(i.on_hand * 90.0 / d.units_90d, 1) AS days_of_coverage\nFROM inventory AS i\nJOIN demand AS d ON d.ProductKey = i.ProductKey\nJOIN internal.retail.DimProduct AS p ON p.ProductKey = i.ProductKey\nORDER BY i.on_hand * 90.0 / d.units_90d ASC, i.ProductKey\nLIMIT 20",
+  "rows": [
+    [
+      "Headphone Adapter for Contoso Phone E130 Silver",
+      1408,
+      "169.33",
+      "8.3"
+    ],
+    [
+      "Contoso Air conditioner 5200BTU E0100 Silver",
+      74,
+      "8.60",
+      "8.6"
+    ],
+    [
+      "SV Hand Games for kids E30 Black",
+      352,
+      "39.00",
+      "9.0"
+    ],
+    [
+      "Contoso Original K1m Li-Ion Standard Battery E170 White",
+      1361,
+      "150.67",
+      "9.0"
+    ],
+    [
+      "MGS Hand Games for Office worker L299 Silver",
+      119,
+      "13.00",
+      "9.2"
+    ],
+    [
+      "Fabrikam Laptop19 M9000 Black",
+      66,
+      "7.19",
+      "9.2"
+    ],
+    [
+      "Litware Refrigerator 4.6CuFt E280 Green",
+      49,
+      "5.27",
+      "9.3"
+    ],
+    [
+      "Litware 180 CFM Vertical Discharge Fan X450 Black",
+      45,
+      "4.61",
+      "9.8"
+    ],
+    [
+      "Proseware Air conditioner 5200BTU E100 White",
+      103,
+      "10.44",
+      "9.9"
+    ],
+    [
+      "WWI Stereo Bluetooth Headphones New Generation M370 White",
+      49,
+      "4.96",
+      "9.9"
+    ],
+    [
+      "Adventure Works Laptop16 M1601 Red",
+      43,
+      "4.28",
+      "10.1"
+    ],
+    [
+      "Contoso ADSL Modem Splitter/Filter X 1 E100 White",
+      103,
+      "10.18",
+      "10.1"
+    ],
+    [
+      "MGS Hand Games for 12-16 boys E600 Yellow",
+      401,
+      "39.33",
+      "10.2"
+    ],
+    [
+      "SV USB Data Cable E600 Silver",
+      85,
+      "8.24",
+      "10.3"
+    ],
+    [
+      "WWI Desktop PC1.80 E1801 Brown",
+      84,
+      "8.09",
+      "10.4"
+    ],
+    [
+      "Proseware Screen 113in X1609 Silver",
+      54,
+      "5.16",
+      "10.5"
+    ],
+    [
+      "Litware 80mm LED Dual PCI Slot Fan E1501 Blue",
+      71,
+      "6.71",
+      "10.6"
+    ],
+    [
+      "Litware Refrigerator 1.7CuFt E120 White",
+      111,
+      "10.44",
+      "10.6"
+    ],
+    [
+      "A. Datum Consumer Digital Camera M300 Black",
+      47,
+      "4.36",
+      "10.8"
+    ],
+    [
+      "WWI Laptop19W X0196 Black",
+      46,
+      "4.24",
+      "10.8"
+    ]
+  ],
+  "columns": [
+    "ProductName",
+    "on_hand",
+    "avg_daily_qty",
+    "days_of_coverage"
+  ],
+  "row_count": 20
+}

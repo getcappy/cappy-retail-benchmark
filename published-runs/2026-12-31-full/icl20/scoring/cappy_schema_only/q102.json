@@ -1,0 +1,13 @@
+{
+  "question_id": 102,
+  "verdict": "pass",
+  "analytical_verdict": "pass",
+  "reason": "The primary delivered table matches all eight categories in the required order, with inventory values and over-90-day percentages agreeing within rounding tolerance and only additional columns included.",
+  "skipped_judge": false,
+  "judge_tokens_in": 8095,
+  "judge_tokens_out": 495,
+  "judge_latency_ms": 3857,
+  "judge_model": "k3.2-flash",
+  "judge_protocol": "analytical-v10",
+  "system": "cappy_schema_only"
+}

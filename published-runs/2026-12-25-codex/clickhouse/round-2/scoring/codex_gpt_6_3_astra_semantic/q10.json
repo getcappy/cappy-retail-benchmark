@@ -1,0 +1,13 @@
+{
+  "question_id": 10,
+  "verdict": "pass",
+  "analytical_verdict": "pass",
+  "reason": "Candidate returns the expected count of 294 open stores.",
+  "skipped_judge": false,
+  "judge_tokens_in": 3843,
+  "judge_tokens_out": 65,
+  "judge_latency_ms": 1443,
+  "judge_model": "k3.2-flash",
+  "judge_protocol": "cube-4c37310-kimi",
+  "system": "codex_gpt_6_3_astra_semantic"
+}

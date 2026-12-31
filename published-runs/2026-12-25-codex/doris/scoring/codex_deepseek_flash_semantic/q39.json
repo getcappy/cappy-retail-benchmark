@@ -1,0 +1,13 @@
+{
+  "question_id": 39,
+  "verdict": "fail",
+  "analytical_verdict": "pass",
+  "reason": "The candidate gives a complete, supported by-subcategory before/after analysis using June 1 as the cutoff, with normalized sales changes and new-product metrics that validly answer this open-ended question.",
+  "skipped_judge": false,
+  "judge_tokens_in": 8308,
+  "judge_tokens_out": 701,
+  "judge_latency_ms": 7231,
+  "judge_model": "k3.2-flash",
+  "judge_protocol": "analytical-v10",
+  "system": "codex_deepseek_flash_semantic"
+}

@@ -52,3 +52,25 @@ def load_config(env_path: Path | None = None) -> Config:
         clickhouse_verify=_parse_bool(os.getenv("CLICKHOUSE_VERIFY"), default=True),
         repo_root=REPO_ROOT,
     )
+
+
+@dataclass(frozen=True)
+class DorisConfig:
+    host: str
+    port: int
+    user: str
+    password: str
+    database: str
+    connection_timeout: int
+
+
+def load_doris_config(env_path: Path | None = None) -> DorisConfig:
+    load_dotenv(env_path if env_path is not None else REPO_ROOT / ".env", override=False)
+    return DorisConfig(
+        host=_require("DORIS_HOST"),
+        port=int(_require("DORIS_PORT")),
+        user=_require("DORIS_USER"),
+        password=_require("DORIS_PASSWORD"),
+        database=_require("DORIS_DATABASE"),
+        connection_timeout=int(os.getenv("DORIS_CONNECTION_TIMEOUT", "30")),
+    )

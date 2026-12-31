@@ -1,0 +1,13 @@
+{
+  "question_id": 120,
+  "verdict": "pass",
+  "analytical_verdict": "pass",
+  "reason": "The candidate returns the same five stores, revenues, continents, and order, with percentage-of-total values differing only by ordinary display rounding well within 1%.",
+  "skipped_judge": false,
+  "judge_tokens_in": 7055,
+  "judge_tokens_out": 299,
+  "judge_latency_ms": 4198,
+  "judge_model": "k3.2-flash",
+  "judge_protocol": "analytical-v10",
+  "system": "cappy_schema_only"
+}

@@ -1,0 +1,13 @@
+{
+  "question_id": 40,
+  "verdict": "fail",
+  "analytical_verdict": "fail",
+  "reason": "The candidate uses exact-date exchange rates instead of the required latest rates on or before each sale date, producing €53.9M versus the expected €1.935B.",
+  "skipped_judge": false,
+  "judge_tokens_in": 5422,
+  "judge_tokens_out": 183,
+  "judge_latency_ms": 2695,
+  "judge_model": "k3.2-flash",
+  "judge_protocol": "analytical-v10",
+  "system": "codex_gpt_6_3_astra_raw"
+}

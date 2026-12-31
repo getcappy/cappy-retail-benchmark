@@ -1,0 +1,23 @@
+{
+  "question_id": 83,
+  "model": "gpt-6.3-astra",
+  "sql": "SELECT\n    COUNT(*) AS first_buyers_2007,\n    COUNT(CASE WHEN bought_2008 = 1 THEN 1 END) AS retained_2008,\n    COUNT(CASE WHEN bought_2008 = 1 AND bought_2009 = 1 THEN 1 END) AS retained_2009\nFROM (\n    SELECT\n        CustomerKey,\n        MAX(CASE WHEN YEAR(DateKey) = 2008 THEN 1 ELSE 0 END) AS bought_2008,\n        MAX(CASE WHEN YEAR(DateKey) = 2009 THEN 1 ELSE 0 END) AS bought_2009\n    FROM internal.retail.`FactOnlineSales`\n    WHERE SalesQuantity > 0\n    GROUP BY CustomerKey\n    HAVING YEAR(MIN(DateKey)) = 2007\n) AS customer_cohort;",
+  "tokens_in": 18812,
+  "tokens_out": 178,
+  "latency_ms_gen": 15557,
+  "latency_ms_exec": 120,
+  "variant": "raw",
+  "rows": [
+    [
+      18868,
+      18723,
+      17671
+    ]
+  ],
+  "columns": [
+    "first_buyers_2007",
+    "retained_2008",
+    "retained_2009"
+  ],
+  "row_count": 1
+}

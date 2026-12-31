@@ -1,0 +1,13 @@
+{
+  "question_id": 83,
+  "verdict": "pass",
+  "analytical_verdict": "pass",
+  "reason": "Candidate returns the exact cohort size and both retention counts (18,868; 18,723; 17,671), omitting only the reference’s extra percentage columns.",
+  "skipped_judge": false,
+  "judge_tokens_in": 4353,
+  "judge_tokens_out": 376,
+  "judge_latency_ms": 4085,
+  "judge_model": "k3.2-flash",
+  "judge_protocol": "cube-4c37310-kimi",
+  "system": "codex_deepseek_flash_raw"
+}

@@ -1,0 +1,13 @@
+{
+  "question_id": 96,
+  "verdict": "pass",
+  "analytical_verdict": "pass",
+  "reason": "The candidate matches all cohort sizes and returning-customer counts, with only ordinary display rounding of the percentage and an extra ignored breakdown column.",
+  "skipped_judge": false,
+  "judge_tokens_in": 6178,
+  "judge_tokens_out": 719,
+  "judge_latency_ms": 4434,
+  "judge_model": "k3.2-flash",
+  "judge_protocol": "analytical-v10",
+  "system": "cappy"
+}

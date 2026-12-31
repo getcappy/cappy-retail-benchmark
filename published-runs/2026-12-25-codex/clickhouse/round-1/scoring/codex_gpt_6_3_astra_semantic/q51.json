@@ -1,0 +1,13 @@
+{
+  "question_id": 51,
+  "verdict": "pass",
+  "analytical_verdict": "pass",
+  "reason": "Both queries count all rows in DimStore and return the same total of 306 stores.",
+  "skipped_judge": false,
+  "judge_tokens_in": 3831,
+  "judge_tokens_out": 69,
+  "judge_latency_ms": 1642,
+  "judge_model": "k3.2-flash",
+  "judge_protocol": "cube-4c37310-kimi",
+  "system": "codex_gpt_6_3_astra_semantic"
+}

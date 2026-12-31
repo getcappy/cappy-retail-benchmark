@@ -1,0 +1,90 @@
+{
+  "question_id": 10,
+  "reference": {
+    "sql": "SELECT COUNT() FROM internal.retail.DimStore WHERE Status = 'On' OR CloseDate IS NULL",
+    "columns": [
+      "COUNT()"
+    ],
+    "row_count": 1,
+    "rows": [
+      [
+        294
+      ]
+    ]
+  },
+  "arms": {
+    "cappy-raw": {
+      "verdict": "pass",
+      "analytical_verdict": "pass",
+      "reason": "The delivered answer states 294 open stores, matching the reference count and supported by the linked status breakdown.",
+      "skipped_judge": false,
+      "outputs": [
+        {
+          "type": "text",
+          "text": "**294 stores are currently open.**\n\n`DimStore` has 306 stores in total, and its `Status` column splits cleanly:\n\n| Status | Stores | CloseDate |\n|---|---|---|\n| On | 294 | 2090-12-31 (placeholder, i.e. still open) |\n| Off | 12 | 2008–2009 (actual closure dates) |\n\nThe status flag is consistent with the dates: every \"On\" store carries the sentinel close date 2090-12-31, while all 12 \"Off\" stores closed between February 2008 and July 2009, so exactly <citation-number id=\"query_9b698b11ae1ff7ed\" column=\"store_count\">294</citation-number> stores are open today.\n\nLet me know if you'd like the open-store count broken down by geography, store type, or selling area."
+        }
+      ],
+      "results": {
+        "query_9b698b11ae1ff7ed": {
+          "sql": "SELECT `Status`, COUNT(*) AS store_count FROM `internal`.`retail`.`DimStore` GROUP BY `Status` ORDER BY store_count DESC",
+          "columns": [
+            "Status",
+            "store_count"
+          ],
+          "row_count": 2,
+          "rows": [
+            [
+              "On",
+              294
+            ],
+            [
+              "Off",
+              12
+            ]
+          ]
+        }
+      }
+    },
+    "cappy-sem": {
+      "verdict": "pass",
+      "analytical_verdict": "pass",
+      "reason": "The delivered answer explicitly states 294 currently open stores, matching the reference scalar, with consistent supporting status counts.",
+      "skipped_judge": false,
+      "outputs": [
+        {
+          "type": "text",
+          "text": "**294 stores are currently open.**\n\nBased on `DimStore.Status`, <citation-number id=\"query_04c9f35cfabae2b0\" column=\"store_count\">294</citation-number> stores are flagged `On` and <citation-number id=\"query_04c9f35cfabae2b0\" column=\"store_count\">12</citation-number> are `Off` (closed) out of 306 total locations. The open stores carry a placeholder `CloseDate` of 2090-12-31, while closed stores all have real close dates on or before 2009-07-12, so the status flag and the date fields agree.\n\nWant me to break these open stores down by store type, region, or entity?"
+        }
+      ],
+      "results": {
+        "query_04c9f35cfabae2b0": {
+          "sql": "SELECT `Status`, COUNT(*) AS store_count, MIN(OpenDate) AS earliest_open, MAX(OpenDate) AS latest_open, MAX(CloseDate) AS latest_close FROM `internal`.`retail`.`DimStore` GROUP BY `Status` ORDER BY store_count DESC",
+          "columns": [
+            "Status",
+            "store_count",
+            "earliest_open",
+            "latest_open",
+            "latest_close"
+          ],
+          "row_count": 2,
+          "rows": [
+            [
+              "On",
+              294,
+              "2003-01-29",
+              "2009-09-02",
+              "2090-12-31"
+            ],
+            [
+              "Off",
+              12,
+              "2004-01-12",
+              "2004-11-21",
+              "2009-07-12"
+            ]
+          ]
+        }
+      }
+    }
+  }
+}

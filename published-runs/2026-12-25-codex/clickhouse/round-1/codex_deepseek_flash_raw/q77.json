@@ -1,0 +1,78 @@
+{
+  "question_id": 77,
+  "model": "deepseek-flash",
+  "sql": "SELECT\n    month,\n    monthly_sales,\n    (monthly_sales - lagInFrame(monthly_sales, 1) OVER (ORDER BY month)) / lagInFrame(monthly_sales, 1) OVER (ORDER BY month) * 100 AS mom_growth_rate\nFROM\n(\n    SELECT\n        toStartOfMonth(DateKey) AS month,\n        sum(SalesAmount) AS monthly_sales\n    FROM retail.FactOnlineSales\n    WHERE toYear(DateKey) = 2009\n    GROUP BY month\n)\nORDER BY month",
+  "tokens_in": 3414,
+  "tokens_out": 466,
+  "latency_ms_gen": 5305,
+  "latency_ms_exec": 12,
+  "variant": "raw",
+  "rows": [
+    [
+      "2009-01-01",
+      57453262.78114931,
+      Infinity
+    ],
+    [
+      "2009-02-01",
+      59891424.711604655,
+      4.243731012706409
+    ],
+    [
+      "2009-03-01",
+      60807494.09500077,
+      1.5295501614918503
+    ],
+    [
+      "2009-04-01",
+      69888328.73784854,
+      14.933742588800964
+    ],
+    [
+      "2009-05-01",
+      82082708.71231455,
+      17.448378283886555
+    ],
+    [
+      "2009-06-01",
+      81822800.06187512,
+      -0.31664238975148884
+    ],
+    [
+      "2009-07-01",
+      82779485.68639031,
+      1.1692164333067758
+    ],
+    [
+      "2009-08-01",
+      77599793.8981876,
+      -6.257216682676618
+    ],
+    [
+      "2009-09-01",
+      74684747.96299717,
+      -3.756512470915864
+    ],
+    [
+      "2009-10-01",
+      75213262.40723044,
+      0.7076604777392071
+    ],
+    [
+      "2009-11-01",
+      67175159.95186028,
+      -10.687081238211833
+    ],
+    [
+      "2009-12-01",
+      68329562.33905087,
+      1.7184959261993191
+    ]
+  ],
+  "columns": [
+    "month",
+    "monthly_sales",
+    "mom_growth_rate"
+  ],
+  "row_count": 12
+}

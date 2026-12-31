@@ -1,0 +1,77 @@
+{
+  "question_id": 2,
+  "reference": {
+    "sql": "SELECT SUM(SalesAmount) FROM internal.retail.FactOnlineSales",
+    "columns": [
+      "SUM(SalesAmount)"
+    ],
+    "row_count": 1,
+    "rows": [
+      [
+        2718202629.7953362
+      ]
+    ]
+  },
+  "arms": {
+    "cappy-raw": {
+      "verdict": "pass",
+      "analytical_verdict": "pass",
+      "reason": "The candidate’s summed online SalesAmount matches the reference total within negligible rounding differences.",
+      "skipped_judge": false,
+      "outputs": [
+        {
+          "type": "text",
+          "text": "Total online sales amount is **$2,718,202,629.75** (≈ $2.72B).\n\n- Source: `internal.retail.FactOnlineSales.SalesAmount` summed over all <citation-number id=\"query_9df168c61c8a84fa\" column=\"row_count\">12,627,608</citation-number> order lines. All rows use the same currency (CurrencyKey = 1 = USD), so the sum is directly comparable — no currency conversion needed.\n- This is gross of returns: the table also carries `ReturnAmount`, which is not subtracted here. If you want net online sales (SalesAmount − ReturnAmount), just say so."
+        }
+      ],
+      "results": {
+        "query_9df168c61c8a84fa": {
+          "sql": "SELECT CurrencyKey, COUNT(*) AS row_count, SUM(SalesAmount) AS total_sales_amount FROM internal.retail.FactOnlineSales GROUP BY CurrencyKey ORDER BY row_count DESC",
+          "columns": [
+            "CurrencyKey",
+            "row_count",
+            "total_sales_amount"
+          ],
+          "row_count": 1,
+          "rows": [
+            [
+              1,
+              12627608,
+              2718202629.7466855
+            ]
+          ]
+        }
+      }
+    },
+    "cappy-sem": {
+      "verdict": "pass",
+      "analytical_verdict": "pass",
+      "reason": "The candidate's total online SalesAmount matches the reference within negligible floating-point precision, and the extra aggregates do not alter the answer.",
+      "skipped_judge": false,
+      "outputs": [
+        {
+          "type": "text",
+          "text": "Total online sales amount across all order lines is **$2,718,202,629.79** (about $2.72B), from <citation-number id=\"query_8352014f3d68ad54\" column=\"row_count\">12,627,608</citation-number> order lines totaling <citation-number id=\"query_8352014f3d68ad54\" column=\"total_sales_quantity\">12,527,442</citation-number> units sold (`FactOnlineSales.SalesAmount`, all USD).\n\nNote this is gross sales amount — it does not net out `ReturnAmount`.\n\nWould you like to break this down further — by year, category, or top products?"
+        }
+      ],
+      "results": {
+        "query_8352014f3d68ad54": {
+          "sql": "SELECT SUM(`SalesAmount`) AS total_sales_amount, SUM(`SalesQuantity`) AS total_sales_quantity, COUNT(*) AS row_count FROM `internal`.`retail`.`FactOnlineSales`",
+          "columns": [
+            "total_sales_amount",
+            "total_sales_quantity",
+            "row_count"
+          ],
+          "row_count": 1,
+          "rows": [
+            [
+              2718202629.792866,
+              12527442,
+              12627608
+            ]
+          ]
+        }
+      }
+    }
+  }
+}

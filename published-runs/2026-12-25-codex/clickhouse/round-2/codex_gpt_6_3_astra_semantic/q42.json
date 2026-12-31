@@ -1,0 +1,39 @@
+{
+  "question_id": 42,
+  "model": "gpt-6.3-astra",
+  "sql": "SELECT\n    c.ProductCategoryName,\n    sum(s.SalesAmount) AS total_sales,\n    sum(s.SalesQuantity) AS units_sold,\n    countDistinct(s.SalesOrderNumber) AS total_orders,\n    countDistinct(s.CustomerKey) AS unique_customers,\n    sum(s.SalesAmount) - sum(s.TotalCost) AS gross_margin,\n    round((sum(s.SalesAmount) - sum(s.TotalCost)) * 100.0 / nullIf(sum(s.SalesAmount), 0), 2) AS gross_margin_pct,\n    round(sum(s.SalesAmount) / nullIf(countDistinct(s.SalesOrderNumber), 0), 2) AS average_order_value,\n    sum(s.ReturnAmount) AS total_returns,\n    round(sum(s.ReturnQuantity) * 100.0 / nullIf(sum(s.SalesQuantity), 0), 2) AS return_rate_pct,\n    sum(s.DiscountAmount) AS total_discounts\nFROM retail.FactOnlineSales AS s\nINNER JOIN retail.DimProduct AS p ON s.ProductKey = p.ProductKey\nINNER JOIN retail.DimProductSubcategory AS sc ON p.ProductSubcategoryKey = sc.ProductSubcategoryKey\nINNER JOIN retail.DimProductCategory AS c ON sc.ProductCategoryKey = c.ProductCategoryKey\nWHERE c.ProductCategoryName ILIKE '%Cameras%'\nGROUP BY c.ProductCategoryKey, c.ProductCategoryName",
+  "tokens_in": 15538,
+  "tokens_out": 320,
+  "latency_ms_gen": 12158,
+  "latency_ms_exec": 104,
+  "variant": "semantic",
+  "rows": [
+    [
+      "Cameras and camcorders",
+      598334988.6825504,
+      1524778,
+      159337,
+      18841,
+      342934025.60254896,
+      57.31,
+      3755.15,
+      5711211.566700009,
+      0.99,
+      59235341.27060744
+    ]
+  ],
+  "columns": [
+    "ProductCategoryName",
+    "total_sales",
+    "units_sold",
+    "total_orders",
+    "unique_customers",
+    "gross_margin",
+    "gross_margin_pct",
+    "average_order_value",
+    "total_returns",
+    "return_rate_pct",
+    "total_discounts"
+  ],
+  "row_count": 1
+}

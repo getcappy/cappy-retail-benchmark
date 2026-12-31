@@ -1,0 +1,13 @@
+{
+  "question_id": 84,
+  "verdict": "fail",
+  "analytical_verdict": "pass",
+  "reason": "The candidate answers the same ABC analysis with nearly identical counts, differing only in two products at the cumulative-revenue class boundaries under an alternative threshold convention.",
+  "skipped_judge": false,
+  "judge_tokens_in": 5632,
+  "judge_tokens_out": 991,
+  "judge_latency_ms": 8839,
+  "judge_model": "k3.2-flash",
+  "judge_protocol": "analytical-v10",
+  "system": "codex_deepseek_flash_semantic"
+}

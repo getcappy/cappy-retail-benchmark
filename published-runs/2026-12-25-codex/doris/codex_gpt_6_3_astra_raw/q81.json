@@ -1,0 +1,28 @@
+{
+  "question_id": 81,
+  "model": "gpt-6.3-astra",
+  "sql": "SELECT\n    cohort_year,\n    COUNT(*) AS customer_count,\n    AVG(lifetime_value) AS avg_customer_lifetime_value\nFROM (\n    SELECT\n        CustomerKey,\n        YEAR(MIN(DateKey)) AS cohort_year,\n        SUM(SalesAmount) AS lifetime_value\n    FROM internal.retail.`FactOnlineSales`\n    GROUP BY CustomerKey\n) AS customer_lifetime\nGROUP BY cohort_year\nORDER BY cohort_year;",
+  "tokens_in": 18805,
+  "tokens_out": 92,
+  "latency_ms_gen": 7892,
+  "latency_ms_exec": 127,
+  "variant": "raw",
+  "rows": [
+    [
+      2007,
+      18868,
+      144060.9337464666
+    ],
+    [
+      2009,
+      1,
+      60931.88000000002
+    ]
+  ],
+  "columns": [
+    "cohort_year",
+    "customer_count",
+    "avg_customer_lifetime_value"
+  ],
+  "row_count": 2
+}

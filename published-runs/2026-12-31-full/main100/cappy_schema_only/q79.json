@@ -1,0 +1,169 @@
+{
+  "question_id": 79,
+  "model": "deepseek-flash",
+  "context": "cappy_schema_only",
+  "delivery": {
+    "outputs": [
+      {
+        "type": "table",
+        "result_id": "query_bf575d987ef10e05",
+        "config": {
+          "query_id": "query_bf575d987ef10e05",
+          "chart_type": "table",
+          "title": "2009 年销售达成率最高的 10 家门店"
+        }
+      },
+      {
+        "type": "text",
+        "text": "**Answer:** the top 10 stores by 2009 sales-to-quota attainment are shown in the table above — led by Contoso New Delhi Store, Contoso Asia Online Store and Contoso Asia Reseller, each at 122.04% attainment.\n\n**How it was calculated**\n- Sales = `SUM(FactSales.SalesAmount)` for calendar year 2009 (all channels, all products; the fact table carries a single currency, so no FX conversion is needed).\n- Quota = `SUM(FactSalesQuota.SalesAmountQuota)` for 2009, using the **Budget** scenario (`ScenarioKey = 2`) — the plan against which attainment is normally measured.\n- Attainment = sales ÷ quota, computed per store over the full eligible population of 306 stores before limiting to 10.\n\n**Important caveat on the ranking:** 42 of the 306 stores sit at 122.038869%, and the entire spread inside that group is only 0.0000001 percentage points (<citation-number id=\"query_95691c30ea250a04\" column=\"spread_pct_pts\">1.07e-7</citation-number>), so the 10 rows above are a near-tie broken by full-precision ratio, then StoreKey. The whole store base falls into three practically flat tiers: 42 stores at ~122.04%, 209 at ~121.83% and 55 at ~118.45% (<citation-number id=\"query_45f50506fbf409e4\" column=\"store_count\">209</citation-number>). The top tier includes 40 `Store` outlets plus the Online store and one Reseller entity, since `DimStore` covers all channel store types.\n\nIf you prefer a wider spread for a meaningful ranking, the **Forecast** scenario quota ranges from 109.01% to 122.23% across stores — say the word and I'll rerun the top 10 on that basis, or list all 42 tied leaders.\n\nLet me know if you'd like the full 42-store list or the forecast-based ranking."
+      }
+    ],
+    "linked_data": {
+      "query_bf575d987ef10e05": {
+        "sql": "WITH sales AS (\n  SELECT StoreKey, SUM(SalesAmount) AS sales_amount\n  FROM internal.retail.FactSales\n  WHERE DateKey >= '2009-01-01' AND DateKey < '2010-01-01'\n  GROUP BY StoreKey\n), quota AS (\n  SELECT StoreKey, SUM(SalesAmountQuota) AS quota_amt\n  FROM internal.retail.FactSalesQuota\n  WHERE DateKey >= '2009-01-01' AND DateKey < '2010-01-01' AND ScenarioKey = 2\n  GROUP BY StoreKey\n)\nSELECT ROW_NUMBER() OVER (ORDER BY sa.sales_amount/q.quota_amt DESC, st.StoreKey) AS rank_no,\n       st.StoreKey,\n       st.StoreName,\n       st.StoreType,\n       ROUND(sa.sales_amount, 2) AS sales_2009,\n       ROUND(q.quota_amt, 2) AS quota_2009,\n       ROUND(sa.sales_amount / q.quota_amt * 100, 6) AS attainment_pct\nFROM quota q\nJOIN sales sa ON sa.StoreKey = q.StoreKey\nJOIN internal.retail.DimStore st ON st.StoreKey = q.StoreKey\nWHERE q.quota_amt > 0\nORDER BY sa.sales_amount / q.quota_amt DESC, st.StoreKey\nLIMIT 10",
+        "rows": [
+          [
+            1,
+            255,
+            "Contoso New Delhi Store",
+            "Store",
+            13707108.44,
+            11231756.37,
+            122.038869
+          ],
+          [
+            2,
+            307,
+            "Contoso Asia Online Store",
+            "Online",
+            339364204.37,
+            278078785.32,
+            122.038869
+          ],
+          [
+            3,
+            310,
+            "Contoso Asia Reseller",
+            "Reseller",
+            191594222.99,
+            156994426.99,
+            122.038869
+          ],
+          [
+            4,
+            297,
+            "Contoso Moscow  No.2 Store",
+            "Store",
+            13260170.95,
+            10865530.85,
+            122.038869
+          ],
+          [
+            5,
+            251,
+            "Contoso Singapore Store",
+            "Store",
+            13167637.07,
+            10789707.56,
+            122.038869
+          ],
+          [
+            6,
+            277,
+            "Contoso Shanghai No.1 Store",
+            "Store",
+            13428894.19,
+            11003784.54,
+            122.038869
+          ],
+          [
+            7,
+            268,
+            "Contoso Tokyo No.2 Store",
+            "Store",
+            13166377.98,
+            10788675.85,
+            122.038869
+          ],
+          [
+            8,
+            294,
+            "Contoso Tehran No.2 Store",
+            "Store",
+            13746525.89,
+            11264055.47,
+            122.038869
+          ],
+          [
+            9,
+            274,
+            "Contoso Seoul Store",
+            "Store",
+            12449907.39,
+            10201591.92,
+            122.038869
+          ],
+          [
+            10,
+            252,
+            "Contoso Canberra Store",
+            "Store",
+            13657731.15,
+            11191296.08,
+            122.038869
+          ]
+        ],
+        "columns": [
+          "rank_no",
+          "StoreKey",
+          "StoreName",
+          "StoreType",
+          "sales_2009",
+          "quota_2009",
+          "attainment_pct"
+        ],
+        "row_count": 10
+      },
+      "query_95691c30ea250a04": {
+        "sql": "WITH sales AS (\n  SELECT StoreKey, SUM(SalesAmount) AS sales_amount\n  FROM internal.retail.FactSales\n  WHERE DateKey >= '2009-01-01' AND DateKey < '2010-01-01'\n  GROUP BY StoreKey\n), quota AS (\n  SELECT StoreKey, SUM(SalesAmountQuota) AS quota_amt\n  FROM internal.retail.FactSalesQuota\n  WHERE DateKey >= '2009-01-01' AND DateKey < '2010-01-01' AND ScenarioKey = 2\n  GROUP BY StoreKey\n)\nSELECT COUNT(*) AS tier_store_count,\n       ROUND(MIN(sa.sales_amount/q.quota_amt)*100, 9) AS min_pct,\n       ROUND(MAX(sa.sales_amount/q.quota_amt)*100, 9) AS max_pct,\n       ROUND((MAX(sa.sales_amount/q.quota_amt)-MIN(sa.sales_amount/q.quota_amt))*100, 9) AS spread_pct_pts\nFROM quota q JOIN sales sa ON sa.StoreKey=q.StoreKey\nWHERE q.quota_amt > 0 AND ROUND(sa.sales_amount/q.quota_amt*100, 6) = 122.038869",
+        "rows": [
+          [
+            42,
+            122.03886884,
+            122.038868947,
+            1.07e-07
+          ]
+        ],
+        "columns": [
+          "tier_store_count",
+          "min_pct",
+          "max_pct",
+          "spread_pct_pts"
+        ],
+        "row_count": 1
+      },
+      "query_45f50506fbf409e4": {
+        "sql": "WITH sales AS (\n  SELECT StoreKey, SUM(SalesAmount) AS sales_amount\n  FROM internal.retail.FactSales\n  WHERE DateKey >= '2009-01-01' AND DateKey < '2010-01-01'\n  GROUP BY StoreKey\n), quota AS (\n  SELECT StoreKey, SUM(SalesAmountQuota) AS budget_quota\n  FROM internal.retail.FactSalesQuota\n  WHERE DateKey >= '2009-01-01' AND DateKey < '2010-01-01' AND ScenarioKey = 2\n  GROUP BY StoreKey\n)\nSELECT ROUND(sa.sales_amount/q.budget_quota*100, 6) AS attainment_pct, COUNT(*) AS store_count\nFROM quota q JOIN sales sa ON sa.StoreKey=q.StoreKey\nWHERE q.budget_quota > 0\nGROUP BY ROUND(sa.sales_amount/q.budget_quota*100, 6)\nORDER BY attainment_pct DESC",
+        "rows": [
+          [
+            122.038869,
+            42
+          ],
+          [
+            121.829941,
+            209
+          ],
+          [
+            118.449792,
+            55
+          ]
+        ],
+        "columns": [
+          "attainment_pct",
+          "store_count"
+        ],
+        "row_count": 3
+      }
+    }
+  }
+}

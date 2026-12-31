@@ -1,0 +1,19 @@
+{
+  "question_id": 41,
+  "model": "gpt-6.3-astra",
+  "sql": "SELECT SUM(`SalesAmount`) AS `LastQuarterSales`\nFROM internal.retail.`FactSales`\nWHERE `DateKey` >= DATE_SUB(DATE_TRUNC(CURDATE(), 'quarter'), INTERVAL 3 MONTH)\n  AND `DateKey` < DATE_TRUNC(CURDATE(), 'quarter');",
+  "tokens_in": 18782,
+  "tokens_out": 66,
+  "latency_ms_gen": 7277,
+  "latency_ms_exec": 11,
+  "variant": "raw",
+  "rows": [
+    [
+      null
+    ]
+  ],
+  "columns": [
+    "LastQuarterSales"
+  ],
+  "row_count": 1
+}

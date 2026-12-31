@@ -1,0 +1,13 @@
+{
+  "question_id": 69,
+  "verdict": "fail",
+  "analytical_verdict": "fail",
+  "reason": "The candidate uses total DiscountAmount instead of discounted SalesAmount revenue and computes a different, heavily rounded average discount rate, so it does not match the reference measures.",
+  "skipped_judge": false,
+  "judge_tokens_in": 5256,
+  "judge_tokens_out": 853,
+  "judge_latency_ms": 7436,
+  "judge_model": "k3.2-flash",
+  "judge_protocol": "analytical-v10",
+  "system": "codex_deepseek_flash_semantic"
+}

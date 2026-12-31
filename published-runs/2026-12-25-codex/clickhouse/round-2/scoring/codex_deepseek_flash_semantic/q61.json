@@ -1,0 +1,13 @@
+{
+  "question_id": 61,
+  "verdict": "pass",
+  "analytical_verdict": "pass",
+  "reason": "The candidate uses equivalent joins, filters, aggregation, and threshold, returning the same rows with only negligible floating-point differences.",
+  "skipped_judge": false,
+  "judge_tokens_in": 4306,
+  "judge_tokens_out": 97,
+  "judge_latency_ms": 1823,
+  "judge_model": "k3.2-flash",
+  "judge_protocol": "cube-4c37310-kimi",
+  "system": "codex_deepseek_flash_semantic"
+}

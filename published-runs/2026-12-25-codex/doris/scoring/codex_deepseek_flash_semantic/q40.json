@@ -1,0 +1,13 @@
+{
+  "question_id": 40,
+  "verdict": "fail",
+  "analytical_verdict": "fail",
+  "reason": "The candidate returns NULL from an incorrect currency filter and join instead of converting online sales using end-of-day exchange rates to EUR.",
+  "skipped_judge": false,
+  "judge_tokens_in": 5362,
+  "judge_tokens_out": 122,
+  "judge_latency_ms": 2358,
+  "judge_model": "k3.2-flash",
+  "judge_protocol": "analytical-v10",
+  "system": "codex_deepseek_flash_semantic"
+}

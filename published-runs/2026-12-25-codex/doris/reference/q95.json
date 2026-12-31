@@ -1,0 +1,72 @@
+{
+  "question_id": 95,
+  "exec_ms": 616,
+  "error": null,
+  "sql": "SELECT pc.ProductCategoryName,\n       SUM(CASE WHEN f.PromotionKey <> 1 THEN f.SalesAmount ELSE 0 END) AS promo_revenue,\n       SUM(CASE WHEN f.PromotionKey = 1 THEN f.SalesAmount ELSE 0 END) AS full_price_revenue,\n       SUM(CASE WHEN f.PromotionKey <> 1 THEN f.SalesAmount ELSE 0 END)\n         / NULLIF(SUM(CASE WHEN f.PromotionKey = 1 THEN f.SalesAmount ELSE 0 END), 0) AS promo_to_fullprice_ratio,\n       SUM(f.DiscountAmount) AS total_discount_given\nFROM internal.retail.FactOnlineSales f\nJOIN internal.retail.DimProduct p ON f.ProductKey = p.ProductKey\nJOIN internal.retail.DimProductSubcategory ps ON ps.ProductSubcategoryKey = p.ProductSubcategoryKey\nJOIN internal.retail.DimProductCategory pc ON pc.ProductCategoryKey = ps.ProductCategoryKey\nGROUP BY pc.ProductCategoryName\nORDER BY promo_to_fullprice_ratio DESC",
+  "rows": [
+    [
+      "TV and Video",
+      274775186.6495002,
+      137529013.1700148,
+      1.9979434180176967,
+      39972357.092599705
+    ],
+    [
+      "Cameras and camcorders",
+      399757840.44449997,
+      202192308.41000074,
+      1.977116951619547,
+      59601377.71180047
+    ],
+    [
+      "Games and Toys",
+      22133124.397699963,
+      11291858.819998112,
+      1.9600957424743701,
+      3392332.452399969
+    ],
+    [
+      "Computers",
+      395478355.4464997,
+      206396175.280006,
+      1.9161128102784688,
+      60215615.17319971
+    ],
+    [
+      "Music, Movies and Audio Books",
+      19896830.903400034,
+      10448935.400001582,
+      1.9041969484658716,
+      3043383.5898999954
+    ],
+    [
+      "Cell phones",
+      109166238.33160053,
+      58368264.55001034,
+      1.8703012531418701,
+      16732170.921900027
+    ],
+    [
+      "Audio",
+      23801094.081700116,
+      13055625.379998371,
+      1.8230527752553425,
+      3642558.3031
+    ],
+    [
+      "Home Appliances",
+      537421310.2833006,
+      296490468.2600538,
+      1.812609064423362,
+      82304322.1461002
+    ]
+  ],
+  "columns": [
+    "ProductCategoryName",
+    "promo_revenue",
+    "full_price_revenue",
+    "promo_to_fullprice_ratio",
+    "total_discount_given"
+  ],
+  "row_count": 8
+}

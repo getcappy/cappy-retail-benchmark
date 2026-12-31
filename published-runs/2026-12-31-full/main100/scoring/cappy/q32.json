@@ -1,0 +1,13 @@
+{
+  "question_id": 32,
+  "verdict": "pass",
+  "analytical_verdict": "pass",
+  "reason": "The candidate identifies the same 17,671 customers and matches the reference total lifetime value of approximately $1.191133222 billion, with only negligible numeric drift.",
+  "skipped_judge": false,
+  "judge_tokens_in": 5611,
+  "judge_tokens_out": 212,
+  "judge_latency_ms": 1969,
+  "judge_model": "k3.2-flash",
+  "judge_protocol": "analytical-v10",
+  "system": "cappy"
+}

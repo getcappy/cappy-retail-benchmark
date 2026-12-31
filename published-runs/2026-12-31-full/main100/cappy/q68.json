@@ -1,0 +1,72 @@
+{
+  "question_id": 68,
+  "model": "deepseek-flash",
+  "context": "cappy",
+  "delivery": {
+    "outputs": [
+      {
+        "type": "text",
+        "text": "I'll start by consulting the playbooks for Conventions on holiday flags and online sales."
+      },
+      {
+        "type": "text",
+        "text": "Let me verify no order spans both buckets (so counts don't double count)."
+      },
+      {
+        "type": "table",
+        "result_id": "query_64874f9354235fa0",
+        "config": {
+          "query_id": "query_64874f9354235fa0",
+          "chart_type": "table",
+          "title": "Online orders and revenue: holidays vs non-holidays, 2009"
+        }
+      },
+      {
+        "type": "text",
+        "text": "In 2009, online sales split between holidays and non-holidays as follows (FactOnlineSales, order count = distinct `SalesOrderNumber`, revenue = `SalesAmount`):\n\n| Bucket | Orders | Revenue | Units |\n|---|---|---|---|\n| Non-holiday | 271,499 | $613,852,166 | 3,560,033 |\n| Holiday | 106,571 | $243,875,865 | 1,408,977 |\n| Total | 378,070 | $857,728,031 | 4,969,010 |\n\nHolidays accounted for <citation-number id=\"query_64874f9354235fa0\" column=\"orders\">106,571</citation-number> orders — about 28% of the year's <citation-number id=\"query_7ea0f434670aa389\" column=\"total_orders_2009\">378,070</citation-number> online orders — and roughly 28% of revenue, so holiday and non-holiday orders have comparable average order value (~$2,288 vs ~$2,261). I verified no order falls on both a holiday and a non-holiday date, so the two buckets add up exactly to the 2009 total."
+      }
+    ],
+    "linked_data": {
+      "query_64874f9354235fa0": {
+        "sql": "SELECT d.IsHoliday,\n       COUNT(DISTINCT f.SalesOrderNumber) AS orders,\n       SUM(f.SalesAmount) AS revenue,\n       SUM(f.SalesQuantity) AS units\nFROM `internal`.`retail`.`FactOnlineSales` f\nJOIN `internal`.`retail`.`DimDate` d ON f.DateKey = d.DateKey\nWHERE d.CalendarYear = 2009\nGROUP BY d.IsHoliday\nORDER BY d.IsHoliday",
+        "rows": [
+          [
+            "No",
+            271499,
+            613852166.0366212,
+            3560033
+          ],
+          [
+            "Yes",
+            106571,
+            243875865.30898073,
+            1408977
+          ]
+        ],
+        "columns": [
+          "IsHoliday",
+          "orders",
+          "revenue",
+          "units"
+        ],
+        "row_count": 2
+      },
+      "query_7ea0f434670aa389": {
+        "sql": "SELECT COUNT(DISTINCT f.SalesOrderNumber) AS total_orders_2009,\n       SUM(f.SalesAmount) AS total_revenue_2009,\n       COUNT(DISTINCT CASE WHEN d.IsHoliday = 'Yes' THEN f.SalesOrderNumber END)\n       + COUNT(DISTINCT CASE WHEN d.IsHoliday = 'No' THEN f.SalesOrderNumber END) AS sum_of_buckets\nFROM `internal`.`retail`.`FactOnlineSales` f\nJOIN `internal`.`retail`.`DimDate` d ON f.DateKey = d.DateKey\nWHERE d.CalendarYear = 2009",
+        "rows": [
+          [
+            378070,
+            857728031.3504761,
+            378070
+          ]
+        ],
+        "columns": [
+          "total_orders_2009",
+          "total_revenue_2009",
+          "sum_of_buckets"
+        ],
+        "row_count": 1
+      }
+    }
+  }
+}

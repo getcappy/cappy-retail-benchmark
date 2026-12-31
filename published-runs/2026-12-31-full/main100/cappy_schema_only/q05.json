@@ -1,0 +1,66 @@
+{
+  "question_id": 5,
+  "model": "deepseek-flash",
+  "context": "cappy_schema_only",
+  "delivery": {
+    "outputs": [
+      {
+        "type": "table",
+        "result_id": "query_7bdab98e181a5889",
+        "config": {
+          "query_id": "query_7bdab98e181a5889",
+          "chart_type": "table",
+          "title": "Products by product category"
+        }
+      },
+      {
+        "type": "text",
+        "text": "There are 2,517 products in total, spread across 8 product categories. Home Appliances is the largest category with <citation-number id=\"query_7bdab98e181a5889\" column=\"product_count\">661</citation-number> products, followed by Computers with <citation-number id=\"query_7bdab98e181a5889\" column=\"product_count\">606</citation-number>; Music, Movies and Audio Books is the smallest with <citation-number id=\"query_7bdab98e181a5889\" column=\"product_count\">90</citation-number>.\n\nCounts come from `DimProduct` joined through `DimProductSubcategory` to `DimProductCategory`; every product maps to exactly one category (no uncategorized products), so the category counts sum to the full product table.\n\nHere are a few things you could look into next if useful."
+      }
+    ],
+    "linked_data": {
+      "query_7bdab98e181a5889": {
+        "sql": "SELECT IFNULL(c.ProductCategoryName, '(Uncategorized)') AS product_category_name,\n       COUNT(DISTINCT p.ProductKey) AS product_count\nFROM `internal`.`retail`.`DimProduct` p\nLEFT JOIN `internal`.`retail`.`DimProductSubcategory` s ON p.ProductSubcategoryKey = s.ProductSubcategoryKey\nLEFT JOIN `internal`.`retail`.`DimProductCategory` c ON s.ProductCategoryKey = c.ProductCategoryKey\nGROUP BY IFNULL(c.ProductCategoryName, '(Uncategorized)')\nORDER BY product_count DESC",
+        "rows": [
+          [
+            "Home Appliances",
+            661
+          ],
+          [
+            "Computers",
+            606
+          ],
+          [
+            "Cameras and camcorders",
+            372
+          ],
+          [
+            "Cell phones",
+            285
+          ],
+          [
+            "TV and Video",
+            222
+          ],
+          [
+            "Games and Toys",
+            166
+          ],
+          [
+            "Audio",
+            115
+          ],
+          [
+            "Music, Movies and Audio Books",
+            90
+          ]
+        ],
+        "columns": [
+          "product_category_name",
+          "product_count"
+        ],
+        "row_count": 8
+      }
+    }
+  }
+}

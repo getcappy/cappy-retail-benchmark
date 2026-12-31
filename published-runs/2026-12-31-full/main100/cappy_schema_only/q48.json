@@ -1,0 +1,174 @@
+{
+  "question_id": 48,
+  "model": "deepseek-flash",
+  "context": "cappy_schema_only",
+  "delivery": {
+    "outputs": [
+      {
+        "type": "chart",
+        "result_id": "query_27684ea95f3e925e",
+        "config": {
+          "query_id": "query_27684ea95f3e925e",
+          "chart_type": "bar",
+          "x_axis_key": "downtime_bucket",
+          "x_axis_type": "category",
+          "x_axis_label": "当日 IT 停机时长",
+          "series": [
+            {
+              "data_key": "avg_ratio_vs_baseline",
+              "label": "销售额相对基准比值",
+              "value_format": {
+                "d3_format": ".3f"
+              }
+            }
+          ],
+          "y_axis_min": 0.8,
+          "y_axis_label": "销售额 / 同店同星期基准",
+          "title": "按当日停机时长分组的门店销售额相对基准比值（2007–2009）"
+        }
+      },
+      {
+        "type": "text",
+        "text": "**Short answer: essentially no — the correlation you see at first glance is a size effect, not an outage effect.** Stores with more sales also have more IT machines and therefore more outages; once you compare each store against itself, the correlation disappears, and the small dip on outage days does not scale with how long the outage lasted.\n\nScope: `FactITSLA.DownTime` summed per store-day (outage proxy) vs `FactSales.SalesAmount` summed per store-day, all channels since FactSales attributes every row to a StoreKey. 2007-01-01 → 2009-12-31, <citation-number id=\"query_c9b8237dd0a481cf\" column=\"n_store_days\">309,058</citation-number> store-days across 306 stores, <citation-number id=\"query_c9b8237dd0a481cf\" column=\"outage_days\">4,710</citation-number> with at least one outage.\n\n**Correlation by level of analysis**\n\n| Level | Pearson r | What it means |\n|---|---|---|\n| Store-day, pooled | 0.057 | Almost nothing; and it is *positive*, i.e. outage days look like *bigger* sales days (avg <citation-number id=\"query_c9b8237dd0a481cf\" column=\"avg_sales_outage_day\">124,698</citation-number> vs <citation-number id=\"query_c9b8237dd0a481cf\" column=\"avg_sales_normal_day\">38,858</citation-number>) |\n| Store total (3-year) | 0.727 | Strong — but it's store size: machines vs downtime r = 0.85, daily sales vs downtime r = 0.71 (<citation-number id=\"query_adabd7c9fabc2694\" column=\"r_sales_vs_downtime\">0.71</citation-number>, <citation-number id=\"query_adabd7c9fabc2694\" column=\"r_machines_vs_downtime\">0.85</citation-number>) |\n| Store-day, within store (demeaned) | 0.00099 | Zero — this is the apples-to-apples view (<citation-number id=\"query_37af67dc000562fe\" column=\"pearson_r_within_store\">0.001</citation-number>) |\n\n**What the flip to negative looks like when you control for store mix:** on outage days a store rings up <citation-number id=\"query_57c0bc26287ed06d\" column=\"ratio_outage_day\">0.913</citation-number> of its own average day, against <citation-number id=\"query_57c0bc26287ed06d\" column=\"ratio_normal_day\">1.001</citation-number> on normal days — roughly a 9% shortfall that is statistically solid (4,710 days, SE ≈ 0.007). The day after an outage is similar: <citation-number id=\"query_66e804f56452be07\" column=\"ratio_day_after_outage\">0.910</citation-number> of baseline.\n\n**But that shortfall is not dose-responsive** (chart above). Downtimes of 1–60 min produce the same ~9% dip as outages over 240 min (0.91 vs 0.95), which is what you'd expect if outages cluster at stores/days already disrupted (remodels, audits, incidents) rather than if the downtime itself is knocking out sales. Average downtime is only ~80 minutes, orders of magnitude less than <citation-number id=\"query_27684ea95f3e925e\" column=\"avg_ratio_vs_baseline\">0.95</citation-number>-level damage would require.\n\nPractical takeaway: don't use outage counts or downtime to explain or forecast sales amount. If you want the IT-impact story, the defensible metric is the same-store outage-day sales index (~0.91) computed against a store × weekday baseline, and it should be labeled as an association, not a causal ROI figure. One caveat worth noting: the 7 stores with zero recorded downtime in the whole period average far higher daily sales than the 299 stores with outages, so store-level comparisons are dominated by mix rather than by IT health."
+      }
+    ],
+    "linked_data": {
+      "query_27684ea95f3e925e": {
+        "sql": "WITH outage AS (\n  SELECT DateKey, StoreKey, SUM(DownTime) AS downtime\n  FROM internal.retail.FactITSLA GROUP BY 1,2\n),\nsales AS (\n  SELECT DateKey, StoreKey, SUM(SalesAmount) AS sales_amount\n  FROM internal.retail.FactSales GROUP BY 1,2\n),\npanel AS (\n  SELECT s.StoreKey, s.DateKey, COALESCE(o.downtime,0) AS dt, s.sales_amount AS sa\n  FROM sales s LEFT JOIN outage o ON s.DateKey = o.DateKey AND s.StoreKey = o.StoreKey\n),\nbase AS (  -- store x day-of-week baseline to control for weekly seasonality\n  SELECT StoreKey, DAYOFWEEK(DateKey) AS dow, AVG(sa) AS dow_avg\n  FROM panel WHERE dt = 0 GROUP BY 1,2\n)\nSELECT CASE WHEN p.dt = 0 THEN '0 (no outage)'\n            WHEN p.dt <= 60 THEN '1-60 min'\n            WHEN p.dt <= 120 THEN '61-120 min'\n            WHEN p.dt <= 240 THEN '121-240 min'\n            ELSE '>240 min' END AS downtime_bucket,\n       COUNT(*) AS store_days,\n       AVG(p.sa / b.dow_avg) AS avg_ratio_vs_baseline,\n       STDDEV(p.sa / b.dow_avg) AS sd_ratio\nFROM panel p JOIN base b ON p.StoreKey = b.StoreKey AND DAYOFWEEK(p.DateKey) = b.dow\nGROUP BY 1 ORDER BY 1",
+        "rows": [
+          [
+            "0 (no outage)",
+            304348,
+            1.0000000000000144,
+            0.5970039088072235
+          ],
+          [
+            "1-60 min",
+            4348,
+            0.9115705256644137,
+            0.5117318113110324
+          ],
+          [
+            "121-240 min",
+            27,
+            0.9355867977612834,
+            0.4691338351819219
+          ],
+          [
+            "61-120 min",
+            49,
+            0.9483205431770586,
+            0.33239564421437656
+          ],
+          [
+            ">240 min",
+            286,
+            0.9539506202023935,
+            0.5082031365846287
+          ]
+        ],
+        "columns": [
+          "downtime_bucket",
+          "store_days",
+          "avg_ratio_vs_baseline",
+          "sd_ratio"
+        ],
+        "row_count": 5
+      },
+      "query_c9b8237dd0a481cf": {
+        "sql": "WITH outage AS (\n  SELECT DateKey, StoreKey, SUM(DownTime) AS downtime\n  FROM internal.retail.FactITSLA GROUP BY 1,2\n),\nsales AS (\n  SELECT DateKey, StoreKey, SUM(SalesAmount) AS sales_amount, SUM(SalesQuantity) AS qty\n  FROM internal.retail.FactSales GROUP BY 1,2\n),\npanel AS (\n  SELECT s.DateKey, s.StoreKey, COALESCE(o.downtime,0) AS downtime, s.sales_amount, s.qty\n  FROM sales s LEFT JOIN outage o ON s.DateKey = o.DateKey AND s.StoreKey = o.StoreKey\n)\nSELECT COUNT(*) AS n_store_days,\n       SUM(CASE WHEN downtime > 0 THEN 1 ELSE 0 END) AS outage_days,\n       AVG(CASE WHEN downtime > 0 THEN sales_amount END) AS avg_sales_outage_day,\n       AVG(CASE WHEN downtime = 0 THEN sales_amount END) AS avg_sales_normal_day,\n       AVG(CASE WHEN downtime > 0 THEN qty END) AS avg_qty_outage_day,\n       AVG(CASE WHEN downtime = 0 THEN qty END) AS avg_qty_normal_day,\n       (COUNT(*)*SUM(downtime*sales_amount) - SUM(downtime)*SUM(sales_amount))\n         / SQRT((COUNT(*)*SUM(downtime*downtime) - SUM(downtime)*SUM(downtime)) * (COUNT(*)*SUM(sales_amount*sales_amount) - SUM(sales_amount)*SUM(sales_amount))) AS pearson_r\nFROM panel",
+        "rows": [
+          [
+            309058,
+            4710,
+            124698.07089624064,
+            38857.918221771615,
+            576.0857749469214,
+            166.2803435540894,
+            0.05707768505416653
+          ]
+        ],
+        "columns": [
+          "n_store_days",
+          "outage_days",
+          "avg_sales_outage_day",
+          "avg_sales_normal_day",
+          "avg_qty_outage_day",
+          "avg_qty_normal_day",
+          "pearson_r"
+        ],
+        "row_count": 1
+      },
+      "query_adabd7c9fabc2694": {
+        "sql": "WITH m AS (SELECT StoreKey, COUNT(*) AS machines FROM internal.retail.DimMachine GROUP BY 1),\no AS (SELECT StoreKey, SUM(DownTime) AS downtime FROM internal.retail.FactITSLA GROUP BY 1),\ns AS (SELECT StoreKey, AVG(sales_amount) AS sales_per_day FROM (SELECT StoreKey, DateKey, SUM(SalesAmount) AS sales_amount FROM internal.retail.FactSales GROUP BY 1,2) t GROUP BY 1),\nj AS (SELECT s.StoreKey, s.sales_per_day, COALESCE(o.downtime,0) AS downtime, COALESCE(m.machines,0) AS machines FROM s LEFT JOIN o ON s.StoreKey=o.StoreKey LEFT JOIN m ON s.StoreKey=m.StoreKey)\nSELECT (COUNT(*)*SUM(sales_per_day*downtime) - SUM(sales_per_day)*SUM(downtime))\n         / SQRT((COUNT(*)*SUM(sales_per_day*sales_per_day) - SUM(sales_per_day)*SUM(sales_per_day)) * (COUNT(*)*SUM(downtime*downtime) - SUM(downtime)*SUM(downtime))) AS r_sales_vs_downtime,\n       (COUNT(*)*SUM(machines*downtime) - SUM(machines)*SUM(downtime))\n         / SQRT((COUNT(*)*SUM(machines*machines) - SUM(machines)*SUM(machines)) * (COUNT(*)*SUM(downtime*downtime) - SUM(downtime)*SUM(downtime))) AS r_machines_vs_downtime,\n       AVG(CASE WHEN downtime > 0 THEN sales_per_day END) AS avg_daily_sales_outage_stores,\n       AVG(CASE WHEN downtime = 0 THEN sales_per_day END) AS avg_daily_sales_no_outage_stores,\n       SUM(CASE WHEN downtime > 0 THEN 1 ELSE 0 END) AS stores_with_outage\nFROM j",
+        "rows": [
+          [
+            0.7103351310800726,
+            0.8526240349979921,
+            34073.5080449491,
+            237908.21160491835,
+            299
+          ]
+        ],
+        "columns": [
+          "r_sales_vs_downtime",
+          "r_machines_vs_downtime",
+          "avg_daily_sales_outage_stores",
+          "avg_daily_sales_no_outage_stores",
+          "stores_with_outage"
+        ],
+        "row_count": 1
+      },
+      "query_37af67dc000562fe": {
+        "sql": "WITH outage AS (\n  SELECT DateKey, StoreKey, SUM(DownTime) AS downtime\n  FROM internal.retail.FactITSLA GROUP BY 1,2\n),\nsales AS (\n  SELECT DateKey, StoreKey, SUM(SalesAmount) AS sales_amount\n  FROM internal.retail.FactSales GROUP BY 1,2\n),\npanel AS (\n  SELECT s.StoreKey, s.DateKey, COALESCE(o.downtime,0) AS downtime, s.sales_amount\n  FROM sales s LEFT JOIN outage o ON s.DateKey = o.DateKey AND s.StoreKey = o.StoreKey\n),\ndm AS (\n  SELECT StoreKey, DateKey, downtime, sales_amount,\n         downtime - AVG(downtime) OVER (PARTITION BY StoreKey) AS dx,\n         sales_amount - AVG(sales_amount) OVER (PARTITION BY StoreKey) AS dy\n  FROM panel\n)\nSELECT COUNT(*) AS n_store_days,\n       (COUNT(*)*SUM(dx*dy) - SUM(dx)*SUM(dy))\n         / SQRT((COUNT(*)*SUM(dx*dx) - SUM(dx)*SUM(dx)) * (COUNT(*)*SUM(dy*dy) - SUM(dy)*SUM(dy))) AS pearson_r_within_store\nFROM dm",
+        "rows": [
+          [
+            309058,
+            0.0009861162643199784
+          ]
+        ],
+        "columns": [
+          "n_store_days",
+          "pearson_r_within_store"
+        ],
+        "row_count": 1
+      },
+      "query_57c0bc26287ed06d": {
+        "sql": "WITH outage AS (\n  SELECT DateKey, StoreKey, SUM(DownTime) AS downtime\n  FROM internal.retail.FactITSLA GROUP BY 1,2\n),\nsales AS (\n  SELECT DateKey, StoreKey, SUM(SalesAmount) AS sales_amount\n  FROM internal.retail.FactSales GROUP BY 1,2\n),\npanel AS (\n  SELECT s.StoreKey, s.DateKey, COALESCE(o.downtime,0) AS dt, s.sales_amount AS sa\n  FROM sales s LEFT JOIN outage o ON s.DateKey = o.DateKey AND s.StoreKey = o.StoreKey\n),\nbase AS (SELECT StoreKey, AVG(sa) AS store_avg FROM panel GROUP BY StoreKey)\nSELECT COUNT(DISTINCT p.StoreKey) AS stores_with_outage,\n       SUM(CASE WHEN p.dt > 0 THEN 1 ELSE 0 END) AS outage_days,\n       AVG(CASE WHEN p.dt > 0 THEN p.sa END) AS avg_sales_outage_day,\n       AVG(CASE WHEN p.dt > 0 THEN b.store_avg END) AS avg_store_baseline,\n       AVG(CASE WHEN p.dt > 0 THEN p.sa / b.store_avg END) AS ratio_outage_day,\n       AVG(CASE WHEN p.dt = 0 THEN p.sa / b.store_avg END) AS ratio_normal_day\nFROM panel p JOIN base b ON p.StoreKey = b.StoreKey\nWHERE p.StoreKey IN (SELECT DISTINCT StoreKey FROM outage)",
+        "rows": [
+          [
+            299,
+            4710,
+            124698.07089624194,
+            124919.91108436766,
+            0.9133186953279088,
+            1.001359713532579
+          ]
+        ],
+        "columns": [
+          "stores_with_outage",
+          "outage_days",
+          "avg_sales_outage_day",
+          "avg_store_baseline",
+          "ratio_outage_day",
+          "ratio_normal_day"
+        ],
+        "row_count": 1
+      },
+      "query_66e804f56452be07": {
+        "sql": "WITH outage AS (\n  SELECT DateKey, StoreKey, SUM(DownTime) AS downtime\n  FROM internal.retail.FactITSLA GROUP BY 1,2\n),\nsales AS (\n  SELECT DateKey, StoreKey, SUM(SalesAmount) AS sales_amount\n  FROM internal.retail.FactSales GROUP BY 1,2\n),\npanel AS (\n  SELECT s.StoreKey, s.DateKey, COALESCE(o.downtime,0) AS dt, s.sales_amount AS sa\n  FROM sales s LEFT JOIN outage o ON s.DateKey = o.DateKey AND s.StoreKey = o.StoreKey\n),\nbase AS (SELECT StoreKey, AVG(sa) AS store_avg FROM panel GROUP BY StoreKey)\nSELECT AVG(CASE WHEN prev.dt > 0 THEN cur.sa / b.store_avg END) AS ratio_day_after_outage,\n       COUNT(CASE WHEN prev.dt > 0 THEN 1 END) AS pairs_day_after_outage\nFROM panel cur\nJOIN panel prev ON prev.StoreKey = cur.StoreKey AND prev.DateKey = DATE_SUB(cur.DateKey, INTERVAL 1 DAY)\nJOIN base b ON cur.StoreKey = b.StoreKey",
+        "rows": [
+          [
+            0.9099199362058872,
+            4639
+          ]
+        ],
+        "columns": [
+          "ratio_day_after_outage",
+          "pairs_day_after_outage"
+        ],
+        "row_count": 1
+      }
+    }
+  }
+}

@@ -1,0 +1,62 @@
+{
+  "question_id": 28,
+  "model": "deepseek-flash",
+  "context": "cappy",
+  "delivery": {
+    "outputs": [
+      {
+        "type": "text",
+        "text": "I'll start with the project's fact-table selection guidance."
+      },
+      {
+        "type": "text",
+        "text": "This is a cross-channel comparison, so per the playbook I'll use `FactSales`. Let me check the schema."
+      },
+      {
+        "type": "table",
+        "result_id": "query_0c219d595e33b921",
+        "config": {
+          "query_id": "query_0c219d595e33b921",
+          "chart_type": "table",
+          "title": "Average daily sales: Store vs Online (2007–2009)"
+        }
+      },
+      {
+        "type": "text",
+        "text": "**Store sells about 2.6× more per day than Online**: <citation-number id=\"query_0c219d595e33b921\" column=\"avg_sales_per_day\">6,334,720</citation-number> per day versus <citation-number id=\"query_0c219d595e33b921\" column=\"avg_sales_per_day\">2,443,065</citation-number>.\n\nSource: `FactSales` (cross-channel playbook default for \"store vs online\"), `SalesAmount` summed per channel per day, then averaged across days. Both channels cover exactly the same window — 2007-01-01 to 2009-12-31, <citation-number id=\"query_0c219d595e33b921\" column=\"active_days\">1096</citation-number> active days each — so the comparison is apples-to-apples; no normalization was needed.\n\n- Store: <citation-number id=\"query_0c219d595e33b921\" column=\"total_sales\">6.94B</citation-number> total (~70.2% of the two channels combined)\n- Online: <citation-number id=\"query_0c219d595e33b921\" column=\"total_sales\">2.68B</citation-number> total (~29.8%)\n\nCatalog and Reseller channels were excluded since you asked specifically about Store and Online."
+      }
+    ],
+    "linked_data": {
+      "query_0c219d595e33b921": {
+        "sql": "WITH daily AS (\n  SELECT channelKey, DateKey, SUM(SalesAmount) AS day_sales\n  FROM `internal`.`retail`.`FactSales`\n  WHERE channelKey IN (1, 2)\n  GROUP BY channelKey, DateKey\n)\nSELECT c.ChannelName AS channel,\n       COUNT(*) AS active_days,\n       MIN(d.DateKey) AS first_date,\n       MAX(d.DateKey) AS last_date,\n       SUM(d.day_sales) AS total_sales,\n       AVG(d.day_sales) AS avg_sales_per_day\nFROM daily d\nJOIN `internal`.`retail`.`DimChannel` c ON c.ChannelKey = d.channelKey\nGROUP BY c.ChannelName\nORDER BY avg_sales_per_day DESC",
+        "rows": [
+          [
+            "Store",
+            1096,
+            "2007-01-01",
+            "2009-12-31",
+            6942853195.144021,
+            6334720.068562063
+          ],
+          [
+            "Online",
+            1096,
+            "2007-01-01",
+            "2009-12-31",
+            2677599035.0747967,
+            2443064.8130244496
+          ]
+        ],
+        "columns": [
+          "channel",
+          "active_days",
+          "first_date",
+          "last_date",
+          "total_sales",
+          "avg_sales_per_day"
+        ],
+        "row_count": 2
+      }
+    }
+  }
+}

@@ -1,0 +1,13 @@
+{
+  "question_id": 42,
+  "verdict": "fail",
+  "analytical_verdict": "fail",
+  "reason": "The candidate collapses the expected yearly sales trend and YoY changes into one overall summary, so it does not answer the reference trend question despite matching total sales.",
+  "skipped_judge": false,
+  "judge_tokens_in": 4367,
+  "judge_tokens_out": 779,
+  "judge_latency_ms": 8280,
+  "judge_model": "k3.2-flash",
+  "judge_protocol": "cube-4c37310-kimi",
+  "system": "codex_gpt_6_3_astra_semantic"
+}

@@ -1,0 +1,13 @@
+{
+  "question_id": 84,
+  "verdict": "fail",
+  "analytical_verdict": "fail",
+  "reason": "The candidate uses a different cumulative-boundary convention, shifting products between classes so A and C counts and class revenues do not match the expected results.",
+  "skipped_judge": false,
+  "judge_tokens_in": 6709,
+  "judge_tokens_out": 864,
+  "judge_latency_ms": 6900,
+  "judge_model": "k3.2-flash",
+  "judge_protocol": "analytical-v10",
+  "system": "cappy"
+}

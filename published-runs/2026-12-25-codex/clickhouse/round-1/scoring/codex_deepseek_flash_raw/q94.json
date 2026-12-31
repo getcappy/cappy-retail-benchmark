@@ -1,0 +1,13 @@
+{
+  "question_id": 94,
+  "verdict": "fail",
+  "analytical_verdict": "pass",
+  "reason": "The candidate returns all 99 declining stores rather than only the reference's top 20, but it includes those reference stores with matching sales and correctly expresses their decline as a positive rounded percentage.",
+  "skipped_judge": false,
+  "judge_tokens_in": 4925,
+  "judge_tokens_out": 1131,
+  "judge_latency_ms": 9899,
+  "judge_model": "k3.2-flash",
+  "judge_protocol": "cube-4c37310-kimi",
+  "system": "codex_deepseek_flash_raw"
+}

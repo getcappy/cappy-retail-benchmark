@@ -1,0 +1,51 @@
+{
+  "question_id": 17,
+  "model": "deepseek-flash",
+  "context": "cappy",
+  "delivery": {
+    "outputs": [
+      {
+        "type": "table",
+        "result_id": "query_892169d88054ed46",
+        "config": {
+          "query_id": "query_892169d88054ed46",
+          "chart_type": "table",
+          "title": "Weekend vs weekday online sales split"
+        }
+      },
+      {
+        "type": "text",
+        "text": "**Weekends account for 28.47% of online sales; weekdays take the other 71.53%** — a split that tracks volume closely: <citation-number id=\"query_892169d88054ed46\" column=\"pct_of_sales\">71.53</citation-number>% of sales value on weekdays vs <citation-number id=\"query_892169d88054ed46\" column=\"pct_of_sales\">28.47</citation-number>% on weekends, matching roughly 5 weekdays to 2 weekend days.\n\n<table><caption>Weekend vs weekday online sales split</caption><thead><tr><th>Day type</th><th>Sales amount</th><th>Sales quantity</th><th>Orders</th><th>% of sales</th></tr></thead><tbody><tr><td>WorkDay</td><td>1,944,262,271.86</td><td>8,962,899</td><td>1,199,282</td><td>71.53%</td></tr><tr><td>WeekEnd</td><td>773,940,358.00</td><td>3,564,543</td><td>475,038</td><td>28.47%</td></tr></tbody></table>\n\nAssumption: unqualified \"sales\" defaults to `FactOnlineSales` (transaction-level online orders, all periods in the dataset), with day type taken from `DimDate.IsWorkDay`. Per-day averages would show whether weekend days actually outperform weekdays — happy to run that next."
+      }
+    ],
+    "linked_data": {
+      "query_892169d88054ed46": {
+        "sql": "SELECT d.IsWorkDay,\n       SUM(f.SalesAmount) AS sales_amount,\n       SUM(f.SalesQuantity) AS sales_quantity,\n       COUNT(DISTINCT f.SalesOrderNumber) AS orders,\n       ROUND(100 * SUM(f.SalesAmount) / SUM(SUM(f.SalesAmount)) OVER (), 2) AS pct_of_sales\nFROM internal.retail.FactOnlineSales f\nJOIN internal.retail.DimDate d ON f.DateKey = d.DateKey\nGROUP BY d.IsWorkDay\nORDER BY sales_amount DESC",
+        "rows": [
+          [
+            "WorkDay",
+            1944262271.8572607,
+            8962899,
+            1199282,
+            71.53
+          ],
+          [
+            "WeekEnd",
+            773940358.002519,
+            3564543,
+            475038,
+            28.47
+          ]
+        ],
+        "columns": [
+          "IsWorkDay",
+          "sales_amount",
+          "sales_quantity",
+          "orders",
+          "pct_of_sales"
+        ],
+        "row_count": 2
+      }
+    }
+  }
+}

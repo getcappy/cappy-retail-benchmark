@@ -1,0 +1,19 @@
+{
+  "question_id": 10,
+  "model": "gpt-6.3-astra",
+  "sql": "SELECT count() AS open_store_count\nFROM retail.DimStore\nWHERE Status = 'On';",
+  "tokens_in": 15532,
+  "tokens_out": 66,
+  "latency_ms_gen": 6358,
+  "latency_ms_exec": 3,
+  "variant": "semantic",
+  "rows": [
+    [
+      294
+    ]
+  ],
+  "columns": [
+    "open_store_count"
+  ],
+  "row_count": 1
+}

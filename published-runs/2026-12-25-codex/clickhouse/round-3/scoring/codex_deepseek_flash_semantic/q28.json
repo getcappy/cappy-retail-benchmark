@@ -1,0 +1,13 @@
+{
+  "question_id": 28,
+  "verdict": "fail",
+  "analytical_verdict": "fail",
+  "reason": "The Online average differs substantially because the candidate uses FactSales instead of FactOnlineSales, so it answers a different calculation for that channel.",
+  "skipped_judge": false,
+  "judge_tokens_in": 3983,
+  "judge_tokens_out": 139,
+  "judge_latency_ms": 1933,
+  "judge_model": "k3.2-flash",
+  "judge_protocol": "cube-4c37310-kimi",
+  "system": "codex_deepseek_flash_semantic"
+}

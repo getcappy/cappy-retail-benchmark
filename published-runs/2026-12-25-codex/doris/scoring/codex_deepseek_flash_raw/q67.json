@@ -1,0 +1,13 @@
+{
+  "question_id": 67,
+  "verdict": "pass",
+  "analytical_verdict": "pass",
+  "reason": "Candidate returns the same 17 colors in the same order with matching realized unit prices within minor floating-point precision and the same 1000-unit threshold.",
+  "skipped_judge": false,
+  "judge_tokens_in": 5652,
+  "judge_tokens_out": 171,
+  "judge_latency_ms": 2670,
+  "judge_model": "k3.2-flash",
+  "judge_protocol": "analytical-v10",
+  "system": "codex_deepseek_flash_raw"
+}

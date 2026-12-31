@@ -1,0 +1,13 @@
+{
+  "question_id": 85,
+  "verdict": "fail",
+  "analytical_verdict": "pass",
+  "reason": "The candidate identifies the same top and bottom stores with correct ranked values, expressing attainment as decimals rather than the reference's percentages, which is analytically equivalent.",
+  "skipped_judge": false,
+  "judge_tokens_in": 6757,
+  "judge_tokens_out": 1600,
+  "judge_latency_ms": 13819,
+  "judge_model": "k3.2-flash",
+  "judge_protocol": "analytical-v10",
+  "system": "codex_deepseek_flash_raw"
+}

@@ -1,0 +1,15 @@
+{
+  "question_id": 41,
+  "exec_ms": 26,
+  "error": null,
+  "sql": "/* Ambiguous: assuming last quarter of available data (Q4 2009) */ SELECT SUM(SalesAmount) FROM internal.retail.FactOnlineSales WHERE DateKey >= '2009-10-01' AND DateKey <= '2009-12-31'",
+  "rows": [
+    [
+      210717984.69850925
+    ]
+  ],
+  "columns": [
+    "SUM(SalesAmount)"
+  ],
+  "row_count": 1
+}

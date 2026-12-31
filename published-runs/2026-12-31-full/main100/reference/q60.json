@@ -1,0 +1,15 @@
+{
+  "question_id": 60,
+  "exec_ms": 10,
+  "error": null,
+  "sql": "SELECT COUNT(*) AS production_employees FROM internal.retail.DimEmployee WHERE DepartmentName = 'Production'",
+  "rows": [
+    [
+      176
+    ]
+  ],
+  "columns": [
+    "production_employees"
+  ],
+  "row_count": 1
+}

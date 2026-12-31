@@ -1,0 +1,73 @@
+{
+  "question_id": 62,
+  "model": "gpt-6.3-astra",
+  "sql": "SELECT\n    p.BrandName,\n    sum(s.SalesAmount) AS total_revenue,\n    sum(s.SalesQuantity) AS units_sold\nFROM retail.FactOnlineSales AS s\nINNER JOIN retail.DimProduct AS p ON s.ProductKey = p.ProductKey\nWHERE s.DateKey >= toDate('2008-01-01')\n  AND s.DateKey < toDate('2009-01-01')\nGROUP BY p.BrandName\nHAVING units_sold >= 500\nORDER BY total_revenue DESC;",
+  "tokens_in": 15558,
+  "tokens_out": 114,
+  "latency_ms_gen": 8567,
+  "latency_ms_exec": 21,
+  "variant": "semantic",
+  "rows": [
+    [
+      "Contoso",
+      193395697.22642925,
+      1210662
+    ],
+    [
+      "Fabrikam",
+      151603963.53329697,
+      316673
+    ],
+    [
+      "Litware",
+      116908261.69231223,
+      291923
+    ],
+    [
+      "Proseware",
+      75323290.35560293,
+      280101
+    ],
+    [
+      "Adventure Works",
+      67393335.99460343,
+      192218
+    ],
+    [
+      "Wide World Importers",
+      50004618.57220302,
+      154607
+    ],
+    [
+      "Northwind Traders",
+      41398038.69210126,
+      50916
+    ],
+    [
+      "The Phone Company",
+      40131848.39000072,
+      154724
+    ],
+    [
+      "A. Datum",
+      37053899.646000326,
+      154158
+    ],
+    [
+      "Southridge Video",
+      28061126.356503323,
+      252431
+    ],
+    [
+      "Tailspin Toys",
+      1064239.3874999993,
+      133425
+    ]
+  ],
+  "columns": [
+    "BrandName",
+    "total_revenue",
+    "units_sold"
+  ],
+  "row_count": 11
+}

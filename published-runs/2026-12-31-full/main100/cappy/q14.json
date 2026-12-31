@@ -1,0 +1,798 @@
+{
+  "question_id": 14,
+  "model": "deepseek-flash",
+  "context": "cappy",
+  "delivery": {
+    "outputs": [
+      {
+        "type": "text",
+        "text": "I'll start by checking the project playbooks and relevant table docs."
+      },
+      {
+        "type": "text",
+        "text": "The join fanned out — let me check the customer dimension grain."
+      },
+      {
+        "type": "table",
+        "result_id": "query_ff063212e17bc77c",
+        "config": {
+          "query_id": "query_ff063212e17bc77c",
+          "chart_type": "table",
+          "title": "Customers with total online spend above $10,000 (all 18,869)"
+        }
+      },
+      {
+        "type": "table",
+        "result_id": "query_d1a8ffc00f1a5f14",
+        "config": {
+          "query_id": "query_d1a8ffc00f1a5f14",
+          "chart_type": "table",
+          "title": "Online spend bands — customer count and total spend"
+        }
+      },
+      {
+        "type": "text",
+        "text": "**Every customer qualifies.** In the online sales fact, the lowest-spending customer still spent <citation-number id=\"query_d6815d46f5ac2d97\" column=\"min_spend\">14,082.86</citation-number>, so the $10,000 cut-off excludes nobody — all <citation-number id=\"query_d6815d46f5ac2d97\" column=\"customers_gt_10k\">18,869</citation-number> customers are above it, with a median spend of <citation-number id=\"query_d6815d46f5ac2d97\" column=\"median_spend\">33,416.08</citation-number> and a maximum of <citation-number id=\"query_d6815d46f5ac2d97\" column=\"max_spend\">19,130,453.28</citation-number>.\n\nThe complete list is in the first table above (ranked by total spend, with first/last purchase dates).\n\n**Where the population sits.** Spend is extremely skewed: 385 customers account for $2.03B of the $2.72B total, and 16,491 sit in the $25K–$100K band. Notably, no customer falls in the $100K–$1M band, and all 385 seven-figure spenders carry the placeholder name \"Not Provided Not Provided\" in DimCustomer, so they can only be identified by CustomerKey.\n\n<table><caption>Online spend bands — customer count and total spend</caption><thead><tr><th>Spend band</th><th>Customers</th><th>Total spend</th></tr></thead><tbody><tr><td>$1M+</td><td>385</td><td>$2,032,448,947.75</td></tr><tr><td>$25K – $100K</td><td>16,491</td><td>$641,510,480.61</td></tr><tr><td>$10K – $25K</td><td>1,993</td><td>$44,243,201.44</td></tr></tbody></table>\n\nAssumptions: per the project's sales-table convention, unqualified \"spent\" uses `FactOnlineSales` (online channel only, 2007–2009, all USD); spend is gross `SUM(SalesAmount)`, i.e. before subtracting `ReturnAmount`. Say the word if you want net-of-returns or all-channels (`FactSales`) figures.\n\nSince the $10K threshold is non-selective, you may prefer a cut-off that actually narrows the list — I've added a few options below."
+      }
+    ],
+    "linked_data": {
+      "query_ff063212e17bc77c": {
+        "sql": "SELECT c.CustomerKey,\n       CONCAT(c.FirstName, ' ', c.LastName) AS customer_name,\n       ROUND(SUM(f.SalesAmount), 2) AS total_spent,\n       MIN(f.DateKey) AS first_purchase_date,\n       MAX(f.DateKey) AS last_purchase_date\nFROM `internal`.`retail`.`FactOnlineSales` f\nJOIN `internal`.`retail`.`DimCustomer` c ON c.CustomerKey = f.CustomerKey\nGROUP BY c.CustomerKey, CONCAT(c.FirstName, ' ', c.LastName)\nHAVING SUM(f.SalesAmount) > 10000\nORDER BY total_spent DESC",
+        "rows": [
+          [
+            19053,
+            "Not Provided Not Provided",
+            19130453.28,
+            "2007-01-02",
+            "2009-02-18"
+          ],
+          [
+            19040,
+            "Not Provided Not Provided",
+            18599373.17,
+            "2007-01-01",
+            "2008-04-01"
+          ],
+          [
+            19041,
+            "Not Provided Not Provided",
+            18387863.33,
+            "2007-01-01",
+            "2008-04-28"
+          ],
+          [
+            19051,
+            "Not Provided Not Provided",
+            18268990.11,
+            "2007-01-01",
+            "2009-01-26"
+          ],
+          [
+            19043,
+            "Not Provided Not Provided",
+            18195922.77,
+            "2007-01-01",
+            "2008-06-25"
+          ],
+          [
+            19042,
+            "Not Provided Not Provided",
+            18106519.63,
+            "2007-01-01",
+            "2008-05-24"
+          ],
+          [
+            19052,
+            "Not Provided Not Provided",
+            17962159.96,
+            "2007-01-01",
+            "2009-02-04"
+          ],
+          [
+            19050,
+            "Not Provided Not Provided",
+            17957139.5,
+            "2007-01-01",
+            "2009-01-14"
+          ],
+          [
+            19055,
+            "Not Provided Not Provided",
+            17745174.91,
+            "2007-01-02",
+            "2009-03-08"
+          ],
+          [
+            19048,
+            "Not Provided Not Provided",
+            17729960.25,
+            "2007-01-01",
+            "2008-11-16"
+          ],
+          [
+            19039,
+            "Not Provided Not Provided",
+            17675165.37,
+            "2007-01-01",
+            "2008-03-06"
+          ],
+          [
+            19054,
+            "Not Provided Not Provided",
+            17614406.71,
+            "2007-01-02",
+            "2009-02-26"
+          ],
+          [
+            19049,
+            "Not Provided Not Provided",
+            16571387.41,
+            "2007-01-01",
+            "2008-12-25"
+          ],
+          [
+            19038,
+            "Not Provided Not Provided",
+            16531015.96,
+            "2007-01-01",
+            "2008-01-31"
+          ],
+          [
+            19037,
+            "Not Provided Not Provided",
+            16277265.13,
+            "2007-01-01",
+            "2007-12-29"
+          ],
+          [
+            19045,
+            "Not Provided Not Provided",
+            16249825,
+            "2007-01-01",
+            "2008-08-18"
+          ],
+          [
+            19056,
+            "Not Provided Not Provided",
+            16089048.94,
+            "2007-01-02",
+            "2009-03-23"
+          ],
+          [
+            19044,
+            "Not Provided Not Provided",
+            15822528.04,
+            "2007-01-01",
+            "2008-07-23"
+          ],
+          [
+            19057,
+            "Not Provided Not Provided",
+            15681626.5,
+            "2007-01-02",
+            "2009-04-04"
+          ],
+          [
+            19058,
+            "Not Provided Not Provided",
+            15051374.34,
+            "2007-01-02",
+            "2009-04-18"
+          ],
+          [
+            19069,
+            "Not Provided Not Provided",
+            14927983.83,
+            "2007-01-09",
+            "2009-09-10"
+          ],
+          [
+            19059,
+            "Not Provided Not Provided",
+            14924784.65,
+            "2007-01-02",
+            "2009-04-29"
+          ],
+          [
+            19088,
+            "Not Provided Not Provided",
+            14901636.07,
+            "2007-01-12",
+            "2008-04-23"
+          ],
+          [
+            19087,
+            "Not Provided Not Provided",
+            14663536.71,
+            "2007-01-12",
+            "2008-03-27"
+          ],
+          [
+            19046,
+            "Not Provided Not Provided",
+            14634231.37,
+            "2007-01-01",
+            "2008-09-14"
+          ],
+          [
+            19086,
+            "Not Provided Not Provided",
+            14391701.94,
+            "2007-01-12",
+            "2008-02-13"
+          ],
+          [
+            19047,
+            "Not Provided Not Provided",
+            14029609.68,
+            "2007-01-01",
+            "2008-10-19"
+          ],
+          [
+            19085,
+            "Not Provided Not Provided",
+            13966925.15,
+            "2007-01-12",
+            "2008-01-17"
+          ],
+          [
+            19060,
+            "Not Provided Not Provided",
+            13908333.37,
+            "2007-01-02",
+            "2009-05-19"
+          ],
+          [
+            19068,
+            "Not Provided Not Provided",
+            13828580.98,
+            "2007-01-02",
+            "2009-08-25"
+          ],
+          [
+            19071,
+            "Not Provided Not Provided",
+            13624008.94,
+            "2007-01-09",
+            "2009-10-03"
+          ],
+          [
+            19106,
+            "Not Provided Not Provided",
+            13586963.36,
+            "2007-01-13",
+            "2009-01-22"
+          ],
+          [
+            19063,
+            "Not Provided Not Provided",
+            13504432.46,
+            "2007-01-02",
+            "2009-06-22"
+          ],
+          [
+            19089,
+            "Not Provided Not Provided",
+            13370932.65,
+            "2007-01-12",
+            "2008-05-21"
+          ],
+          [
+            19105,
+            "Not Provided Not Provided",
+            13315140.47,
+            "2007-01-13",
+            "2009-01-12"
+          ],
+          [
+            19072,
+            "Not Provided Not Provided",
+            13290724.6,
+            "2007-01-09",
+            "2009-10-15"
+          ],
+          [
+            19107,
+            "Not Provided Not Provided",
+            13289240.33,
+            "2007-01-13",
+            "2009-02-01"
+          ],
+          [
+            19090,
+            "Not Provided Not Provided",
+            13172947.88,
+            "2007-01-12",
+            "2008-06-08"
+          ],
+          [
+            19062,
+            "Not Provided Not Provided",
+            13096318.1,
+            "2007-01-02",
+            "2009-06-08"
+          ],
+          [
+            19066,
+            "Not Provided Not Provided",
+            13091845.24,
+            "2007-01-02",
+            "2009-07-29"
+          ],
+          [
+            19103,
+            "Not Provided Not Provided",
+            13077176.26,
+            "2007-01-12",
+            "2008-12-14"
+          ],
+          [
+            19070,
+            "Not Provided Not Provided",
+            13020482.36,
+            "2007-01-09",
+            "2009-09-20"
+          ],
+          [
+            19073,
+            "Not Provided Not Provided",
+            12933040.4,
+            "2007-01-09",
+            "2009-10-26"
+          ],
+          [
+            19067,
+            "Not Provided Not Provided",
+            12886836.46,
+            "2007-01-02",
+            "2009-08-13"
+          ],
+          [
+            19104,
+            "Not Provided Not Provided",
+            12886183.5,
+            "2007-01-12",
+            "2008-12-29"
+          ],
+          [
+            19083,
+            "Not Provided Not Provided",
+            12847156.59,
+            "2007-01-12",
+            "2007-10-31"
+          ],
+          [
+            19102,
+            "Not Provided Not Provided",
+            12805399.14,
+            "2007-01-12",
+            "2008-12-02"
+          ],
+          [
+            19091,
+            "Not Provided Not Provided",
+            12509055.16,
+            "2007-01-12",
+            "2008-06-24"
+          ],
+          [
+            19110,
+            "Not Provided Not Provided",
+            12476223.64,
+            "2007-01-13",
+            "2009-03-04"
+          ],
+          [
+            19082,
+            "Not Provided Not Provided",
+            12433714.57,
+            "2007-01-12",
+            "2007-09-26"
+          ],
+          [
+            19084,
+            "Not Provided Not Provided",
+            12423999.3,
+            "2007-01-12",
+            "2007-12-14"
+          ],
+          [
+            19111,
+            "Not Provided Not Provided",
+            12340123.72,
+            "2007-01-13",
+            "2009-03-15"
+          ],
+          [
+            19108,
+            "Not Provided Not Provided",
+            12328626.2,
+            "2007-01-13",
+            "2009-02-12"
+          ],
+          [
+            19099,
+            "Not Provided Not Provided",
+            12237245.42,
+            "2007-01-12",
+            "2008-10-19"
+          ],
+          [
+            19074,
+            "Not Provided Not Provided",
+            12129502.27,
+            "2007-01-09",
+            "2009-11-04"
+          ],
+          [
+            19079,
+            "Not Provided Not Provided",
+            12109075.56,
+            "2007-01-01",
+            "2007-06-16"
+          ],
+          [
+            19101,
+            "Not Provided Not Provided",
+            12018062.92,
+            "2007-01-12",
+            "2008-11-20"
+          ],
+          [
+            19064,
+            "Not Provided Not Provided",
+            11980324.64,
+            "2007-01-02",
+            "2009-07-04"
+          ],
+          [
+            19094,
+            "Not Provided Not Provided",
+            11970730.18,
+            "2007-01-12",
+            "2008-08-07"
+          ],
+          [
+            19109,
+            "Not Provided Not Provided",
+            11807407.53,
+            "2007-01-13",
+            "2009-02-21"
+          ],
+          [
+            19061,
+            "Not Provided Not Provided",
+            11803685.8,
+            "2007-01-02",
+            "2009-06-01"
+          ],
+          [
+            19097,
+            "Not Provided Not Provided",
+            11782906.09,
+            "2007-01-12",
+            "2008-09-18"
+          ],
+          [
+            19100,
+            "Not Provided Not Provided",
+            11648408.69,
+            "2007-01-12",
+            "2008-11-03"
+          ],
+          [
+            19076,
+            "Not Provided Not Provided",
+            11622717.68,
+            "2007-01-09",
+            "2009-12-04"
+          ],
+          [
+            19078,
+            "Not Provided Not Provided",
+            11575240.71,
+            "2007-01-09",
+            "2009-12-31"
+          ],
+          [
+            19136,
+            "Not Provided Not Provided",
+            11558446.59,
+            "2007-01-23",
+            "2009-10-28"
+          ],
+          [
+            19065,
+            "Not Provided Not Provided",
+            11558278.51,
+            "2007-01-02",
+            "2009-07-18"
+          ],
+          [
+            19093,
+            "Not Provided Not Provided",
+            11554420.3,
+            "2007-01-12",
+            "2008-07-25"
+          ],
+          [
+            19077,
+            "Not Provided Not Provided",
+            11506312.4,
+            "2007-01-09",
+            "2009-12-17"
+          ],
+          [
+            19092,
+            "Not Provided Not Provided",
+            11460470.6,
+            "2007-01-12",
+            "2008-07-09"
+          ],
+          [
+            19075,
+            "Not Provided Not Provided",
+            11426123.07,
+            "2007-01-09",
+            "2009-11-17"
+          ],
+          [
+            19095,
+            "Not Provided Not Provided",
+            11300868.23,
+            "2007-01-12",
+            "2008-08-21"
+          ],
+          [
+            19138,
+            "Not Provided Not Provided",
+            11235199.7,
+            "2007-01-23",
+            "2009-11-12"
+          ],
+          [
+            19137,
+            "Not Provided Not Provided",
+            11113033.27,
+            "2007-01-23",
+            "2009-11-05"
+          ],
+          [
+            19080,
+            "Not Provided Not Provided",
+            11090788.03,
+            "2007-01-12",
+            "2007-07-18"
+          ],
+          [
+            19081,
+            "Not Provided Not Provided",
+            11043227.23,
+            "2007-01-12",
+            "2007-08-18"
+          ],
+          [
+            19133,
+            "Not Provided Not Provided",
+            10933021.16,
+            "2007-01-23",
+            "2009-09-24"
+          ],
+          [
+            19096,
+            "Not Provided Not Provided",
+            10791700.12,
+            "2007-01-12",
+            "2008-09-02"
+          ],
+          [
+            19135,
+            "Not Provided Not Provided",
+            10752734.98,
+            "2007-01-23",
+            "2009-10-15"
+          ],
+          [
+            19098,
+            "Not Provided Not Provided",
+            10546154.26,
+            "2007-01-12",
+            "2008-10-03"
+          ],
+          [
+            19134,
+            "Not Provided Not Provided",
+            10456884.02,
+            "2007-01-23",
+            "2009-10-05"
+          ],
+          [
+            19132,
+            "Not Provided Not Provided",
+            10169541.87,
+            "2007-01-23",
+            "2009-09-16"
+          ],
+          [
+            19130,
+            "Not Provided Not Provided",
+            9865556.67,
+            "2007-01-16",
+            "2009-08-29"
+          ],
+          [
+            19122,
+            "Not Provided Not Provided",
+            9801531.86,
+            "2007-01-16",
+            "2009-06-23"
+          ],
+          [
+            19112,
+            "Not Provided Not Provided",
+            9778284.98,
+            "2007-01-13",
+            "2009-03-29"
+          ],
+          [
+            19120,
+            "Not Provided Not Provided",
+            9510723.96,
+            "2007-01-16",
+            "2009-06-09"
+          ],
+          [
+            19127,
+            "Not Provided Not Provided",
+            9423419.86,
+            "2007-01-16",
+            "2009-07-31"
+          ],
+          [
+            19128,
+            "Not Provided Not Provided",
+            9321375.31,
+            "2007-01-16",
+            "2009-08-06"
+          ],
+          [
+            19131,
+            "Not Provided Not Provided",
+            9246923.88,
+            "2007-01-16",
+            "2009-09-10"
+          ],
+          [
+            19129,
+            "Not Provided Not Provided",
+            9113799.84,
+            "2007-01-16",
+            "2009-08-19"
+          ],
+          [
+            19126,
+            "Not Provided Not Provided",
+            8954249.65,
+            "2007-01-16",
+            "2009-07-22"
+          ],
+          [
+            19139,
+            "Not Provided Not Provided",
+            8921717.03,
+            "2007-01-23",
+            "2009-11-22"
+          ],
+          [
+            19125,
+            "Not Provided Not Provided",
+            8857397.7,
+            "2007-01-16",
+            "2009-07-17"
+          ],
+          [
+            19118,
+            "Not Provided Not Provided",
+            8808346.21,
+            "2007-01-13",
+            "2009-05-22"
+          ],
+          [
+            19121,
+            "Not Provided Not Provided",
+            8787155.09,
+            "2007-01-16",
+            "2009-06-15"
+          ],
+          [
+            19123,
+            "Not Provided Not Provided",
+            8724998.82,
+            "2007-01-16",
+            "2009-07-01"
+          ],
+          [
+            19116,
+            "Not Provided Not Provided",
+            8594314.92,
+            "2007-01-13",
+            "2009-05-07"
+          ],
+          [
+            19119,
+            "Not Provided Not Provided",
+            8554068.06,
+            "2007-01-16",
+            "2009-05-31"
+          ],
+          [
+            19143,
+            "Not Provided Not Provided",
+            8540702.19,
+            "2007-01-23",
+            "2009-12-19"
+          ],
+          [
+            19141,
+            "Not Provided Not Provided",
+            8522927.5,
+            "2007-01-23",
+            "2009-12-05"
+          ]
+        ],
+        "columns": [
+          "CustomerKey",
+          "customer_name",
+          "total_spent",
+          "first_purchase_date",
+          "last_purchase_date"
+        ],
+        "row_count": 18869
+      },
+      "query_d1a8ffc00f1a5f14": {
+        "sql": "SELECT CASE\n         WHEN total_spent > 1000000 THEN '$1M+'\n         WHEN total_spent > 100000  THEN '$100K - $1M'\n         WHEN total_spent > 25000   THEN '$25K - $100K'\n         ELSE '$10K - $25K'\n       END AS spend_band,\n       COUNT(*) AS customers,\n       ROUND(SUM(total_spent), 2) AS total_spend\nFROM (\n  SELECT CustomerKey, SUM(SalesAmount) AS total_spent\n  FROM `internal`.`retail`.`FactOnlineSales`\n  GROUP BY CustomerKey\n) t\nGROUP BY 1\nORDER BY total_spend DESC",
+        "rows": [
+          [
+            "$1M+",
+            385,
+            2032448947.75
+          ],
+          [
+            "$25K - $100K",
+            16491,
+            641510480.61
+          ],
+          [
+            "$10K - $25K",
+            1993,
+            44243201.44
+          ]
+        ],
+        "columns": [
+          "spend_band",
+          "customers",
+          "total_spend"
+        ],
+        "row_count": 3
+      },
+      "query_d6815d46f5ac2d97": {
+        "sql": "SELECT COUNT(*) AS customers_gt_10k,\n       MIN(total_spent) AS min_spend,\n       MAX(total_spent) AS max_spend,\n       PERCENTILE(total_spent, 0.5) AS median_spend\nFROM (\n  SELECT CustomerKey, SUM(SalesAmount) AS total_spent\n  FROM `internal`.`retail`.`FactOnlineSales`\n  GROUP BY CustomerKey\n  HAVING SUM(SalesAmount) > 10000\n) t",
+        "rows": [
+          [
+            18869,
+            14082.861900000005,
+            19130453.27650448,
+            33416.081999999995
+          ]
+        ],
+        "columns": [
+          "customers_gt_10k",
+          "min_spend",
+          "max_spend",
+          "median_spend"
+        ],
+        "row_count": 1
+      }
+    }
+  }
+}

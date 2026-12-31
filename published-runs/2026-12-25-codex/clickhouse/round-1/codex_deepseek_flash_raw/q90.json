@@ -1,0 +1,163 @@
+{
+  "question_id": 90,
+  "model": "deepseek-flash",
+  "sql": "WITH yearly_margin AS (\n    SELECT\n        pc.ProductCategoryName AS Category,\n        toYear(fs.DateKey) AS Year,\n        sum(fs.SalesAmount) AS TotalSales,\n        sum(fs.TotalCost) AS TotalCost,\n        (sum(fs.SalesAmount) - sum(fs.TotalCost)) / sum(fs.SalesAmount) * 100 AS GrossMarginPct\n    FROM retail.FactSales AS fs\n    INNER JOIN retail.DimProduct AS p ON fs.ProductKey = p.ProductKey\n    INNER JOIN retail.DimProductSubcategory AS ps ON p.ProductSubcategoryKey = ps.ProductSubcategoryKey\n    INNER JOIN retail.DimProductCategory AS pc ON ps.ProductCategoryKey = pc.ProductCategoryKey\n    WHERE toYear(fs.DateKey) IN (2007, 2008, 2009)\n      AND fs.SalesAmount > 0\n    GROUP BY Category, Year\n)\nSELECT\n    Category,\n    Year,\n    round(GrossMarginPct, 2) AS GrossMarginPct,\n    round(\n        GrossMarginPct - lagInFrame(GrossMarginPct) OVER (\n            PARTITION BY Category\n            ORDER BY Year\n            ROWS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW\n        ),\n        2\n    ) AS YoYChangePP\nFROM yearly_margin\nORDER BY Category, Year",
+  "tokens_in": 3429,
+  "tokens_out": 1547,
+  "latency_ms_gen": 6207,
+  "latency_ms_exec": 50,
+  "variant": "raw",
+  "rows": [
+    [
+      "Audio",
+      2007,
+      58.31,
+      58.31
+    ],
+    [
+      "Audio",
+      2008,
+      58.01,
+      -0.3
+    ],
+    [
+      "Audio",
+      2009,
+      56.12,
+      -1.89
+    ],
+    [
+      "Cameras and camcorders",
+      2007,
+      60.51,
+      60.51
+    ],
+    [
+      "Cameras and camcorders",
+      2008,
+      60.21,
+      -0.3
+    ],
+    [
+      "Cameras and camcorders",
+      2009,
+      58.93,
+      -1.28
+    ],
+    [
+      "Cell phones",
+      2007,
+      55.92,
+      55.92
+    ],
+    [
+      "Cell phones",
+      2008,
+      55.69,
+      -0.23
+    ],
+    [
+      "Cell phones",
+      2009,
+      55.49,
+      -0.2
+    ],
+    [
+      "Computers",
+      2007,
+      58.68,
+      58.68
+    ],
+    [
+      "Computers",
+      2008,
+      58.29,
+      -0.39
+    ],
+    [
+      "Computers",
+      2009,
+      57.26,
+      -1.03
+    ],
+    [
+      "Games and Toys",
+      2007,
+      59.26,
+      59.26
+    ],
+    [
+      "Games and Toys",
+      2008,
+      56.53,
+      -2.73
+    ],
+    [
+      "Games and Toys",
+      2009,
+      53.5,
+      -3.03
+    ],
+    [
+      "Home Appliances",
+      2007,
+      55.25,
+      55.25
+    ],
+    [
+      "Home Appliances",
+      2008,
+      55.5,
+      0.25
+    ],
+    [
+      "Home Appliances",
+      2009,
+      56.01,
+      0.51
+    ],
+    [
+      "Music, Movies and Audio Books",
+      2007,
+      61.34,
+      61.34
+    ],
+    [
+      "Music, Movies and Audio Books",
+      2008,
+      61.51,
+      0.17
+    ],
+    [
+      "Music, Movies and Audio Books",
+      2009,
+      58.88,
+      -2.63
+    ],
+    [
+      "TV and Video",
+      2007,
+      53.12,
+      53.12
+    ],
+    [
+      "TV and Video",
+      2008,
+      55.19,
+      2.07
+    ],
+    [
+      "TV and Video",
+      2009,
+      55.33,
+      0.14
+    ]
+  ],
+  "columns": [
+    "Category",
+    "Year",
+    "GrossMarginPct",
+    "YoYChangePP"
+  ],
+  "row_count": 24
+}

@@ -1,0 +1,75 @@
+{
+  "question_id": 92,
+  "exec_ms": 72,
+  "error": null,
+  "sql": "SELECT p.BrandName, SUM(f.SalesAmount) AS revenue, SUM(f.SalesAmount - f.TotalCost) AS gross_margin_dollars, SUM(f.SalesAmount - f.TotalCost) / NULLIF(SUM(f.SalesAmount), 0) * 100 AS gross_margin_pct FROM internal.retail.FactOnlineSales AS f JOIN internal.retail.DimProduct AS p ON p.ProductKey = f.ProductKey WHERE f.DateKey BETWEEN CAST('2009-10-01' AS DATE) AND CAST('2009-12-31' AS DATE) AND NOT p.BrandName IS NULL GROUP BY p.BrandName ORDER BY gross_margin_dollars DESC LIMIT 10",
+  "rows": [
+    [
+      "Contoso",
+      48209934.590917476,
+      23547071.211046003,
+      48.842777761167426
+    ],
+    [
+      "Fabrikam",
+      39588159.28448483,
+      20332736.69449909,
+      51.36065192722356
+    ],
+    [
+      "Litware",
+      25655528.507992197,
+      12492043.597998466,
+      48.69142958449268
+    ],
+    [
+      "Adventure Works",
+      24111395.690494403,
+      12031825.320500474,
+      49.90099069729033
+    ],
+    [
+      "Wide World Importers",
+      17799671.106000274,
+      8850951.47599918,
+      49.72536527944902
+    ],
+    [
+      "Proseware",
+      17878095.90649859,
+      8814022.4164995,
+      49.30067755870831
+    ],
+    [
+      "The Phone Company",
+      10319758.800002534,
+      4965669.200001412,
+      48.11807423251203
+    ],
+    [
+      "A. Datum",
+      9281605.100000223,
+      4831477.620000709,
+      52.054332929986344
+    ],
+    [
+      "Southridge Video",
+      9062325.953503072,
+      4154881.213499275,
+      45.84784562834216
+    ],
+    [
+      "Northwind Traders",
+      4996094.433000175,
+      2345100.6130002285,
+      46.93867668934324
+    ]
+  ],
+  "columns": [
+    "BrandName",
+    "revenue",
+    "gross_margin_dollars",
+    "gross_margin_pct"
+  ],
+  "row_count": 10
+}

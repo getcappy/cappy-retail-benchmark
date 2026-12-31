@@ -1,0 +1,13 @@
+{
+  "question_id": 90,
+  "verdict": "fail",
+  "analytical_verdict": "pass",
+  "reason": "The candidate uses a long-format breakdown rather than the reference's pivoted rows, but all category-year margins and year-over-year changes match the reference values.",
+  "skipped_judge": false,
+  "judge_tokens_in": 6514,
+  "judge_tokens_out": 247,
+  "judge_latency_ms": 3462,
+  "judge_model": "k3.2-flash",
+  "judge_protocol": "analytical-v10",
+  "system": "codex_deepseek_flash_semantic"
+}

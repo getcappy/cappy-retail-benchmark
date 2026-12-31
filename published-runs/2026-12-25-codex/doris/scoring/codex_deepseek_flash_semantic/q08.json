@@ -1,0 +1,13 @@
+{
+  "question_id": 8,
+  "verdict": "pass",
+  "analytical_verdict": "pass",
+  "reason": "Candidate returns all 17 salespeople with matching names and only adds informative columns.",
+  "skipped_judge": false,
+  "judge_tokens_in": 5519,
+  "judge_tokens_out": 103,
+  "judge_latency_ms": 2220,
+  "judge_model": "k3.2-flash",
+  "judge_protocol": "analytical-v10",
+  "system": "codex_deepseek_flash_semantic"
+}

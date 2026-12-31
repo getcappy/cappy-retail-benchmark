@@ -1,0 +1,757 @@
+{
+  "question_id": 39,
+  "model": "deepseek-flash",
+  "context": "cappy",
+  "delivery": {
+    "outputs": [
+      {
+        "type": "text",
+        "text": "I'll start by consulting the project playbooks and relevant table docs."
+      },
+      {
+        "type": "table",
+        "result_id": "query_31c9e0426b08ac72",
+        "config": {
+          "query_id": "query_31c9e0426b08ac72",
+          "chart_type": "table",
+          "title": "Subcategory existing-product sales change vs new-product penetration (pre: Jan–May 2007, post: Jun 2, 2007–Dec 31, 2009)",
+          "conditional_formats": {
+            "existing_chg_pct": {
+              "type": "color-scale",
+              "minColor": "#E53935",
+              "maxColor": "#43A047",
+              "min": -85,
+              "max": 101
+            },
+            "new_share_pct": {
+              "type": "color-scale",
+              "color": "#1E88E5",
+              "min": 0,
+              "max": 65
+            }
+          }
+        }
+      },
+      {
+        "type": "chart",
+        "result_id": "query_cfe7790cb8902572",
+        "config": {
+          "query_id": "query_cfe7790cb8902572",
+          "chart_type": "line",
+          "x_axis_key": "month",
+          "x_axis_type": "date",
+          "x_axis_label": "Month",
+          "series": [
+            {
+              "data_key": "existing_sales_m",
+              "label": "Existing products (available on/before Jun 1, 2007)"
+            },
+            {
+              "data_key": "new_sales_m",
+              "label": "New products (introduced after Jun 1, 2007)"
+            }
+          ],
+          "y_axis_label": "Sales (USD millions)",
+          "title": "Monthly online sales of existing vs new products"
+        }
+      },
+      {
+        "type": "chart",
+        "result_id": "query_31c9e0426b08ac72",
+        "config": {
+          "query_id": "query_31c9e0426b08ac72",
+          "chart_type": "scatter",
+          "x_axis_key": "new_share_pct",
+          "x_axis_type": "number",
+          "x_axis_label": "New-product share of subcategory sales, post period (%)",
+          "series": [
+            {
+              "data_key": "existing_chg_pct",
+              "label": "Existing-product sales change (%)"
+            }
+          ],
+          "y_axis_label": "Existing-product daily sales change (%)",
+          "title": "New-product penetration vs existing-product sales change, by subcategory"
+        }
+      },
+      {
+        "type": "text",
+        "text": "## Bottom line\n\nAcross the 32 active subcategories there is **no systematic evidence that new product introductions after June 1, 2007 cannibalized existing products**. Existing-product sales did fall sharply overall (−34.9% daily-average, pre vs post), but the subcategories where new products took the most share were the ones where existing products held up or grew, and subcategories that launched first did better than those that launched later. Only a handful of subcategories show a genuine replacement pattern.\n\n## How this was measured\n\n- **Source:** `FactOnlineSales` (default for unqualified \"sales\"), USD, Jan 1, 2007 – Dec 31, 2009 <citation-number id=\"query_a62be1916bfc8833\" column=\"min_date\">2007-01-01</citation-number>…<citation-number id=\"query_a62be1916bfc8833\" column=\"max_date\">2009-12-31</citation-number>.\n- **Existing products:** `AvailableForSaleDate` ≤ 2007-06-01 → <citation-number id=\"query_b009a7871f2585cb\" column=\"products\">1657</citation-number> products. **New products:** introduced strictly after June 1, 2007 (first one 2007-06-04) → <citation-number id=\"query_b009a7871f2585cb\" column=\"products\">860</citation-number> products.\n- **Windows:** pre = Jan 1 – May 31, 2007 (151 days); post = Jun 2, 2007 – Dec 31, 2009 (944 days, June 1 excluded). Comparisons are **per-day averages** so the unequal window lengths don't distort the change.\n- **Data quality:** $<citation-number id=\"query_95dd52c2c6623df3\" column=\"dropped_pre_availability_amt\">69737055</citation-number> of sales on 16 products are dated *before* their own available-for-sale date (mostly one product, *Contoso Telephoto Conversion Lens X400 Silver*, $61M in 2007). I dropped those pre-launch records from new-product sales; they do not touch the existing-product figures.\n\n## Overall effect\n\n| Measure (all subcategories, per-day avg) | Pre | Post | Change |\n|---|---|---|---|\n| Existing products | $2,614,447 | $1,702,395 | −34.9% |\n| New products | – | $682,133 | new, 28.6% of post sales |\n| Subcategory total | $2,614,447 | $2,384,528 | −8.8% |\n\nExisting products never stopped selling (1,645–1,656 active every month), so the decline is not delisting — it is progressive erosion over 2.5 years, not a cliff at launch: in the first five months after the intake (Jun 2 – Oct 31, 2007) existing-product sales were only <citation-number id=\"query_95dd52c2c6623df3\" column=\"existing_daily_near\">2442598</citation-number> per day, i.e. about −6.6% versus the Jan–May 2007 baseline.\n\n## By subcategory — existing vs new\n\n<chart query_id=\"query_31c9e0426b08ac72\" chart_type=\"table\" title=\"Subcategory existing-product sales change vs new-product penetration\" />\n\nTwelve subcategories grew existing-product sales *after* new products landed (Cell phones Accessories +101.2%, Fans +101.0%, Laptops +43.1%, Monitors +28.3%, Download Games +26.7%…); twenty declined, six of them steeply (VCD & DVD −84.9%, Televisions −83.0%, MP4&MP3 −67.7%, Computers Accessories −63.0%, Digital SLR Cameras −61.8%, Bluetooth Headphones −52.5%).\n\n<chart query_id=\"query_cfe7790cb8902572\" chart_type=\"line\" title=\"Monthly online sales of existing vs new products\" />\n\n## Tests: did new products drag existing sales down?\n\n| Test | Result | Reading |\n|---|---|---|\n| Correlation, new-product share vs existing-product change (32 subcategories) | r = <citation-number id=\"query_4b25bbbea97f54bb\" column=\"corr_ex_chg_vs_new_share\">0.243</citation-number> | Positive, not negative → more penetration did not mean weaker existing sales |\n| Correlation, new-product share vs *total* subcategory change | r = <citation-number id=\"query_4b25bbbea97f54bb\" column=\"corr_total_chg_vs_new_share\">0.616</citation-number> | New products predominantly **expanded** subcategory sales |\n| Avg existing-sales change, high penetration (≥40% new share, 11 subcats) | <citation-number id=\"query_75b414f79b617a73\" column=\"avg_existing_chg_pct\">9.7</citation-number>% (total +140.5%) | No cannibalization |\n| Avg existing-sales change, mid penetration (20–40%, 11 subcats) | <citation-number id=\"query_75b414f79b617a73\" column=\"avg_existing_chg_pct\">-27.0</citation-number>% (total −0.2%) | Replacement without category growth |\n| Avg existing-sales change, low penetration (<20%, 10 subcats) | <citation-number id=\"query_75b414f79b617a73\" column=\"avg_existing_chg_pct\">-13.2</citation-number>% (total −0.1%) | Decline unrelated to new products |\n| Staggered difference-in-differences: early launchers (18 subcats, launched ≤ Sep 2007) vs late launchers (14, launched 2008+) | Existing daily sales Sep–Dec 2007 vs Jan–May 2007: <citation-number id=\"query_7d0f2ea6713ce534\" column=\"chg_pct\">-6.4</citation-number>% vs <citation-number id=\"query_7d0f2ea6713ce534\" column=\"chg_pct\">-22.8</citation-number>% (early launchers **+16.4 pts better**) | The group that absorbed new products first did not lose existing sales; the control group did worse |\n\n<chart query_id=\"query_31c9e0426b08ac72\" chart_type=\"scatter\" title=\"New-product penetration vs existing-product sales change, by subcategory\" />\n\n## Where cannibalization is real (or the category is simply obsolete)\n\nThese are the only subcategories where existing-product sales collapsed **and** the subcategory overall shrank, i.e. new products failed to offset lost existing sales:\n\n- **VCD & DVD** — existing −84.9%, total −82.4% (format obsolescence; new products only 14.2% of sales)\n- **Televisions** — existing −83.0%, total −74.8% (new models 32.6% of sales, still a net category contraction)\n- **MP4&MP3** — existing −67.7%, new products 54.0% of sales, yet total still −29.7% → closest to true within-subcategory replacement\n- **Computers Accessories** — existing −63.0%, new 34.5% of sales, total −43.5%\n- **Digital SLR Cameras** — existing −61.8%, total −57.2% (new share only 10.6%, so the drop is mostly unrelated to launch)\n\nBy contrast, **Refrigerators, Home Theater System, Coffee Machines, Lamps, Monitors, Camcorders and Fans** show high new-product share with existing sales *flat to strongly up* — clear category expansion. **Bluetooth Headphones** is the borderline case: new products are 64.6% of sales and existing sales fell −52.5%, but the subcategory still grew +34.1% overall.\n\n## Caveats\n\n- The dataset starts 2007-01-01, so the pre-window is only 5 months; there is no 2006 baseline for a year-over-year control.\n- Existing-product decay over a 2.5-year horizon is expected lifecycle erosion in this dataset, and it cannot be fully separated from launch effects. The cross-subcategory correlation and the staggered DiD are the controls for that common trend.\n- Online channel only, USD (CurrencyKey = 1); assumptions follow the project's fact-table convention.\n- Magnitudes are affected by the June 1 boundary only through the exclusion of one day, which contains no product introductions."
+      }
+    ],
+    "linked_data": {
+      "query_31c9e0426b08ac72": {
+        "sql": "WITH prod AS (\n  SELECT ProductKey, ProductSubcategoryKey, CAST(LEFT(AvailableForSaleDate,10) AS DATE) AS avail\n  FROM internal.retail.DimProduct\n),\nagg AS (\n  SELECT p.ProductSubcategoryKey AS subcat,\n    SUM(CASE WHEN f.DateKey BETWEEN '2007-01-01' AND '2007-05-31' AND p.avail <= '2007-06-01' THEN f.SalesAmount ELSE 0 END) AS ex_pre,\n    SUM(CASE WHEN f.DateKey BETWEEN '2007-06-02' AND '2009-12-31' AND p.avail <= '2007-06-01' THEN f.SalesAmount ELSE 0 END) AS ex_post,\n    SUM(CASE WHEN f.DateKey BETWEEN '2007-06-02' AND '2009-12-31' AND p.avail > '2007-06-01' AND f.DateKey >= p.avail THEN f.SalesAmount ELSE 0 END) AS new_post,\n    COUNT(DISTINCT CASE WHEN p.avail > '2007-06-01' AND f.DateKey >= p.avail THEN f.ProductKey END) AS new_products_sold\n  FROM internal.retail.FactOnlineSales f\n  JOIN prod p ON f.ProductKey = p.ProductKey\n  GROUP BY 1\n)\nSELECT s.ProductSubcategoryName AS subcategory,\n  a.new_products_sold AS new_products,\n  ROUND(a.ex_pre/151, 0) AS existing_daily_pre,\n  ROUND(a.ex_post/944, 0) AS existing_daily_post,\n  ROUND((a.ex_post/944.0)/(a.ex_pre/151.0)*100 - 100, 1) AS existing_chg_pct,\n  ROUND(a.new_post/944, 0) AS new_daily_post,\n  ROUND(a.new_post/(a.ex_post + a.new_post)*100, 1) AS new_share_pct,\n  ROUND(((a.ex_post + a.new_post)/944.0)/(a.ex_pre/151.0)*100 - 100, 1) AS total_chg_pct\nFROM agg a\nJOIN internal.retail.DimProductSubcategory s ON s.ProductSubcategoryKey = a.subcat\nORDER BY existing_chg_pct",
+        "rows": [
+          [
+            "VCD & DVD",
+            14,
+            121229,
+            18282,
+            -84.9,
+            3019,
+            14.2,
+            -82.4
+          ],
+          [
+            "Televisions",
+            24,
+            456144,
+            77640,
+            -83,
+            37472,
+            32.6,
+            -74.8
+          ],
+          [
+            "MP4&MP3",
+            30,
+            21084,
+            6811,
+            -67.7,
+            8004,
+            54,
+            -29.7
+          ],
+          [
+            "Computers Accessories",
+            89,
+            49014,
+            18142,
+            -63,
+            9538,
+            34.5,
+            -43.5
+          ],
+          [
+            "Digital SLR Cameras",
+            21,
+            384515,
+            147056,
+            -61.8,
+            17522,
+            10.6,
+            -57.2
+          ],
+          [
+            "Bluetooth Headphones",
+            34,
+            7477,
+            3553,
+            -52.5,
+            6471,
+            64.6,
+            34.1
+          ],
+          [
+            "Desktops",
+            16,
+            94582,
+            59514,
+            -37.1,
+            22524,
+            27.5,
+            -13.3
+          ],
+          [
+            "Washers & Dryers",
+            24,
+            283695,
+            197148,
+            -30.5,
+            54814,
+            21.8,
+            -11.2
+          ],
+          [
+            "Smart phones & PDAs",
+            39,
+            73967,
+            55187,
+            -25.4,
+            14851,
+            21.2,
+            -5.3
+          ],
+          [
+            "Projectors & Screens",
+            36,
+            197411,
+            147867,
+            -25.1,
+            36892,
+            20,
+            -6.4
+          ],
+          [
+            "Home & Office Phones",
+            21,
+            8977,
+            6745,
+            -24.9,
+            1222,
+            15.3,
+            -11.3
+          ],
+          [
+            "Movie DVD",
+            28,
+            27817,
+            20984,
+            -24.6,
+            6688,
+            24.2,
+            -0.5
+          ],
+          [
+            "Printers, Scanners & Fax",
+            24,
+            52243,
+            39873,
+            -23.7,
+            6168,
+            13.4,
+            -11.9
+          ],
+          [
+            "Cameras & Camcorders Accessories",
+            28,
+            8103,
+            6503,
+            -19.7,
+            4820,
+            42.6,
+            39.7
+          ],
+          [
+            "Digital Cameras",
+            21,
+            65393,
+            53038,
+            -18.9,
+            7784,
+            12.8,
+            -7
+          ],
+          [
+            "Microwaves",
+            28,
+            52250,
+            42851,
+            -18,
+            14112,
+            24.8,
+            9
+          ],
+          [
+            "Touch Screen Phones",
+            17,
+            48196,
+            40167,
+            -16.7,
+            12331,
+            23.5,
+            8.9
+          ],
+          [
+            "Boxed Games",
+            16,
+            5517,
+            4604,
+            -16.6,
+            918,
+            16.6,
+            0.1
+          ],
+          [
+            "Home Theater System",
+            49,
+            83270,
+            73027,
+            -12.3,
+            59227,
+            44.8,
+            58.8
+          ],
+          [
+            "Refrigerators",
+            29,
+            63604,
+            57205,
+            -10.1,
+            96604,
+            62.8,
+            141.8
+          ],
+          [
+            "Air Conditioners",
+            22,
+            37375,
+            39757,
+            6.4,
+            19968,
+            33.4,
+            59.8
+          ],
+          [
+            "Coffee Machines",
+            24,
+            36842,
+            39720,
+            7.8,
+            43103,
+            52,
+            124.8
+          ],
+          [
+            "Lamps",
+            51,
+            52173,
+            57194,
+            9.6,
+            41814,
+            42.2,
+            89.8
+          ],
+          [
+            "Car Video",
+            6,
+            43980,
+            48355,
+            9.9,
+            6516,
+            11.9,
+            24.8
+          ],
+          [
+            "Water Heaters",
+            7,
+            49624,
+            59297,
+            19.5,
+            13936,
+            19,
+            47.6
+          ],
+          [
+            "Camcorders",
+            24,
+            137305,
+            165419,
+            20.5,
+            74773,
+            31.1,
+            74.9
+          ],
+          [
+            "Recording Pen",
+            13,
+            3550,
+            4306,
+            21.3,
+            4717,
+            52.3,
+            154.2
+          ],
+          [
+            "Download Games",
+            24,
+            17702,
+            22433,
+            26.7,
+            3724,
+            14.2,
+            47.8
+          ],
+          [
+            "Monitors",
+            32,
+            21415,
+            27467,
+            28.3,
+            25825,
+            48.5,
+            148.9
+          ],
+          [
+            "Laptops",
+            7,
+            101665,
+            145498,
+            43.1,
+            6006,
+            4,
+            49
+          ],
+          [
+            "Fans",
+            40,
+            2192,
+            4406,
+            101,
+            8249,
+            65.2,
+            477.4
+          ],
+          [
+            "Cell phones Accessories",
+            14,
+            6136,
+            12346,
+            101.2,
+            12521,
+            50.4,
+            305.3
+          ]
+        ],
+        "columns": [
+          "subcategory",
+          "new_products",
+          "existing_daily_pre",
+          "existing_daily_post",
+          "existing_chg_pct",
+          "new_daily_post",
+          "new_share_pct",
+          "total_chg_pct"
+        ],
+        "row_count": 32
+      },
+      "query_cfe7790cb8902572": {
+        "sql": "WITH prod AS (\n  SELECT ProductKey, CAST(LEFT(AvailableForSaleDate,10) AS DATE) AS avail\n  FROM internal.retail.DimProduct\n)\nSELECT DATE_FORMAT(f.DateKey,'%Y-%m-01') AS month,\n  ROUND(SUM(CASE WHEN p.avail <= '2007-06-01' THEN f.SalesAmount ELSE 0 END)/1000000, 1) AS existing_sales_m,\n  ROUND(SUM(CASE WHEN p.avail > '2007-06-01' AND f.DateKey >= p.avail THEN f.SalesAmount ELSE 0 END)/1000000, 1) AS new_sales_m\nFROM internal.retail.FactOnlineSales f\nJOIN prod p ON f.ProductKey = p.ProductKey\nGROUP BY 1 ORDER BY 1",
+        "rows": [
+          [
+            "2007-01-01",
+            71.2,
+            0
+          ],
+          [
+            "2007-02-01",
+            75.3,
+            0
+          ],
+          [
+            "2007-03-01",
+            75.7,
+            0
+          ],
+          [
+            "2007-04-01",
+            83.1,
+            0
+          ],
+          [
+            "2007-05-01",
+            89.5,
+            0
+          ],
+          [
+            "2007-06-01",
+            81.1,
+            0.4
+          ],
+          [
+            "2007-07-01",
+            86.2,
+            3
+          ],
+          [
+            "2007-08-01",
+            72.9,
+            6.5
+          ],
+          [
+            "2007-09-01",
+            70.7,
+            7.1
+          ],
+          [
+            "2007-10-01",
+            63,
+            7.2
+          ],
+          [
+            "2007-11-01",
+            64.3,
+            9
+          ],
+          [
+            "2007-12-01",
+            65.9,
+            8.9
+          ],
+          [
+            "2008-01-01",
+            45,
+            11.7
+          ],
+          [
+            "2008-02-01",
+            46.2,
+            14.4
+          ],
+          [
+            "2008-03-01",
+            43.2,
+            17.4
+          ],
+          [
+            "2008-04-01",
+            54,
+            21.6
+          ],
+          [
+            "2008-05-01",
+            53.9,
+            24
+          ],
+          [
+            "2008-06-01",
+            51.9,
+            24.6
+          ],
+          [
+            "2008-07-01",
+            56.8,
+            27.6
+          ],
+          [
+            "2008-08-01",
+            50.2,
+            24.5
+          ],
+          [
+            "2008-09-01",
+            47,
+            25
+          ],
+          [
+            "2008-10-01",
+            44.6,
+            24.8
+          ],
+          [
+            "2008-11-01",
+            44.7,
+            24.4
+          ],
+          [
+            "2008-12-01",
+            46.6,
+            25.4
+          ],
+          [
+            "2009-01-01",
+            38.1,
+            19.3
+          ],
+          [
+            "2009-02-01",
+            38.8,
+            21.1
+          ],
+          [
+            "2009-03-01",
+            38.4,
+            22.4
+          ],
+          [
+            "2009-04-01",
+            42.8,
+            27.1
+          ],
+          [
+            "2009-05-01",
+            49,
+            33
+          ],
+          [
+            "2009-06-01",
+            47.8,
+            34
+          ],
+          [
+            "2009-07-01",
+            50.1,
+            32.6
+          ],
+          [
+            "2009-08-01",
+            45.8,
+            31.8
+          ],
+          [
+            "2009-09-01",
+            44.2,
+            30.5
+          ],
+          [
+            "2009-10-01",
+            43.7,
+            31.5
+          ],
+          [
+            "2009-11-01",
+            41,
+            26.2
+          ],
+          [
+            "2009-12-01",
+            41.8,
+            26.5
+          ]
+        ],
+        "columns": [
+          "month",
+          "existing_sales_m",
+          "new_sales_m"
+        ],
+        "row_count": 36
+      },
+      "query_a62be1916bfc8833": {
+        "sql": "SELECT MIN(DateKey) AS min_date, MAX(DateKey) AS max_date, COUNT(*) AS rows_cnt\nFROM internal.retail.FactOnlineSales",
+        "rows": [
+          [
+            "2007-01-01",
+            "2009-12-31",
+            12627608
+          ]
+        ],
+        "columns": [
+          "min_date",
+          "max_date",
+          "rows_cnt"
+        ],
+        "row_count": 1
+      },
+      "query_b009a7871f2585cb": {
+        "sql": "SELECT\n  CASE WHEN CAST(LEFT(AvailableForSaleDate,10) AS DATE) > '2007-06-01' THEN 'new_after_cut' ELSE 'existing' END AS grp,\n  COUNT(*) AS products,\n  MIN(CAST(LEFT(AvailableForSaleDate,10) AS DATE)) AS min_avail,\n  MAX(CAST(LEFT(AvailableForSaleDate,10) AS DATE)) AS max_avail\nFROM internal.retail.DimProduct\nGROUP BY 1",
+        "rows": [
+          [
+            "existing",
+            1657,
+            "2004-01-01",
+            "2007-05-31"
+          ],
+          [
+            "new_after_cut",
+            860,
+            "2007-06-04",
+            "2009-07-21"
+          ]
+        ],
+        "columns": [
+          "grp",
+          "products",
+          "min_avail",
+          "max_avail"
+        ],
+        "row_count": 2
+      },
+      "query_95dd52c2c6623df3": {
+        "sql": "WITH prod AS (\n  SELECT ProductKey, CAST(LEFT(AvailableForSaleDate,10) AS DATE) AS avail FROM internal.retail.DimProduct\n)\nSELECT\n  ROUND(SUM(CASE WHEN f.DateKey BETWEEN '2007-06-02' AND '2007-10-31' AND p.avail <= '2007-06-01' THEN f.SalesAmount ELSE 0 END)/152,0) AS existing_daily_near,\n  ROUND(SUM(CASE WHEN f.DateKey BETWEEN '2007-06-02' AND '2007-10-31' AND p.avail > '2007-06-01' AND f.DateKey >= p.avail THEN f.SalesAmount ELSE 0 END)/152,0) AS new_daily_near,\n  ROUND(SUM(CASE WHEN p.avail > '2007-06-01' AND f.DateKey < p.avail THEN f.SalesAmount ELSE 0 END),0) AS dropped_pre_availability_amt,\n  COUNT(DISTINCT CASE WHEN p.avail > '2007-06-01' AND f.DateKey < p.avail THEN f.ProductKey END) AS dropped_products\nFROM internal.retail.FactOnlineSales f\nJOIN prod p ON f.ProductKey = p.ProductKey",
+        "rows": [
+          [
+            2442598,
+            159670,
+            69737055,
+            16
+          ]
+        ],
+        "columns": [
+          "existing_daily_near",
+          "new_daily_near",
+          "dropped_pre_availability_amt",
+          "dropped_products"
+        ],
+        "row_count": 1
+      },
+      "query_4b25bbbea97f54bb": {
+        "sql": "SELECT COUNT(*) AS n_subcats,\n       ROUND(CORR(ex_chg_full, new_share_full), 3) AS corr_ex_chg_vs_new_share,\n       ROUND(CORR(ex_chg_full, CAST(new_share_near_pct AS DOUBLE)), 3) AS corr_ex_chg_vs_near_share,\n       ROUND(CORR(total_daily_chg_pct, CAST(new_share_pct AS DOUBLE)), 3) AS corr_total_chg_vs_new_share\nFROM query_14ef7b13d9a92793",
+        "rows": [
+          [
+            32,
+            0.243,
+            0.488,
+            0.616
+          ]
+        ],
+        "columns": [
+          "n_subcats",
+          "corr_ex_chg_vs_new_share",
+          "corr_ex_chg_vs_near_share",
+          "corr_total_chg_vs_new_share"
+        ],
+        "row_count": 1
+      },
+      "query_75b414f79b617a73": {
+        "sql": "WITH t AS (\n  SELECT *,\n    CASE WHEN cast(new_share_pct AS DOUBLE) >= 40 THEN 'high (>=40%)'\n         WHEN cast(new_share_pct AS DOUBLE) >= 20 THEN 'mid (20-40%)'\n         ELSE 'low (<20%)' END AS pen_group\n  FROM query_14ef7b13d9a92793\n)\nSELECT pen_group, COUNT(*) AS subcats,\n  ROUND(AVG(cast(existing_daily_chg_pct AS DOUBLE)),1) AS avg_existing_chg_pct,\n  ROUND(MEDIAN(cast(existing_daily_chg_pct AS DOUBLE)),1) AS median_existing_chg_pct,\n  ROUND(AVG(cast(total_daily_chg_pct AS DOUBLE)),1) AS avg_total_chg_pct,\n  ROUND(MEDIAN(cast(total_daily_chg_pct AS DOUBLE)),1) AS median_total_chg_pct,\n  ROUND(AVG(cast(existing_qty_chg_pct AS DOUBLE)),1) AS avg_existing_qty_chg_pct\nFROM t GROUP BY 1 ORDER BY 1",
+        "rows": [
+          [
+            "high (>=40%)",
+            11,
+            9.7,
+            7.8,
+            140.5,
+            124.8,
+            20.5
+          ],
+          [
+            "low (<20%)",
+            10,
+            -13.2,
+            -17.8,
+            -0.1,
+            -3.5,
+            -5.7
+          ],
+          [
+            "mid (20-40%)",
+            11,
+            -27,
+            -25.1,
+            -0.2,
+            -5.3,
+            -16.7
+          ]
+        ],
+        "columns": [
+          "pen_group",
+          "subcats",
+          "avg_existing_chg_pct",
+          "median_existing_chg_pct",
+          "avg_total_chg_pct",
+          "median_total_chg_pct",
+          "avg_existing_qty_chg_pct"
+        ],
+        "row_count": 3
+      },
+      "query_7d0f2ea6713ce534": {
+        "sql": "WITH prod AS (\n  SELECT ProductKey, ProductSubcategoryKey, CAST(LEFT(AvailableForSaleDate,10) AS DATE) AS avail\n  FROM internal.retail.DimProduct\n),\nlaunch AS (\n  SELECT ProductSubcategoryKey AS subcat, MIN(avail) AS first_launch\n  FROM prod WHERE avail > '2007-06-01' GROUP BY 1\n),\ngrp AS (\n  SELECT subcat, first_launch,\n    CASE WHEN first_launch <= '2007-09-30' THEN 'early_launcher' ELSE 'late_launcher' END AS grp\n  FROM launch\n),\nagg AS (\n  SELECT g.grp,\n    SUM(CASE WHEN f.DateKey BETWEEN '2007-01-01' AND '2007-05-31' AND p.avail <= '2007-06-01' THEN f.SalesAmount ELSE 0 END)/151.0 AS ex_pre_daily,\n    SUM(CASE WHEN f.DateKey BETWEEN '2007-09-01' AND '2007-12-31' AND p.avail <= '2007-06-01' THEN f.SalesAmount ELSE 0 END)/122.0 AS ex_post_daily,\n    COUNT(DISTINCT g.subcat) AS subcats\n  FROM internal.retail.FactOnlineSales f\n  JOIN prod p ON f.ProductKey = p.ProductKey\n  JOIN grp g ON p.ProductSubcategoryKey = g.subcat\n  GROUP BY 1\n)\nSELECT grp, subcats, ROUND(ex_pre_daily,0) AS existing_daily_pre, ROUND(ex_post_daily,0) AS existing_daily_post,\n  ROUND((ex_post_daily/ex_pre_daily*100)-100,1) AS chg_pct\nFROM agg ORDER BY grp",
+        "rows": [
+          [
+            "early_launcher",
+            18,
+            878691,
+            822336,
+            -6.4
+          ],
+          [
+            "late_launcher",
+            14,
+            1735753,
+            1340445,
+            -22.8
+          ]
+        ],
+        "columns": [
+          "grp",
+          "subcats",
+          "existing_daily_pre",
+          "existing_daily_post",
+          "chg_pct"
+        ],
+        "row_count": 2
+      }
+    }
+  }
+}

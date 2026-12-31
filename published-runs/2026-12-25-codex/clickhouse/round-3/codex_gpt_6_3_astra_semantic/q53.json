@@ -1,0 +1,19 @@
+{
+  "question_id": 53,
+  "model": "gpt-6.3-astra",
+  "sql": "SELECT countDistinct(SalesOrderNumber) AS online_orders\nFROM retail.FactOnlineSales\nWHERE toYear(DateKey) = 2009;",
+  "tokens_in": 15539,
+  "tokens_out": 34,
+  "latency_ms_gen": 25164,
+  "latency_ms_exec": 30,
+  "variant": "semantic",
+  "rows": [
+    [
+      378070
+    ]
+  ],
+  "columns": [
+    "online_orders"
+  ],
+  "row_count": 1
+}

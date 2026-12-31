@@ -1,0 +1,13 @@
+{
+  "question_id": 85,
+  "verdict": "fail",
+  "analytical_verdict": "fail",
+  "reason": "The candidate restricts both sales and quotas to online channels and returns only three stores per group, producing different attainment values and not matching the reference's overall 2009 top and bottom five stores.",
+  "skipped_judge": false,
+  "judge_tokens_in": 6565,
+  "judge_tokens_out": 150,
+  "judge_latency_ms": 2135,
+  "judge_model": "k3.2-flash",
+  "judge_protocol": "analytical-v10",
+  "system": "codex_gpt_6_3_astra_semantic"
+}

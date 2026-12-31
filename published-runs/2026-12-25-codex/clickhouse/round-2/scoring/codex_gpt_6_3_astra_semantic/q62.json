@@ -1,0 +1,13 @@
+{
+  "question_id": 62,
+  "verdict": "pass",
+  "analytical_verdict": "pass",
+  "reason": "The candidate applies an equivalent 2008 filter and brand-level aggregation, returning matching rows with only negligible floating-point drift.",
+  "skipped_judge": false,
+  "judge_tokens_in": 4365,
+  "judge_tokens_out": 91,
+  "judge_latency_ms": 1875,
+  "judge_model": "k3.2-flash",
+  "judge_protocol": "cube-4c37310-kimi",
+  "system": "codex_gpt_6_3_astra_semantic"
+}

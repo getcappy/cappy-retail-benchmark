@@ -1,0 +1,481 @@
+{
+  "question_id": 109,
+  "reference": {
+    "sql": "WITH assigned AS (SELECT DISTINCT t.SalesTerritoryGroup AS territory_group, e.EmployeeKey, e.IsSalesPerson, COALESCE(e.VacationHours, 0) AS vacation_hours FROM internal.retail.DimSalesTerritory AS t JOIN internal.retail.DimEmployee AS e ON t.EmployeeKey = e.EmployeeKey) SELECT territory_group, COUNT(CASE WHEN IsSalesPerson = 'Yes' THEN 1 ELSE NULL END) AS salespeople, ROUND(SUM(CASE WHEN IsSalesPerson = 'Yes' THEN vacation_hours ELSE 0 END), 2) AS salesperson_vacation_hours, ROUND(SUM(CASE WHEN IsSalesPerson = 'Yes' THEN vacation_hours ELSE 0 END) * 100.0 / NULLIF(SUM(vacation_hours), 0), 4) AS salesperson_vacation_share_pct, ROUND(SUM(CASE WHEN IsSalesPerson = 'Yes' THEN vacation_hours ELSE 0 END) / NULLIF(COUNT(CASE WHEN IsSalesPerson = 'Yes' THEN 1 ELSE NULL END), 0), 4) AS avg_vacation_hours_per_salesperson FROM assigned GROUP BY territory_group ORDER BY CASE WHEN territory_group IS NULL THEN 1 ELSE 0 END, territory_group",
+    "columns": [
+      "territory_group",
+      "salespeople",
+      "salesperson_vacation_hours",
+      "salesperson_vacation_share_pct",
+      "avg_vacation_hours_per_salesperson"
+    ],
+    "row_count": 3,
+    "rows": [
+      [
+        "Asia",
+        17,
+        489.0,
+        52.9221,
+        28.7647
+      ],
+      [
+        "Europe",
+        0,
+        0.0,
+        0.0,
+        null
+      ],
+      [
+        "North America",
+        0,
+        0.0,
+        0.0,
+        null
+      ]
+    ]
+  },
+  "arms": {
+    "icl-schema": {
+      "verdict": "pass",
+      "analytical_verdict": "pass",
+      "reason": "The delivered main table matches all reference groups, values, and ordering within minor rounding, and the alternative company-wide denominator is clearly separated.",
+      "skipped_judge": false,
+      "outputs": [
+        {
+          "type": "table",
+          "result_id": "query_9e64961b55efd025",
+          "config": {
+            "query_id": "query_9e64961b55efd025",
+            "chart_type": "table",
+            "title": "按销售区域组的销售人员假期工时（全部已分配员工口径）"
+          }
+        },
+        {
+          "type": "text",
+          "text": "## Result\n\n**Assumption (stated per project rules):** an employee is \"assigned\" to a sales territory through the documented relationship `DimSalesTerritory.EmployeeKey → DimEmployee.EmployeeKey` (the territory's responsible employee). A salesperson is an assigned employee with `IsSalesPerson = 'Yes'`. Employee 66 owns 2 North-American territories and is counted once. The percentage denominator is *all assigned employees in the same territory group*.\n\n| Territory group | Assigned salespeople | Salespeople vacation hours | % of group's assigned vacation hours | Avg vacation hours per salesperson |\n|---|---|---|---|---|\n| Asia | 17 | 489 | 52.92% | 28.76 |\n| Europe | 0 | 0 | 0% | n/a |\n| North America | 0 | 0 | 0% | n/a |\n\n**Findings:** only the **Asia** group has assigned salespeople — all <citation-number id=\"query_9e64961b55efd025\" column=\"salesperson_count\">17</citation-number> salespeople in the whole company sit there, holding <citation-number id=\"query_9e64961b55efd025\" column=\"salesperson_vacation_hours\">489</citation-number> vacation hours, i.e. <citation-number id=\"query_9e64961b55efd025\" column=\"pct_of_group_assigned_vacation_hours\">52.92</citation-number> of the group's <citation-number id=\"query_9e64961b55efd025\" column=\"all_assigned_vacation_hours\">924</citation-number> assigned hours, or <citation-number id=\"query_9e64961b55efd025\" column=\"avg_vacation_hours_per_salesperson\">28.76</citation-number> per salesperson. Europe and North America have territory holders (52 and 183 employees) but **none is flagged as a salesperson**, so both report zero salespeople/hours and an undefined average.\n\n**Alternative denominator (company-wide):** against all <citation-number id=\"query_d087f6e8b671f533\" column=\"all_assigned_vacation_hours_companywide\">12841</citation-number> vacation hours of assigned employees across all groups, Asia's salespeople account for <citation-number id=\"query_d087f6e8b671f533\" column=\"asia_sp_share_of_all_assigned\">3.81</citation-number>%.\n\nLet me know if you'd like the list of the 17 Asia salespeople with their individual vacation hours, or a different territory-assignment path (e.g. via stores or territorial managers)."
+        }
+      ],
+      "results": {
+        "query_9e64961b55efd025": {
+          "sql": "WITH emp_grp AS (\n  SELECT EmployeeKey, MIN(SalesTerritoryGroup) AS group_name, COUNT(*) AS terr_count, COUNT(DISTINCT SalesTerritoryGroup) AS group_count\n  FROM `internal`.`retail`.`DimSalesTerritory`\n  WHERE EmployeeKey IS NOT NULL\n  GROUP BY EmployeeKey\n),\nbase AS (\n  SELECT g.group_name, e.EmployeeKey, e.VacationHours, e.IsSalesPerson\n  FROM emp_grp g\n  JOIN `internal`.`retail`.`DimEmployee` e ON e.EmployeeKey = g.EmployeeKey\n)\nSELECT\n  group_name AS territory_group,\n  SUM(CASE WHEN IsSalesPerson = 'Yes' THEN 1 ELSE 0 END) AS salesperson_count,\n  SUM(CASE WHEN IsSalesPerson = 'Yes' THEN VacationHours ELSE 0 END) AS salesperson_vacation_hours,\n  COUNT(*) AS assigned_employee_count,\n  SUM(VacationHours) AS all_assigned_vacation_hours,\n  ROUND(100 * SUM(CASE WHEN IsSalesPerson = 'Yes' THEN VacationHours ELSE 0 END) / SUM(VacationHours), 2) AS pct_of_group_assigned_vacation_hours,\n  ROUND(SUM(CASE WHEN IsSalesPerson = 'Yes' THEN VacationHours ELSE 0 END) / NULLIF(SUM(CASE WHEN IsSalesPerson = 'Yes' THEN 1 ELSE 0 END), 0), 2) AS avg_vacation_hours_per_salesperson\nFROM base\nGROUP BY group_name\nORDER BY group_name",
+          "columns": [
+            "territory_group",
+            "salesperson_count",
+            "salesperson_vacation_hours",
+            "assigned_employee_count",
+            "all_assigned_vacation_hours",
+            "pct_of_group_assigned_vacation_hours",
+            "avg_vacation_hours_per_salesperson"
+          ],
+          "row_count": 3,
+          "rows": [
+            [
+              "Asia",
+              17,
+              489,
+              29,
+              924,
+              52.92,
+              28.76
+            ],
+            [
+              "Europe",
+              0,
+              0,
+              52,
+              2908,
+              0,
+              null
+            ],
+            [
+              "North America",
+              0,
+              0,
+              183,
+              9009,
+              0,
+              null
+            ]
+          ]
+        },
+        "query_d087f6e8b671f533": {
+          "sql": "WITH emp_grp AS (\n  SELECT EmployeeKey, MIN(SalesTerritoryGroup) AS group_name FROM `internal`.`retail`.`DimSalesTerritory` WHERE EmployeeKey IS NOT NULL GROUP BY EmployeeKey\n),\nbase AS (\n  SELECT g.group_name, e.VacationHours, e.IsSalesPerson FROM emp_grp g JOIN `internal`.`retail`.`DimEmployee` e ON e.EmployeeKey = g.EmployeeKey\n)\nSELECT\n  ROUND(100 * SUM(CASE WHEN group_name='Asia' AND IsSalesPerson='Yes' THEN VacationHours ELSE 0 END) / SUM(VacationHours), 2) AS asia_sp_share_of_all_assigned,\n  SUM(VacationHours) AS all_assigned_vacation_hours_companywide,\n  SUM(CASE WHEN IsSalesPerson='Yes' THEN VacationHours ELSE 0 END) AS all_salesperson_vacation_hours\nFROM base",
+          "columns": [
+            "asia_sp_share_of_all_assigned",
+            "all_assigned_vacation_hours_companywide",
+            "all_salesperson_vacation_hours"
+          ],
+          "row_count": 1,
+          "rows": [
+            [
+              3.81,
+              12841,
+              489
+            ]
+          ]
+        }
+      }
+    },
+    "icl-semantic": {
+      "verdict": "fail",
+      "analytical_verdict": "pass",
+      "reason": "The candidate answers the same question with matching groups and core values, differing only in rounding and displaying the zero-salespeople groups' shares as dashes rather than 0, which is analytically acceptable.",
+      "skipped_judge": false,
+      "outputs": [
+        {
+          "type": "table",
+          "result_id": "query_e5876f05371fdd90",
+          "config": {
+            "query_id": "query_e5876f05371fdd90",
+            "chart_type": "table",
+            "title": "Sales territory groups: salespeople vacation hours"
+          }
+        },
+        {
+          "type": "text",
+          "text": "**Result — how it was built:** Since `DimEmployee` has no territory column, employees are assigned to a territory via `DimSalesTerritory.EmployeeKey` (one distinct employee per territory row; EmployeeKey 66 covers two North America territories and is counted once). \"Salespeople\" = `IsSalesPerson = 'Yes'`; \"all assigned employees\" = every employee assigned to a territory in that group.\n\n| SalesTerritoryGroup | Assigned salespeople | Salespeople vacation hrs | All assigned employees | All assigned vacation hrs | % of assigned vacation hrs | Avg vacation hrs / salesperson |\n|---|---|---|---|---|---|---|\n| Asia | 17 | 489 | 29 | 924 | 52.92% | 28.76 |\n| Europe | 0 | 0 | 52 | 2,908 | — | — |\n| North America | 0 | 0 | 183 | 9,009 | — | — |\n\nAll 17 salespeople in the dataset are assigned to Asian territories, and they hold <citation-number id=\"query_e5876f05371fdd90\" column=\"salespeople_vacation_hours\">489</citation-number> recorded vacation hours — about <citation-number id=\"query_e5876f05371fdd90\" column=\"pct_of_all_assigned_vacation\">52.92</citation-number>% of the <citation-number id=\"query_e5876f05371fdd90\" column=\"all_assigned_vacation_hours\">924</citation-number> hours recorded for all 29 employees assigned to Asia, averaging <citation-number id=\"query_e5876f05371fdd90\" column=\"avg_vacation_hours_per_salesperson\">28.76</citation-number> hours per salesperson.\n\n<details>\n<summary>Assigned salespeople in Asia (all titled Sales Store Manager)</summary>\n\n| Territory | Salesperson | Vacation hrs |\n|---|---|---|\n| Thimphu | Dean Halstead | 14 |\n| Tokyo | Inbar Gazit | 38 |\n| Yokohama | Seth Grossman | 27 |\n| Osaka | Christa Geller | 24 |\n| Nagoya | Carlos Grilo | 33 |\n| Sapporo | Tom Getzinger | 29 |\n| Kyoto | Kirk Gregersen | 22 |\n| Seoul | Leo Giakoumakis | 26 |\n| Busan | Nikolay Grachev | 31 |\n| Bishkek | Enrique Gil | 23 |\n| Shanghai | Mojca Gostincar | 21 |\n| Urumqi | Eric Gilmore | 37 |\n| Beijing | Nuria Gonzalez | 34 |\n| Guangzhou | Stuart Glasson | 39 |\n| Sydney | Daniel Goldschmidt | 20 |\n| Yerevan | Gerhard Goeschl | 35 |\n| Canberra | Jossef Goldberg | 36 |\n\n</details>\n\nNote: 29 of the 293 employees hold no territory assignment at all, so their 1,200 vacation hours fall outside these groups.\n\nWant me to break this down further, e.g. per individual territory?"
+        }
+      ],
+      "results": {
+        "query_e5876f05371fdd90": {
+          "sql": "WITH assign AS (\n  SELECT DISTINCT t.SalesTerritoryGroup, t.EmployeeKey\n  FROM `internal`.`retail`.`DimSalesTerritory` t\n)\nSELECT a.SalesTerritoryGroup,\n       COUNT(CASE WHEN e.IsSalesPerson = 'Yes' THEN 1 END) AS salespeople,\n       SUM(CASE WHEN e.IsSalesPerson = 'Yes' THEN e.VacationHours END) AS salespeople_vacation_hours,\n       SUM(e.VacationHours) AS all_assigned_vacation_hours,\n       ROUND(SUM(CASE WHEN e.IsSalesPerson = 'Yes' THEN e.VacationHours END) / SUM(e.VacationHours) * 100, 2) AS pct_of_all_assigned_vacation,\n       ROUND(SUM(CASE WHEN e.IsSalesPerson = 'Yes' THEN e.VacationHours END) / NULLIF(COUNT(CASE WHEN e.IsSalesPerson = 'Yes' THEN 1 END), 0), 2) AS avg_vacation_hours_per_salesperson,\n       COUNT(*) AS all_assigned_employees\nFROM assign a\nJOIN `internal`.`retail`.`DimEmployee` e ON e.EmployeeKey = a.EmployeeKey\nGROUP BY a.SalesTerritoryGroup\nORDER BY a.SalesTerritoryGroup",
+          "columns": [
+            "SalesTerritoryGroup",
+            "salespeople",
+            "salespeople_vacation_hours",
+            "all_assigned_vacation_hours",
+            "pct_of_all_assigned_vacation",
+            "avg_vacation_hours_per_salesperson",
+            "all_assigned_employees"
+          ],
+          "row_count": 3,
+          "rows": [
+            [
+              "Asia",
+              17,
+              489,
+              924,
+              52.92,
+              28.76,
+              29
+            ],
+            [
+              "Europe",
+              0,
+              null,
+              2908,
+              null,
+              null,
+              52
+            ],
+            [
+              "North America",
+              0,
+              null,
+              9009,
+              null,
+              null,
+              183
+            ]
+          ]
+        }
+      }
+    },
+    "icl-pairs": {
+      "verdict": "pass",
+      "analytical_verdict": "pass",
+      "reason": "The candidate delivers all reference groups in the required order with matching values, allowing extra columns and ordinary rounding of percentages and averages.",
+      "skipped_judge": false,
+      "outputs": [
+        {
+          "type": "table",
+          "result_id": "query_57129f8811da3b6b",
+          "config": {
+            "query_id": "query_57129f8811da3b6b",
+            "chart_type": "table",
+            "title": "Salesperson vacation hours by sales territory group"
+          }
+        },
+        {
+          "type": "table",
+          "result_id": "query_05fa8dd0fdab3ff8",
+          "config": {
+            "query_id": "query_05fa8dd0fdab3ff8",
+            "chart_type": "table",
+            "title": "Assigned salespeople by territory group (detail)"
+          }
+        },
+        {
+          "type": "text",
+          "text": "**Assumption:** \"assigned\" = the employee recorded on `DimSalesTerritory.EmployeeKey` (every territory has exactly one assigned Sales Store Manager), and \"salespeople\" = employees flagged `IsSalesPerson = 'Yes'`. Vacation hours are counted once per distinct employee (employee 66 appears on two North America territory rows).\n\nAll 17 salespeople in the company are assigned to **Asia**; Europe and North America territory assignments are held by non-sales staff, so their salespeople figures are zero.\n\n| Group | Salespeople | Salespeople vacation hrs | All assigned vacation hrs | Salespeople share | Avg hrs / salesperson |\n|---|---|---|---|---|---|\n| Asia | 17 | 489 | 924 | 52.92% | 28.76 |\n| Europe | 0 | 0 | 2,908 | 0.00% | n/a |\n| North America | 0 | 0 | 9,009 | 0.00% | n/a |\n\nAssigned salespeople total <citation-number id=\"query_57129f8811da3b6b\" column=\"assigned_salespeople\">17</citation-number>, holding <citation-number id=\"query_57129f8811da3b6b\" column=\"salespeople_vacation_hours\">489</citation-number> vacation hours — <citation-number id=\"query_57129f8811da3b6b\" column=\"pct_of_all_assigned_vacation_hours\">52.92</citation-number>% of Asia's <citation-number id=\"query_57129f8811da3b6b\" column=\"all_assigned_vacation_hours\">924</citation-number> assigned-employee vacation hours, at an average of <citation-number id=\"query_57129f8811da3b6b\" column=\"avg_vacation_hours_per_salesperson\">28.76</citation-number> hours per salesperson.\n\nIf you'd rather treat every assigned \"Sales Store Manager\" title as a salesperson (which yields 100% share in each group, i.e. 29 / 52 / 183 people), tell me and I'll re-run on that basis.\n\nAnything else you'd like me to dig into — for example, the territory-by-territory vacation breakdown for Asia? Just pick one of the suggestions below."
+        }
+      ],
+      "results": {
+        "query_57129f8811da3b6b": {
+          "sql": "WITH assigned AS (\n  SELECT DISTINCT t.SalesTerritoryGroup, e.EmployeeKey, e.IsSalesPerson, e.VacationHours\n  FROM internal.retail.DimSalesTerritory t\n  JOIN internal.retail.DimEmployee e ON CAST(t.EmployeeKey AS INT) = e.EmployeeKey\n)\nSELECT SalesTerritoryGroup AS sales_territory_group,\n       SUM(CASE WHEN IsSalesPerson = 'Yes' THEN 1 ELSE 0 END) AS assigned_salespeople,\n       COUNT(*) AS assigned_employees,\n       ROUND(SUM(CASE WHEN IsSalesPerson = 'Yes' THEN VacationHours ELSE 0 END), 2) AS salespeople_vacation_hours,\n       ROUND(SUM(VacationHours), 2) AS all_assigned_vacation_hours,\n       ROUND(SUM(CASE WHEN IsSalesPerson = 'Yes' THEN VacationHours ELSE 0 END) * 100.0 / NULLIF(SUM(VacationHours), 0), 2) AS pct_of_all_assigned_vacation_hours,\n       ROUND(AVG(CASE WHEN IsSalesPerson = 'Yes' THEN VacationHours ELSE NULL END), 2) AS avg_vacation_hours_per_salesperson\nFROM assigned\nGROUP BY SalesTerritoryGroup\nORDER BY sales_territory_group",
+          "columns": [
+            "sales_territory_group",
+            "assigned_salespeople",
+            "assigned_employees",
+            "salespeople_vacation_hours",
+            "all_assigned_vacation_hours",
+            "pct_of_all_assigned_vacation_hours",
+            "avg_vacation_hours_per_salesperson"
+          ],
+          "row_count": 3,
+          "rows": [
+            [
+              "Asia",
+              17,
+              29,
+              489,
+              924,
+              52.92,
+              28.76
+            ],
+            [
+              "Europe",
+              0,
+              52,
+              0,
+              2908,
+              0,
+              null
+            ],
+            [
+              "North America",
+              0,
+              183,
+              0,
+              9009,
+              0,
+              null
+            ]
+          ]
+        },
+        "query_05fa8dd0fdab3ff8": {
+          "sql": "SELECT t.SalesTerritoryGroup, t.SalesTerritoryName, t.SalesTerritoryCountry, t.EmployeeKey, e.FirstName, e.LastName, e.Title, e.IsSalesPerson, e.VacationHours, e.Status\nFROM internal.retail.DimSalesTerritory t\nLEFT JOIN internal.retail.DimEmployee e ON CAST(t.EmployeeKey AS INT) = e.EmployeeKey\nWHERE e.IsSalesPerson = 'Yes' OR e.EmployeeKey IS NULL\nORDER BY t.SalesTerritoryGroup, t.SalesTerritoryName",
+          "columns": [
+            "SalesTerritoryGroup",
+            "SalesTerritoryName",
+            "SalesTerritoryCountry",
+            "EmployeeKey",
+            "FirstName",
+            "LastName",
+            "Title",
+            "IsSalesPerson",
+            "VacationHours",
+            "Status"
+          ],
+          "row_count": 17,
+          "rows": [
+            [
+              "Asia",
+              "Beijing",
+              "Greater China",
+              292,
+              "Nuria",
+              "Gonzalez",
+              "Sales Store Manager",
+              "Yes",
+              34,
+              "Current"
+            ],
+            [
+              "Asia",
+              "Bishkek",
+              "Kyrgyzstan",
+              289,
+              "Enrique",
+              "Gil",
+              "Sales Store Manager",
+              "Yes",
+              23,
+              "Current"
+            ],
+            [
+              "Asia",
+              "Busan",
+              "South Korea",
+              288,
+              "Nikolay",
+              "Grachev",
+              "Sales Store Manager",
+              "Yes",
+              31,
+              "Current"
+            ],
+            [
+              "Asia",
+              "Canberra",
+              "Australia",
+              296,
+              "Jossef",
+              "Goldberg",
+              "Sales Store Manager",
+              "Yes",
+              36,
+              "Current"
+            ],
+            [
+              "Asia",
+              "Guangzhou",
+              "Greater China",
+              293,
+              "Stuart",
+              "Glasson",
+              "Sales Store Manager",
+              "Yes",
+              39,
+              "Current"
+            ],
+            [
+              "Asia",
+              "Kyoto",
+              "Japan",
+              286,
+              "Kirk",
+              "Gregersen",
+              "Sales Store Manager",
+              "Yes",
+              22,
+              "Current"
+            ],
+            [
+              "Asia",
+              "Nagoya",
+              "Japan",
+              284,
+              "Carlos",
+              "Grilo",
+              "Sales Store Manager",
+              "Yes",
+              33,
+              "Current"
+            ],
+            [
+              "Asia",
+              "Osaka",
+              "Japan",
+              283,
+              "Christa",
+              "Geller",
+              "Sales Store Manager",
+              "Yes",
+              24,
+              "Current"
+            ],
+            [
+              "Asia",
+              "Sapporo",
+              "Japan",
+              285,
+              "Tom",
+              "Getzinger",
+              "Sales Store Manager",
+              "Yes",
+              29,
+              "Current"
+            ],
+            [
+              "Asia",
+              "Seoul",
+              "South Korea",
+              287,
+              "Leo",
+              "Giakoumakis",
+              "Sales Store Manager",
+              "Yes",
+              26,
+              "Current"
+            ],
+            [
+              "Asia",
+              "Shanghai",
+              "Greater China",
+              290,
+              "Mojca",
+              "Gostincar",
+              "Sales Store Manager",
+              "Yes",
+              21,
+              "Current"
+            ],
+            [
+              "Asia",
+              "Sydney",
+              "Australia",
+              294,
+              "Daniel",
+              "Goldschmidt",
+              "Sales Store Manager",
+              "Yes",
+              20,
+              "Current"
+            ],
+            [
+              "Asia",
+              "Thimphu",
+              "Bhutan",
+              272,
+              "Dean",
+              "Halstead",
+              "Sales Store Manager",
+              "Yes",
+              14,
+              "Current"
+            ],
+            [
+              "Asia",
+              "Tokyo",
+              "Japan",
+              281,
+              "Inbar",
+              "Gazit",
+              "Sales Store Manager",
+              "Yes",
+              38,
+              "Current"
+            ],
+            [
+              "Asia",
+              "Urumqi",
+              "Greater China",
+              291,
+              "Eric",
+              "Gilmore",
+              "Sales Store Manager",
+              "Yes",
+              37,
+              "Current"
+            ],
+            [
+              "Asia",
+              "Yerevan",
+              "Armenia",
+              295,
+              "Gerhard",
+              "Goeschl",
+              "Sales Store Manager",
+              "Yes",
+              35,
+              "Current"
+            ],
+            [
+              "Asia",
+              "Yokohama",
+              "Japan",
+              282,
+              "Seth",
+              "Grossman",
+              "Sales Store Manager",
+              "Yes",
+              27,
+              "Current"
+            ]
+          ]
+        }
+      }
+    }
+  }
+}

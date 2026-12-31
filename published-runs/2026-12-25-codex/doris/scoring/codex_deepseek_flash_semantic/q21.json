@@ -1,0 +1,13 @@
+{
+  "question_id": 21,
+  "verdict": "pass",
+  "analytical_verdict": "pass",
+  "reason": "The candidate returns the same per-store, per-product latest inventory quantities as the reference, with only extra identifying columns and a different row order.",
+  "skipped_judge": false,
+  "judge_tokens_in": 11665,
+  "judge_tokens_out": 259,
+  "judge_latency_ms": 3649,
+  "judge_model": "k3.2-flash",
+  "judge_protocol": "analytical-v10",
+  "system": "codex_deepseek_flash_semantic"
+}

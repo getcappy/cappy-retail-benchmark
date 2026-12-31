@@ -1,0 +1,23 @@
+{
+  "question_id": 83,
+  "model": "deepseek-flash",
+  "sql": "WITH first_year AS (\n  SELECT CustomerKey, MIN(toYear(DateKey)) AS first_year\n  FROM retail.FactOnlineSales\n  GROUP BY CustomerKey\n),\ncohort AS (\n  SELECT CustomerKey FROM first_year WHERE first_year = 2007\n),\nactivity AS (\n  SELECT\n    CustomerKey,\n    maxIf(1, toYear(DateKey) = 2008) AS in_2008,\n    maxIf(1, toYear(DateKey) = 2009) AS in_2009\n  FROM retail.FactOnlineSales\n  WHERE CustomerKey IN (SELECT CustomerKey FROM cohort)\n  GROUP BY CustomerKey\n)\nSELECT\n  count() AS cohort_2007_size,\n  sum(in_2008) AS returned_in_2008,\n  sum(if(in_2008 = 1 AND in_2009 = 1, 1, 0)) AS returned_again_in_2009\nFROM activity",
+  "tokens_in": 5955,
+  "tokens_out": 1819,
+  "latency_ms_gen": 7158,
+  "latency_ms_exec": 48,
+  "variant": "semantic",
+  "rows": [
+    [
+      18868,
+      18723,
+      17671
+    ]
+  ],
+  "columns": [
+    "cohort_2007_size",
+    "returned_in_2008",
+    "returned_again_in_2009"
+  ],
+  "row_count": 1
+}

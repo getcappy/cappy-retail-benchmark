@@ -1,0 +1,13 @@
+{
+  "question_id": 45,
+  "verdict": "fail",
+  "analytical_verdict": "pass",
+  "reason": "Candidate omits the top-10 limit and returns extra stores, but its ranked results include all 10 expected stores with matching sales-per-square-foot values in the same order.",
+  "skipped_judge": false,
+  "judge_tokens_in": 4634,
+  "judge_tokens_out": 356,
+  "judge_latency_ms": 4604,
+  "judge_model": "k3.2-flash",
+  "judge_protocol": "cube-4c37310-kimi",
+  "system": "codex_deepseek_flash_raw"
+}

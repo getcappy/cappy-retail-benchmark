@@ -1,0 +1,13 @@
+{
+  "question_id": 14,
+  "verdict": "pass",
+  "analytical_verdict": "pass",
+  "reason": "The candidate uses the same customer-level aggregation and threshold, and its mapped rows match the reference values with only tiny floating-point differences; the extra CustomerKey column and ordering do not affect equivalence.",
+  "skipped_judge": false,
+  "judge_tokens_in": 8879,
+  "judge_tokens_out": 348,
+  "judge_latency_ms": 4459,
+  "judge_model": "k3.2-flash",
+  "judge_protocol": "analytical-v10",
+  "system": "codex_deepseek_flash_semantic"
+}

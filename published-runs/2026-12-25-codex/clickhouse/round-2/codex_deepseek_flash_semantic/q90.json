@@ -1,0 +1,85 @@
+{
+  "question_id": 90,
+  "model": "deepseek-flash",
+  "sql": "WITH yearly AS (\n    SELECT\n        pc.ProductCategoryName AS category,\n        toYear(f.DateKey) AS yr,\n        (sum(f.SalesAmount) - sum(f.TotalCost)) * 100.0 / nullIf(sum(f.SalesAmount), 0) AS margin_pct\n    FROM retail.FactOnlineSales AS f\n    INNER JOIN retail.DimProduct AS p\n        ON f.ProductKey = p.ProductKey\n    INNER JOIN retail.DimProductSubcategory AS ps\n        ON toInt64(p.ProductSubcategoryKey) = ps.ProductSubcategoryKey\n    INNER JOIN retail.DimProductCategory AS pc\n        ON ps.ProductCategoryKey = pc.ProductCategoryKey\n    WHERE toYear(f.DateKey) IN (2007, 2008, 2009)\n    GROUP BY category, yr\n)\nSELECT\n    category AS product_category,\n    round(maxIf(margin_pct, yr = 2007), 2) AS margin_pct_2007,\n    round(maxIf(margin_pct, yr = 2008), 2) AS margin_pct_2008,\n    round(maxIf(margin_pct, yr = 2009), 2) AS margin_pct_2009,\n    round(maxIf(margin_pct, yr = 2008) - maxIf(margin_pct, yr = 2007), 2) AS yoy_change_pp_2008_vs_2007,\n    round(maxIf(margin_pct, yr = 2009) - maxIf(margin_pct, yr = 2008), 2) AS yoy_change_pp_2009_vs_2008\nFROM yearly\nGROUP BY category\nORDER BY category",
+  "tokens_in": 5951,
+  "tokens_out": 985,
+  "latency_ms_gen": 3740,
+  "latency_ms_exec": 84,
+  "variant": "semantic",
+  "rows": [
+    [
+      "Audio",
+      48.66,
+      53.27,
+      51.78,
+      4.62,
+      -1.49
+    ],
+    [
+      "Cameras and camcorders",
+      59.56,
+      55.76,
+      54.7,
+      -3.81,
+      -1.06
+    ],
+    [
+      "Cell phones",
+      51.21,
+      50.93,
+      51.12,
+      -0.27,
+      0.19
+    ],
+    [
+      "Computers",
+      54.0,
+      53.58,
+      53.43,
+      -0.43,
+      -0.15
+    ],
+    [
+      "Games and Toys",
+      54.98,
+      52.43,
+      48.96,
+      -2.55,
+      -3.46
+    ],
+    [
+      "Home Appliances",
+      50.4,
+      50.6,
+      51.76,
+      0.21,
+      1.16
+    ],
+    [
+      "Music, Movies and Audio Books",
+      57.14,
+      57.51,
+      54.92,
+      0.37,
+      -2.59
+    ],
+    [
+      "TV and Video",
+      23.76,
+      50.28,
+      50.68,
+      26.52,
+      0.4
+    ]
+  ],
+  "columns": [
+    "product_category",
+    "margin_pct_2007",
+    "margin_pct_2008",
+    "margin_pct_2009",
+    "yoy_change_pp_2008_vs_2007",
+    "yoy_change_pp_2009_vs_2008"
+  ],
+  "row_count": 8
+}

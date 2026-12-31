@@ -1,0 +1,13 @@
+{
+  "question_id": 95,
+  "verdict": "pass",
+  "analytical_verdict": "pass",
+  "reason": "The candidate matches all reference category-level revenue, ratio, and discount values within negligible precision differences; extra columns and row ordering do not affect the comparison.",
+  "skipped_judge": false,
+  "judge_tokens_in": 5082,
+  "judge_tokens_out": 195,
+  "judge_latency_ms": 2902,
+  "judge_model": "k3.2-flash",
+  "judge_protocol": "cube-4c37310-kimi",
+  "system": "codex_deepseek_flash_raw"
+}

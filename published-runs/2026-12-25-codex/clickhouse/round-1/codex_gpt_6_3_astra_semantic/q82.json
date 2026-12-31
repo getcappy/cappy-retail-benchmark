@@ -1,0 +1,85 @@
+{
+  "question_id": 82,
+  "model": "gpt-6.3-astra",
+  "sql": "SELECT\n    m.EmployeeKey AS manager_key,\n    concat(m.FirstName, ' ', m.LastName) AS manager_name,\n    count() AS direct_reports,\n    round(avg(dateDiff('day', parseDateTime64BestEffortOrNull(e.HireDate), toDate('2009-12-31')) / 365.25), 2) AS avg_tenure_years\nFROM retail.DimEmployee AS m\nINNER JOIN retail.DimEmployee AS e\n    ON m.EmployeeKey = e.ParentEmployeeKey\nGROUP BY m.EmployeeKey, m.FirstName, m.LastName\nORDER BY direct_reports DESC, manager_key ASC;",
+  "tokens_in": 15552,
+  "tokens_out": 165,
+  "latency_ms_gen": 9236,
+  "latency_ms_exec": 5,
+  "variant": "semantic",
+  "rows": [
+    [
+      9,
+      "Terry Adams",
+      89,
+      10.83
+    ],
+    [
+      6,
+      "Yoichiro Okada",
+      65,
+      9.99
+    ],
+    [
+      10,
+      "David Probst",
+      44,
+      10.44
+    ],
+    [
+      7,
+      "Pilar Ackerman",
+      33,
+      9.53
+    ],
+    [
+      8,
+      "Aaron Painter",
+      33,
+      10.93
+    ],
+    [
+      1,
+      "Kim Abercrombie",
+      7,
+      11.58
+    ],
+    [
+      2,
+      "Sagiv Hadaya",
+      6,
+      11.43
+    ],
+    [
+      3,
+      "Luka Abrus",
+      5,
+      11.35
+    ],
+    [
+      18,
+      "Pieter Uittenbogaard",
+      5,
+      12.46
+    ],
+    [
+      4,
+      "Kirk Nason",
+      3,
+      11.55
+    ],
+    [
+      5,
+      "Humberto Acevedo",
+      3,
+      11.53
+    ]
+  ],
+  "columns": [
+    "manager_key",
+    "manager_name",
+    "direct_reports",
+    "avg_tenure_years"
+  ],
+  "row_count": 11
+}

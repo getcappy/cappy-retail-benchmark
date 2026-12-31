@@ -1,0 +1,13 @@
+{
+  "question_id": 4,
+  "verdict": "pass",
+  "analytical_verdict": "pass",
+  "reason": "The candidate applies the same Contoso brand filter and returns the same 100 products; extra columns and different row ordering are ignored.",
+  "skipped_judge": false,
+  "judge_tokens_in": 4582,
+  "judge_tokens_out": 175,
+  "judge_latency_ms": 2718,
+  "judge_model": "k3.2-flash",
+  "judge_protocol": "cube-4c37310-kimi",
+  "system": "codex_deepseek_flash_semantic"
+}

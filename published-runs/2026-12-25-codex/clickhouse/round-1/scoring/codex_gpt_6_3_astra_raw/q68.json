@@ -1,0 +1,13 @@
+{
+  "question_id": 68,
+  "verdict": "pass",
+  "analytical_verdict": "pass",
+  "reason": "Candidate returns the same holiday groups and order counts with revenues matching within negligible precision drift.",
+  "skipped_judge": false,
+  "judge_tokens_in": 4021,
+  "judge_tokens_out": 125,
+  "judge_latency_ms": 2728,
+  "judge_model": "k3.2-flash",
+  "judge_protocol": "cube-4c37310-kimi",
+  "system": "codex_gpt_6_3_astra_raw"
+}

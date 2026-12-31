@@ -1,0 +1,13 @@
+{
+  "question_id": 66,
+  "verdict": "fail",
+  "analytical_verdict": "fail",
+  "reason": "The candidate queries FactSales with DiscountAmount > 0 instead of online sales with PromotionKey <> 1, producing different quarterly totals and omitting the reference’s discounted_orders values.",
+  "skipped_judge": false,
+  "judge_tokens_in": 5864,
+  "judge_tokens_out": 335,
+  "judge_latency_ms": 4374,
+  "judge_model": "k3.2-flash",
+  "judge_protocol": "analytical-v10",
+  "system": "cappy_schema_only"
+}

@@ -1,0 +1,13 @@
+{
+  "question_id": 77,
+  "verdict": "fail",
+  "analytical_verdict": "fail",
+  "reason": "The candidate leaves January 2009 month-over-month growth NULL by excluding December 2008, whereas the reference reports -20.22%, so it does not provide a complete answer for all months.",
+  "skipped_judge": false,
+  "judge_tokens_in": 5879,
+  "judge_tokens_out": 394,
+  "judge_latency_ms": 4400,
+  "judge_model": "k3.2-flash",
+  "judge_protocol": "analytical-v10",
+  "system": "codex_deepseek_flash_semantic"
+}

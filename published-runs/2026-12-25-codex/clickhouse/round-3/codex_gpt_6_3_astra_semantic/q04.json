@@ -1,0 +1,417 @@
+{
+  "question_id": 4,
+  "model": "gpt-6.3-astra",
+  "sql": "SELECT\n    ProductKey,\n    ProductName\nFROM retail.DimProduct\nWHERE BrandName = 'Contoso'\nORDER BY ProductName;",
+  "tokens_in": 15539,
+  "tokens_out": 33,
+  "latency_ms_gen": 6248,
+  "latency_ms_exec": 3,
+  "variant": "semantic",
+  "rows": [
+    [
+      2491,
+      "Cigarette Lighter Adapter for Contoso Phones E110 Black"
+    ],
+    [
+      2493,
+      "Cigarette Lighter Adapter for Contoso Phones E110 Red"
+    ],
+    [
+      2492,
+      "Cigarette Lighter Adapter for Contoso Phones E110 White"
+    ],
+    [
+      25,
+      "Contoso 16GB Mp5 Player M1600 Black"
+    ],
+    [
+      24,
+      "Contoso 16GB Mp5 Player M1600 Blue"
+    ],
+    [
+      26,
+      "Contoso 16GB Mp5 Player M1600 Green"
+    ],
+    [
+      28,
+      "Contoso 16GB Mp5 Player M1600 Red"
+    ],
+    [
+      27,
+      "Contoso 16GB Mp5 Player M1600 White"
+    ],
+    [
+      43,
+      "Contoso 16GB New Generation MP5 Player M1650 Black"
+    ],
+    [
+      45,
+      "Contoso 16GB New Generation MP5 Player M1650 Pink"
+    ],
+    [
+      41,
+      "Contoso 16GB New Generation MP5 Player M1650 Silver"
+    ],
+    [
+      42,
+      "Contoso 16GB New Generation MP5 Player M1650 White"
+    ],
+    [
+      44,
+      "Contoso 16GB New Generation MP5 Player M1650 blue"
+    ],
+    [
+      3,
+      "Contoso 1G MP3 Player E100 White"
+    ],
+    [
+      1332,
+      "Contoso 2-Line Corded Cordless Telephone M202 Black"
+    ],
+    [
+      1398,
+      "Contoso 2-Line Corded Cordless Telephone M202 Grey"
+    ],
+    [
+      1365,
+      "Contoso 2-Line Corded Cordless Telephone M202 White"
+    ],
+    [
+      1339,
+      "Contoso 2-Line Speakerphone M109 Black"
+    ],
+    [
+      1405,
+      "Contoso 2-Line Speakerphone M109 Grey"
+    ],
+    [
+      1372,
+      "Contoso 2-Line Speakerphone M109 White"
+    ],
+    [
+      6,
+      "Contoso 2G MP3 Player E200 Black"
+    ],
+    [
+      7,
+      "Contoso 2G MP3 Player E200 Blue"
+    ],
+    [
+      5,
+      "Contoso 2G MP3 Player E200 Red"
+    ],
+    [
+      4,
+      "Contoso 2G MP3 Player E200 Silver"
+    ],
+    [
+      1318,
+      "Contoso 3 Handset Cordless Phone System  E30 Black"
+    ],
+    [
+      1384,
+      "Contoso 3 Handset Cordless Phone System E30 Grey"
+    ],
+    [
+      1351,
+      "Contoso 3 Handset Cordless Phone System E30 White"
+    ],
+    [
+      33,
+      "Contoso 32GB Video MP3 Player M3200 Black"
+    ],
+    [
+      31,
+      "Contoso 32GB Video MP3 Player M3200 Orange"
+    ],
+    [
+      32,
+      "Contoso 32GB Video MP3 Player M3200 Pink"
+    ],
+    [
+      30,
+      "Contoso 32GB Video MP3 Player M3200 Red"
+    ],
+    [
+      29,
+      "Contoso 32GB Video MP3 Player M3200 White"
+    ],
+    [
+      1323,
+      "Contoso 4 Handset Cordless Phone System M86 Black"
+    ],
+    [
+      1389,
+      "Contoso 4 Handset Cordless Phone System M86 Grey"
+    ],
+    [
+      1356,
+      "Contoso 4 Handset Cordless Phone System M86 White"
+    ],
+    [
+      1333,
+      "Contoso 4-Line Corded Cordless Telephone M203 Black"
+    ],
+    [
+      1399,
+      "Contoso 4-Line Corded Cordless Telephone M203 Grey"
+    ],
+    [
+      1366,
+      "Contoso 4-Line Corded Cordless Telephone M203 White"
+    ],
+    [
+      1345,
+      "Contoso 4-Line Expandable Cordless Phone System M900 Black"
+    ],
+    [
+      1378,
+      "Contoso 4-Line Expandable Cordless Phone System M900 White"
+    ],
+    [
+      9,
+      "Contoso 4G MP3 Player E400 Black"
+    ],
+    [
+      10,
+      "Contoso 4G MP3 Player E400 Green"
+    ],
+    [
+      11,
+      "Contoso 4G MP3 Player E400 Orange"
+    ],
+    [
+      8,
+      "Contoso 4G MP3 Player E400 Silver"
+    ],
+    [
+      13,
+      "Contoso 4GB Flash MP3 Player E401 Black"
+    ],
+    [
+      12,
+      "Contoso 4GB Flash MP3 Player E401 Blue"
+    ],
+    [
+      14,
+      "Contoso 4GB Flash MP3 Player E401 Silver"
+    ],
+    [
+      15,
+      "Contoso 4GB Flash MP3 Player E401 White"
+    ],
+    [
+      34,
+      "Contoso 4GB Portable MP3 Player M450 Black"
+    ],
+    [
+      35,
+      "Contoso 4GB Portable MP3 Player M450 White"
+    ],
+    [
+      36,
+      "Contoso 4GB Portable MP3 Player M450 Yellow"
+    ],
+    [
+      2,
+      "Contoso 512MB MP3 Player E51 Blue"
+    ],
+    [
+      1,
+      "Contoso 512MB MP3 Player E51 Silver"
+    ],
+    [
+      38,
+      "Contoso 8GB Clock & Radio MP3 Player X850 Black"
+    ],
+    [
+      40,
+      "Contoso 8GB Clock & Radio MP3 Player X850 Blue"
+    ],
+    [
+      39,
+      "Contoso 8GB Clock & Radio MP3 Player X850 Green"
+    ],
+    [
+      37,
+      "Contoso 8GB Clock & Radio MP3 Player X850 Silver"
+    ],
+    [
+      20,
+      "Contoso 8GB MP3 Player new model M820 Black"
+    ],
+    [
+      21,
+      "Contoso 8GB MP3 Player new model M820 Blue"
+    ],
+    [
+      23,
+      "Contoso 8GB MP3 Player new model M820 White"
+    ],
+    [
+      22,
+      "Contoso 8GB MP3 Player new model M820 Yellow"
+    ],
+    [
+      18,
+      "Contoso 8GB Super-Slim MP3/Video Player M800 Green"
+    ],
+    [
+      19,
+      "Contoso 8GB Super-Slim MP3/Video Player M800 Pink"
+    ],
+    [
+      17,
+      "Contoso 8GB Super-Slim MP3/Video Player M800 Red"
+    ],
+    [
+      16,
+      "Contoso 8GB Super-Slim MP3/Video Player M800 White"
+    ],
+    [
+      759,
+      "Contoso 90W AC/DC Power Adapter E300 Black"
+    ],
+    [
+      824,
+      "Contoso 90W AC/DC Power Adapter E300 Grey"
+    ],
+    [
+      794,
+      "Contoso 90W AC/DC Power Adapter E300 White"
+    ],
+    [
+      768,
+      "Contoso ADSL Modem Splitter/Filter X 1 E100 Black"
+    ],
+    [
+      833,
+      "Contoso ADSL Modem Splitter/Filter X 1 E100 Grey"
+    ],
+    [
+      803,
+      "Contoso ADSL Modem Splitter/Filter X 1 E100 White"
+    ],
+    [
+      769,
+      "Contoso ADSL Modem Splitter/Filter X 2 E200 Black"
+    ],
+    [
+      834,
+      "Contoso ADSL Modem Splitter/Filter X 2 E200 Grey"
+    ],
+    [
+      804,
+      "Contoso ADSL Modem Splitter/Filter X 2 E200 White"
+    ],
+    [
+      770,
+      "Contoso ADSL Modem Splitter/Filter X 3 E300 Black"
+    ],
+    [
+      835,
+      "Contoso ADSL Modem Splitter/Filter X 3 E300 Grey"
+    ],
+    [
+      805,
+      "Contoso ADSL Modem Splitter/Filter X 3 E300 White"
+    ],
+    [
+      2378,
+      "Contoso Air conditioner 10000BTU M0490 Blue"
+    ],
+    [
+      2371,
+      "Contoso Air conditioner 10000BTU M0490 Grey"
+    ],
+    [
+      2357,
+      "Contoso Air conditioner 10000BTU M0490 Red"
+    ],
+    [
+      2364,
+      "Contoso Air conditioner 10000BTU M0490 Silver"
+    ],
+    [
+      2350,
+      "Contoso Air conditioner 10000BTU M0490 White"
+    ],
+    [
+      2377,
+      "Contoso Air conditioner 12000BTU M0640 Blue"
+    ],
+    [
+      2370,
+      "Contoso Air conditioner 12000BTU M0640 Grey"
+    ],
+    [
+      2356,
+      "Contoso Air conditioner 12000BTU M0640 Red"
+    ],
+    [
+      2363,
+      "Contoso Air conditioner 12000BTU M0640 Silver"
+    ],
+    [
+      2349,
+      "Contoso Air conditioner 12000BTU M0640 White"
+    ],
+    [
+      2376,
+      "Contoso Air conditioner 25000BTU L1672 Blue"
+    ],
+    [
+      2369,
+      "Contoso Air conditioner 25000BTU L1672 Grey"
+    ],
+    [
+      2355,
+      "Contoso Air conditioner 25000BTU L1672 Red"
+    ],
+    [
+      2362,
+      "Contoso Air conditioner 25000BTU L1672 Silver"
+    ],
+    [
+      2348,
+      "Contoso Air conditioner 25000BTU L1672 White"
+    ],
+    [
+      2382,
+      "Contoso Air conditioner 5200BTU E0100 Blue"
+    ],
+    [
+      2375,
+      "Contoso Air conditioner 5200BTU E0100 Grey"
+    ],
+    [
+      2361,
+      "Contoso Air conditioner 5200BTU E0100 Red"
+    ],
+    [
+      2368,
+      "Contoso Air conditioner 5200BTU E0100 Silver"
+    ],
+    [
+      2354,
+      "Contoso Air conditioner 5200BTU E0100 White"
+    ],
+    [
+      2381,
+      "Contoso Air conditioner 6000BTU E0180 Blue"
+    ],
+    [
+      2374,
+      "Contoso Air conditioner 6000BTU E0180 Grey"
+    ],
+    [
+      2360,
+      "Contoso Air conditioner 6000BTU E0180 Red"
+    ]
+  ],
+  "columns": [
+    "ProductKey",
+    "ProductName"
+  ],
+  "row_count": 100
+}

@@ -1,0 +1,25 @@
+{
+  "question_id": 26,
+  "model": "deepseek-flash",
+  "sql": "SELECT\n  QUARTER(first_purchase_date) AS Quarter,\n  COUNT(*) AS CustomerCount\nFROM (\n  SELECT\n    CustomerKey,\n    MIN(DateKey) AS first_purchase_date\n  FROM internal.retail.FactOnlineSales\n  GROUP BY CustomerKey\n  HAVING YEAR(MIN(DateKey)) = 2007\n) first_purchases\nGROUP BY QUARTER(first_purchase_date)\nORDER BY Quarter;",
+  "tokens_in": 64999,
+  "tokens_out": 357,
+  "latency_ms_gen": 5599,
+  "latency_ms_exec": 222,
+  "variant": "raw",
+  "rows": [
+    [
+      1,
+      18015
+    ],
+    [
+      2,
+      853
+    ]
+  ],
+  "columns": [
+    "Quarter",
+    "CustomerCount"
+  ],
+  "row_count": 2
+}

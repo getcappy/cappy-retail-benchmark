@@ -1,0 +1,747 @@
+{
+  "question_id": 93,
+  "model": "deepseek-flash",
+  "context": "cappy_schema_only",
+  "delivery": {
+    "outputs": [
+      {
+        "type": "chart",
+        "result_id": "query_c50d0ba4e6c099f6",
+        "config": {
+          "query_id": "query_c50d0ba4e6c099f6",
+          "chart_type": "bar",
+          "x_axis_key": "discount_label",
+          "x_axis_type": "category",
+          "x_axis_label": "促销折扣力度（标称折扣率）",
+          "series": [
+            {
+              "data_key": "adj_volume_index",
+              "label": "季节/门店调整后销量指数",
+              "value_format": {
+                "d3_format": ".3f"
+              }
+            },
+            {
+              "data_key": "adj_revenue_index",
+              "label": "调整后收入指数",
+              "value_format": {
+                "d3_format": ".3f"
+              }
+            }
+          ],
+          "y_axis_label": "指数（1.00 = 整体均值）",
+          "title": "各折扣档位的调整后销量与收入指数（门店×日历月固定效应模型）"
+        }
+      },
+      {
+        "type": "table",
+        "result_id": "query_5f7c6afdaf48061b",
+        "config": {
+          "query_id": "query_5f7c6afdaf48061b",
+          "chart_type": "table",
+          "title": "28 个促销活动的销量、实际让价与调整后销量指数"
+        }
+      },
+      {
+        "type": "chart",
+        "result_id": "query_c50d0ba4e6c099f6",
+        "config": {
+          "query_id": "query_c50d0ba4e6c099f6",
+          "chart_type": "bar",
+          "x_axis_key": "discount_label",
+          "x_axis_type": "category",
+          "x_axis_label": "Nominal discount level",
+          "series": [
+            {
+              "data_key": "adj_volume_index",
+              "label": "Adjusted volume index",
+              "value_format": {
+                "d3_format": ".3f"
+              }
+            },
+            {
+              "data_key": "adj_revenue_index",
+              "label": "Adjusted revenue index",
+              "value_format": {
+                "d3_format": ".3f"
+              }
+            }
+          ],
+          "y_axis_label": "Index (1.00 = overall average)",
+          "title": "Adjusted volume and revenue index by discount level (store + calendar-month fixed effects)"
+        }
+      },
+      {
+        "type": "table",
+        "result_id": "query_5f7c6afdaf48061b",
+        "config": {
+          "query_id": "query_5f7c6afdaf48061b",
+          "chart_type": "table",
+          "title": "All 28 promotions: units, realized price cut and adjusted volume index"
+        }
+      },
+      {
+        "type": "text",
+        "text": "**Short answer: no.** In this data there is no reliable evidence that a bigger discount percentage moves more units. The volume differences between promotions track *which region and season* a promotion runs in, not how deep the discount is.\n\n**What I measured.** `FactSales` carries no transaction-level price, but `DimPromotion.DiscountPercent` defines the nominal discount per promotion, and the real, realized price cut in `FactSales` is `DiscountAmount` relative to list. Because the discount applies only to a small batch of units (`DiscountAmount = DiscountQuantity × UnitPrice × DiscountPercent`), a \"20% off\" promotion actually cuts the price paid by only <citation-number id=\"query_496a0a2086e48568\" column=\"realized_price_cut_pct\">4.01</citation-number>% on average, and a \"5% off\" promotion by <citation-number id=\"query_496a0a2086e48568\" column=\"realized_price_cut_pct\">1.13</citation-number>%. Only one currency is in play, so those ratios are comparable across all 28 promotions.\n\nThe comparison is store- and season-adjusted: I regressed log units per stocked product-day on log price with store fixed effects and year-month fixed effects, over 10,825 store-months. A store's discount level is fixed by its region and calendar month (3,640 store × calendar-month cells, <citation-number id=\"query_2b1ba82ae7a1c4f6\" column=\"pairs_with_varying_discount\">0</citation-number> of them ever change discount across years), so the only price variation available is across the nine region × season promo slots.\n\n<chart query_id=\"query_c50d0ba4e6c099f6\" chart_type=\"bar\" x_axis_key=\"discount_label\" x_axis_type=\"category\" series='[{\"data_key\":\"adj_volume_index\",\"label\":\"Adjusted volume index\"},{\"data_key\":\"adj_revenue_index\",\"label\":\"Adjusted revenue index\"}]' title=\"Adjusted volume and revenue index by discount level (store + calendar-month fixed effects)\" />\n\nThe index is flat and non-monotonic: <citation-number id=\"query_496a0a2086e48568\" column=\"adj_volume_index\">0.941</citation-number> at 5%, <citation-number id=\"query_496a0a2086e48568\" column=\"adj_volume_index\">1.341</citation-number> at 7%, <citation-number id=\"query_496a0a2086e48568\" column=\"adj_volume_index\">1.341</citation-number>… and the deepest tier, 20%, is <citation-number id=\"query_496a0a2086e48568\" column=\"adj_volume_index\">0.97</citation-number> — slightly *below* average. Raw volume per stocked product-day shows the same: <citation-number id=\"query_496a0a2086e48568\" column=\"units_per_cell_day\">14.81</citation-number> with no discount versus <citation-number id=\"query_496a0a2086e48568\" column=\"units_per_cell_day\">15.66</citation-number> at 20% off.\n\n**The elasticity estimates are tiny or signed the wrong way.**\n\n- Across the nine discounted promo slots, the log-log slope is <citation-number id=\"query_300e7c67b93eed64\" column=\"elasticity\">0.21</citation-number> volume-weighted and <citation-number id=\"query_300e7c67b93eed64\" column=\"elasticity\">0.835</citation-number> unweighted (correlation <citation-number id=\"query_6520b7f3f8e91052\" column=\"corr\">0.266</citation-number>): lower price associated with *fewer* units, and statistically indistinguishable from zero. A 20% discount would need an elasticity near -1 to -2 to be worth running.\n- Within each region the sign flips: North America <citation-number id=\"query_1d35cf3682269634\" column=\"elasticity_within_region\">-0.672</citation-number>, Europe <citation-number id=\"query_1d35cf3682269634\" column=\"elasticity_within_region\">2.424</citation-number>, Asia <citation-number id=\"query_1d35cf3682269634\" column=\"elasticity_within_region\">2.043</citation-number>. No consistent behaviour.\n- The only spec that returns the expected negative sign is the store-month panel regression: elasticity <citation-number id=\"query_62844bb0bed1f86e\" column=\"elasticity\">-0.110</citation-number> (cluster SE <citation-number id=\"query_62844bb0bed1f86e\" column=\"cluster_se\">0.040</citation-number>). Statistically detectable but commercially irrelevant — it implies a 20% discount lifts units by roughly 2%, which does not cover a 4% price give-away.\n\n**All 28 promotions, same picture.** The adjusted index repeats almost exactly for each promotion name across its three yearly runs (e.g. European Spring 1.341 / 1.336 / 1.341 across 2007–2009), i.e. the driver is the region × season slot, not the discount depth.\n\n<table query_id=\"query_5f7c6afdaf48061b\" title=\"All 28 promotions: units, realized price cut and adjusted volume index\" />\n\n**Why this is plausible, and the caveat.** The lever is mostly nominal: buyers see a 0.8–4.0% price cut on average, and the discount is applied to a tiny share of units, so there is almost no price incentive to respond to. The caveat is identification: no store ever ran two different discount depths in the same calendar month, so discount depth cannot be fully separated from the region × season slot — the honest reading is \"we cannot detect an elasticity\", with the point estimates near zero. If you want a real read on elasticity, the test has to be a same-store, same-month A/B on discount depth, and the discount needs to actually reach the transaction price."
+      }
+    ],
+    "linked_data": {
+      "query_c50d0ba4e6c099f6": {
+        "sql": "SELECT CAST(ROUND(discount_level * 100) AS INT) || '%' AS discount_label,\n       adj_volume_index, adj_revenue_index, realized_price_cut_pct\nFROM query_496a0a2086e48568\nORDER BY discount_level",
+        "rows": [
+          [
+            "0%",
+            0.98,
+            0.994,
+            0
+          ],
+          [
+            "5%",
+            0.941,
+            0.95,
+            1.13
+          ],
+          [
+            "7%",
+            1.341,
+            1.319,
+            0.84
+          ],
+          [
+            "10%",
+            1.029,
+            1.011,
+            1.88
+          ],
+          [
+            "15%",
+            1.122,
+            1.12,
+            2.5
+          ],
+          [
+            "20%",
+            0.97,
+            0.963,
+            4.01
+          ]
+        ],
+        "columns": [
+          "discount_label",
+          "adj_volume_index",
+          "adj_revenue_index",
+          "realized_price_cut_pct"
+        ],
+        "row_count": 6
+      },
+      "query_5f7c6afdaf48061b": {
+        "sql": "WITH sm AS (\n  SELECT StoreKey, SUBSTR(ym, 6, 2) AS mth, ROUND(wavg_disc, 2) AS disc,\n         LN(units * 1.0 / cell_days) AS y\n  FROM query_1f492e40cb4ac0d1 WHERE cell_days > 0 AND units > 0\n),\navg AS (SELECT StoreKey, mth, MAX(disc) AS disc, AVG(y) AS y FROM sm GROUP BY 1,2),\ndm AS (\n  SELECT StoreKey, mth, disc,\n    y - AVG(y) OVER (PARTITION BY StoreKey) - AVG(y) OVER (PARTITION BY mth) + (SELECT AVG(y) FROM avg) AS ys\n  FROM avg\n),\npromo AS (\n  SELECT DISTINCT StoreKey, SUBSTR(ym, 6, 2) AS mth, PromotionKey, PromotionName, disc_pct\n  FROM query_5eb7bd65e420384b\n),\npp AS (\n  SELECT pr.PromotionKey, pr.PromotionName, pr.disc_pct, COUNT(*) AS store_cal_month_pairs,\n         ROUND(EXP(AVG(d.ys)), 3) AS adj_volume_index\n  FROM promo pr JOIN dm d ON d.StoreKey = pr.StoreKey AND d.mth = pr.mth\n  GROUP BY 1,2,3\n),\nfacts AS (\n  SELECT PromotionKey, SUM(units) AS units, SUM(cell_days) AS cell_days,\n         ROUND(SUM(net_amt) / NULLIF(SUM(gross_amt), 0), 4) AS net_vs_list,\n         ROUND(SUM(net_amt) - SUM(tot_cost), 0) AS gross_margin,\n         ROUND(SUM(net_amt), 0) AS net_revenue,\n         MIN(ym) AS first_month, MAX(ym) AS last_month\n  FROM query_5eb7bd65e420384b GROUP BY 1\n)\nSELECT pp.PromotionKey, pp.PromotionName, pp.disc_pct, f.first_month, f.last_month,\n       f.units, f.cell_days, ROUND(f.units * 1.0 / f.cell_days, 2) AS units_per_cell_day,\n       f.net_vs_list, pp.adj_volume_index, f.net_revenue, f.gross_margin\nFROM pp JOIN facts f ON f.PromotionKey = pp.PromotionKey\nORDER BY pp.disc_pct, pp.PromotionKey",
+        "rows": [
+          [
+            1,
+            "No Discount",
+            0,
+            "2007-04",
+            "2009-10",
+            17272753,
+            1166300,
+            14.81,
+            1,
+            0.98,
+            4180838166,
+            2410031157
+          ],
+          [
+            2,
+            "North America Spring Promotion",
+            0.05,
+            "2007-01",
+            "2007-03",
+            2023372,
+            201246,
+            10.05,
+            0.9881,
+            0.941,
+            506757372,
+            287650150
+          ],
+          [
+            11,
+            "North America Spring Promotion",
+            0.05,
+            "2008-01",
+            "2008-03",
+            1950388,
+            150031,
+            13,
+            0.9887,
+            0.942,
+            473819115,
+            269866263
+          ],
+          [
+            20,
+            "North America Spring Promotion",
+            0.05,
+            "2009-01",
+            "2009-03",
+            2093342,
+            112819,
+            18.55,
+            0.9893,
+            0.941,
+            420482063,
+            240100750
+          ],
+          [
+            8,
+            "European Spring Promotion",
+            0.07,
+            "2007-02",
+            "2007-04",
+            1052558,
+            80329,
+            13.1,
+            0.9915,
+            1.341,
+            271788306,
+            153791098
+          ],
+          [
+            17,
+            "European Spring Promotion",
+            0.07,
+            "2008-02",
+            "2008-04",
+            851640,
+            47284,
+            18.01,
+            0.9919,
+            1.336,
+            217709363,
+            123898157
+          ],
+          [
+            26,
+            "European Spring Promotion",
+            0.07,
+            "2009-02",
+            "2009-04",
+            950435,
+            38115,
+            24.94,
+            0.9915,
+            1.341,
+            174835387,
+            97344804
+          ],
+          [
+            3,
+            "North America Back-to-School Promotion",
+            0.1,
+            "2007-07",
+            "2007-09",
+            2654069,
+            199968,
+            13.27,
+            0.9815,
+            1.047,
+            724717791,
+            412837753
+          ],
+          [
+            7,
+            "Asian Summer Promotion",
+            0.1,
+            "2007-05",
+            "2007-06",
+            492210,
+            36286,
+            13.56,
+            0.9819,
+            1.127,
+            133238839,
+            74824384
+          ],
+          [
+            9,
+            "European Back-to-Scholl Promotion",
+            0.1,
+            "2007-08",
+            "2007-09",
+            544507,
+            55515,
+            9.81,
+            0.9756,
+            0.871,
+            154850454,
+            88548128
+          ],
+          [
+            12,
+            "North America Back-to-School Promotion",
+            0.1,
+            "2008-07",
+            "2008-09",
+            2705241,
+            154272,
+            17.54,
+            0.983,
+            1.048,
+            670268516,
+            380781237
+          ],
+          [
+            16,
+            "Asian Summer Promotion",
+            0.1,
+            "2008-05",
+            "2008-06",
+            686586,
+            37263,
+            18.43,
+            0.9832,
+            1.124,
+            167855507,
+            94997130
+          ],
+          [
+            18,
+            "European Back-to-Scholl Promotion",
+            0.1,
+            "2008-08",
+            "2008-09",
+            490683,
+            35343,
+            13.88,
+            0.9778,
+            0.874,
+            121856114,
+            69179427
+          ],
+          [
+            21,
+            "North America Back-to-School Promotion",
+            0.1,
+            "2009-07",
+            "2009-09",
+            2899125,
+            119447,
+            24.27,
+            0.9809,
+            1.047,
+            516250730,
+            287000376
+          ],
+          [
+            25,
+            "Asian Summer Promotion",
+            0.1,
+            "2009-05",
+            "2009-06",
+            1029783,
+            39880,
+            25.82,
+            0.9809,
+            1.127,
+            175108435,
+            97729886
+          ],
+          [
+            27,
+            "European Back-to-Scholl Promotion",
+            0.1,
+            "2009-08",
+            "2009-09",
+            590076,
+            28958,
+            20.38,
+            0.9789,
+            0.874,
+            117345279,
+            67127452
+          ],
+          [
+            5,
+            "Asian Holiday Promotion",
+            0.15,
+            "2007-01",
+            "2008-01",
+            1073385,
+            69829,
+            15.37,
+            0.9752,
+            1.122,
+            285732969,
+            161691619
+          ],
+          [
+            14,
+            "Asian Holiday Promotion",
+            0.15,
+            "2008-11",
+            "2009-01",
+            1313752,
+            58931,
+            22.29,
+            0.976,
+            1.126,
+            277662159,
+            155819555
+          ],
+          [
+            23,
+            "Asian Holiday Promotion",
+            0.15,
+            "2009-01",
+            "2009-12",
+            1180963,
+            42235,
+            27.96,
+            0.9735,
+            1.106,
+            194901240,
+            107457625
+          ],
+          [
+            4,
+            "North America Holiday Promotion",
+            0.2,
+            "2007-11",
+            "2007-12",
+            2060218,
+            137721,
+            14.96,
+            0.9677,
+            1.065,
+            574563323,
+            325634553
+          ],
+          [
+            6,
+            "Asian Spring Promotion",
+            0.2,
+            "2007-02",
+            "2007-04",
+            511986,
+            52641,
+            9.73,
+            0.9501,
+            0.901,
+            133670509,
+            73557068
+          ],
+          [
+            10,
+            "European Holiday Promotion",
+            0.2,
+            "2007-01",
+            "2008-01",
+            1255766,
+            132984,
+            9.44,
+            0.946,
+            0.842,
+            316921143,
+            176148271
+          ],
+          [
+            13,
+            "North America Holiday Promotion",
+            0.2,
+            "2008-11",
+            "2008-12",
+            1945594,
+            102644,
+            18.95,
+            0.9685,
+            1.064,
+            476990199,
+            269133636
+          ],
+          [
+            15,
+            "Asian Spring Promotion",
+            0.2,
+            "2008-02",
+            "2008-04",
+            777177,
+            57652,
+            13.48,
+            0.9554,
+            0.903,
+            188995233,
+            104705595
+          ],
+          [
+            19,
+            "European Holiday Promotion",
+            0.2,
+            "2008-10",
+            "2009-01",
+            888810,
+            65275,
+            13.62,
+            0.9514,
+            0.841,
+            201296117,
+            112239326
+          ],
+          [
+            22,
+            "North America Holiday Promotion",
+            0.2,
+            "2009-11",
+            "2009-12",
+            2042752,
+            79349,
+            25.74,
+            0.9641,
+            1.065,
+            359271903,
+            196495956
+          ],
+          [
+            24,
+            "Asian Spring Promotion",
+            0.2,
+            "2009-02",
+            "2009-04",
+            1176441,
+            58693,
+            20.04,
+            0.957,
+            0.901,
+            212935564,
+            119041339
+          ],
+          [
+            28,
+            "European Holiday Promotion",
+            0.2,
+            "2009-01",
+            "2009-12",
+            806842,
+            45079,
+            17.9,
+            0.9529,
+            0.838,
+            162995811,
+            91128310
+          ]
+        ],
+        "columns": [
+          "PromotionKey",
+          "PromotionName",
+          "disc_pct",
+          "first_month",
+          "last_month",
+          "units",
+          "cell_days",
+          "units_per_cell_day",
+          "net_vs_list",
+          "adj_volume_index",
+          "net_revenue",
+          "gross_margin"
+        ],
+        "row_count": 28
+      },
+      "query_496a0a2086e48568": {
+        "sql": "WITH sm AS (\n  SELECT StoreKey, SUBSTR(ym, 6, 2) AS mth, ROUND(wavg_disc, 2) AS disc, cell_days,\n         LN(units * 1.0 / cell_days) AS y, LN(net_amt / cell_days) AS lrev, LN((net_amt - tot_cost) / cell_days) AS lmgn,\n         units, net_amt, gross_amt, tot_cost\n  FROM query_1f492e40cb4ac0d1 WHERE cell_days > 0 AND units > 0\n),\ntot AS (SELECT disc, SUM(units) AS units, SUM(cell_days) AS cell_days, SUM(net_amt) AS net_amt,\n               SUM(gross_amt) AS gross_amt, SUM(tot_cost) AS tot_cost, COUNT(*) AS store_months\n        FROM sm GROUP BY 1),\navg AS (SELECT StoreKey, mth, MAX(disc) AS disc, AVG(y) AS y, AVG(lrev) AS lrev, AVG(lmgn) AS lmgn FROM sm GROUP BY 1,2),\ndm AS (\n  SELECT disc,\n    y - AVG(y) OVER (PARTITION BY StoreKey) - AVG(y) OVER (PARTITION BY mth) + (SELECT AVG(y) FROM avg) AS ys,\n    lrev - AVG(lrev) OVER (PARTITION BY StoreKey) - AVG(lrev) OVER (PARTITION BY mth) + (SELECT AVG(lrev) FROM avg) AS revs,\n    lmgn - AVG(lmgn) OVER (PARTITION BY StoreKey) - AVG(lmgn) OVER (PARTITION BY mth) + (SELECT AVG(lmgn) FROM avg) AS mgns\n  FROM avg\n),\nidx AS (SELECT disc, EXP(AVG(ys)) AS adj_vol, EXP(AVG(revs)) AS adj_rev, EXP(AVG(mgns)) AS adj_mgn, COUNT(*) AS cal_months\n        FROM dm GROUP BY 1)\nSELECT t.disc AS discount_level,\n       t.store_months,\n       i.cal_months AS store_calendar_months,\n       t.units,\n       ROUND(t.units * 1.0 / t.cell_days, 2) AS units_per_cell_day,\n       ROUND(100 * (1 - t.net_amt / t.gross_amt), 2) AS realized_price_cut_pct,\n       ROUND(i.adj_vol, 3) AS adj_volume_index,\n       ROUND(i.adj_rev, 3) AS adj_revenue_index,\n       ROUND(i.adj_mgn, 3) AS adj_margin_index,\n       ROUND((t.net_amt - t.tot_cost) / 1000000.0, 1) AS gross_margin_musd\nFROM tot t JOIN idx i ON i.disc = t.disc\nORDER BY t.disc",
+        "rows": [
+          [
+            0,
+            3455,
+            1162,
+            17272753,
+            14.81,
+            0,
+            0.98,
+            0.994,
+            1,
+            2410
+          ],
+          [
+            0.05,
+            1875,
+            627,
+            6067102,
+            13.07,
+            1.13,
+            0.941,
+            0.95,
+            0.955,
+            797.6
+          ],
+          [
+            0.07,
+            481,
+            162,
+            2854633,
+            17.22,
+            0.84,
+            1.341,
+            1.319,
+            1.318,
+            375
+          ],
+          [
+            0.1,
+            2426,
+            816,
+            12092280,
+            17.11,
+            1.88,
+            1.029,
+            1.011,
+            1.005,
+            1573
+          ],
+          [
+            0.15,
+            350,
+            120,
+            3568100,
+            20.87,
+            2.5,
+            1.122,
+            1.12,
+            1.123,
+            425
+          ],
+          [
+            0.2,
+            2238,
+            753,
+            11465586,
+            15.66,
+            4.01,
+            0.97,
+            0.963,
+            0.956,
+            1468.1
+          ]
+        ],
+        "columns": [
+          "discount_level",
+          "store_months",
+          "store_calendar_months",
+          "units",
+          "units_per_cell_day",
+          "realized_price_cut_pct",
+          "adj_volume_index",
+          "adj_revenue_index",
+          "adj_margin_index",
+          "gross_margin_musd"
+        ],
+        "row_count": 6
+      },
+      "query_2b1ba82ae7a1c4f6": {
+        "sql": "WITH sm AS (\n  SELECT StoreKey, SUBSTR(ym, 6, 2) AS mth, COUNT(DISTINCT ROUND(wavg_disc, 2)) AS n_disc_levels,\n         COUNT(*) AS n_years\n  FROM query_1f492e40cb4ac0d1\n  GROUP BY 1,2\n)\nSELECT COUNT(*) AS store_months_pairs, SUM(CASE WHEN n_disc_levels > 1 THEN 1 ELSE 0 END) AS pairs_with_varying_discount, MIN(n_years) AS min_years, MAX(n_years) AS max_years FROM sm",
+        "rows": [
+          [
+            3640,
+            0,
+            2,
+            3
+          ]
+        ],
+        "columns": [
+          "store_months_pairs",
+          "pairs_with_varying_discount",
+          "min_years",
+          "max_years"
+        ],
+        "row_count": 1
+      },
+      "query_300e7c67b93eed64": {
+        "sql": "WITH sm AS (\n  SELECT StoreKey, SUBSTR(ym, 6, 2) AS mth, ROUND(wavg_disc, 2) AS disc, cell_days,\n         LN(units * 1.0 / cell_days) AS y\n  FROM query_1f492e40cb4ac0d1 WHERE cell_days > 0 AND units > 0\n),\navg AS (SELECT StoreKey, mth, MAX(disc) AS disc, SUM(cell_days) AS w, AVG(y) AS y FROM sm GROUP BY 1,2),\ndm AS (\n  SELECT StoreKey, mth, disc, w,\n    y - AVG(y) OVER (PARTITION BY StoreKey) - AVG(y) OVER (PARTITION BY mth) + (SELECT AVG(y) FROM avg) AS ys\n  FROM avg\n),\nnames AS (SELECT DISTINCT StoreKey, SUBSTR(ym, 6, 2) AS mth, PromotionName FROM query_5eb7bd65e420384b),\ns AS (\n  SELECT n.PromotionName AS slot, MAX(d.disc) AS disc, SUM(d.w) AS w,\n         LN(1 - MAX(d.disc)) AS x, SUM(d.ys * d.w) / SUM(d.w) AS y\n  FROM dm d JOIN names n ON n.StoreKey = d.StoreKey AND n.mth = d.mth\n  GROUP BY 1\n),\ntw AS (SELECT disc, w, x - SUM(w*x) OVER () / SUM(w) OVER () AS dx,\n              y - SUM(w*y) OVER () / SUM(w) OVER () AS dy FROM s),\ntu AS (SELECT disc, x - AVG(x) OVER () AS dx, y - AVG(y) OVER () AS dy FROM s WHERE disc > 0)\nSELECT 'A. all 10 slots, volume-weighted' AS spec, ROUND(SUM(w*dx*dy) / SUM(w*dx*dx), 3) AS elasticity, COUNT(*) AS n_slots FROM tw\nUNION ALL\nSELECT 'B. 9 discounted slots, volume-weighted', ROUND(SUM(w*dx*dy) / SUM(w*dx*dx), 3), COUNT(*) FROM tw WHERE disc > 0\nUNION ALL\nSELECT 'C. 9 discounted slots, unweighted', ROUND(SUM(dx*dy) / SUM(dx*dx), 3), COUNT(*) FROM tu",
+        "rows": [
+          [
+            "A. all 10 slots, volume-weighted",
+            0.042,
+            10
+          ],
+          [
+            "B. 9 discounted slots, volume-weighted",
+            0.21,
+            9
+          ],
+          [
+            "C. 9 discounted slots, unweighted",
+            0.835,
+            9
+          ]
+        ],
+        "columns": [
+          "spec",
+          "elasticity",
+          "n_slots"
+        ],
+        "row_count": 3
+      },
+      "query_6520b7f3f8e91052": {
+        "sql": "WITH sm AS (\n  SELECT StoreKey, SUBSTR(ym, 6, 2) AS mth, ROUND(wavg_disc, 2) AS disc, cell_days,\n         LN(units * 1.0 / cell_days) AS y\n  FROM query_1f492e40cb4ac0d1 WHERE cell_days > 0 AND units > 0\n),\navg AS (SELECT StoreKey, mth, MAX(disc) AS disc, SUM(cell_days) AS w, AVG(y) AS y FROM sm GROUP BY 1,2),\ndm AS (\n  SELECT StoreKey, mth, disc, w,\n    y - AVG(y) OVER (PARTITION BY StoreKey) - AVG(y) OVER (PARTITION BY mth) + (SELECT AVG(y) FROM avg) AS ys\n  FROM avg\n),\nnames AS (SELECT DISTINCT StoreKey, SUBSTR(ym, 6, 2) AS mth, PromotionName FROM query_5eb7bd65e420384b),\nslots AS (\n  SELECT n.PromotionName AS slot, LN(1 - MAX(d.disc)) AS x,\n         SUM(d.ys * d.w) / SUM(d.w) AS y\n  FROM dm d JOIN names n ON n.StoreKey = d.StoreKey AND n.mth = d.mth\n  GROUP BY 1\n),\nreg AS (\n  SELECT x, y, AVG(x) OVER () AS mx, AVG(y) OVER () AS my, COUNT(*) OVER () AS n FROM slots\n)\nSELECT ROUND(SUM((x - mx) * (y - my)) / SUM((x - mx) * (x - mx)), 4) AS elasticity_across_slots,\n       ROUND(SQRT((SUM(POWER(y - my, 2)) - POWER(SUM((x - mx) * (y - my)), 2) / SUM(POWER(x - mx, 2))) / (MAX(n) - 2) / SUM(POWER(x - mx, 2))), 4) AS se_slots,\n       ROUND(SUM((x - mx) * (y - my)) / SQRT(SUM(POWER(x - mx, 2)) * SUM(POWER(y - my, 2))), 3) AS corr\nFROM reg",
+        "rows": [
+          [
+            0.4698,
+            0.6019,
+            0.266
+          ]
+        ],
+        "columns": [
+          "elasticity_across_slots",
+          "se_slots",
+          "corr"
+        ],
+        "row_count": 1
+      },
+      "query_1d35cf3682269634": {
+        "sql": "WITH sm AS (\n  SELECT StoreKey, SUBSTR(ym, 6, 2) AS mth, ROUND(wavg_disc, 2) AS disc, cell_days,\n         LN(units * 1.0 / cell_days) AS y\n  FROM query_1f492e40cb4ac0d1 WHERE cell_days > 0 AND units > 0\n),\navg AS (SELECT StoreKey, mth, MAX(disc) AS disc, SUM(cell_days) AS w, AVG(y) AS y FROM sm GROUP BY 1,2),\ndm AS (\n  SELECT StoreKey, mth, disc, w,\n    y - AVG(y) OVER (PARTITION BY StoreKey) - AVG(y) OVER (PARTITION BY mth) + (SELECT AVG(y) FROM avg) AS ys\n  FROM avg\n),\nnames AS (SELECT DISTINCT StoreKey, SUBSTR(ym, 6, 2) AS mth, PromotionName FROM query_5eb7bd65e420384b),\ns AS (\n  SELECT CASE WHEN n.PromotionName LIKE 'North America%' THEN 'North America'\n              WHEN n.PromotionName LIKE 'European%' THEN 'Europe' ELSE 'Asia' END AS region,\n         n.PromotionName AS slot, MAX(d.disc) AS disc, SUM(d.w) AS w,\n         LN(1 - MAX(d.disc)) AS x, SUM(d.ys * d.w) / SUM(d.w) AS y\n  FROM dm d JOIN names n ON n.StoreKey = d.StoreKey AND n.mth = d.mth\n  GROUP BY 1, 2\n  HAVING MAX(d.disc) > 0\n),\nt AS (\n  SELECT region, slot, disc, w, x, y,\n         x - SUM(w * x) OVER (PARTITION BY region) / SUM(w) OVER (PARTITION BY region) AS dx,\n         y - SUM(w * y) OVER (PARTITION BY region) / SUM(w) OVER (PARTITION BY region) AS dy\n  FROM s\n)\nSELECT region, COUNT(*) AS n_slots, ROUND(SUM(w*dx*dy) / SUM(w*dx*dx), 3) AS elasticity_within_region FROM t GROUP BY region ORDER BY region",
+        "rows": [
+          [
+            "Asia",
+            3,
+            2.043
+          ],
+          [
+            "Europe",
+            3,
+            2.424
+          ],
+          [
+            "North America",
+            3,
+            -0.672
+          ]
+        ],
+        "columns": [
+          "region",
+          "n_slots",
+          "elasticity_within_region"
+        ],
+        "row_count": 3
+      },
+      "query_62844bb0bed1f86e": {
+        "sql": "WITH base AS (\n  SELECT StoreKey, ym, LN(units * 1.0 / cell_days) AS y, LN(1 - wavg_disc) AS x, wavg_disc AS d\n  FROM query_1f492e40cb4ac0d1 WHERE cell_days > 0 AND units > 0\n),\ni01 AS (SELECT *, y - AVG(y) OVER (PARTITION BY StoreKey) AS y1, x - AVG(x) OVER (PARTITION BY StoreKey) AS x1 FROM base),\ni02 AS (SELECT *, y1 - AVG(y1) OVER (PARTITION BY ym) AS y2, x1 - AVG(x1) OVER (PARTITION BY ym) AS x2 FROM i01),\ni03 AS (SELECT *, y2 - AVG(y2) OVER (PARTITION BY StoreKey) AS y3, x2 - AVG(x2) OVER (PARTITION BY StoreKey) AS x3 FROM i02),\ni04 AS (SELECT *, y3 - AVG(y3) OVER (PARTITION BY ym) AS y4, x3 - AVG(x3) OVER (PARTITION BY ym) AS x4 FROM i03),\ni05 AS (SELECT *, y4 - AVG(y4) OVER (PARTITION BY StoreKey) AS y5, x4 - AVG(x4) OVER (PARTITION BY StoreKey) AS x5 FROM i04),\ni06 AS (SELECT *, y5 - AVG(y5) OVER (PARTITION BY ym) AS y6, x5 - AVG(x5) OVER (PARTITION BY ym) AS x6 FROM i05),\ni07 AS (SELECT *, y6 - AVG(y6) OVER (PARTITION BY StoreKey) AS y7, x6 - AVG(x6) OVER (PARTITION BY StoreKey) AS x7 FROM i06),\ni08 AS (SELECT *, y7 - AVG(y7) OVER (PARTITION BY ym) AS y8, x7 - AVG(x7) OVER (PARTITION BY ym) AS x8 FROM i07),\ni09 AS (SELECT *, y8 - AVG(y8) OVER (PARTITION BY StoreKey) AS y9, x8 - AVG(x8) OVER (PARTITION BY StoreKey) AS x9 FROM i08),\ni10 AS (SELECT *, y9 - AVG(y9) OVER (PARTITION BY ym) AS y10, x9 - AVG(x9) OVER (PARTITION BY ym) AS x10 FROM i09),\ni11 AS (SELECT *, y10 - AVG(y10) OVER (PARTITION BY StoreKey) AS y11, x10 - AVG(x10) OVER (PARTITION BY StoreKey) AS x11 FROM i10),\ni12 AS (SELECT *, y11 - AVG(y11) OVER (PARTITION BY ym) AS y12, x11 - AVG(x11) OVER (PARTITION BY ym) AS x12 FROM i11),\ni13 AS (SELECT *, y12 - AVG(y12) OVER (PARTITION BY StoreKey) AS y13, x12 - AVG(x12) OVER (PARTITION BY StoreKey) AS x13 FROM i12),\ni14 AS (SELECT *, y13 - AVG(y13) OVER (PARTITION BY ym) AS y14, x13 - AVG(x13) OVER (PARTITION BY ym) AS x14 FROM i13),\ni15 AS (SELECT *, y14 - AVG(y14) OVER (PARTITION BY StoreKey) AS y15, x14 - AVG(x14) OVER (PARTITION BY StoreKey) AS x15 FROM i14),\ni16 AS (SELECT *, y15 - AVG(y15) OVER (PARTITION BY ym) AS y16, x15 - AVG(x15) OVER (PARTITION BY ym) AS x16 FROM i15),\ngrp AS (SELECT StoreKey, SUM(x16 * y16) AS sxy, SUM(x16 * x16) AS sxx, COUNT(*) AS n FROM i16 GROUP BY StoreKey),\nb AS (SELECT SUM(sxy) / SUM(sxx) AS beta, SUM(sxx) AS sxx_tot, SUM(n) AS n_obs, COUNT(*) AS n_stores FROM grp)\nSELECT b.beta AS elasticity,\n       SQRT(SUM(POWER(g.sxy - b.beta * g.sxx, 2))) / b.sxx_tot AS cluster_se,\n       b.beta / (SQRT(SUM(POWER(g.sxy - b.beta * g.sxx, 2))) / b.sxx_tot) AS t_cluster,\n       b.n_obs, b.n_stores\nFROM grp g CROSS JOIN b\nGROUP BY b.beta, b.sxx_tot, b.n_obs, b.n_stores",
+        "rows": [
+          [
+            -0.1103363155381342,
+            0.04022247261364061,
+            -2.743150989198907,
+            10825,
+            306
+          ]
+        ],
+        "columns": [
+          "elasticity",
+          "cluster_se",
+          "t_cluster",
+          "n_obs",
+          "n_stores"
+        ],
+        "row_count": 1
+      }
+    }
+  }
+}

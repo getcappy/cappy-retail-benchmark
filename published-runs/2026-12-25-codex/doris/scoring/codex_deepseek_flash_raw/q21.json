@@ -1,0 +1,13 @@
+{
+  "question_id": 21,
+  "verdict": "pass",
+  "analytical_verdict": "pass",
+  "reason": "The verified column mapping matches StoreName, ProductName, and current inventory values across all rows, with only extra columns and different ordering.",
+  "skipped_judge": false,
+  "judge_tokens_in": 11412,
+  "judge_tokens_out": 158,
+  "judge_latency_ms": 3369,
+  "judge_model": "k3.2-flash",
+  "judge_protocol": "analytical-v10",
+  "system": "codex_deepseek_flash_raw"
+}

@@ -1,0 +1,13 @@
+{
+  "question_id": 103,
+  "verdict": "pass",
+  "analytical_verdict": "pass",
+  "reason": "All segment rows, counts, revenues, and ordering match, with return-unit percentages differing only by two-decimal rounding within 1% relative drift.",
+  "skipped_judge": false,
+  "judge_tokens_in": 6504,
+  "judge_tokens_out": 587,
+  "judge_latency_ms": 5022,
+  "judge_model": "k3.2-flash",
+  "judge_protocol": "analytical-v10",
+  "system": "cappy_semantic"
+}

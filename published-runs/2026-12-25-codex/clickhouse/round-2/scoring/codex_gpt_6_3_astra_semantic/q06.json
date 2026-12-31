@@ -1,0 +1,13 @@
+{
+  "question_id": 6,
+  "verdict": "pass",
+  "analytical_verdict": "pass",
+  "reason": "Both queries sum online sales for 2009 and return the same total within negligible floating-point precision differences.",
+  "skipped_judge": false,
+  "judge_tokens_in": 3888,
+  "judge_tokens_out": 66,
+  "judge_latency_ms": 1435,
+  "judge_model": "k3.2-flash",
+  "judge_protocol": "cube-4c37310-kimi",
+  "system": "codex_gpt_6_3_astra_semantic"
+}

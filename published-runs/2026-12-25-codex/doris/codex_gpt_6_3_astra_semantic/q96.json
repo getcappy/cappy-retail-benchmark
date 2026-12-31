@@ -1,0 +1,31 @@
+{
+  "question_id": 96,
+  "model": "gpt-6.3-astra",
+  "sql": "WITH customer_cohorts AS (\n    SELECT\n        CustomerKey,\n        YEAR(MIN(DateKey)) AS cohort_year,\n        YEAR(MAX(DateKey)) AS last_purchase_year\n    FROM internal.retail.FactOnlineSales\n    GROUP BY CustomerKey\n)\nSELECT\n    cohort_year,\n    COUNT(*) AS cohort_size,\n    SUM(IF(last_purchase_year > cohort_year, 1, 0)) AS returning_customers,\n    SUM(IF(last_purchase_year > cohort_year, 1, 0)) * 1.0\n        / NULLIF(COUNT(*), 0) AS return_fraction\nFROM customer_cohorts\nGROUP BY cohort_year\nORDER BY cohort_year;",
+  "tokens_in": 21178,
+  "tokens_out": 144,
+  "latency_ms_gen": 14251,
+  "latency_ms_exec": 151,
+  "variant": "semantic",
+  "rows": [
+    [
+      2007,
+      18868,
+      18861,
+      "0.99962"
+    ],
+    [
+      2009,
+      1,
+      0,
+      "0.00000"
+    ]
+  ],
+  "columns": [
+    "cohort_year",
+    "cohort_size",
+    "returning_customers",
+    "return_fraction"
+  ],
+  "row_count": 2
+}

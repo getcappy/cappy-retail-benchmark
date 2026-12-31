@@ -1,0 +1,19 @@
+{
+  "question_id": 48,
+  "model": "deepseek-flash",
+  "sql": "SELECT\n    CORR(COALESCE(outage.DownTime, 0), sales.SalesAmount) AS outage_sales_correlation\nFROM (\n    SELECT\n        DateKey,\n        SUM(SalesAmount) AS SalesAmount\n    FROM internal.retail.FactSales\n    GROUP BY DateKey\n) sales\nLEFT JOIN (\n    SELECT\n        DateKey,\n        SUM(DownTime) AS DownTime\n    FROM internal.retail.FactITSLA\n    GROUP BY DateKey\n) outage\n    ON sales.DateKey = outage.DateKey;",
+  "tokens_in": 65424,
+  "tokens_out": 1662,
+  "latency_ms_gen": 10623,
+  "latency_ms_exec": 34,
+  "variant": "raw",
+  "rows": [
+    [
+      -0.12813249650157202
+    ]
+  ],
+  "columns": [
+    "outage_sales_correlation"
+  ],
+  "row_count": 1
+}

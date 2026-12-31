@@ -1,0 +1,13 @@
+{
+  "question_id": 106,
+  "verdict": "pass",
+  "analytical_verdict": "pass",
+  "reason": "The candidate returns the same three ordered cohorts and underlying values, with only ordinary two-decimal rounding of the reference percentages.",
+  "skipped_judge": false,
+  "judge_tokens_in": 5861,
+  "judge_tokens_out": 1588,
+  "judge_latency_ms": 11839,
+  "judge_model": "k3.2-flash",
+  "judge_protocol": "analytical-v10",
+  "system": "cappy_question_sql_pairs"
+}

@@ -1,0 +1,13 @@
+{
+  "question_id": 29,
+  "verdict": "pass",
+  "analytical_verdict": "pass",
+  "reason": "The answer explicitly states that average daily sales are 0.03% higher on holidays, matching the reference, and the supporting unrounded breakdown gives 0.0263%, which rounds to 0.03%.",
+  "skipped_judge": false,
+  "judge_tokens_in": 6223,
+  "judge_tokens_out": 881,
+  "judge_latency_ms": 7043,
+  "judge_model": "k3.2-flash",
+  "judge_protocol": "analytical-v10",
+  "system": "cappy"
+}

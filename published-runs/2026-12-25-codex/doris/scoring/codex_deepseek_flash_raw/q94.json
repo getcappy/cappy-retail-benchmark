@@ -1,0 +1,13 @@
+{
+  "question_id": 94,
+  "verdict": "fail",
+  "analytical_verdict": "pass",
+  "reason": "The candidate correctly lists all stores with Q3-to-Q4 2009 sales declines, including every reference store with matching quarterly sales, though it returns a broader list ordered by absolute rather than percentage change.",
+  "skipped_judge": false,
+  "judge_tokens_in": 9893,
+  "judge_tokens_out": 756,
+  "judge_latency_ms": 7540,
+  "judge_model": "k3.2-flash",
+  "judge_protocol": "analytical-v10",
+  "system": "codex_deepseek_flash_raw"
+}

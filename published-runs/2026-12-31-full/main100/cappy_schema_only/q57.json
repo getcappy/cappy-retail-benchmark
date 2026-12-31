@@ -1,0 +1,98 @@
+{
+  "question_id": 57,
+  "model": "deepseek-flash",
+  "context": "cappy_schema_only",
+  "delivery": {
+    "outputs": [
+      {
+        "type": "text",
+        "text": "We carry **11 distinct product brands** across the <citation-number id=\"query_20c14c185a50b0a1\" column=\"total_products\">2517</citation-number> products in the catalog, with no product missing a brand value."
+      },
+      {
+        "type": "table",
+        "result_id": "query_14afdb1b8ab005f0",
+        "config": {
+          "query_id": "query_14afdb1b8ab005f0",
+          "chart_type": "table",
+          "title": "Product count by brand"
+        }
+      },
+      {
+        "type": "text",
+        "text": "Contoso is the largest brand, with <citation-number id=\"query_14afdb1b8ab005f0\" column=\"product_count\">710</citation-number> products; Northwind Traders is the smallest at <citation-number id=\"query_14afdb1b8ab005f0\" column=\"product_count\">47</citation-number>.\n\nLet me know if you'd like to see sales performance by brand next."
+      }
+    ],
+    "linked_data": {
+      "query_20c14c185a50b0a1": {
+        "sql": "SELECT COUNT(DISTINCT BrandName) AS distinct_brands,\n       COUNT(DISTINCT CASE WHEN BrandName IS NULL OR TRIM(BrandName) = '' THEN ProductKey END) AS products_without_brand,\n       COUNT(*) AS total_products\nFROM internal.retail.DimProduct",
+        "rows": [
+          [
+            11,
+            0,
+            2517
+          ]
+        ],
+        "columns": [
+          "distinct_brands",
+          "products_without_brand",
+          "total_products"
+        ],
+        "row_count": 1
+      },
+      "query_14afdb1b8ab005f0": {
+        "sql": "SELECT BrandName AS brand, COUNT(*) AS product_count\nFROM internal.retail.DimProduct\nGROUP BY BrandName\nORDER BY product_count DESC, brand",
+        "rows": [
+          [
+            "Contoso",
+            710
+          ],
+          [
+            "Fabrikam",
+            267
+          ],
+          [
+            "Litware",
+            264
+          ],
+          [
+            "Proseware",
+            244
+          ],
+          [
+            "Adventure Works",
+            192
+          ],
+          [
+            "Southridge Video",
+            192
+          ],
+          [
+            "Wide World Importers",
+            173
+          ],
+          [
+            "The Phone Company",
+            152
+          ],
+          [
+            "Tailspin Toys",
+            144
+          ],
+          [
+            "A. Datum",
+            132
+          ],
+          [
+            "Northwind Traders",
+            47
+          ]
+        ],
+        "columns": [
+          "brand",
+          "product_count"
+        ],
+        "row_count": 11
+      }
+    }
+  }
+}

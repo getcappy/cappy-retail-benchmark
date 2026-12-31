@@ -1,0 +1,13 @@
+{
+  "question_id": 10,
+  "verdict": "pass",
+  "analytical_verdict": "pass",
+  "reason": "The delivered answer explicitly states 294 currently open stores, matching the reference scalar, with consistent supporting status counts.",
+  "skipped_judge": false,
+  "judge_tokens_in": 5289,
+  "judge_tokens_out": 387,
+  "judge_latency_ms": 3579,
+  "judge_model": "k3.2-flash",
+  "judge_protocol": "analytical-v10",
+  "system": "cappy"
+}

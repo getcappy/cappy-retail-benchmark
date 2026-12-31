@@ -1,0 +1,27 @@
+{
+  "question_id": 46,
+  "model": "deepseek-flash",
+  "sql": "SELECT\n    c.Gender AS Gender,\n    c.MaritalStatus AS MaritalStatus,\n    c.Education AS Education,\n    c.Occupation AS Occupation,\n    sum(f.SalesAmount - f.TotalCost) AS Profit\nFROM retail.FactOnlineSales AS f\nINNER JOIN retail.DimCustomer AS c\n    ON f.CustomerKey = c.CustomerKey\nWHERE c.Gender IS NOT NULL\n  AND c.MaritalStatus IS NOT NULL\n  AND c.Education IS NOT NULL\n  AND c.Occupation IS NOT NULL\nGROUP BY\n    c.Gender,\n    c.MaritalStatus,\n    c.Education,\n    c.Occupation\nORDER BY Profit DESC\nLIMIT 1",
+  "tokens_in": 3402,
+  "tokens_out": 1451,
+  "latency_ms_gen": 7246,
+  "latency_ms_exec": 135,
+  "variant": "raw",
+  "rows": [
+    [
+      "M",
+      "M",
+      "Partial College",
+      "Professional",
+      39559972.259298936
+    ]
+  ],
+  "columns": [
+    "Gender",
+    "MaritalStatus",
+    "Education",
+    "Occupation",
+    "Profit"
+  ],
+  "row_count": 1
+}

@@ -1,0 +1,720 @@
+{
+  "question_id": 34,
+  "model": "gpt-6.3-astra",
+  "sql": "WITH\n    product_sales AS\n    (\n        SELECT\n            ProductKey,\n            sum(TotalCost) AS cost_of_goods_sold\n        FROM retail.FactSales\n        WHERE toYear(DateKey) = 2009\n        GROUP BY ProductKey\n    ),\n    daily_inventory AS\n    (\n        SELECT\n            ProductKey,\n            DateKey,\n            sum(OnHandQuantity * UnitCost) AS inventory_value\n        FROM retail.FactInventory\n        WHERE toYear(DateKey) = 2009\n        GROUP BY ProductKey, DateKey\n    ),\n    average_inventory AS\n    (\n        SELECT\n            ProductKey,\n            avg(inventory_value) AS avg_inventory_value\n        FROM daily_inventory\n        GROUP BY ProductKey\n    )\nSELECT\n    p.ProductKey,\n    p.ProductName,\n    s.cost_of_goods_sold,\n    i.avg_inventory_value,\n    round(s.cost_of_goods_sold / nullIf(i.avg_inventory_value, 0), 4) AS inventory_turnover_ratio\nFROM retail.DimProduct AS p\nINNER JOIN product_sales AS s ON p.ProductKey = s.ProductKey\nINNER JOIN average_inventory AS i ON p.ProductKey = i.ProductKey\nORDER BY inventory_turnover_ratio DESC;",
+  "tokens_in": 13080,
+  "tokens_out": 273,
+  "latency_ms_gen": 11753,
+  "latency_ms_exec": 31,
+  "variant": "raw",
+  "rows": [
+    [
+      2489,
+      "Contoso Rubberized Skin BlackBerry E100 Silver",
+      1333638.4000000001,
+      38309.89846153846,
+      34.8118
+    ],
+    [
+      2509,
+      "Contoso Original K1m Li-Ion Standard Battery E170 Black",
+      334263.59999999986,
+      9621.20076923077,
+      34.7424
+    ],
+    [
+      1667,
+      "MGS Hand Games for kids E300 Black",
+      99708.0,
+      3002.515384615385,
+      33.2082
+    ],
+    [
+      2506,
+      "Contoso Rubberized Snap-On Cover Hard Case Cell Phone Protector E160 Pink",
+      437245.59999999986,
+      13404.519615384615,
+      32.6193
+    ],
+    [
+      1699,
+      "SV Hand Games men M30 Red",
+      50926.56,
+      1577.7879999999998,
+      32.2772
+    ],
+    [
+      2514,
+      "Contoso Bluetooth Active Headphones L15 White",
+      2645359.4,
+      82136.14653846154,
+      32.207
+    ],
+    [
+      1663,
+      "MGS Hand Games men M300 Yellow",
+      58946.149999999994,
+      1832.9915384615383,
+      32.1584
+    ],
+    [
+      1704,
+      "SV Hand Games for students E40 Silver",
+      135191.0,
+      4205.660769230769,
+      32.145
+    ],
+    [
+      1680,
+      "MGS Hand Games for students E400 Silver",
+      132414.2,
+      4130.96923076923,
+      32.054
+    ],
+    [
+      2508,
+      "Contoso Rubberized Snap-On Cover Hard Case Cell Phone Protector E160 Silver",
+      430179.1999999999,
+      13436.817307692309,
+      32.015
+    ],
+    [
+      1698,
+      "SV Hand Games for students E40 Red",
+      128818.60000000003,
+      4041.079230769231,
+      31.8773
+    ],
+    [
+      2308,
+      "Proseware Desk Lamp E0130 Blue",
+      337900.3999999999,
+      10694.796923076921,
+      31.5948
+    ],
+    [
+      1706,
+      "SV Hand Games women M40 Silver",
+      77560.80000000002,
+      2456.1600000000003,
+      31.5781
+    ],
+    [
+      2511,
+      "Contoso Original K1m Li-Ion Standard Battery E170 Silver",
+      391478.3999999999,
+      12420.318461538458,
+      31.5192
+    ],
+    [
+      2515,
+      "Contoso In-Line Coupler E180 White",
+      279003.6,
+      8877.530769230769,
+      31.4281
+    ],
+    [
+      1662,
+      "MGS Hand Games for students E400 Yellow",
+      141385.40000000005,
+      4505.180000000001,
+      31.3829
+    ],
+    [
+      2516,
+      "Contoso In-Line Coupler E180 Black",
+      313887.6000000001,
+      10004.552307692307,
+      31.3745
+    ],
+    [
+      765,
+      "Contoso Lens cap E80 Black",
+      108875.10000000002,
+      3474.374117647059,
+      31.3366
+    ],
+    [
+      2502,
+      "Contoso Touch Stylus Pen E150 Black",
+      871815.1999999997,
+      27894.17884615384,
+      31.2544
+    ],
+    [
+      2517,
+      "Contoso In-Line Coupler E180 Silver",
+      312861.60000000003,
+      10041.613269230767,
+      31.1565
+    ],
+    [
+      573,
+      "Proseware Screen 85in E1010 Silver",
+      623656.0000000002,
+      20129.805769230767,
+      30.9817
+    ],
+    [
+      1685,
+      "SV Hand Games for kids E30 Yellow",
+      97391.25,
+      3159.855769230769,
+      30.8214
+    ],
+    [
+      1683,
+      "MGS Hand Games for 12-16 boys E600 Silver",
+      99339.40000000002,
+      3234.7388461538458,
+      30.7102
+    ],
+    [
+      1669,
+      "MGS Hand Games men M300 Black",
+      58587.93999999998,
+      1912.4423529411765,
+      30.6351
+    ],
+    [
+      1134,
+      "Fabrikam SLR Camera M149 Blue",
+      1217610.0000000002,
+      39766.984615384616,
+      30.6186
+    ],
+    [
+      467,
+      "Proseware LCD19 E1000 Black",
+      504200.95999999973,
+      16583.552307692305,
+      30.4037
+    ],
+    [
+      2504,
+      "Contoso Touch Stylus Pen E150 White",
+      857766.7999999996,
+      28236.970769230767,
+      30.3774
+    ],
+    [
+      1703,
+      "SV Hand Games for kids E30 Silver",
+      92372.5,
+      3051.125,
+      30.2749
+    ],
+    [
+      1914,
+      "Fabrikam Refrigerator 1.7CuFt E1200 Silver",
+      600538.74,
+      19838.94403846154,
+      30.2707
+    ],
+    [
+      1677,
+      "MGS Hand Games for 12-16 boys E600 Red",
+      100634.79999999997,
+      3325.0553846153857,
+      30.2656
+    ],
+    [
+      2491,
+      "Cigarette Lighter Adapter for Contoso Phones E110 Black",
+      2216760.000000001,
+      73321.15,
+      30.2336
+    ],
+    [
+      2488,
+      "Contoso Rubberized Skin BlackBerry E100 Black",
+      1182366.4,
+      39111.95153846154,
+      30.2303
+    ],
+    [
+      2510,
+      "Contoso Original K1m Li-Ion Standard Battery E170 White",
+      356536.7999999998,
+      11832.080192307692,
+      30.1331
+    ],
+    [
+      2494,
+      "Reusable Phone Screen Protector E120",
+      289020.0,
+      9608.134615384615,
+      30.0808
+    ],
+    [
+      1263,
+      "Contoso Rechargeable Battery Pack E310 Silver",
+      293860.47999999986,
+      9770.723137254901,
+      30.0756
+    ],
+    [
+      1687,
+      "SV Hand Games men M30 Yellow",
+      60232.760000000024,
+      2004.8935999999997,
+      30.0429
+    ],
+    [
+      2493,
+      "Cigarette Lighter Adapter for Contoso Phones E110 Red",
+      2109234.4000000004,
+      70311.32500000001,
+      29.9985
+    ],
+    [
+      647,
+      "Proseware Fax phone E100 Black",
+      366413.59999999986,
+      12233.792156862746,
+      29.9509
+    ],
+    [
+      2277,
+      "Proseware Desk Lamp E0120 Black",
+      137548.83999999994,
+      4619.344230769231,
+      29.7767
+    ],
+    [
+      1695,
+      "SV Hand Games for 12-16 boys E60 Black",
+      97167.70000000001,
+      3265.0723076923086,
+      29.7597
+    ],
+    [
+      2,
+      "Contoso 512MB MP3 Player E51 Blue",
+      51013.71999999997,
+      1716.871538461538,
+      29.7132
+    ],
+    [
+      2507,
+      "Contoso Rubberized Snap-On Cover Hard Case Cell Phone Protector E160 White",
+      396202.3999999999,
+      13343.368076923074,
+      29.6928
+    ],
+    [
+      1468,
+      "Contoso Touch Screen Phones - CRT M11 Black",
+      717007.4999999999,
+      24149.280576923073,
+      29.6906
+    ],
+    [
+      1000,
+      "A. Datum Compact Digital Camera M200 Orange",
+      553099.6799999994,
+      18639.028461538463,
+      29.6743
+    ],
+    [
+      1705,
+      "SV Hand Games men M30 Silver",
+      54162.400000000016,
+      1826.2272000000003,
+      29.6581
+    ],
+    [
+      2503,
+      "Contoso Touch Stylus Pen E150 Silver",
+      854916.3999999999,
+      28835.045769230772,
+      29.6485
+    ],
+    [
+      2505,
+      "Contoso Touch Stylus Pen E150 Red",
+      804016.3999999998,
+      27243.24615384615,
+      29.5125
+    ],
+    [
+      2437,
+      "Litware 14\" High Velocity Floor Fan E801 Black",
+      190539.63999999998,
+      6463.344999999999,
+      29.48
+    ],
+    [
+      2381,
+      "Contoso Air conditioner 6000BTU E0180 Blue",
+      852997.3600000002,
+      28982.130000000005,
+      29.4318
+    ],
+    [
+      947,
+      "A. Datum Ultra Compact Digital Camera M190 Black",
+      628589.9199999999,
+      21368.975384615387,
+      29.416
+    ],
+    [
+      1689,
+      "SV Hand Games for 12-16 boys E60 Yellow",
+      84975.69999999998,
+      2890.373461538461,
+      29.3996
+    ],
+    [
+      1670,
+      "MGS Hand Games women M400 Black",
+      80762.15000000001,
+      2756.1396153846154,
+      29.3026
+    ],
+    [
+      1341,
+      "Contoso Phone with Memory Dialing-2 lines E90 Black",
+      71726.4,
+      2450.5107692307693,
+      29.27
+    ],
+    [
+      1270,
+      "Contoso Lens Cap Keeper E314 Pink",
+      31675.920000000013,
+      1084.056923076923,
+      29.2198
+    ],
+    [
+      2492,
+      "Cigarette Lighter Adapter for Contoso Phones E110 White",
+      2033813.6000000006,
+      69650.315,
+      29.2004
+    ],
+    [
+      1691,
+      "SV Hand Games for kids E30 Black",
+      103523.75,
+      3548.5576923076924,
+      29.1735
+    ],
+    [
+      2143,
+      "Adventure Works Coffee Maker Auto 5C E090 Black",
+      683746.7999999998,
+      23438.99423076923,
+      29.1713
+    ],
+    [
+      649,
+      "Proseware Laser Fax Printer E100 Black",
+      402479.6400000002,
+      13809.946153846153,
+      29.1442
+    ],
+    [
+      1697,
+      "SV Hand Games for kids E30 Red",
+      106122.5,
+      3643.1153846153848,
+      29.1296
+    ],
+    [
+      1279,
+      "Contoso General Soft Carrying Case E318 Black",
+      65199.76000000001,
+      2239.2690196078433,
+      29.1165
+    ],
+    [
+      2253,
+      "WWI Desk Lamp E120 Silver",
+      120546.35999999993,
+      4144.766153846154,
+      29.084
+    ],
+    [
+      1668,
+      "MGS Hand Games for students E400 Black",
+      118156.40000000001,
+      4070.791538461539,
+      29.0254
+    ],
+    [
+      2513,
+      "Contoso Bluetooth Active Headphones L15 Red",
+      2705657.4000000004,
+      93260.06215686274,
+      29.012
+    ],
+    [
+      130,
+      "Adventure Works 20\" Analog CRT TV E45 Black",
+      762123.7799999997,
+      26288.650384615383,
+      28.9906
+    ],
+    [
+      2237,
+      "WWI Desk Lamp E120 Black",
+      126325.97999999994,
+      4368.529423076923,
+      28.9173
+    ],
+    [
+      1003,
+      "A. Datum Ultra Compact Digital Camera M190 Orange",
+      602487.1999999998,
+      20881.592307692303,
+      28.8526
+    ],
+    [
+      2315,
+      "Litware Wall Lamp E3015 Black",
+      420368.0,
+      14598.0,
+      28.7963
+    ],
+    [
+      786,
+      "Contoso Desktop Alternative Bundle E200 White",
+      49505.27999999999,
+      1720.2480769230774,
+      28.778
+    ],
+    [
+      1686,
+      "SV Hand Games for students E40 Yellow",
+      137772.00000000006,
+      4789.363846153846,
+      28.7662
+    ],
+    [
+      774,
+      "Contoso USB Optical Mouse E200 Blue",
+      72948.60000000002,
+      2541.369230769231,
+      28.7044
+    ],
+    [
+      800,
+      "Contoso Lens cap E80 White",
+      134742.48000000007,
+      4695.375294117646,
+      28.6968
+    ],
+    [
+      311,
+      "SV Car Video TFT6.2W E6280 Silver",
+      1189126.4,
+      41446.5476923077,
+      28.6906
+    ],
+    [
+      812,
+      "Contoso Mouse Lock Bundle E200 Grey",
+      59756.399999999994,
+      2082.9346153846154,
+      28.6886
+    ],
+    [
+      572,
+      "Proseware Screen 100in M1609 Silver",
+      834383.5000000001,
+      29095.890192307692,
+      28.677
+    ],
+    [
+      1423,
+      "The Phone Company Touch Screen Phones - CRT M11 Black",
+      763591.26,
+      26634.572307692302,
+      28.6692
+    ],
+    [
+      2244,
+      "WWI Desk Lamp E130 White",
+      307493.43999999994,
+      10731.637692307691,
+      28.653
+    ],
+    [
+      2114,
+      "Contoso Water Heater 1.5GPM E0800 Red",
+      1152638.4000000006,
+      40315.58307692307,
+      28.5904
+    ],
+    [
+      1692,
+      "SV Hand Games for students E40 Black",
+      133055.0,
+      4655.384615384615,
+      28.5809
+    ],
+    [
+      1700,
+      "SV Hand Games women M40 Red",
+      78597.12000000001,
+      2749.9984615384624,
+      28.5808
+    ],
+    [
+      10,
+      "Contoso 4G MP3 Player E400 Green",
+      249899.75999999986,
+      8773.519615384615,
+      28.4834
+    ],
+    [
+      773,
+      "Contoso USB Wave Multi-media Keyboard E280 Blue",
+      81473.06000000001,
+      2860.490576923076,
+      28.4822
+    ],
+    [
+      2395,
+      "Proseware Air conditioner 6000BTU E180 Red",
+      858095.3599999998,
+      30131.140769230766,
+      28.4787
+    ],
+    [
+      2374,
+      "Contoso Air conditioner 6000BTU E0180 Grey",
+      782848.8799999998,
+      27495.86692307692,
+      28.4715
+    ],
+    [
+      2512,
+      "Contoso Bluetooth Active Headphones L15 Black",
+      2529931.8000000003,
+      88923.50431372548,
+      28.4507
+    ],
+    [
+      516,
+      "Adventure Works CRT15 E101 White",
+      255855.60000000012,
+      9015.388846153846,
+      28.3799
+    ],
+    [
+      2490,
+      "Contoso Rubberized Skin BlackBerry E100 White",
+      1290854.4000000004,
+      45494.583846153844,
+      28.3738
+    ],
+    [
+      2229,
+      "Adventure Works Desk Lamp E1200 Blue",
+      130974.13999999996,
+      4616.697884615383,
+      28.3697
+    ],
+    [
+      1661,
+      "MGS Hand Games for kids E300 Yellow",
+      108094.0,
+      3812.8999999999996,
+      28.3496
+    ],
+    [
+      2368,
+      "Contoso Air conditioner 5200BTU E0100 Silver",
+      491260.80000000016,
+      17403.133846153847,
+      28.2283
+    ],
+    [
+      125,
+      "Adventure Works 19\" Color Digital TV E35 Silver",
+      589705.2599999997,
+      20938.985192307693,
+      28.163
+    ],
+    [
+      1078,
+      "Contoso SLR Camera M142 Black",
+      1204584.8000000003,
+      42836.81538461538,
+      28.1203
+    ],
+    [
+      1309,
+      "Contoso Digital Camera/Camcorder USB Cable E324 Black",
+      125606.87999999998,
+      4467.16846153846,
+      28.1178
+    ],
+    [
+      2468,
+      "Litware 80mm LED Dual PCI Slot Fan E1501 Red",
+      140430.40000000005,
+      4997.965384615383,
+      28.0975
+    ],
+    [
+      1694,
+      "SV Hand Games women M40 Black",
+      82424.15999999999,
+      2933.9123076923083,
+      28.0936
+    ],
+    [
+      2211,
+      "Adventure Works Wall Lamp E3150 Silver",
+      541528.0,
+      19276.0,
+      28.0934
+    ],
+    [
+      2054,
+      "Litware Microwave 0.8CuFt E080 Blue",
+      378819.4600000001,
+      13504.519230769229,
+      28.0513
+    ],
+    [
+      772,
+      "Contoso Cables To Go USB 2.0 Hard Drive Enclosure E920 Black",
+      54010.86,
+      1925.4740384615388,
+      28.0507
+    ],
+    [
+      676,
+      "Proseware Fax phone E100 Grey",
+      398441.5199999999,
+      14224.204615384613,
+      28.0115
+    ],
+    [
+      673,
+      "Proseware Laser Jet Printer E100 Grey",
+      327234.72000000003,
+      11684.298461538461,
+      28.0064
+    ],
+    [
+      777,
+      "Contoso Reserve Pen -Tablet Pen E200 Blue",
+      62377.82,
+      2230.7594230769228,
+      27.9626
+    ]
+  ],
+  "columns": [
+    "p.ProductKey",
+    "ProductName",
+    "cost_of_goods_sold",
+    "avg_inventory_value",
+    "inventory_turnover_ratio"
+  ],
+  "row_count": 100
+}

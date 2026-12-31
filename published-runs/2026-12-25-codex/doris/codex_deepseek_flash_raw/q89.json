@@ -1,0 +1,25 @@
+{
+  "question_id": 89,
+  "model": "deepseek-flash",
+  "sql": "WITH customer_metrics AS (\n  SELECT\n    c.CustomerKey,\n    COALESCE(SUM(s.SalesAmount), 0) AS total_spend,\n    COUNT(DISTINCT s.ProductKey) AS product_variety,\n    MAX(s.DateKey) AS last_purchase_date\n  FROM internal.retail.DimCustomer c\n  LEFT JOIN internal.retail.FactOnlineSales s\n    ON c.CustomerKey = s.CustomerKey\n  GROUP BY c.CustomerKey\n),\nsegmented AS (\n  SELECT\n    CustomerKey,\n    total_spend,\n    product_variety,\n    CASE\n      WHEN last_purchase_date IS NULL THEN 'Churned'\n      WHEN DATEDIFF(CURRENT_DATE(), last_purchase_date) <= 90 THEN 'Active'\n      WHEN DATEDIFF(CURRENT_DATE(), last_purchase_date) <= 365 THEN 'At Risk'\n      ELSE 'Churned'\n    END AS customer_segment\n  FROM customer_metrics\n)\nSELECT\n  customer_segment,\n  COUNT(*) AS customer_count,\n  AVG(total_spend) AS average_spend,\n  AVG(product_variety) AS average_product_variety\nFROM segmented\nGROUP BY customer_segment\nORDER BY CASE customer_segment\n  WHEN 'Active' THEN 1\n  WHEN 'At Risk' THEN 2\n  ELSE 3\nEND;",
+  "tokens_in": 65020,
+  "tokens_out": 876,
+  "latency_ms_gen": 7983,
+  "latency_ms_exec": 231,
+  "variant": "raw",
+  "rows": [
+    [
+      "Churned",
+      18869,
+      144056.52815772974,
+      86.3388096878478
+    ]
+  ],
+  "columns": [
+    "customer_segment",
+    "customer_count",
+    "average_spend",
+    "average_product_variety"
+  ],
+  "row_count": 1
+}

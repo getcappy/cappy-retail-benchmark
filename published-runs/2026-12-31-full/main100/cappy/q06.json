@@ -1,0 +1,37 @@
+{
+  "question_id": 6,
+  "model": "deepseek-flash",
+  "context": "cappy",
+  "delivery": {
+    "outputs": [
+      {
+        "type": "text",
+        "text": "I'll check the project's guidance on which fact table to use for online sales first."
+      },
+      {
+        "type": "text",
+        "text": "Total online sales in 2009 came to **<citation-number id=\"query_af4c8f0eb4f09ccd\" column=\"total_sales_amount\">857,728,031</citation-number> USD** (FactOnlineSales, `SalesAmount`, 1 Jan – 31 Dec 2009).\n\nBreakdown:\n- Sales quantity: <citation-number id=\"query_af4c8f0eb4f09ccd\" column=\"total_sales_quantity\">4,969,010</citation-number> units\n- Returns: <citation-number id=\"query_af4c8f0eb4f09ccd\" column=\"total_return_amount\">10,370,800</citation-number> USD, giving net sales of ~847.36M USD\n- Order lines: <citation-number id=\"query_af4c8f0eb4f09ccd\" column=\"line_count\">5,001,060</citation-number>\n\nLet me know if you'd like this split by month, product category, or compared against all-channel sales."
+      }
+    ],
+    "linked_data": {
+      "query_af4c8f0eb4f09ccd": {
+        "sql": "SELECT SUM(SalesAmount) AS total_sales_amount,\n       SUM(SalesQuantity) AS total_sales_quantity,\n       SUM(ReturnAmount) AS total_return_amount,\n       COUNT(*) AS line_count\nFROM internal.retail.FactOnlineSales\nWHERE DateKey >= '2009-01-01' AND DateKey <= '2009-12-31'",
+        "rows": [
+          [
+            857728031.3493754,
+            4969010,
+            10370799.633900186,
+            5001060
+          ]
+        ],
+        "columns": [
+          "total_sales_amount",
+          "total_sales_quantity",
+          "total_return_amount",
+          "line_count"
+        ],
+        "row_count": 1
+      }
+    }
+  }
+}

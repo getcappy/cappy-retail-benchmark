@@ -1,0 +1,13 @@
+{
+  "question_id": 89,
+  "verdict": "pass",
+  "analytical_verdict": "pass",
+  "reason": "The first table matches all reference segment counts, average spend values, and product-variety averages up to the reference's rounding precision, with only additional informative columns.",
+  "skipped_judge": false,
+  "judge_tokens_in": 6890,
+  "judge_tokens_out": 372,
+  "judge_latency_ms": 3397,
+  "judge_model": "k3.2-flash",
+  "judge_protocol": "analytical-v10",
+  "system": "cappy"
+}

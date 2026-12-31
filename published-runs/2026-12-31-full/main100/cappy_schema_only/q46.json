@@ -1,0 +1,170 @@
+{
+  "question_id": 46,
+  "model": "deepseek-flash",
+  "context": "cappy_schema_only",
+  "delivery": {
+    "outputs": [
+      {
+        "type": "table",
+        "result_id": "query_6897dc682bd67fc6",
+        "config": {
+          "query_id": "query_6897dc682bd67fc6",
+          "chart_type": "table",
+          "title": "Profitability by customer education level (online sales, all periods)",
+          "conditional_formats": {
+            "gross_profit": {
+              "type": "color-scale",
+              "color": "#2e7d32"
+            },
+            "margin_pct": {
+              "type": "color-scale",
+              "color": "#1565c0"
+            },
+            "profit_per_customer": {
+              "type": "color-scale",
+              "color": "#6a1b9a"
+            }
+          }
+        }
+      },
+      {
+        "type": "text",
+        "text": "**Partial College is your most profitable education segment**, generating <citation-number id=\"query_6897dc682bd67fc6\" column=\"gross_profit\">326,940,024</citation-number> in gross profit (SalesAmount − TotalCost), ahead of Bachelors at <citation-number id=\"query_6897dc682bd67fc6\" column=\"gross_profit\">290,288,896</citation-number>. It also has the largest customer base (5,138) and the most order lines.\n\nTwo nuances worth flagging:\n- **On a per-customer basis the ranking flips.** Partial High School has only 1,661 customers but the highest margin (<citation-number id=\"query_6897dc682bd67fc6\" column=\"margin_pct\">51.8</citation-number>%) and by far the highest profit per customer — <citation-number id=\"query_6897dc682bd67fc6\" column=\"profit_per_customer\">144,244</citation-number> vs ~$63.6K for Partial College. It's a small, high-value segment, not a low-value one.\n- **Margins are nearly flat across segments** (49.8%–51.8%), so the total-profit ranking is driven almost entirely by volume, not by pricing or cost differences.\n\nAssumptions: (1) Profit is not a stored field, so I defined it as `SalesAmount − TotalCost` (gross profit, before returns); netting returns in the sales line only reduces each segment by ~2% and does not change the ranking (net-of-return profit: Partial College <citation-number id=\"query_69e098c0c80e8194\" column=\"profit_net_returns\">320,047,003</citation-number>). (2) Customer-level data exists only in FactOnlineSales — FactSales is aggregated by store/product/channel with no customer key, so this covers online sales. All sales are in a single currency (CurrencyKey = 1), so no FX conversion applies.\n\nIf you'd prefer the segment judged by profit per customer or by margin rather than total profit, Partial High School is the answer.\n\nWant me to break any of these segments down further by occupation, income band, or year?"
+      }
+    ],
+    "linked_data": {
+      "query_6897dc682bd67fc6": {
+        "sql": "SELECT c.Education,\n  COUNT(DISTINCT c.CustomerKey) AS customers,\n  SUM(f.SalesAmount) - SUM(f.ReturnAmount) AS net_sales,\n  SUM(f.SalesAmount) - SUM(f.TotalCost) AS gross_profit,\n  (SUM(f.SalesAmount) - SUM(f.TotalCost)) / SUM(f.SalesAmount) * 100 AS margin_pct,\n  (SUM(f.SalesAmount) - SUM(f.TotalCost)) / COUNT(DISTINCT c.CustomerKey) AS profit_per_customer\nFROM internal.retail.FactOnlineSales f\nJOIN internal.retail.DimCustomer c ON f.CustomerKey = c.CustomerKey\nGROUP BY c.Education\nORDER BY gross_profit DESC",
+        "rows": [
+          [
+            "Partial College",
+            5138,
+            641576800.0062306,
+            326940024.2426401,
+            50.417153355124434,
+            63631.768050338665
+          ],
+          [
+            "Bachelors",
+            5448,
+            577107578.9800117,
+            290288895.7903155,
+            49.78101300187771,
+            53283.57118030755
+          ],
+          [
+            "Graduate Degree",
+            3260,
+            520090735.340221,
+            266256648.09502378,
+            50.63352255829042,
+            81673.81843405637
+          ],
+          [
+            "High School",
+            3362,
+            492669217.39883673,
+            250873553.4962403,
+            50.368596944442224,
+            74620.33120054739
+          ],
+          [
+            "Partial High School",
+            1661,
+            457513979.8782221,
+            239588600.4641291,
+            51.78332537541576,
+            144243.5884793071
+          ]
+        ],
+        "columns": [
+          "Education",
+          "customers",
+          "net_sales",
+          "gross_profit",
+          "margin_pct",
+          "profit_per_customer"
+        ],
+        "row_count": 5
+      },
+      "query_69e098c0c80e8194": {
+        "sql": "SELECT c.Education,\n  COUNT(DISTINCT c.CustomerKey) AS customers,\n  COUNT(*) AS order_lines,\n  SUM(f.SalesQuantity) AS units,\n  SUM(f.SalesAmount) AS sales_amount,\n  SUM(f.ReturnAmount) AS return_amount,\n  SUM(f.TotalCost) AS total_cost,\n  SUM(f.DiscountAmount) AS discount_amount,\n  SUM(f.SalesAmount) - SUM(f.TotalCost) AS gross_profit,\n  SUM(f.SalesAmount) - SUM(f.ReturnAmount) - SUM(f.TotalCost) AS profit_net_returns\nFROM internal.retail.FactOnlineSales f\nJOIN internal.retail.DimCustomer c ON f.CustomerKey = c.CustomerKey\nGROUP BY c.Education\nORDER BY gross_profit DESC",
+        "rows": [
+          [
+            "Partial College",
+            5138,
+            2972690,
+            2950064,
+            648469821.2526305,
+            6893021.2464000005,
+            321529797.00999004,
+            62718097.16099857,
+            326940024.24264044,
+            320047002.99624044
+          ],
+          [
+            "Bachelors",
+            5448,
+            2649730,
+            2629860,
+            583131757.0403113,
+            6024178.06029999,
+            292842861.2499967,
+            59626068.97339838,
+            290288895.7903146,
+            284264717.7300146
+          ],
+          [
+            "Graduate Degree",
+            3260,
+            2369541,
+            2349858,
+            525850532.69502056,
+            5759797.354800005,
+            259593884.59999728,
+            55739898.12219691,
+            266256648.09502327,
+            260496850.7402233
+          ],
+          [
+            "High School",
+            3362,
+            2341016,
+            2321238,
+            498075326.1262357,
+            5406108.727400004,
+            247201772.62999648,
+            49625647.05839977,
+            250873553.49623924,
+            245467444.76883924
+          ],
+          [
+            "Partial High School",
+            1661,
+            2294631,
+            2276422,
+            462675192.69412285,
+            5161212.815899999,
+            223086592.22999284,
+            41194406.07599794,
+            239588600.46413,
+            234427387.64823
+          ]
+        ],
+        "columns": [
+          "Education",
+          "customers",
+          "order_lines",
+          "units",
+          "sales_amount",
+          "return_amount",
+          "total_cost",
+          "discount_amount",
+          "gross_profit",
+          "profit_net_returns"
+        ],
+        "row_count": 5
+      }
+    }
+  }
+}

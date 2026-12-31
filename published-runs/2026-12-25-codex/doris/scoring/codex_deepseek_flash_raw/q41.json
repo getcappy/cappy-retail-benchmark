@@ -1,0 +1,13 @@
+{
+  "question_id": 41,
+  "verdict": "fail",
+  "analytical_verdict": "fail",
+  "reason": "The candidate uses FactSales and a current-date-based quarter, returning NULL instead of the expected Q4 2009 online sales total of approximately 210.72 million.",
+  "skipped_judge": false,
+  "judge_tokens_in": 5100,
+  "judge_tokens_out": 132,
+  "judge_latency_ms": 2071,
+  "judge_model": "k3.2-flash",
+  "judge_protocol": "analytical-v10",
+  "system": "codex_deepseek_flash_raw"
+}

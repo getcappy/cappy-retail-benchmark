@@ -1,0 +1,349 @@
+{
+  "question_id": 95,
+  "reference": {
+    "sql": "SELECT pc.ProductCategoryName,\n       SUM(CASE WHEN f.PromotionKey <> 1 THEN f.SalesAmount ELSE 0 END) AS promo_revenue,\n       SUM(CASE WHEN f.PromotionKey = 1 THEN f.SalesAmount ELSE 0 END) AS full_price_revenue,\n       SUM(CASE WHEN f.PromotionKey <> 1 THEN f.SalesAmount ELSE 0 END)\n         / NULLIF(SUM(CASE WHEN f.PromotionKey = 1 THEN f.SalesAmount ELSE 0 END), 0) AS promo_to_fullprice_ratio,\n       SUM(f.DiscountAmount) AS total_discount_given\nFROM internal.retail.FactOnlineSales f\nJOIN internal.retail.DimProduct p ON f.ProductKey = p.ProductKey\nJOIN internal.retail.DimProductSubcategory ps ON ps.ProductSubcategoryKey = p.ProductSubcategoryKey\nJOIN internal.retail.DimProductCategory pc ON pc.ProductCategoryKey = ps.ProductCategoryKey\nGROUP BY pc.ProductCategoryName\nORDER BY promo_to_fullprice_ratio DESC",
+    "columns": [
+      "ProductCategoryName",
+      "promo_revenue",
+      "full_price_revenue",
+      "promo_to_fullprice_ratio",
+      "total_discount_given"
+    ],
+    "row_count": 8,
+    "rows": [
+      [
+        "TV and Video",
+        274775186.6502141,
+        137529013.17008036,
+        1.997943418021935,
+        39972357.09257323
+      ],
+      [
+        "Cameras and camcorders",
+        399757840.444793,
+        202192308.4100512,
+        1.977116951620503,
+        59601377.711811274
+      ],
+      [
+        "Games and Toys",
+        22133124.397667177,
+        11291858.820039429,
+        1.9600957424642946,
+        3392332.452397323
+      ],
+      [
+        "Computers",
+        395478355.4461546,
+        206396175.28035593,
+        1.916112810273548,
+        60215615.1729441
+      ],
+      [
+        "Music, Movies and Audio Books",
+        19896830.903401796,
+        10448935.400011528,
+        1.9041969484642276,
+        3043383.5898973383
+      ],
+      [
+        "Cell phones",
+        109166238.331237,
+        58368264.550384,
+        1.8703012531236687,
+        16732170.921895172
+      ],
+      [
+        "Audio",
+        23801094.081683397,
+        13055625.380002143,
+        1.8230527752535353,
+        3642558.303100938
+      ],
+      [
+        "Home Appliances",
+        537421310.2804018,
+        296490468.2615941,
+        1.8126090644041681,
+        82304322.14583562
+      ]
+    ]
+  },
+  "arms": {
+    "cappy-raw": {
+      "verdict": "pass",
+      "analytical_verdict": "pass",
+      "reason": "All eight categories and requested measures match the reference within ordinary rounding, with extra columns and different row order not affecting the answer.",
+      "skipped_judge": false,
+      "outputs": [
+        {
+          "type": "table",
+          "result_id": "query_a23a0d859ede394b",
+          "config": {
+            "query_id": "query_a23a0d859ede394b",
+            "chart_type": "table",
+            "title": "Online promoted vs full-price revenue by product category"
+          }
+        },
+        {
+          "type": "chart",
+          "result_id": "query_a23a0d859ede394b",
+          "config": {
+            "query_id": "query_a23a0d859ede394b",
+            "chart_type": "horizontal_bar",
+            "x_axis_key": "category",
+            "x_axis_type": "category",
+            "series": [
+              {
+                "data_key": "promoted_revenue",
+                "label": "Promoted revenue",
+                "value_format": {
+                  "d3_format": ",.0f",
+                  "compact": "financial",
+                  "prefix": "$"
+                }
+              },
+              {
+                "data_key": "full_price_revenue",
+                "label": "Full-price revenue",
+                "value_format": {
+                  "d3_format": ",.0f",
+                  "compact": "financial",
+                  "prefix": "$"
+                }
+              }
+            ],
+            "title": "Promoted vs full-price online revenue by category"
+          }
+        },
+        {
+          "type": "text",
+          "text": "**Promoted online sales generate roughly 1.8–2.0× the revenue of full-price sales in every category**, and the effective discount rate is nearly identical everywhere (~13%).\n\nDefinitions used: `PromotionKey = 1` (\"No Discount\") is full-price; all other promotion keys (Seasonal Discounts, 5–20% off) are promoted. `SalesAmount` is net of discount (verified: gross `SalesQuantity × UnitPrice` minus `DiscountAmount` equals `SalesAmount` exactly), and all rows are in a single currency, so amounts are comparable as-is.\n\nKey takeaways:\n\n- Total online revenue: <citation-number id=\"query_a5ef4d7fe81b65eb\" column=\"sales_amount\">1782429980</citation-number> promoted vs <citation-number id=\"query_a5ef4d7fe81b65eb\" column=\"sales_amount\">935772649</citation-number> full-price (~66% of online revenue comes from promoted lines).\n- Ratios cluster tightly: **TV and Video is highest at 2.00**, **Home Appliances lowest at 1.81**.\n- Discount given totals <citation-number id=\"query_a5ef4d7fe81b65eb\" column=\"discount_amount\">268904117</citation-number> across all promoted online lines, i.e. ~13.1% off the gross list value of promoted sales; no discount at all is recorded on full-price rows.\n- Home Appliances alone absorbs <citation-number id=\"query_a23a0d859ede394b\" column=\"total_discount\">82304322</citation-number> of discount, roughly 31% of the total.\n\nNote: a small share of online product keys map to no subcategory/category (they fall into the NULL bucket and are excluded from the 8 rows above)."
+        }
+      ],
+      "results": {
+        "query_a23a0d859ede394b": {
+          "sql": "SELECT c.ProductCategoryName AS category,\n       ROUND(SUM(CASE WHEN f.PromotionKey <> 1 THEN f.SalesAmount ELSE 0 END), 0) AS promoted_revenue,\n       ROUND(SUM(CASE WHEN f.PromotionKey = 1 THEN f.SalesAmount ELSE 0 END), 0) AS full_price_revenue,\n       ROUND(SUM(CASE WHEN f.PromotionKey <> 1 THEN f.SalesAmount ELSE 0 END)\n             / SUM(CASE WHEN f.PromotionKey = 1 THEN f.SalesAmount ELSE 0 END), 2) AS promo_to_full_price_ratio,\n       ROUND(SUM(f.DiscountAmount), 0) AS total_discount,\n       ROUND(100.0 * SUM(f.DiscountAmount)\n             / SUM(CASE WHEN f.PromotionKey <> 1 THEN f.SalesAmount + f.DiscountAmount ELSE 0 END), 1) AS promo_discount_rate_pct,\n       SUM(CASE WHEN f.PromotionKey <> 1 THEN 1 ELSE 0 END) AS promoted_lines,\n       SUM(CASE WHEN f.PromotionKey = 1 THEN 1 ELSE 0 END) AS full_price_lines\nFROM `internal`.`retail`.`FactOnlineSales` f\nJOIN `internal`.`retail`.`DimProduct` p ON f.ProductKey = p.ProductKey\nLEFT JOIN `internal`.`retail`.`DimProductSubcategory` s ON CAST(p.ProductSubcategoryKey AS INT) = s.ProductSubcategoryKey\nLEFT JOIN `internal`.`retail`.`DimProductCategory` c ON s.ProductCategoryKey = c.ProductCategoryKey\nGROUP BY c.ProductCategoryName\nORDER BY promoted_revenue DESC",
+          "columns": [
+            "category",
+            "promoted_revenue",
+            "full_price_revenue",
+            "promo_to_full_price_ratio",
+            "total_discount",
+            "promo_discount_rate_pct",
+            "promoted_lines",
+            "full_price_lines"
+          ],
+          "row_count": 8,
+          "rows": [
+            [
+              "Home Appliances",
+              537421310,
+              296490468,
+              1.81,
+              82304322,
+              13.3,
+              1560321,
+              705317
+            ],
+            [
+              "Cameras and camcorders",
+              399757840,
+              202192308,
+              1.98,
+              59601378,
+              13,
+              1131878,
+              496698
+            ],
+            [
+              "Computers",
+              395478355,
+              206396175,
+              1.92,
+              60215615,
+              13.2,
+              1683320,
+              745945
+            ],
+            [
+              "TV and Video",
+              274775187,
+              137529013,
+              2,
+              39972357,
+              12.7,
+              889287,
+              378991
+            ],
+            [
+              "Cell phones",
+              109166238,
+              58368265,
+              1.87,
+              16732171,
+              13.3,
+              1973928,
+              917005
+            ],
+            [
+              "Audio",
+              23801094,
+              13055625,
+              1.82,
+              3642558,
+              13.3,
+              311217,
+              139663
+            ],
+            [
+              "Games and Toys",
+              22133124,
+              11291859,
+              1.96,
+              3392332,
+              13.3,
+              964865,
+              421175
+            ],
+            [
+              "Music, Movies and Audio Books",
+              19896831,
+              10448935,
+              1.9,
+              3043384,
+              13.3,
+              212900,
+              95098
+            ]
+          ]
+        },
+        "query_a5ef4d7fe81b65eb": {
+          "sql": "SELECT CASE WHEN f.PromotionKey = 1 THEN 'no_discount' ELSE 'promoted' END AS promo_flag,\n       COUNT(*) AS n,\n       SUM(f.SalesAmount) AS sales_amount,\n       SUM(f.SalesQuantity * f.UnitPrice) AS gross_at_unitprice,\n       SUM(f.SalesQuantity * f.UnitPrice * (1 - pr.DiscountPercent)) AS expected_after_discount,\n       SUM(f.DiscountAmount) AS discount_amount,\n       COUNT(DISTINCT f.CurrencyKey) AS currencies\nFROM `internal`.`retail`.`FactOnlineSales` f\nJOIN `internal`.`retail`.`DimPromotion` pr ON f.PromotionKey = pr.PromotionKey\nGROUP BY 1",
+          "columns": [
+            "promo_flag",
+            "n",
+            "sales_amount",
+            "gross_at_unitprice",
+            "expected_after_discount",
+            "discount_amount",
+            "currencies"
+          ],
+          "row_count": 2,
+          "rows": [
+            [
+              "promoted",
+              8727716,
+              1782429980.556873,
+              2048426271.9111207,
+              1782429980.5732005,
+              268904117.3964913,
+              1
+            ],
+            [
+              "no_discount",
+              3899892,
+              935772649.2812554,
+              935772649.2812554,
+              935772649.2812554,
+              0,
+              1
+            ]
+          ]
+        }
+      }
+    },
+    "cappy-sem": {
+      "verdict": "pass",
+      "analytical_verdict": "pass",
+      "reason": "All eight categories and measures match the reference within display rounding, and full-price discounts are zero so the discount totals also align.",
+      "skipped_judge": false,
+      "outputs": [
+        {
+          "type": "table",
+          "result_id": "query_396c2ef7c419e225",
+          "config": {
+            "query_id": "query_396c2ef7c419e225",
+            "chart_type": "table",
+            "title": "Online promoted vs full-price revenue by product category (all dates)"
+          }
+        },
+        {
+          "type": "text",
+          "text": "**Answer:** Across every product category, online revenue earned on promoted order lines is roughly **1.8–2.0×** the revenue earned at full price — overall promoted revenue is **$1.78B vs $935.8M full-price**, funded by **$268.9M in discounts**.\n\nAssumptions (per the project's Select Fact Table playbook, unqualified \"online revenue\" → `FactOnlineSales`): **promoted** = `PromotionKey <> 1`; **full price** = `PromotionKey = 1` (\"No Discount\", verified to carry zero `DiscountAmount` on all 3.9M of its rows); revenue = `SUM(SalesAmount)` gross of returns, all dates, all currencies in USD. Ratio = promoted ÷ full-price.\n\n**Key findings**\n- Promoted sales dominate in every category: the ratio never falls below **1.81** (Home Appliances) and peaks at **2.00** for TV and Video, so the ranking is driven by category size, not by promotion intensity.\n- **Home Appliances** is the largest pool on both sides — $537.4M promoted and $296.5M full-price — and also absorbs the biggest discount bill, **$82.3M** (15% of its promoted revenue).\n- **TV and Video** is the most shifted toward promotions (ratio 2.00); **Audio** (1.82) and **Home Appliances** (1.81) are the least shifted.\n- Discount intensity is remarkably uniform: every category gives 15–16% of its promoted revenue away as discount, so the differences in ratio come from assortment and price points rather than deeper promotional pricing in one category.\n\nThe full eight-category table is shown above; it accounts for all $2.72B of online sales (no products dropped from the category roll-up).\n\nWant me to break this down by promotion type or by year?"
+        }
+      ],
+      "results": {
+        "query_396c2ef7c419e225": {
+          "sql": "SELECT c.ProductCategoryName AS product_category,\n       ROUND(SUM(CASE WHEN f.PromotionKey <> 1 THEN f.SalesAmount ELSE 0 END), 2) AS promoted_revenue,\n       ROUND(SUM(CASE WHEN f.PromotionKey = 1  THEN f.SalesAmount ELSE 0 END), 2) AS full_price_revenue,\n       ROUND(SUM(CASE WHEN f.PromotionKey <> 1 THEN f.SalesAmount ELSE 0 END)\n         / NULLIF(SUM(CASE WHEN f.PromotionKey = 1 THEN f.SalesAmount ELSE 0 END), 0), 2) AS promoted_to_full_price_ratio,\n       ROUND(SUM(CASE WHEN f.PromotionKey <> 1 THEN f.DiscountAmount ELSE 0 END), 2) AS total_discount_given\nFROM internal.retail.FactOnlineSales f\nJOIN internal.retail.DimProduct p ON f.ProductKey = p.ProductKey\nJOIN internal.retail.DimProductSubcategory s ON p.ProductSubcategoryKey = s.ProductSubcategoryKey\nJOIN internal.retail.DimProductCategory c ON s.ProductCategoryKey = c.ProductCategoryKey\nGROUP BY c.ProductCategoryName\nORDER BY promoted_revenue DESC",
+          "columns": [
+            "product_category",
+            "promoted_revenue",
+            "full_price_revenue",
+            "promoted_to_full_price_ratio",
+            "total_discount_given"
+          ],
+          "row_count": 8,
+          "rows": [
+            [
+              "Home Appliances",
+              537421310.28,
+              296490468.26,
+              1.81,
+              82304322.15
+            ],
+            [
+              "Cameras and camcorders",
+              399757840.44,
+              202192308.41,
+              1.98,
+              59601377.71
+            ],
+            [
+              "Computers",
+              395478355.45,
+              206396175.28,
+              1.92,
+              60215615.17
+            ],
+            [
+              "TV and Video",
+              274775186.65,
+              137529013.17,
+              2,
+              39972357.09
+            ],
+            [
+              "Cell phones",
+              109166238.33,
+              58368264.55,
+              1.87,
+              16732170.92
+            ],
+            [
+              "Audio",
+              23801094.08,
+              13055625.38,
+              1.82,
+              3642558.3
+            ],
+            [
+              "Games and Toys",
+              22133124.4,
+              11291858.82,
+              1.96,
+              3392332.45
+            ],
+            [
+              "Music, Movies and Audio Books",
+              19896830.9,
+              10448935.4,
+              1.9,
+              3043383.59
+            ]
+          ]
+        }
+      }
+    }
+  }
+}

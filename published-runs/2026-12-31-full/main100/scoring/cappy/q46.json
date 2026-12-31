@@ -1,0 +1,13 @@
+{
+  "question_id": 46,
+  "verdict": "fail",
+  "analytical_verdict": "pass",
+  "reason": "The candidate explicitly identifies Partial College and its matching gross margin, while its extra rows provide a valid education-level breakdown of the same measure.",
+  "skipped_judge": false,
+  "judge_tokens_in": 6196,
+  "judge_tokens_out": 571,
+  "judge_latency_ms": 5737,
+  "judge_model": "k3.2-flash",
+  "judge_protocol": "analytical-v10",
+  "system": "cappy"
+}

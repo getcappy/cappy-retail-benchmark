@@ -1,0 +1,72 @@
+{
+  "question_id": 120,
+  "model": "deepseek-flash",
+  "context": "cappy_question_sql_pairs",
+  "delivery": {
+    "outputs": [
+      {
+        "type": "table",
+        "result_id": "query_41ffa3fe650e8e77",
+        "config": {
+          "query_id": "query_41ffa3fe650e8e77",
+          "chart_type": "table",
+          "title": "Stores with all-channel sales in 2009 but none in 2008"
+        }
+      },
+      {
+        "type": "text",
+        "text": "Five stores recorded all-channel sales in 2009 without any in 2008. Together they generated $21,318,019.94, with the three Asian stores accounting for the bulk of it: Contoso Thimphu No.1 Store leads at <citation-number id=\"query_41ffa3fe650e8e77\" column=\"revenue_2009\">6,622,523.10</citation-number>, or <citation-number id=\"query_41ffa3fe650e8e77\" column=\"pct_of_entering_revenue\">31.06</citation-number>% of the group's revenue.\n\nThe full list is in the table above, sorted by 2009 revenue descending then store key. Percentages are each store's share of the combined 2009 revenue of these five entering stores only.\n\nLet me know if you'd like the same view for online sales, or to check when each of these stores opened."
+      }
+    ],
+    "linked_data": {
+      "query_41ffa3fe650e8e77": {
+        "sql": "WITH s2009 AS (\n  SELECT StoreKey, SUM(SalesAmount) AS revenue_2009\n  FROM internal.retail.FactSales\n  WHERE YEAR(DateKey) = 2009\n  GROUP BY StoreKey\n), s2008 AS (\n  SELECT DISTINCT StoreKey\n  FROM internal.retail.FactSales\n  WHERE YEAR(DateKey) = 2008\n), entering AS (\n  SELECT StoreKey, revenue_2009\n  FROM s2009\n  WHERE StoreKey NOT IN (SELECT StoreKey FROM s2008)\n)\nSELECT e.StoreKey AS store_key,\n       s.StoreName AS store_name,\n       g.ContinentName AS continent,\n       ROUND(e.revenue_2009, 2) AS revenue_2009,\n       ROUND(e.revenue_2009 * 100.0 / SUM(e.revenue_2009) OVER (), 2) AS pct_of_entering_revenue\nFROM entering e\nLEFT JOIN internal.retail.DimStore s ON s.StoreKey = e.StoreKey\nLEFT JOIN internal.retail.DimGeography g ON g.GeographyKey = s.GeographyKey\nORDER BY e.revenue_2009 DESC, e.StoreKey",
+        "rows": [
+          [
+            258,
+            "Contoso Thimphu No.1 Store",
+            "Asia",
+            6622523.1,
+            31.06
+          ],
+          [
+            280,
+            "Contoso Guangzhou Store",
+            "Asia",
+            6168400.62,
+            28.93
+          ],
+          [
+            273,
+            "Contoso Kyoto Store",
+            "Asia",
+            4431766.16,
+            20.78
+          ],
+          [
+            65,
+            "Contoso Racine No.2 Store",
+            "North America",
+            2485142.31,
+            11.66
+          ],
+          [
+            223,
+            "Contoso Venezia Store",
+            "Europe",
+            1614187.75,
+            7.57
+          ]
+        ],
+        "columns": [
+          "store_key",
+          "store_name",
+          "continent",
+          "revenue_2009",
+          "pct_of_entering_revenue"
+        ],
+        "row_count": 5
+      }
+    }
+  }
+}

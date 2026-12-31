@@ -1,0 +1,35 @@
+{
+  "question_id": 9,
+  "model": "deepseek-flash",
+  "context": "cappy",
+  "delivery": {
+    "outputs": [
+      {
+        "type": "text",
+        "text": "Across all 2,517 products in `DimProduct`, the average unit cost is <citation-number id=\"query_904c9dde2d3bfb45\" column=\"avg_unit_cost\">147.66</citation-number> (range: 0.48 to 1,060.22). No nulls — every product has a `UnitCost`."
+      }
+    ],
+    "linked_data": {
+      "query_904c9dde2d3bfb45": {
+        "sql": "SELECT COUNT(*) AS product_count, COUNT(`UnitCost`) AS cost_non_null, MIN(`UnitCost`) AS min_cost, MAX(`UnitCost`) AS max_cost, AVG(`UnitCost`) AS avg_unit_cost FROM `internal`.`retail`.`DimProduct`",
+        "rows": [
+          [
+            2517,
+            2517,
+            0.48,
+            1060.22,
+            147.65556217719492
+          ]
+        ],
+        "columns": [
+          "product_count",
+          "cost_non_null",
+          "min_cost",
+          "max_cost",
+          "avg_unit_cost"
+        ],
+        "row_count": 1
+      }
+    }
+  }
+}

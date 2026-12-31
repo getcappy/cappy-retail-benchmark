@@ -1,0 +1,94 @@
+{
+  "question_id": 84,
+  "model": "deepseek-flash",
+  "context": "cappy",
+  "delivery": {
+    "outputs": [
+      {
+        "type": "text",
+        "text": "I'll start by consulting the project playbooks to get the right conventions for revenue and fact table selection."
+      },
+      {
+        "type": "table",
+        "result_id": "query_1a6154a928dfab47",
+        "config": {
+          "query_id": "query_1a6154a928dfab47",
+          "chart_type": "table",
+          "title": "Product ABC classification, 2009 online revenue",
+          "conditional_formats": {
+            "product_count": {
+              "type": "color-scale",
+              "color": "#2563eb"
+            },
+            "revenue_share_pct": {
+              "type": "color-scale",
+              "color": "#16a34a"
+            }
+          }
+        }
+      },
+      {
+        "type": "text",
+        "text": "**ABC result for 2009 (online sales, 2,504 products with revenue):**\n\n- **A — 1,132 products** (45.2% of products) → <citation-number id=\"query_1a6154a928dfab47\" column=\"revenue_share_pct\">80.03</citation-number>% of revenue\n- **B — 666 products** (26.6%) → <citation-number id=\"query_1a6154a928dfab47\" column=\"revenue_share_pct\">14.98</citation-number>% of revenue\n- **C — 706 products** (28.2%) → <citation-number id=\"query_1a6154a928dfab47\" column=\"revenue_share_pct\">4.99</citation-number>% of revenue\n\nTotal 2009 revenue ranked was <citation-number id=\"query_b41f3c19af1a8e58\" column=\"total_2009_revenue\">857,728,031.35</citation-number>, with A-class products alone contributing <citation-number id=\"query_1a6154a928dfab47\" column=\"revenue\">686,419,234.69</citation-number>.\n\n**How it was computed (assumptions):**\n\n| Choice | Value |\n|---|---|\n| Fact table | `FactOnlineSales` (project default for unqualified revenue) |\n| Measure | `SUM(SalesAmount)`, USD, gross of returns (2009 returns were <citation-number id=\"query_b41f3c19af1a8e58\" column=\"total_2009_returns\">10,370,799.63</citation-number>; netting them would not change class counts materially) |\n| Period | `DateKey` 2009-01-01 → 2009-12-31 |\n| Ranking | Products sorted by 2009 revenue descending; class assigned on cumulative share *before* the product, so the product that crosses 80% closes the A class (cumulative A revenue = 80.03%, B ends at 95.01%) |\n| Coverage | 2,504 of 2,517 catalog products had 2009 online sales; 13 products with no 2009 sales are not classified |\n\nThe full product-level ranking (2,504 rows with class, revenue, cumulative share) is available if you want it as a table or an export file — just say the word.\n\nIf you'd like, I can also break the A-class products down by category, or re-run the ABC on all-channel sales (`FactSales`) or on gross margin instead of revenue."
+      }
+    ],
+    "linked_data": {
+      "query_1a6154a928dfab47": {
+        "sql": "WITH p AS (\n  SELECT ProductKey, SUM(SalesAmount) AS revenue\n  FROM internal.retail.FactOnlineSales\n  WHERE DateKey BETWEEN '2009-01-01' AND '2009-12-31'\n  GROUP BY ProductKey\n),\nr AS (\n  SELECT ProductKey, revenue,\n         SUM(revenue) OVER (ORDER BY revenue DESC, ProductKey) AS cum_rev,\n         SUM(revenue) OVER () AS total_rev\n  FROM p\n),\nc AS (\n  SELECT ProductKey, revenue, total_rev,\n         (cum_rev - revenue) / total_rev AS prev_share,\n         cum_rev / total_rev AS cum_share\n  FROM r\n),\nk AS (\n  SELECT ProductKey, revenue, cum_share,\n         CASE WHEN prev_share < 0.80 THEN 'A'\n              WHEN prev_share < 0.95 THEN 'B'\n              ELSE 'C' END AS abc_class\n  FROM c\n)\nSELECT abc_class,\n       COUNT(*) AS product_count,\n       ROUND(SUM(revenue), 2) AS revenue,\n       ROUND(100 * SUM(revenue) / MAX(total_rev_sum), 2) AS revenue_share_pct,\n       ROUND(100 * MAX(cum_share), 2) AS cumulative_share_pct\nFROM k\nCROSS JOIN (SELECT SUM(revenue) AS total_rev_sum FROM k) t\nGROUP BY abc_class\nORDER BY abc_class",
+        "rows": [
+          [
+            "A",
+            1132,
+            686419234.69,
+            80.03,
+            80.03
+          ],
+          [
+            "B",
+            666,
+            128500940.36,
+            14.98,
+            95.01
+          ],
+          [
+            "C",
+            706,
+            42807856.3,
+            4.99,
+            100
+          ]
+        ],
+        "columns": [
+          "abc_class",
+          "product_count",
+          "revenue",
+          "revenue_share_pct",
+          "cumulative_share_pct"
+        ],
+        "row_count": 3
+      },
+      "query_b41f3c19af1a8e58": {
+        "sql": "SELECT COUNT(DISTINCT ProductKey) AS products_with_2009_sales,\n       ROUND(SUM(SalesAmount), 2) AS total_2009_revenue,\n       ROUND(SUM(ReturnAmount), 2) AS total_2009_returns,\n       SUM(CASE WHEN SalesAmount < 0 THEN 1 ELSE 0 END) AS negative_sales_rows,\n       MIN(DateKey) AS first_day,\n       MAX(DateKey) AS last_day\nFROM internal.retail.FactOnlineSales\nWHERE DateKey BETWEEN '2009-01-01' AND '2009-12-31'",
+        "rows": [
+          [
+            2504,
+            857728031.35,
+            10370799.63,
+            0,
+            "2009-01-01",
+            "2009-12-31"
+          ]
+        ],
+        "columns": [
+          "products_with_2009_sales",
+          "total_2009_revenue",
+          "total_2009_returns",
+          "negative_sales_rows",
+          "first_day",
+          "last_day"
+        ],
+        "row_count": 1
+      }
+    }
+  }
+}

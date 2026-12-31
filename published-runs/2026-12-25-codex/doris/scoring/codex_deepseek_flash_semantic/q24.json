@@ -1,0 +1,13 @@
+{
+  "question_id": 24,
+  "verdict": "pass",
+  "analytical_verdict": "pass",
+  "reason": "The candidate returns all eight category return rates with the same values as the reference after ordinary rounding; only the reference's extra total columns are omitted.",
+  "skipped_judge": false,
+  "judge_tokens_in": 5488,
+  "judge_tokens_out": 677,
+  "judge_latency_ms": 6370,
+  "judge_model": "k3.2-flash",
+  "judge_protocol": "analytical-v10",
+  "system": "codex_deepseek_flash_semantic"
+}

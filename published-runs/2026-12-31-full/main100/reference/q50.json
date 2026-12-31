@@ -1,0 +1,19 @@
+{
+  "question_id": 50,
+  "exec_ms": 82,
+  "error": null,
+  "sql": "WITH stores_both_years AS (SELECT DISTINCT StoreKey FROM internal.retail.FactSales WHERE YEAR(DateKey) = 2008 INTERSECT DISTINCT SELECT DISTINCT StoreKey FROM internal.retail.FactSales WHERE YEAR(DateKey) = 2009), sales_2008 AS (SELECT SUM(SalesAmount) AS sales FROM internal.retail.FactSales WHERE YEAR(DateKey) = 2008 AND StoreKey IN (SELECT StoreKey FROM stores_both_years)), sales_2009 AS (SELECT SUM(SalesAmount) AS sales FROM internal.retail.FactSales WHERE YEAR(DateKey) = 2009 AND StoreKey IN (SELECT StoreKey FROM stores_both_years)) SELECT s9.sales AS sales_2009, s8.sales AS sales_2008, ROUND((s9.sales - s8.sales) * 100.0 / s8.sales, 2) AS growth_pct FROM sales_2009 AS s9 CROSS JOIN sales_2008 AS s8",
+  "rows": [
+    [
+      3719161099.23683,
+      4111233534.6852317,
+      -9.54
+    ]
+  ],
+  "columns": [
+    "sales_2009",
+    "sales_2008",
+    "growth_pct"
+  ],
+  "row_count": 1
+}

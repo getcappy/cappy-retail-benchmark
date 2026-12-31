@@ -1,0 +1,19 @@
+{
+  "question_id": 52,
+  "model": "gpt-6.3-astra",
+  "sql": "SELECT max(UnitPrice) AS highest_unit_price\nFROM retail.DimProduct;",
+  "tokens_in": 15536,
+  "tokens_out": 20,
+  "latency_ms_gen": 17923,
+  "latency_ms_exec": 3,
+  "variant": "semantic",
+  "rows": [
+    [
+      3199.99
+    ]
+  ],
+  "columns": [
+    "highest_unit_price"
+  ],
+  "row_count": 1
+}

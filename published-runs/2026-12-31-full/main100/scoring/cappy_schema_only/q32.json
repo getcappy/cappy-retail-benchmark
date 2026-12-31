@@ -1,0 +1,13 @@
+{
+  "question_id": 32,
+  "verdict": "pass",
+  "analytical_verdict": "pass",
+  "reason": "The candidate explicitly delivers the matching customer count (17,671) and gross lifetime value ($1,191,133,222.28), with additional net-value detail not contradicting the reference.",
+  "skipped_judge": false,
+  "judge_tokens_in": 6615,
+  "judge_tokens_out": 225,
+  "judge_latency_ms": 2665,
+  "judge_model": "k3.2-flash",
+  "judge_protocol": "analytical-v10",
+  "system": "cappy_schema_only"
+}

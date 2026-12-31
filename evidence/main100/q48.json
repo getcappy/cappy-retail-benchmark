@@ -1,0 +1,714 @@
+{
+  "question_id": 48,
+  "reference": {
+    "sql": "/* Complex: comparing stores with high outages vs low outages */ WITH store_outages AS (SELECT StoreKey, COUNT() AS outage_count, SUM(DownTime) AS total_downtime FROM internal.retail.FactITSLA GROUP BY StoreKey), store_sales AS (SELECT StoreKey, SUM(SalesAmount) AS total_sales FROM internal.retail.FactSales GROUP BY StoreKey) SELECT CASE WHEN so.total_downtime > 1000 THEN 'High Downtime' ELSE 'Low Downtime' END AS downtime_group, AVG(ss.total_sales) AS avg_sales, COUNT() AS store_count FROM store_outages AS so JOIN store_sales AS ss ON so.StoreKey = ss.StoreKey GROUP BY downtime_group",
+    "columns": [
+      "downtime_group",
+      "avg_sales",
+      "store_count"
+    ],
+    "row_count": 2,
+    "rows": [
+      [
+        "Low Downtime",
+        23442799.72436779,
+        187
+      ],
+      [
+        "High Downtime",
+        56203048.9136494,
+        112
+      ]
+    ]
+  },
+  "arms": {
+    "cappy-raw": {
+      "verdict": "fail",
+      "analytical_verdict": "pass",
+      "reason": "Although it does not reproduce the reference downtime-group rows, the candidate delivers a complete, data-supported correlation analysis that directly answers the open-ended question while clearly distinguishing store-size effects from within-store associations.",
+      "skipped_judge": false,
+      "outputs": [
+        {
+          "type": "chart",
+          "result_id": "query_27684ea95f3e925e",
+          "config": {
+            "query_id": "query_27684ea95f3e925e",
+            "chart_type": "bar",
+            "x_axis_key": "downtime_bucket",
+            "x_axis_type": "category",
+            "x_axis_label": "当日 IT 停机时长",
+            "series": [
+              {
+                "data_key": "avg_ratio_vs_baseline",
+                "label": "销售额相对基准比值",
+                "value_format": {
+                  "d3_format": ".3f"
+                }
+              }
+            ],
+            "y_axis_min": 0.8,
+            "y_axis_label": "销售额 / 同店同星期基准",
+            "title": "按当日停机时长分组的门店销售额相对基准比值（2007–2009）"
+          }
+        },
+        {
+          "type": "text",
+          "text": "**Short answer: essentially no — the correlation you see at first glance is a size effect, not an outage effect.** Stores with more sales also have more IT machines and therefore more outages; once you compare each store against itself, the correlation disappears, and the small dip on outage days does not scale with how long the outage lasted.\n\nScope: `FactITSLA.DownTime` summed per store-day (outage proxy) vs `FactSales.SalesAmount` summed per store-day, all channels since FactSales attributes every row to a StoreKey. 2007-01-01 → 2009-12-31, <citation-number id=\"query_c9b8237dd0a481cf\" column=\"n_store_days\">309,058</citation-number> store-days across 306 stores, <citation-number id=\"query_c9b8237dd0a481cf\" column=\"outage_days\">4,710</citation-number> with at least one outage.\n\n**Correlation by level of analysis**\n\n| Level | Pearson r | What it means |\n|---|---|---|\n| Store-day, pooled | 0.057 | Almost nothing; and it is *positive*, i.e. outage days look like *bigger* sales days (avg <citation-number id=\"query_c9b8237dd0a481cf\" column=\"avg_sales_outage_day\">124,698</citation-number> vs <citation-number id=\"query_c9b8237dd0a481cf\" column=\"avg_sales_normal_day\">38,858</citation-number>) |\n| Store total (3-year) | 0.727 | Strong — but it's store size: machines vs downtime r = 0.85, daily sales vs downtime r = 0.71 (<citation-number id=\"query_adabd7c9fabc2694\" column=\"r_sales_vs_downtime\">0.71</citation-number>, <citation-number id=\"query_adabd7c9fabc2694\" column=\"r_machines_vs_downtime\">0.85</citation-number>) |\n| Store-day, within store (demeaned) | 0.00099 | Zero — this is the apples-to-apples view (<citation-number id=\"query_37af67dc000562fe\" column=\"pearson_r_within_store\">0.001</citation-number>) |\n\n**What the flip to negative looks like when you control for store mix:** on outage days a store rings up <citation-number id=\"query_57c0bc26287ed06d\" column=\"ratio_outage_day\">0.913</citation-number> of its own average day, against <citation-number id=\"query_57c0bc26287ed06d\" column=\"ratio_normal_day\">1.001</citation-number> on normal days — roughly a 9% shortfall that is statistically solid (4,710 days, SE ≈ 0.007). The day after an outage is similar: <citation-number id=\"query_66e804f56452be07\" column=\"ratio_day_after_outage\">0.910</citation-number> of baseline.\n\n**But that shortfall is not dose-responsive** (chart above). Downtimes of 1–60 min produce the same ~9% dip as outages over 240 min (0.91 vs 0.95), which is what you'd expect if outages cluster at stores/days already disrupted (remodels, audits, incidents) rather than if the downtime itself is knocking out sales. Average downtime is only ~80 minutes, orders of magnitude less than <citation-number id=\"query_27684ea95f3e925e\" column=\"avg_ratio_vs_baseline\">0.95</citation-number>-level damage would require.\n\nPractical takeaway: don't use outage counts or downtime to explain or forecast sales amount. If you want the IT-impact story, the defensible metric is the same-store outage-day sales index (~0.91) computed against a store × weekday baseline, and it should be labeled as an association, not a causal ROI figure. One caveat worth noting: the 7 stores with zero recorded downtime in the whole period average far higher daily sales than the 299 stores with outages, so store-level comparisons are dominated by mix rather than by IT health."
+        }
+      ],
+      "results": {
+        "query_27684ea95f3e925e": {
+          "sql": "WITH outage AS (\n  SELECT DateKey, StoreKey, SUM(DownTime) AS downtime\n  FROM internal.retail.FactITSLA GROUP BY 1,2\n),\nsales AS (\n  SELECT DateKey, StoreKey, SUM(SalesAmount) AS sales_amount\n  FROM internal.retail.FactSales GROUP BY 1,2\n),\npanel AS (\n  SELECT s.StoreKey, s.DateKey, COALESCE(o.downtime,0) AS dt, s.sales_amount AS sa\n  FROM sales s LEFT JOIN outage o ON s.DateKey = o.DateKey AND s.StoreKey = o.StoreKey\n),\nbase AS (  -- store x day-of-week baseline to control for weekly seasonality\n  SELECT StoreKey, DAYOFWEEK(DateKey) AS dow, AVG(sa) AS dow_avg\n  FROM panel WHERE dt = 0 GROUP BY 1,2\n)\nSELECT CASE WHEN p.dt = 0 THEN '0 (no outage)'\n            WHEN p.dt <= 60 THEN '1-60 min'\n            WHEN p.dt <= 120 THEN '61-120 min'\n            WHEN p.dt <= 240 THEN '121-240 min'\n            ELSE '>240 min' END AS downtime_bucket,\n       COUNT(*) AS store_days,\n       AVG(p.sa / b.dow_avg) AS avg_ratio_vs_baseline,\n       STDDEV(p.sa / b.dow_avg) AS sd_ratio\nFROM panel p JOIN base b ON p.StoreKey = b.StoreKey AND DAYOFWEEK(p.DateKey) = b.dow\nGROUP BY 1 ORDER BY 1",
+          "columns": [
+            "downtime_bucket",
+            "store_days",
+            "avg_ratio_vs_baseline",
+            "sd_ratio"
+          ],
+          "row_count": 5,
+          "rows": [
+            [
+              "0 (no outage)",
+              304348,
+              1.0000000000000144,
+              0.5970039088072235
+            ],
+            [
+              "1-60 min",
+              4348,
+              0.9115705256644137,
+              0.5117318113110324
+            ],
+            [
+              "121-240 min",
+              27,
+              0.9355867977612834,
+              0.4691338351819219
+            ],
+            [
+              "61-120 min",
+              49,
+              0.9483205431770586,
+              0.33239564421437656
+            ],
+            [
+              ">240 min",
+              286,
+              0.9539506202023935,
+              0.5082031365846287
+            ]
+          ]
+        },
+        "query_c9b8237dd0a481cf": {
+          "sql": "WITH outage AS (\n  SELECT DateKey, StoreKey, SUM(DownTime) AS downtime\n  FROM internal.retail.FactITSLA GROUP BY 1,2\n),\nsales AS (\n  SELECT DateKey, StoreKey, SUM(SalesAmount) AS sales_amount, SUM(SalesQuantity) AS qty\n  FROM internal.retail.FactSales GROUP BY 1,2\n),\npanel AS (\n  SELECT s.DateKey, s.StoreKey, COALESCE(o.downtime,0) AS downtime, s.sales_amount, s.qty\n  FROM sales s LEFT JOIN outage o ON s.DateKey = o.DateKey AND s.StoreKey = o.StoreKey\n)\nSELECT COUNT(*) AS n_store_days,\n       SUM(CASE WHEN downtime > 0 THEN 1 ELSE 0 END) AS outage_days,\n       AVG(CASE WHEN downtime > 0 THEN sales_amount END) AS avg_sales_outage_day,\n       AVG(CASE WHEN downtime = 0 THEN sales_amount END) AS avg_sales_normal_day,\n       AVG(CASE WHEN downtime > 0 THEN qty END) AS avg_qty_outage_day,\n       AVG(CASE WHEN downtime = 0 THEN qty END) AS avg_qty_normal_day,\n       (COUNT(*)*SUM(downtime*sales_amount) - SUM(downtime)*SUM(sales_amount))\n         / SQRT((COUNT(*)*SUM(downtime*downtime) - SUM(downtime)*SUM(downtime)) * (COUNT(*)*SUM(sales_amount*sales_amount) - SUM(sales_amount)*SUM(sales_amount))) AS pearson_r\nFROM panel",
+          "columns": [
+            "n_store_days",
+            "outage_days",
+            "avg_sales_outage_day",
+            "avg_sales_normal_day",
+            "avg_qty_outage_day",
+            "avg_qty_normal_day",
+            "pearson_r"
+          ],
+          "row_count": 1,
+          "rows": [
+            [
+              309058,
+              4710,
+              124698.07089624064,
+              38857.918221771615,
+              576.0857749469214,
+              166.2803435540894,
+              0.05707768505416653
+            ]
+          ]
+        },
+        "query_adabd7c9fabc2694": {
+          "sql": "WITH m AS (SELECT StoreKey, COUNT(*) AS machines FROM internal.retail.DimMachine GROUP BY 1),\no AS (SELECT StoreKey, SUM(DownTime) AS downtime FROM internal.retail.FactITSLA GROUP BY 1),\ns AS (SELECT StoreKey, AVG(sales_amount) AS sales_per_day FROM (SELECT StoreKey, DateKey, SUM(SalesAmount) AS sales_amount FROM internal.retail.FactSales GROUP BY 1,2) t GROUP BY 1),\nj AS (SELECT s.StoreKey, s.sales_per_day, COALESCE(o.downtime,0) AS downtime, COALESCE(m.machines,0) AS machines FROM s LEFT JOIN o ON s.StoreKey=o.StoreKey LEFT JOIN m ON s.StoreKey=m.StoreKey)\nSELECT (COUNT(*)*SUM(sales_per_day*downtime) - SUM(sales_per_day)*SUM(downtime))\n         / SQRT((COUNT(*)*SUM(sales_per_day*sales_per_day) - SUM(sales_per_day)*SUM(sales_per_day)) * (COUNT(*)*SUM(downtime*downtime) - SUM(downtime)*SUM(downtime))) AS r_sales_vs_downtime,\n       (COUNT(*)*SUM(machines*downtime) - SUM(machines)*SUM(downtime))\n         / SQRT((COUNT(*)*SUM(machines*machines) - SUM(machines)*SUM(machines)) * (COUNT(*)*SUM(downtime*downtime) - SUM(downtime)*SUM(downtime))) AS r_machines_vs_downtime,\n       AVG(CASE WHEN downtime > 0 THEN sales_per_day END) AS avg_daily_sales_outage_stores,\n       AVG(CASE WHEN downtime = 0 THEN sales_per_day END) AS avg_daily_sales_no_outage_stores,\n       SUM(CASE WHEN downtime > 0 THEN 1 ELSE 0 END) AS stores_with_outage\nFROM j",
+          "columns": [
+            "r_sales_vs_downtime",
+            "r_machines_vs_downtime",
+            "avg_daily_sales_outage_stores",
+            "avg_daily_sales_no_outage_stores",
+            "stores_with_outage"
+          ],
+          "row_count": 1,
+          "rows": [
+            [
+              0.7103351310800726,
+              0.8526240349979921,
+              34073.5080449491,
+              237908.21160491835,
+              299
+            ]
+          ]
+        },
+        "query_37af67dc000562fe": {
+          "sql": "WITH outage AS (\n  SELECT DateKey, StoreKey, SUM(DownTime) AS downtime\n  FROM internal.retail.FactITSLA GROUP BY 1,2\n),\nsales AS (\n  SELECT DateKey, StoreKey, SUM(SalesAmount) AS sales_amount\n  FROM internal.retail.FactSales GROUP BY 1,2\n),\npanel AS (\n  SELECT s.StoreKey, s.DateKey, COALESCE(o.downtime,0) AS downtime, s.sales_amount\n  FROM sales s LEFT JOIN outage o ON s.DateKey = o.DateKey AND s.StoreKey = o.StoreKey\n),\ndm AS (\n  SELECT StoreKey, DateKey, downtime, sales_amount,\n         downtime - AVG(downtime) OVER (PARTITION BY StoreKey) AS dx,\n         sales_amount - AVG(sales_amount) OVER (PARTITION BY StoreKey) AS dy\n  FROM panel\n)\nSELECT COUNT(*) AS n_store_days,\n       (COUNT(*)*SUM(dx*dy) - SUM(dx)*SUM(dy))\n         / SQRT((COUNT(*)*SUM(dx*dx) - SUM(dx)*SUM(dx)) * (COUNT(*)*SUM(dy*dy) - SUM(dy)*SUM(dy))) AS pearson_r_within_store\nFROM dm",
+          "columns": [
+            "n_store_days",
+            "pearson_r_within_store"
+          ],
+          "row_count": 1,
+          "rows": [
+            [
+              309058,
+              0.0009861162643199784
+            ]
+          ]
+        },
+        "query_57c0bc26287ed06d": {
+          "sql": "WITH outage AS (\n  SELECT DateKey, StoreKey, SUM(DownTime) AS downtime\n  FROM internal.retail.FactITSLA GROUP BY 1,2\n),\nsales AS (\n  SELECT DateKey, StoreKey, SUM(SalesAmount) AS sales_amount\n  FROM internal.retail.FactSales GROUP BY 1,2\n),\npanel AS (\n  SELECT s.StoreKey, s.DateKey, COALESCE(o.downtime,0) AS dt, s.sales_amount AS sa\n  FROM sales s LEFT JOIN outage o ON s.DateKey = o.DateKey AND s.StoreKey = o.StoreKey\n),\nbase AS (SELECT StoreKey, AVG(sa) AS store_avg FROM panel GROUP BY StoreKey)\nSELECT COUNT(DISTINCT p.StoreKey) AS stores_with_outage,\n       SUM(CASE WHEN p.dt > 0 THEN 1 ELSE 0 END) AS outage_days,\n       AVG(CASE WHEN p.dt > 0 THEN p.sa END) AS avg_sales_outage_day,\n       AVG(CASE WHEN p.dt > 0 THEN b.store_avg END) AS avg_store_baseline,\n       AVG(CASE WHEN p.dt > 0 THEN p.sa / b.store_avg END) AS ratio_outage_day,\n       AVG(CASE WHEN p.dt = 0 THEN p.sa / b.store_avg END) AS ratio_normal_day\nFROM panel p JOIN base b ON p.StoreKey = b.StoreKey\nWHERE p.StoreKey IN (SELECT DISTINCT StoreKey FROM outage)",
+          "columns": [
+            "stores_with_outage",
+            "outage_days",
+            "avg_sales_outage_day",
+            "avg_store_baseline",
+            "ratio_outage_day",
+            "ratio_normal_day"
+          ],
+          "row_count": 1,
+          "rows": [
+            [
+              299,
+              4710,
+              124698.07089624194,
+              124919.91108436766,
+              0.9133186953279088,
+              1.001359713532579
+            ]
+          ]
+        },
+        "query_66e804f56452be07": {
+          "sql": "WITH outage AS (\n  SELECT DateKey, StoreKey, SUM(DownTime) AS downtime\n  FROM internal.retail.FactITSLA GROUP BY 1,2\n),\nsales AS (\n  SELECT DateKey, StoreKey, SUM(SalesAmount) AS sales_amount\n  FROM internal.retail.FactSales GROUP BY 1,2\n),\npanel AS (\n  SELECT s.StoreKey, s.DateKey, COALESCE(o.downtime,0) AS dt, s.sales_amount AS sa\n  FROM sales s LEFT JOIN outage o ON s.DateKey = o.DateKey AND s.StoreKey = o.StoreKey\n),\nbase AS (SELECT StoreKey, AVG(sa) AS store_avg FROM panel GROUP BY StoreKey)\nSELECT AVG(CASE WHEN prev.dt > 0 THEN cur.sa / b.store_avg END) AS ratio_day_after_outage,\n       COUNT(CASE WHEN prev.dt > 0 THEN 1 END) AS pairs_day_after_outage\nFROM panel cur\nJOIN panel prev ON prev.StoreKey = cur.StoreKey AND prev.DateKey = DATE_SUB(cur.DateKey, INTERVAL 1 DAY)\nJOIN base b ON cur.StoreKey = b.StoreKey",
+          "columns": [
+            "ratio_day_after_outage",
+            "pairs_day_after_outage"
+          ],
+          "row_count": 1,
+          "rows": [
+            [
+              0.9099199362058872,
+              4639
+            ]
+          ]
+        }
+      }
+    },
+    "cappy-sem": {
+      "verdict": "fail",
+      "analytical_verdict": "pass",
+      "reason": "The candidate does not reproduce the reference rows, but under open_analysis it provides a complete, well-supported store-day correlation analysis that directly answers the question with appropriate caveats.",
+      "skipped_judge": false,
+      "outputs": [
+        {
+          "type": "text",
+          "text": "I'll start by consulting the project playbooks for how to model outage and sales data together."
+        },
+        {
+          "type": "text",
+          "text": "Next, I'll check the outage/sales table schemas."
+        },
+        {
+          "type": "text",
+          "text": "Store channel has exactly the 299 stores covered by IT outages. Now I'll build a store-day panel (sales vs. downtime) and measure the correlation."
+        },
+        {
+          "type": "text",
+          "text": "Correlation at store-day level is essentially zero. Next I'll control for store mix and day-of-week/seasonality, since outage days may cluster in specific stores or dates."
+        },
+        {
+          "type": "text",
+          "text": "The monthly series shows a negative correlation — I need to check whether that's a real effect or a time trend."
+        },
+        {
+          "type": "text",
+          "text": "Both series trend in opposite directions, so the monthly -0.67 is a trend artifact. Let me quantify the implied dollar impact and check significance."
+        },
+        {
+          "type": "chart",
+          "result_id": "query_573447047ba66085",
+          "config": {
+            "query_id": "query_573447047ba66085",
+            "chart_type": "bar",
+            "x_axis_key": "downtime_bucket",
+            "x_axis_type": "category",
+            "x_axis_label": "Store-day downtime bucket",
+            "series": [
+              {
+                "data_key": "sales_index_vs_expected_pct",
+                "label": "Sales index vs expected",
+                "value_format": {
+                  "d3_format": ".1f",
+                  "suffix": "%"
+                }
+              }
+            ],
+            "y_axis_min": 90,
+            "y_axis_max": 105,
+            "y_axis_label": "Sales index vs expected (%)",
+            "show_data_labels": true,
+            "title": "Store-day sales vs expected by IT downtime level (2007–2009)"
+          }
+        },
+        {
+          "type": "chart",
+          "result_id": "query_c49c110dd717de91",
+          "config": {
+            "query_id": "query_c49c110dd717de91",
+            "chart_type": "mixed",
+            "x_axis_key": "ym",
+            "x_axis_type": "category",
+            "x_axis_label": "Month",
+            "series": [
+              {
+                "data_key": "store_sales_amount",
+                "label": "Store sales amount",
+                "value_format": {
+                  "d3_format": ",.0f",
+                  "compact": "financial",
+                  "prefix": "$"
+                },
+                "series_type": "bar",
+                "y_axis": "left"
+              },
+              {
+                "data_key": "outage_events",
+                "label": "Outage events",
+                "value_format": {
+                  "d3_format": ",.0f"
+                },
+                "series_type": "line",
+                "y_axis": "right"
+              }
+            ],
+            "y_axis_label": "Store sales amount",
+            "y_axis_right_label": "Outage events",
+            "hide_total": true,
+            "title": "Monthly store sales and IT outage events (Jan 2007 – Dec 2009)"
+          }
+        },
+        {
+          "type": "text",
+          "text": "## Answer: Essentially no correlation — IT outages do not move sales amount at the store-day level\n\nLinking `FactITSLA` (downtime, in minutes) to store-channel sales in `FactSales` at the natural grain of both — store × day — over 2007-01-01 to 2009-12-31 gives a Pearson correlation of <citation-number id=\"query_f4895ed2732fe68a\" column=\"pearson_corr_store_day\">-0.0027</citation-number> across <citation-number id=\"query_f4895ed2732fe68a\" column=\"store_days\">301386</citation-number> store-days (of which <citation-number id=\"query_f4895ed2732fe68a\" column=\"outage_store_days\">4135</citation-number> had an outage). That is statistically indistinguishable from zero ($|r|\\sqrt{n} \\approx 1.5$, below the 1.96 threshold), and $r^2$ implies downtime explains ~0.001% of sales variation.\n\nThe raw gap looks bigger than it is: outage days average <citation-number id=\"query_f4895ed2732fe68a\" column=\"avg_sales_outage_days\">21177.34</citation-number> in sales vs <citation-number id=\"query_f4895ed2732fe68a\" column=\"avg_sales_clean_days\">23062.28</citation-number> on clean days (−8%). But that gap is **composition, not cause** — outages are concentrated in a subset of smaller stores. Once each store-day is indexed against its own store average *and* that calendar day's chain average, outage days land at 99.6% of expected and the gap disappears.\n\n<table><caption>Sales variance vs expected on outage store-days (2007–2009)</caption><thead><tr><th>Segment</th><th>Store-days</th><th>Expected sales</th><th>Actual sales</th><th>Variance</th><th>Variance %</th></tr></thead><tbody><tr><td>All store-days</td><td>301,386</td><td>$6,950,686,622</td><td>$6,942,853,195</td><td>−$7,833,427</td><td>−0.11%</td></tr><tr><td>Any outage day</td><td>4,135</td><td>$87,722,353</td><td>$87,568,285</td><td>−$154,068</td><td>−0.18%</td></tr><tr><td>Outage &gt; 120 min</td><td>233</td><td>$5,177,761</td><td>$5,167,660</td><td>−$10,101</td><td>−0.20%</td></tr><tr><td>POS outage day</td><td>183</td><td>$3,961,253</td><td>$3,779,764</td><td>−$181,489</td><td>−4.58%</td></tr></tbody></table>\n\n**The one exception worth noting:** days with a **POS-type outage** show a <citation-number id=\"query_f078fdcce29367d4\" column=\"variance_pct\">-4.58</citation-number>% shortfall versus expected — the only segment with a visible effect (POS outages are also by far the longest, averaging ~600 min). Directionally sensible, but it rests on just 183 store-days.\n\n**Beware a misleading aggregate view.** Rolling up to monthly totals produces a correlation of <citation-number id=\"query_18d01beded75c2a4\" column=\"pearson_corr_events_monthly\">-0.6723</citation-number> between outage events and sales — which looks like a strong negative relationship. It isn't: as the chart shows, sales fell steadily from 2007 to 2009 while outage events rose (≈60–90/month in 2007 → 190–230/month in 2009). Opposite secular trends manufacture correlation. The store-day analysis, which controls for date, shows the true relationship is nil.\n\n**Bottom line:** at any given store on any given day, IT downtime — even multi-hour outages — does not measurably reduce sales amount. Only POS-machine outages show a small, plausible effect, and it is based on a thin sample.\n\nLet me know if you'd like me to dig into the POS outage cases specifically or run the same test on other channels."
+        }
+      ],
+      "results": {
+        "query_573447047ba66085": {
+          "sql": "WITH sales AS (\n  SELECT StoreKey, DateKey, SUM(SalesAmount) AS sales_amount\n  FROM internal.retail.FactSales\n  WHERE channelKey = (SELECT ChannelKey FROM internal.retail.DimChannel WHERE ChannelName = 'Store')\n  GROUP BY StoreKey, DateKey\n),\ndt AS (\n  SELECT StoreKey, DateKey, SUM(DownTime) AS downtime_min, COUNT(*) AS outage_events\n  FROM internal.retail.FactITSLA\n  GROUP BY StoreKey, DateKey\n),\npanel AS (\n  SELECT s.StoreKey, s.DateKey, s.sales_amount, IFNULL(d.downtime_min,0) AS downtime_min, IFNULL(d.outage_events,0) AS outage_events\n  FROM sales s LEFT JOIN dt d ON s.StoreKey = d.StoreKey AND s.DateKey = d.DateKey\n),\nstore_avg AS (SELECT StoreKey, AVG(sales_amount) AS store_avg FROM panel GROUP BY StoreKey),\ndate_avg AS (SELECT DateKey, AVG(sales_amount) AS date_avg FROM panel GROUP BY DateKey),\ngrand AS (SELECT AVG(sales_amount) AS grand_avg FROM panel),\nnorm AS (\n  SELECT p.StoreKey, p.DateKey, p.downtime_min, p.outage_events,\n         p.sales_amount / (sa.store_avg * da.date_avg / g.grand_avg) AS sales_index\n  FROM panel p\n  JOIN store_avg sa ON p.StoreKey = sa.StoreKey\n  JOIN date_avg da ON p.DateKey = da.DateKey\n  CROSS JOIN grand g\n)\nSELECT\n  CASE WHEN downtime_min = 0 THEN '1. No outage'\n       WHEN downtime_min <= 30 THEN '2. 1-30 min'\n       WHEN downtime_min <= 120 THEN '3. 31-120 min'\n       WHEN downtime_min <= 480 THEN '4. 121-480 min'\n       ELSE '5. > 480 min' END AS downtime_bucket,\n  COUNT(*) AS store_days,\n  ROUND(AVG(downtime_min), 1) AS avg_downtime_min,\n  ROUND(AVG(sales_index) * 100, 2) AS sales_index_vs_expected_pct,\n  ROUND(AVG(outage_events), 2) AS avg_outage_events\nFROM norm\nGROUP BY 1\nORDER BY 1",
+          "columns": [
+            "downtime_bucket",
+            "store_days",
+            "avg_downtime_min",
+            "sales_index_vs_expected_pct",
+            "avg_outage_events"
+          ],
+          "row_count": 5,
+          "rows": [
+            [
+              "1. No outage",
+              297251,
+              0,
+              99.56,
+              0
+            ],
+            [
+              "2. 1-30 min",
+              1971,
+              15.1,
+              99.62,
+              1
+            ],
+            [
+              "3. 31-120 min",
+              1931,
+              45.7,
+              99.48,
+              1.02
+            ],
+            [
+              "4. 121-480 min",
+              63,
+              292.2,
+              91.82,
+              1.02
+            ],
+            [
+              "5. > 480 min",
+              170,
+              966.1,
+              103.31,
+              1.06
+            ]
+          ]
+        },
+        "query_c49c110dd717de91": {
+          "sql": "WITH sales AS (\n  SELECT DATE_FORMAT(DateKey, '%Y-%m') AS ym, SUM(SalesAmount) AS sales_amount\n  FROM internal.retail.FactSales\n  WHERE channelKey = (SELECT ChannelKey FROM internal.retail.DimChannel WHERE ChannelName = 'Store')\n  GROUP BY 1\n),\ndt AS (\n  SELECT DATE_FORMAT(DateKey, '%Y-%m') AS ym, SUM(DownTime) AS downtime_min, COUNT(*) AS outage_events, COUNT(DISTINCT StoreKey) AS stores_affected\n  FROM internal.retail.FactITSLA GROUP BY 1\n)\nSELECT s.ym,\n  ROUND(s.sales_amount, 0) AS store_sales_amount,\n  IFNULL(ROUND(d.downtime_min, 0), 0) AS downtime_min,\n  IFNULL(d.outage_events, 0) AS outage_events,\n  IFNULL(d.stores_affected, 0) AS stores_affected\nFROM sales s LEFT JOIN dt d ON s.ym = d.ym\nORDER BY s.ym",
+          "columns": [
+            "ym",
+            "store_sales_amount",
+            "downtime_min",
+            "outage_events",
+            "stores_affected"
+          ],
+          "row_count": 36,
+          "rows": [
+            [
+              "2007-01",
+              149232669,
+              11979,
+              87,
+              51
+            ],
+            [
+              "2007-02",
+              162636850,
+              7990,
+              71,
+              52
+            ],
+            [
+              "2007-03",
+              177329744,
+              3843,
+              60,
+              42
+            ],
+            [
+              "2007-04",
+              264388198,
+              6070,
+              79,
+              46
+            ],
+            [
+              "2007-05",
+              274995144,
+              10441,
+              92,
+              55
+            ],
+            [
+              "2007-06",
+              266037887,
+              5011,
+              69,
+              39
+            ],
+            [
+              "2007-07",
+              229665307,
+              4352,
+              56,
+              35
+            ],
+            [
+              "2007-08",
+              234181562,
+              7686,
+              69,
+              51
+            ],
+            [
+              "2007-09",
+              228550214,
+              8210,
+              73,
+              44
+            ],
+            [
+              "2007-10",
+              284427062,
+              8122,
+              58,
+              41
+            ],
+            [
+              "2007-11",
+              251691840,
+              4870,
+              64,
+              50
+            ],
+            [
+              "2007-12",
+              260044414,
+              7845,
+              78,
+              59
+            ],
+            [
+              "2008-01",
+              150331500,
+              6000,
+              111,
+              83
+            ],
+            [
+              "2008-02",
+              154358420,
+              3995,
+              116,
+              89
+            ],
+            [
+              "2008-03",
+              155190346,
+              12631,
+              134,
+              99
+            ],
+            [
+              "2008-04",
+              189809752,
+              8796,
+              124,
+              82
+            ],
+            [
+              "2008-05",
+              187630896,
+              10726,
+              135,
+              94
+            ],
+            [
+              "2008-06",
+              178887555,
+              9289,
+              151,
+              95
+            ],
+            [
+              "2008-07",
+              208886471,
+              8548,
+              131,
+              91
+            ],
+            [
+              "2008-08",
+              197193882,
+              10104,
+              119,
+              83
+            ],
+            [
+              "2008-09",
+              194770515,
+              12835,
+              145,
+              102
+            ],
+            [
+              "2008-10",
+              178204540,
+              10988,
+              157,
+              110
+            ],
+            [
+              "2008-11",
+              212479199,
+              10898,
+              146,
+              87
+            ],
+            [
+              "2008-12",
+              220717230,
+              12109,
+              124,
+              84
+            ],
+            [
+              "2009-01",
+              139006094,
+              11922,
+              216,
+              142
+            ],
+            [
+              "2009-02",
+              134720417,
+              12916,
+              193,
+              134
+            ],
+            [
+              "2009-03",
+              136175820,
+              22845,
+              223,
+              148
+            ],
+            [
+              "2009-04",
+              161003738,
+              16369,
+              214,
+              138
+            ],
+            [
+              "2009-05",
+              177321729,
+              15508,
+              195,
+              142
+            ],
+            [
+              "2009-06",
+              170851446,
+              15935,
+              200,
+              134
+            ],
+            [
+              "2009-07",
+              169228852,
+              15173,
+              200,
+              129
+            ],
+            [
+              "2009-08",
+              167717421,
+              20814,
+              231,
+              150
+            ],
+            [
+              "2009-09",
+              161041593,
+              12192,
+              207,
+              135
+            ],
+            [
+              "2009-10",
+              173774732,
+              17717,
+              205,
+              134
+            ],
+            [
+              "2009-11",
+              167979363,
+              17610,
+              203,
+              131
+            ],
+            [
+              "2009-12",
+              172390796,
+              14360,
+              189,
+              123
+            ]
+          ]
+        },
+        "query_f4895ed2732fe68a": {
+          "sql": "WITH sales AS (\n  SELECT StoreKey, DateKey, SUM(SalesAmount) AS sales_amount\n  FROM internal.retail.FactSales\n  WHERE channelKey = (SELECT ChannelKey FROM internal.retail.DimChannel WHERE ChannelName = 'Store')\n  GROUP BY StoreKey, DateKey\n),\ndt AS (\n  SELECT StoreKey, DateKey, SUM(DownTime) AS downtime_min, COUNT(*) AS outage_events\n  FROM internal.retail.FactITSLA\n  GROUP BY StoreKey, DateKey\n),\npanel AS (\n  SELECT s.StoreKey, s.DateKey, s.sales_amount,\n         IFNULL(d.downtime_min, 0) AS downtime_min,\n         IFNULL(d.outage_events, 0) AS outage_events\n  FROM sales s\n  LEFT JOIN dt d ON s.StoreKey = d.StoreKey AND s.DateKey = d.DateKey\n)\nSELECT\n  COUNT(*) AS store_days,\n  SUM(CASE WHEN downtime_min > 0 THEN 1 ELSE 0 END) AS outage_store_days,\n  ROUND(SUM(sales_amount), 0) AS total_sales,\n  ROUND(AVG(sales_amount), 2) AS avg_sales_per_store_day,\n  ROUND(AVG(CASE WHEN downtime_min > 0 THEN sales_amount END), 2) AS avg_sales_outage_days,\n  ROUND(AVG(CASE WHEN downtime_min = 0 THEN sales_amount END), 2) AS avg_sales_clean_days,\n  ROUND(\n    (COUNT(*) * SUM(downtime_min * sales_amount) - SUM(downtime_min) * SUM(sales_amount))\n    / SQRT((COUNT(*) * SUM(downtime_min * downtime_min) - SUM(downtime_min) * SUM(downtime_min))\n         * (COUNT(*) * SUM(sales_amount * sales_amount) - SUM(sales_amount) * SUM(sales_amount)))\n  , 4) AS pearson_corr_store_day,\n  ROUND(\n    (SUM(CASE WHEN downtime_min > 0 THEN 1 ELSE 0 END) * SUM(CASE WHEN downtime_min > 0 THEN downtime_min * sales_amount END)\n     - SUM(CASE WHEN downtime_min > 0 THEN downtime_min END) * SUM(CASE WHEN downtime_min > 0 THEN sales_amount END))\n    / SQRT((SUM(CASE WHEN downtime_min > 0 THEN 1 ELSE 0 END) * SUM(CASE WHEN downtime_min > 0 THEN downtime_min * downtime_min END) - SUM(CASE WHEN downtime_min > 0 THEN downtime_min END) * SUM(CASE WHEN downtime_min > 0 THEN downtime_min END))\n         * (SUM(CASE WHEN downtime_min > 0 THEN 1 ELSE 0 END) * SUM(CASE WHEN downtime_min > 0 THEN sales_amount * sales_amount END) - SUM(CASE WHEN downtime_min > 0 THEN sales_amount END) * SUM(CASE WHEN downtime_min > 0 THEN sales_amount END)))\n  , 4) AS pearson_corr_outage_days_only\nFROM panel",
+          "columns": [
+            "store_days",
+            "outage_store_days",
+            "total_sales",
+            "avg_sales_per_store_day",
+            "avg_sales_outage_days",
+            "avg_sales_clean_days",
+            "pearson_corr_store_day",
+            "pearson_corr_outage_days_only"
+          ],
+          "row_count": 1,
+          "rows": [
+            [
+              301386,
+              4135,
+              6942853195,
+              23036.42,
+              21177.34,
+              23062.28,
+              -0.0027,
+              0.025
+            ]
+          ]
+        },
+        "query_f078fdcce29367d4": {
+          "sql": "WITH sales AS (\n  SELECT StoreKey, DateKey, SUM(SalesAmount) AS sales_amount\n  FROM internal.retail.FactSales\n  WHERE channelKey = (SELECT ChannelKey FROM internal.retail.DimChannel WHERE ChannelName = 'Store')\n  GROUP BY StoreKey, DateKey\n),\ndt AS (SELECT StoreKey, DateKey, SUM(DownTime) AS downtime_min FROM internal.retail.FactITSLA GROUP BY StoreKey, DateKey),\npos AS (\n  SELECT l.StoreKey, l.DateKey, SUM(l.DownTime) AS pos_downtime\n  FROM internal.retail.FactITSLA l JOIN internal.retail.DimOutage o ON l.OutageKey = o.OutageKey\n  WHERE o.OutageType = 'POS' GROUP BY l.StoreKey, l.DateKey\n),\npanel AS (\n  SELECT s.StoreKey, s.DateKey, s.sales_amount, IFNULL(d.downtime_min,0) AS downtime_min, IFNULL(p.pos_downtime,0) AS pos_downtime\n  FROM sales s LEFT JOIN dt d ON s.StoreKey=d.StoreKey AND s.DateKey=d.DateKey\n  LEFT JOIN pos p ON s.StoreKey=p.StoreKey AND s.DateKey=p.DateKey\n),\nstore_avg AS (SELECT StoreKey, AVG(sales_amount) AS store_avg FROM panel GROUP BY StoreKey),\ndate_avg AS (SELECT DateKey, AVG(sales_amount) AS date_avg FROM panel GROUP BY DateKey),\ngrand AS (SELECT AVG(sales_amount) AS grand_avg FROM panel),\nnorm AS (\n  SELECT p.StoreKey, p.DateKey, p.sales_amount, p.downtime_min, p.pos_downtime,\n         p.sales_amount / (sa.store_avg * da.date_avg / g.grand_avg) AS sales_index,\n         sa.store_avg * da.date_avg / g.grand_avg AS expected_sales\n  FROM panel p JOIN store_avg sa ON p.StoreKey=sa.StoreKey JOIN date_avg da ON p.DateKey=da.DateKey CROSS JOIN grand g\n),\ngrp AS (\n  SELECT 'All store-days' AS segment, * FROM norm\n  UNION ALL SELECT 'Any outage day', * FROM norm WHERE downtime_min > 0\n  UNION ALL SELECT 'Outage > 120 min', * FROM norm WHERE downtime_min > 120\n  UNION ALL SELECT 'POS outage day', * FROM norm WHERE pos_downtime > 0\n)\nSELECT segment,\n  COUNT(*) AS store_days,\n  ROUND(SUM(expected_sales),0) AS expected_sales,\n  ROUND(SUM(sales_amount),0) AS actual_sales,\n  ROUND(SUM(sales_amount) - SUM(expected_sales),0) AS variance_vs_expected,\n  ROUND((SUM(sales_amount) / SUM(expected_sales) - 1) * 100, 2) AS variance_pct,\n  ROUND(AVG(sales_index) * 100, 2) AS avg_sales_index_pct\nFROM grp\nGROUP BY segment\nORDER BY segment",
+          "columns": [
+            "segment",
+            "store_days",
+            "expected_sales",
+            "actual_sales",
+            "variance_vs_expected",
+            "variance_pct",
+            "avg_sales_index_pct"
+          ],
+          "row_count": 4,
+          "rows": [
+            [
+              "All store-days",
+              301386,
+              6950686622,
+              6942853195,
+              -7833427,
+              -0.11,
+              99.56
+            ],
+            [
+              "Any outage day",
+              4135,
+              87722353,
+              87568285,
+              -154068,
+              -0.18,
+              99.59
+            ],
+            [
+              "Outage > 120 min",
+              233,
+              5177761,
+              5167660,
+              -10101,
+              -0.2,
+              100.21
+            ],
+            [
+              "POS outage day",
+              183,
+              3961253,
+              3779764,
+              -181489,
+              -4.58,
+              95.68
+            ]
+          ]
+        },
+        "query_18d01beded75c2a4": {
+          "sql": "WITH sales AS (\n  SELECT DATE_FORMAT(DateKey, '%Y-%m') AS ym, SUM(SalesAmount) AS sales_amount\n  FROM internal.retail.FactSales\n  WHERE channelKey = (SELECT ChannelKey FROM internal.retail.DimChannel WHERE ChannelName = 'Store')\n  GROUP BY 1\n),\ndt AS (\n  SELECT DATE_FORMAT(DateKey, '%Y-%m') AS ym, SUM(DownTime) AS downtime_min, COUNT(*) AS outage_events\n  FROM internal.retail.FactITSLA\n  GROUP BY 1\n),\nm AS (\n  SELECT s.ym, s.sales_amount, IFNULL(d.downtime_min,0) AS downtime_min, IFNULL(d.outage_events,0) AS outage_events\n  FROM sales s LEFT JOIN dt d ON s.ym = d.ym\n)\nSELECT COUNT(*) AS months,\n  ROUND((COUNT(*) * SUM(downtime_min * sales_amount) - SUM(downtime_min) * SUM(sales_amount))\n    / SQRT((COUNT(*) * SUM(downtime_min * downtime_min) - SUM(downtime_min) * SUM(downtime_min))\n         * (COUNT(*) * SUM(sales_amount * sales_amount) - SUM(sales_amount) * SUM(sales_amount))), 4) AS pearson_corr_monthly,\n  ROUND((COUNT(*) * SUM(outage_events * sales_amount) - SUM(outage_events) * SUM(sales_amount))\n    / SQRT((COUNT(*) * SUM(outage_events * outage_events) - SUM(outage_events) * SUM(outage_events))\n         * (COUNT(*) * SUM(sales_amount * sales_amount) - SUM(sales_amount) * SUM(sales_amount))), 4) AS pearson_corr_events_monthly,\n  ROUND(MIN(sales_amount),0) AS min_month_sales, ROUND(MAX(sales_amount),0) AS max_month_sales,\n  ROUND(MIN(downtime_min),0) AS min_month_downtime, ROUND(MAX(downtime_min),0) AS max_month_downtime\nFROM m",
+          "columns": [
+            "months",
+            "pearson_corr_monthly",
+            "pearson_corr_events_monthly",
+            "min_month_sales",
+            "max_month_sales",
+            "min_month_downtime",
+            "max_month_downtime"
+          ],
+          "row_count": 1,
+          "rows": [
+            [
+              36,
+              -0.5019,
+              -0.6723,
+              134720417,
+              284427062,
+              3843,
+              22845
+            ]
+          ]
+        }
+      }
+    }
+  }
+}

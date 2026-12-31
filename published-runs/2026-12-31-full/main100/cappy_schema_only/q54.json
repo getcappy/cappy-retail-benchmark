@@ -1,0 +1,39 @@
+{
+  "question_id": 54,
+  "model": "deepseek-flash",
+  "context": "cappy_schema_only",
+  "delivery": {
+    "outputs": [
+      {
+        "type": "text",
+        "text": "**Total return amount from online sales: $29,244,318.20 (USD)**, across 100,166 returned order lines in `FactOnlineSales` covering 2007-01-01 to 2009-12-31.\n\n- All online sales are recorded in a single currency (CurrencyKey 1 = USD), so no currency conversion is needed.\n- Returned lines are 100,166 of 12,627,608 order lines (<citation-number id=\"query_5c9bb59768ef843d\" column=\"row_count\">12627608</citation-number> total rows), i.e. about 0.8% of lines, and total returned units are <citation-number id=\"query_5c9bb59768ef843d\" column=\"total_return_qty\">100166</citation-number> — one unit per returned line.\n\nWant the same number broken out by year, product category, or compared with gross online sales?"
+      }
+    ],
+    "linked_data": {
+      "query_5c9bb59768ef843d": {
+        "sql": "SELECT SUM(ReturnAmount) AS total_return_amount,\n       SUM(ReturnQuantity) AS total_return_qty,\n       COUNT(*) AS row_count,\n       SUM(CASE WHEN ReturnQuantity > 0 THEN 1 ELSE 0 END) AS return_rows,\n       MIN(DateKey) AS min_date, MAX(DateKey) AS max_date,\n       COUNT(DISTINCT CurrencyKey) AS currency_count\nFROM `internal`.`retail`.`FactOnlineSales`",
+        "rows": [
+          [
+            29244318.204790458,
+            100166,
+            12627608,
+            100166,
+            "2007-01-01",
+            "2009-12-31",
+            1
+          ]
+        ],
+        "columns": [
+          "total_return_amount",
+          "total_return_qty",
+          "row_count",
+          "return_rows",
+          "min_date",
+          "max_date",
+          "currency_count"
+        ],
+        "row_count": 1
+      }
+    }
+  }
+}

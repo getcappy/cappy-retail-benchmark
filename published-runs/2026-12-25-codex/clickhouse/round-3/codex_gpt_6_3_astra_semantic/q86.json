@@ -1,0 +1,137 @@
+{
+  "question_id": 86,
+  "model": "gpt-6.3-astra",
+  "sql": "SELECT\n    sc.ProductSubcategoryName,\n    corr(pr.DiscountPercent, s.SalesQuantity) AS discount_sales_correlation\nFROM retail.FactOnlineSales AS s\nINNER JOIN retail.DimPromotion AS pr\n    ON s.PromotionKey = pr.PromotionKey\nINNER JOIN retail.DimProduct AS p\n    ON s.ProductKey = p.ProductKey\nINNER JOIN retail.DimProductSubcategory AS sc\n    ON p.ProductSubcategoryKey = sc.ProductSubcategoryKey\nWHERE s.DateKey >= toDate('2009-01-01')\n  AND s.DateKey < toDate('2010-01-01')\n  AND pr.DiscountPercent IS NOT NULL\nGROUP BY\n    sc.ProductSubcategoryKey,\n    sc.ProductSubcategoryName\nORDER BY discount_sales_correlation DESC;",
+  "tokens_in": 15559,
+  "tokens_out": 171,
+  "latency_ms_gen": 12622,
+  "latency_ms_exec": 51,
+  "variant": "semantic",
+  "rows": [
+    [
+      "Water Heaters",
+      0.0075513797239984025
+    ],
+    [
+      "MP4&MP3",
+      0.007273500490635991
+    ],
+    [
+      "Boxed Games",
+      0.003937966040313818
+    ],
+    [
+      "Washers & Dryers",
+      0.0035317807478934477
+    ],
+    [
+      "Projectors & Screens",
+      0.002835779119802117
+    ],
+    [
+      "Home & Office Phones",
+      0.002632470996359195
+    ],
+    [
+      "Computers Accessories",
+      0.002432585694145789
+    ],
+    [
+      "Coffee Machines",
+      0.0021704897587468104
+    ],
+    [
+      "Microwaves",
+      0.001915708293741238
+    ],
+    [
+      "Camcorders",
+      0.0017833517454190022
+    ],
+    [
+      "Fans",
+      0.001214829829564802
+    ],
+    [
+      "Refrigerators",
+      0.0008606263007387302
+    ],
+    [
+      "Printers, Scanners & Fax",
+      0.0008211369622646455
+    ],
+    [
+      "Digital SLR Cameras",
+      0.0006760377292914762
+    ],
+    [
+      "Bluetooth Headphones",
+      0.0003620008609511969
+    ],
+    [
+      "Laptops",
+      0.00011705283581485749
+    ],
+    [
+      "Cell phones Accessories",
+      -0.0005162238078162577
+    ],
+    [
+      "Cameras & Camcorders Accessories",
+      -0.0008259021433818677
+    ],
+    [
+      "Car Video",
+      -0.0010366385876973356
+    ],
+    [
+      "Digital Cameras",
+      -0.0011265806772612688
+    ],
+    [
+      "Smart phones & PDAs",
+      -0.0019318695528114103
+    ],
+    [
+      "VCD & DVD",
+      -0.002042119895082516
+    ],
+    [
+      "Air Conditioners",
+      -0.0021318126098514387
+    ],
+    [
+      "Televisions",
+      -0.0021901444225393496
+    ],
+    [
+      "Home Theater System",
+      -0.0023616688603543103
+    ],
+    [
+      "Lamps",
+      -0.003113911451375409
+    ],
+    [
+      "Movie DVD",
+      -0.0035177448321048817
+    ],
+    [
+      "Monitors",
+      -0.0035499394088862306
+    ],
+    [
+      "Recording Pen",
+      -0.005116232033949216
+    ],
+    [
+      "Touch Screen Phones",
+      -0.006195882644369943
+    ]
+  ],
+  "columns": [
+    "ProductSubcategoryName",
+    "discount_sales_correlation"
+  ],
+  "row_count": 30
+}

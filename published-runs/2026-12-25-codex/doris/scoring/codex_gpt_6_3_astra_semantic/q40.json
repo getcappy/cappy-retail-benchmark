@@ -1,0 +1,13 @@
+{
+  "question_id": 40,
+  "verdict": "fail",
+  "analytical_verdict": "fail",
+  "reason": "The candidate multiplies every sale by the EUR exchange rate instead of converting each sale from its source currency to EUR using end-of-day rates, producing a value far from the reference.",
+  "skipped_judge": false,
+  "judge_tokens_in": 5370,
+  "judge_tokens_out": 154,
+  "judge_latency_ms": 2458,
+  "judge_model": "k3.2-flash",
+  "judge_protocol": "analytical-v10",
+  "system": "codex_gpt_6_3_astra_semantic"
+}

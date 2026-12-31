@@ -1,0 +1,104 @@
+{
+  "question_id": 64,
+  "model": "deepseek-flash",
+  "sql": "SELECT\n    d.CalendarYear,\n    d.MonthNumber,\n    d.CalendarMonthLabel AS month,\n    sum(f.SalesAmount) - sum(f.TotalCost) AS gross_margin_dollars,\n    round((sum(f.SalesAmount) - sum(f.TotalCost)) * 100.0 / nullif(sum(f.SalesAmount), 0), 2) AS gross_margin_pct\nFROM retail.FactOnlineSales AS f\nJOIN retail.DimDate AS d ON f.DateKey = d.DateKey\nWHERE d.CalendarYear = 2009\nGROUP BY d.CalendarYear, d.MonthNumber, d.CalendarMonthLabel\nORDER BY d.MonthNumber",
+  "tokens_in": 5930,
+  "tokens_out": 227,
+  "latency_ms_gen": 2304,
+  "latency_ms_exec": 56,
+  "variant": "semantic",
+  "rows": [
+    [
+      2009,
+      1,
+      "January",
+      28206957.4811936,
+      49.1
+    ],
+    [
+      2009,
+      2,
+      "February",
+      30544338.521598138,
+      51.0
+    ],
+    [
+      2009,
+      3,
+      "March",
+      31120046.54499256,
+      51.18
+    ],
+    [
+      2009,
+      4,
+      "April",
+      36688677.44790587,
+      52.5
+    ],
+    [
+      2009,
+      5,
+      "May",
+      45285640.81239779,
+      55.17
+    ],
+    [
+      2009,
+      6,
+      "June",
+      45351636.231986195,
+      55.43
+    ],
+    [
+      2009,
+      7,
+      "July",
+      45300954.78640805,
+      54.72
+    ],
+    [
+      2009,
+      8,
+      "August",
+      41652536.388231695,
+      53.68
+    ],
+    [
+      2009,
+      9,
+      "September",
+      40088287.28300102,
+      53.68
+    ],
+    [
+      2009,
+      10,
+      "October",
+      41266728.75717091,
+      54.87
+    ],
+    [
+      2009,
+      11,
+      "November",
+      31166470.441873126,
+      46.4
+    ],
+    [
+      2009,
+      12,
+      "December",
+      31611047.899096154,
+      46.26
+    ]
+  ],
+  "columns": [
+    "CalendarYear",
+    "MonthNumber",
+    "month",
+    "gross_margin_dollars",
+    "gross_margin_pct"
+  ],
+  "row_count": 12
+}

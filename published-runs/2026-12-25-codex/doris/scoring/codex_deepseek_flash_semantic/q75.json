@@ -1,0 +1,13 @@
+{
+  "question_id": 75,
+  "verdict": "pass",
+  "analytical_verdict": "pass",
+  "reason": "The candidate applies equivalent filters and growth logic, returning the same 1,470 customers and measures with only an extra customer key, concatenated names, and negligible unrounded float differences.",
+  "skipped_judge": false,
+  "judge_tokens_in": 11257,
+  "judge_tokens_out": 501,
+  "judge_latency_ms": 5760,
+  "judge_model": "k3.2-flash",
+  "judge_protocol": "analytical-v10",
+  "system": "codex_deepseek_flash_semantic"
+}

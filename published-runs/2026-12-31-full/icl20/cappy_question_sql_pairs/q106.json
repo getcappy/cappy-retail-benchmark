@@ -1,0 +1,58 @@
+{
+  "question_id": 106,
+  "model": "deepseek-flash",
+  "context": "cappy_question_sql_pairs",
+  "delivery": {
+    "outputs": [
+      {
+        "type": "table",
+        "result_id": "query_445fea93e9245258",
+        "config": {
+          "query_id": "query_445fea93e9245258",
+          "chart_type": "table",
+          "title": "Online customers and lifetime revenue by number of active calendar years"
+        }
+      },
+      {
+        "type": "text",
+        "text": "Each customer is counted once, grouped by how many distinct calendar years (2007–2009) they transacted online.\n\nAcross all <citation-number id=\"query_445fea93e9245258\" column=\"customer_count\">18869</citation-number> online customers, <citation-number id=\"query_445fea93e9245258\" column=\"customer_pct\">93.65</citation-number>% bought in all three years and account for 43.82% of lifetime revenue, while the 2-year cohort (1,190 customers, 6.31%) carries the largest revenue share at 52.93%.\n\nTwo caveats worth flagging:\n- **The 1-year bucket is revenue-concentrated:** just 8 customers generate $88.3M. Seven of them (CustomerKey 19079–19084) each have ~54,000 order lines in 2007 only — these look like bulk/unattributed customer keys rather than real shoppers. The eighth (CustomerKey 1) is a single order placed on the last day of 2009.\n- Customers active in 2 or more years make up 99.96% of the customer base, so \"multi-year repeat\" is essentially the norm in this dataset, not a differentiator."
+      }
+    ],
+    "linked_data": {
+      "query_445fea93e9245258": {
+        "sql": "WITH cust AS (\n  SELECT CustomerKey,\n         COUNT(DISTINCT YEAR(DateKey)) AS years_active,\n         SUM(SalesAmount) AS lifetime_revenue\n  FROM internal.retail.FactOnlineSales\n  GROUP BY CustomerKey\n)\nSELECT years_active,\n       COUNT() AS customer_count,\n       ROUND(COUNT() * 100.0 / SUM(COUNT()) OVER (), 2) AS customer_pct,\n       ROUND(SUM(lifetime_revenue), 2) AS lifetime_revenue,\n       ROUND(SUM(lifetime_revenue) * 100.0 / SUM(SUM(lifetime_revenue)) OVER (), 2) AS revenue_pct\nFROM cust\nGROUP BY years_active\nORDER BY years_active",
+        "rows": [
+          [
+            1,
+            8,
+            "0.04",
+            88286158.28,
+            3.25
+          ],
+          [
+            2,
+            1190,
+            "6.31",
+            1438783249.25,
+            52.93
+          ],
+          [
+            3,
+            17671,
+            "93.65",
+            1191133222.28,
+            43.82
+          ]
+        ],
+        "columns": [
+          "years_active",
+          "customer_count",
+          "customer_pct",
+          "lifetime_revenue",
+          "revenue_pct"
+        ],
+        "row_count": 3
+      }
+    }
+  }
+}

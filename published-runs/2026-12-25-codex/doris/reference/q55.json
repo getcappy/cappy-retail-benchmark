@@ -1,0 +1,15 @@
+{
+  "question_id": 55,
+  "exec_ms": 13,
+  "error": null,
+  "sql": "SELECT COUNT(*) AS female_customers FROM internal.retail.DimCustomer WHERE Gender = 'F'",
+  "rows": [
+    [
+      9344
+    ]
+  ],
+  "columns": [
+    "female_customers"
+  ],
+  "row_count": 1
+}

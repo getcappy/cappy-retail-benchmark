@@ -1,0 +1,23 @@
+{
+  "question_id": 50,
+  "model": "gpt-6.3-astra",
+  "sql": "SELECT\n    SUM(sales_2008) AS same_store_sales_2008,\n    SUM(sales_2009) AS same_store_sales_2009,\n    ROUND(\n        100.0 * (SUM(sales_2009) - SUM(sales_2008))\n        / NULLIF(SUM(sales_2008), 0),\n        2\n    ) AS same_store_sales_growth_pct\nFROM (\n    SELECT\n        StoreKey,\n        SUM(CASE WHEN YEAR(DateKey) = 2008 THEN SalesAmount ELSE 0 END) AS sales_2008,\n        SUM(CASE WHEN YEAR(DateKey) = 2009 THEN SalesAmount ELSE 0 END) AS sales_2009\n    FROM internal.retail.`FactSales`\n    WHERE DateKey >= '2008-01-01'\n      AND DateKey < '2010-01-01'\n    GROUP BY StoreKey\n    HAVING COUNT(DISTINCT YEAR(DateKey)) = 2\n) AS comparable_stores;",
+  "tokens_in": 18790,
+  "tokens_out": 216,
+  "latency_ms_gen": 13604,
+  "latency_ms_exec": 258,
+  "variant": "raw",
+  "rows": [
+    [
+      4111233534.684153,
+      3719161099.23585,
+      -9.54
+    ]
+  ],
+  "columns": [
+    "same_store_sales_2008",
+    "same_store_sales_2009",
+    "same_store_sales_growth_pct"
+  ],
+  "row_count": 1
+}

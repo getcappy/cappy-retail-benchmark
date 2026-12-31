@@ -1,0 +1,19 @@
+{
+  "question_id": 57,
+  "model": "gpt-6.3-astra",
+  "sql": "SELECT COUNT(DISTINCT `BrandName`) AS `DistinctBrandCount`\nFROM internal.retail.`DimProduct`;",
+  "tokens_in": 18784,
+  "tokens_out": 27,
+  "latency_ms_gen": 6042,
+  "latency_ms_exec": 11,
+  "variant": "raw",
+  "rows": [
+    [
+      11
+    ]
+  ],
+  "columns": [
+    "DistinctBrandCount"
+  ],
+  "row_count": 1
+}

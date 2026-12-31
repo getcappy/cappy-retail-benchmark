@@ -1,0 +1,57 @@
+{
+  "question_id": 67,
+  "model": "deepseek-flash",
+  "sql": "SELECT\n    p.ColorName AS ProductColor,\n    sum(f.SalesAmount) / sum(f.SalesQuantity) AS AvgRealizedUnitPrice\nFROM retail.FactOnlineSales AS f\nINNER JOIN retail.DimProduct AS p\n    ON f.ProductKey = p.ProductKey\nWHERE p.ColorName IS NOT NULL\n  AND p.ColorName != ''\nGROUP BY p.ColorName\nHAVING sum(f.SalesQuantity) >= 1000\nORDER BY AvgRealizedUnitPrice DESC\nLIMIT 10",
+  "tokens_in": 3417,
+  "tokens_out": 796,
+  "latency_ms_gen": 4837,
+  "latency_ms_exec": 52,
+  "variant": "raw",
+  "rows": [
+    [
+      "Green",
+      523.4705784232353
+    ],
+    [
+      "Brown",
+      436.58187744815336
+    ],
+    [
+      "Silver Grey",
+      386.38566849171286
+    ],
+    [
+      "Blue",
+      378.8072206342598
+    ],
+    [
+      "Orange",
+      354.1234504747813
+    ],
+    [
+      "Grey",
+      278.8296201713471
+    ],
+    [
+      "Gold",
+      267.7956176326533
+    ],
+    [
+      "Silver",
+      258.66343965511663
+    ],
+    [
+      "White",
+      230.50474883631102
+    ],
+    [
+      "Black",
+      186.2774606503875
+    ]
+  ],
+  "columns": [
+    "ProductColor",
+    "AvgRealizedUnitPrice"
+  ],
+  "row_count": 10
+}

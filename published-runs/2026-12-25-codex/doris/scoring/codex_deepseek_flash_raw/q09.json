@@ -1,0 +1,13 @@
+{
+  "question_id": 9,
+  "verdict": "pass",
+  "analytical_verdict": "pass",
+  "reason": "The candidate returns the exact same average unit cost from all products as the reference.",
+  "skipped_judge": false,
+  "judge_tokens_in": 5017,
+  "judge_tokens_out": 73,
+  "judge_latency_ms": 2206,
+  "judge_model": "k3.2-flash",
+  "judge_protocol": "analytical-v10",
+  "system": "codex_deepseek_flash_raw"
+}

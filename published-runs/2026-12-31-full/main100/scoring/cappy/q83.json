@@ -1,0 +1,13 @@
+{
+  "question_id": 83,
+  "verdict": "fail",
+  "analytical_verdict": "pass",
+  "reason": "The candidate fully answers the question with matching cohort and retention counts and clearly supported rates, while additionally distinguishing overall 2009 activity from the stricter 2008-and-2009 chain, explaining the reference percentage difference.",
+  "skipped_judge": false,
+  "judge_tokens_in": 5947,
+  "judge_tokens_out": 1998,
+  "judge_latency_ms": 13046,
+  "judge_model": "k3.2-flash",
+  "judge_protocol": "analytical-v10",
+  "system": "cappy"
+}

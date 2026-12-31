@@ -1,0 +1,13 @@
+{
+  "question_id": 100,
+  "verdict": "fail",
+  "analytical_verdict": "fail",
+  "reason": "The candidate uses different percentile-rank filters and returns 100 customers ordered by order count, rather than the reference's quantile-filtered top 30 by lifetime value, so it is not a valid equivalent or permitted analytical transformation.",
+  "skipped_judge": false,
+  "judge_tokens_in": 4722,
+  "judge_tokens_out": 4702,
+  "judge_latency_ms": 34077,
+  "judge_model": "k3.2-flash",
+  "judge_protocol": "cube-4c37310-kimi",
+  "system": "codex_gpt_6_3_astra_semantic"
+}

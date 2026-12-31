@@ -1,0 +1,13 @@
+{
+  "question_id": 24,
+  "verdict": "pass",
+  "analytical_verdict": "pass",
+  "reason": "Candidate returns the same category-level quantities and return rates, differing only by unrounded percentage precision and row order.",
+  "skipped_judge": false,
+  "judge_tokens_in": 4401,
+  "judge_tokens_out": 142,
+  "judge_latency_ms": 2175,
+  "judge_model": "k3.2-flash",
+  "judge_protocol": "cube-4c37310-kimi",
+  "system": "codex_deepseek_flash_semantic"
+}

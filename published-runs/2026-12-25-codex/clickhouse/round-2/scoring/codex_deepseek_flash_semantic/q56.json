@@ -1,0 +1,13 @@
+{
+  "question_id": 56,
+  "verdict": "pass",
+  "analytical_verdict": "pass",
+  "reason": "Candidate computes the identical average yearly income and returns the exact expected scalar value.",
+  "skipped_judge": false,
+  "judge_tokens_in": 3856,
+  "judge_tokens_out": 64,
+  "judge_latency_ms": 1480,
+  "judge_model": "k3.2-flash",
+  "judge_protocol": "cube-4c37310-kimi",
+  "system": "codex_deepseek_flash_semantic"
+}

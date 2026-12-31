@@ -1,0 +1,2475 @@
+{
+  "question_id": 14,
+  "reference": {
+    "sql": "SELECT c.FirstName, c.LastName, SUM(s.SalesAmount) AS total_spent FROM internal.retail.FactOnlineSales AS s JOIN internal.retail.DimCustomer AS c ON s.CustomerKey = c.CustomerKey GROUP BY c.CustomerKey, c.FirstName, c.LastName HAVING SUM(s.SalesAmount) > 10000",
+    "columns": [
+      "FirstName",
+      "LastName",
+      "total_spent"
+    ],
+    "row_count": 18869,
+    "rows": [
+      [
+        "Not Provided",
+        "Not Provided",
+        2551682.2390000513
+      ],
+      [
+        "Not Provided",
+        "Not Provided",
+        1245042.6565000876
+      ],
+      [
+        "Not Provided",
+        "Not Provided",
+        1891373.3064999161
+      ],
+      [
+        "Ian",
+        "White",
+        36995.2605
+      ],
+      [
+        "Caleb",
+        "Hayes",
+        33146.5095
+      ],
+      [
+        "Patricia",
+        "Garcia",
+        39597.72349999999
+      ],
+      [
+        "Samuel",
+        "Russell",
+        31674.784000000007
+      ],
+      [
+        "Sydney",
+        "Peterson",
+        31404.4055
+      ],
+      [
+        "Ariana",
+        "Sanchez",
+        46674.66700000002
+      ],
+      [
+        "Tamara",
+        "Sharma",
+        30587.08500000001
+      ],
+      [
+        "Katelyn",
+        "Perez",
+        37813.093
+      ],
+      [
+        "Megan",
+        "Cox",
+        36679.719999999994
+      ],
+      [
+        "Robert",
+        "Mitchell",
+        36661.597
+      ],
+      [
+        "Miguel",
+        "Adams",
+        32534.340500000006
+      ],
+      [
+        "Miranda",
+        "Gonzales",
+        40493.2845
+      ],
+      [
+        "Jeremiah",
+        "James",
+        37256.93549999999
+      ],
+      [
+        "Ethan",
+        "Kumar",
+        29759.158
+      ],
+      [
+        "Seth",
+        "Williams",
+        38254.033
+      ],
+      [
+        "Alyssa",
+        "Morgan",
+        32511.361500000003
+      ],
+      [
+        "Janet",
+        "Dominguez",
+        36687.94550000001
+      ],
+      [
+        "Angel",
+        "Baker",
+        34952.97999999999
+      ],
+      [
+        "Blake",
+        "Moore",
+        38461.937
+      ],
+      [
+        "Jada",
+        "Collins",
+        28268.848500000004
+      ],
+      [
+        "Not Provided",
+        "Not Provided",
+        11622717.679999908
+      ],
+      [
+        "Alicia",
+        "Jai",
+        21987.101199999997
+      ],
+      [
+        "K.",
+        "Saravan",
+        24975.008799999985
+      ],
+      [
+        "Stacy",
+        "Carlson",
+        20073.2292
+      ],
+      [
+        "Jamie",
+        "Ortega",
+        20109.609099999998
+      ],
+      [
+        "Rodney",
+        "Serrano",
+        33455.71419999998
+      ],
+      [
+        "Michele",
+        "Garcia",
+        25477.124499999994
+      ],
+      [
+        "April",
+        "Raji",
+        25299.5939
+      ],
+      [
+        "Kayla",
+        "Hughes",
+        30121.17349999999
+      ],
+      [
+        "Juan",
+        "Sanz",
+        20092.0071
+      ],
+      [
+        "Regina",
+        "Vance",
+        26965.06699999999
+      ],
+      [
+        "Jaclyn",
+        "Zhu",
+        30619.29749999999
+      ],
+      [
+        "Richard",
+        "Martinez",
+        25254.81689999999
+      ],
+      [
+        "Misty",
+        "Nara",
+        22080.714900000003
+      ],
+      [
+        "Mandy",
+        "Lu",
+        26472.9372
+      ],
+      [
+        "Shawna",
+        "She",
+        25152.92379999999
+      ],
+      [
+        "Nelson",
+        "Ramos",
+        26760.137699999992
+      ],
+      [
+        "Edwin",
+        "Zhao",
+        28447.750400000008
+      ],
+      [
+        "Dale",
+        "Andersen",
+        30793.6301
+      ],
+      [
+        "Sean",
+        "Morgan",
+        21016.754899999996
+      ],
+      [
+        "Seth",
+        "King",
+        23811.231300000014
+      ],
+      [
+        "Stefanie",
+        "Malhotra",
+        32035.9314
+      ],
+      [
+        "Ross",
+        "Gill",
+        21617.79199999999
+      ],
+      [
+        "Angel",
+        "Cooper",
+        35592.56259999999
+      ],
+      [
+        "Robert",
+        "Rodriguez",
+        23312.88130000001
+      ],
+      [
+        "Arianna",
+        "Morris",
+        22744.5172
+      ],
+      [
+        "Kelli",
+        "Zhou",
+        27131.35200000001
+      ],
+      [
+        "Autumn",
+        "Lu",
+        32370.8594
+      ],
+      [
+        "Jenny",
+        "Lin",
+        22876.399299999994
+      ],
+      [
+        "Dennis",
+        "Yang",
+        30044.906899999994
+      ],
+      [
+        "Suzanne",
+        "Hu",
+        24251.4387
+      ],
+      [
+        "Tasha",
+        "Luo",
+        25469.369299999995
+      ],
+      [
+        "Meghan",
+        "Vazquez",
+        25987.244400000007
+      ],
+      [
+        "Bonnie",
+        "Yuan",
+        20398.785500000005
+      ],
+      [
+        "Not Provided",
+        "Not Provided",
+        11426123.067999661
+      ],
+      [
+        "Destiny",
+        "Washington",
+        61820.204600000005
+      ],
+      [
+        "Jerry",
+        "Deng",
+        62133.772899999996
+      ],
+      [
+        "Erica",
+        "Cai",
+        67200.3091
+      ],
+      [
+        "Calvin",
+        "Nath",
+        63464.6979
+      ],
+      [
+        "Janet",
+        "Ruiz",
+        71653.3757
+      ],
+      [
+        "Wendy",
+        "Munoz",
+        62972.93579999998
+      ],
+      [
+        "Devin",
+        "Anderson",
+        57835.26530000001
+      ],
+      [
+        "Isabel",
+        "Alexander",
+        59704.1436
+      ],
+      [
+        "Kelli",
+        "Zeng",
+        64268.35509999998
+      ],
+      [
+        "Clayton",
+        "Liang",
+        55851.7471
+      ],
+      [
+        "Jaclyn",
+        "Yang",
+        57441.35010000002
+      ],
+      [
+        "Justin",
+        "Jai",
+        53616.19920000002
+      ],
+      [
+        "Sydney",
+        "Perry",
+        55287.89179999998
+      ],
+      [
+        "Damien",
+        "Shen",
+        52633.48150000002
+      ],
+      [
+        "Troy",
+        "Patel",
+        52336.135500000026
+      ],
+      [
+        "Dalton",
+        "Scott",
+        58266.31599999998
+      ],
+      [
+        "Randy",
+        "Hu",
+        66522.95439999997
+      ],
+      [
+        "Casey",
+        "Tang",
+        55151.68090000001
+      ],
+      [
+        "Evelyn",
+        "Chandra",
+        58089.3609
+      ],
+      [
+        "Daisy",
+        "Munoz",
+        58953.159799999994
+      ],
+      [
+        "Kelvin",
+        "Lal",
+        46759.74079999998
+      ],
+      [
+        "Teresa",
+        "Gutierrez",
+        59518.115399999995
+      ],
+      [
+        "Adrienne",
+        "Serrano",
+        56177.5328
+      ],
+      [
+        "Kristin",
+        "Jai",
+        50342.83089999998
+      ],
+      [
+        "Latasha",
+        "Dominguez",
+        57917.21679999998
+      ],
+      [
+        "Robin",
+        "Sanz",
+        57034.78509999998
+      ],
+      [
+        "Colleen",
+        "Cai",
+        49095.3834
+      ],
+      [
+        "Martin",
+        "Prasad",
+        60161.7477
+      ],
+      [
+        "Adrian",
+        "Morris",
+        58712.65790000002
+      ],
+      [
+        "Johnny",
+        "Moyer",
+        54339.64879999998
+      ],
+      [
+        "Wendy",
+        "Ortega",
+        52956.6446
+      ],
+      [
+        "Jodi",
+        "Shan",
+        60274.76050000003
+      ],
+      [
+        "Gary",
+        "Schare",
+        50742.59049999999
+      ],
+      [
+        "Diana",
+        "Sanz",
+        58324.37549999997
+      ],
+      [
+        "Alvin",
+        "Ma",
+        57181.0114
+      ],
+      [
+        "Jonathan",
+        "Lopez",
+        54194.386199999986
+      ],
+      [
+        "Ashley",
+        "Thompson",
+        52895.32539999999
+      ],
+      [
+        "Tina",
+        "Rana",
+        57185.9996
+      ],
+      [
+        "Roy",
+        "Saunders",
+        54727.88229999998
+      ],
+      [
+        "Meghan",
+        "Carlson",
+        56802.40390000002
+      ],
+      [
+        "Janelle",
+        "Prasad",
+        61929.350400000025
+      ],
+      [
+        "Deanna",
+        "Perez",
+        69170.58200000001
+      ]
+    ]
+  },
+  "arms": {
+    "cappy-raw": {
+      "verdict": "pass",
+      "analytical_verdict": "pass",
+      "reason": "The candidate applies the same customer-level SUM(SalesAmount) > 10000 condition on FactOnlineSales and returns all 18,869 qualifying customers, with only additional identifying and supporting columns.",
+      "skipped_judge": false,
+      "outputs": [
+        {
+          "type": "table",
+          "result_id": "query_945b7c43573f87a9",
+          "config": {
+            "query_id": "query_945b7c43573f87a9",
+            "chart_type": "table",
+            "title": "Customers with total online spend above $10,000 (all 18,869)"
+          }
+        },
+        {
+          "type": "text",
+          "text": "**Short answer: every customer qualifies — all <citation-number id=\"query_c8ea190645878453\" column=\"all_customers\">18,869</citation-number> customers have spent more than $10,000.** The full ranked list is in the table above (all 18,869 rows, sorted by total spend).\n\nDetails:\n\n- **Assumption:** \"spent\" = total online sales amount per customer from `FactOnlineSales` (`SUM(SalesAmount)`), the only sales table with customer attribution — `FactSales` is pre-aggregated by date/store/product/channel with no CustomerKey.\n- **The threshold is not selective:** the lowest-spending customer still spent <citation-number id=\"query_c8ea190645878453\" column=\"min_spend\">14,082.86</citation-number>, the average is <citation-number id=\"query_c8ea190645878453\" column=\"avg_spend\">144,056.53</citation-number>, and the top spender (CustomerKey 19053) reached ~$19.13M. Even after netting out returns (`SalesAmount − ReturnAmount`), the count stays at <citation-number id=\"query_c8ea190645878453\" column=\"net_over_10k\">18,869</citation-number> — no customer drops below the line.\n- **A caveat worth noticing:** the highest spenders (CustomerKeys 19037–19107, i.e. the top 50-odd rows) are recorded as \"Not Provided Not Provided\" in `DimCustomer` — these are unattributed/unknown-member keys, so a pure name list understates who the real top accounts are.\n\nIf $10,000 is meant as a meaningful screen, a higher cutoff (e.g. $1M puts you at the top few hundred) would actually segment the base."
+        }
+      ],
+      "results": {
+        "query_945b7c43573f87a9": {
+          "sql": "SELECT c.CustomerKey, CONCAT(c.FirstName, ' ', c.LastName) AS customer_name, c.Occupation, c.YearlyIncome,\n       COUNT(*) AS order_lines,\n       SUM(f.SalesQuantity) AS units,\n       SUM(f.SalesAmount) AS total_spent,\n       SUM(f.ReturnAmount) AS total_returned,\n       SUM(f.SalesAmount) - SUM(f.ReturnAmount) AS net_spent\nFROM internal.retail.FactOnlineSales f\nJOIN internal.retail.DimCustomer c ON c.CustomerKey = f.CustomerKey\nGROUP BY c.CustomerKey, c.FirstName, c.LastName, c.Occupation, c.YearlyIncome\nHAVING SUM(f.SalesAmount) > 10000\nORDER BY total_spent DESC",
+          "columns": [
+            "CustomerKey",
+            "customer_name",
+            "Occupation",
+            "YearlyIncome",
+            "order_lines",
+            "units",
+            "total_spent",
+            "total_returned",
+            "net_spent"
+          ],
+          "row_count": 18869,
+          "rows": [
+            [
+              19053,
+              "Not Provided Not Provided",
+              "Management",
+              10000000,
+              66293,
+              65623,
+              19130453.276505288,
+              231049.33999999976,
+              18899403.936505288
+            ],
+            [
+              19040,
+              "Not Provided Not Provided",
+              "Clerical",
+              10000000,
+              66737,
+              65970,
+              18599373.170498867,
+              209790.04749999932,
+              18389583.122998867
+            ],
+            [
+              19041,
+              "Not Provided Not Provided",
+              "Management",
+              10000000,
+              66719,
+              65904,
+              18387863.32730107,
+              215871.6691999991,
+              18171991.65810107
+            ],
+            [
+              19051,
+              "Not Provided Not Provided",
+              "Clerical",
+              10000000,
+              66315,
+              65655,
+              18268990.107998088,
+              216236.05319999938,
+              18052754.05479809
+            ],
+            [
+              19043,
+              "Not Provided Not Provided",
+              "Management",
+              10000000,
+              66671,
+              65742,
+              18195922.765503325,
+              260227.61370000144,
+              17935695.151803322
+            ],
+            [
+              19042,
+              "Not Provided Not Provided",
+              "Management",
+              10000000,
+              66671,
+              65754,
+              18106519.630403005,
+              239868.03780000127,
+              17866651.592603
+            ],
+            [
+              19052,
+              "Not Provided Not Provided",
+              "Skilled Manual",
+              10000000,
+              66283,
+              65653,
+              17962159.957000922,
+              192078.30649999957,
+              17770081.650500923
+            ],
+            [
+              19050,
+              "Not Provided Not Provided",
+              "Manual",
+              10000000,
+              66329,
+              65740,
+              17957139.497600608,
+              186033.68990000017,
+              17771105.807700608
+            ],
+            [
+              19055,
+              "Not Provided Not Provided",
+              "Manual",
+              10000000,
+              66285,
+              65570,
+              17745174.91140312,
+              225462.70640000122,
+              17519712.20500312
+            ],
+            [
+              19048,
+              "Not Provided Not Provided",
+              "Professional",
+              10000000,
+              66367,
+              65790,
+              17729960.24780326,
+              179450.44429999992,
+              17550509.80350326
+            ],
+            [
+              19039,
+              "Not Provided Not Provided",
+              "Manual",
+              10000000,
+              66745,
+              65986,
+              17675165.366300527,
+              217931.38549999942,
+              17457233.980800528
+            ],
+            [
+              19054,
+              "Not Provided Not Provided",
+              "Clerical",
+              10000000,
+              66285,
+              65662,
+              17614406.713505622,
+              195629.24629999988,
+              17418777.46720562
+            ],
+            [
+              19049,
+              "Not Provided Not Provided",
+              "Clerical",
+              10000000,
+              66325,
+              65762,
+              16571387.412001863,
+              172795.53300000043,
+              16398591.879001863
+            ],
+            [
+              19038,
+              "Not Provided Not Provided",
+              "Clerical",
+              10000000,
+              66807,
+              66178,
+              16531015.96380259,
+              158852.83140000026,
+              16372163.13240259
+            ],
+            [
+              19037,
+              "Not Provided Not Provided",
+              "Clerical",
+              10000000,
+              66945,
+              66284,
+              16277265.130800562,
+              181520.46249999997,
+              16095744.668300562
+            ],
+            [
+              19045,
+              "Not Provided Not Provided",
+              "Professional",
+              10000000,
+              66671,
+              65663,
+              16249825.00079941,
+              241552.24539999987,
+              16008272.75539941
+            ],
+            [
+              19056,
+              "Not Provided Not Provided",
+              "Manual",
+              10000000,
+              66287,
+              65569,
+              16089048.93780254,
+              206750.84790000095,
+              15882298.089902539
+            ],
+            [
+              19044,
+              "Not Provided Not Provided",
+              "Professional",
+              10000000,
+              66665,
+              65670,
+              15822528.044699857,
+              225524.66890000016,
+              15597003.375799857
+            ],
+            [
+              19057,
+              "Not Provided Not Provided",
+              "Professional",
+              10000000,
+              66283,
+              65577,
+              15681626.498902146,
+              194088.9009000001,
+              15487537.598002145
+            ],
+            [
+              19058,
+              "Not Provided Not Provided",
+              "Manual",
+              10000000,
+              66287,
+              65498,
+              15051374.339001024,
+              218945.16600000003,
+              14832429.173001025
+            ],
+            [
+              19069,
+              "Not Provided Not Provided",
+              "Clerical",
+              10000000,
+              66291,
+              65837,
+              14927983.82600576,
+              172173.6800000001,
+              14755810.14600576
+            ],
+            [
+              19059,
+              "Not Provided Not Provided",
+              "Manual",
+              10000000,
+              66289,
+              65462,
+              14924784.648901306,
+              217762.3390999998,
+              14707022.309801307
+            ],
+            [
+              19088,
+              "Not Provided Not Provided",
+              "Clerical",
+              10000000,
+              53973,
+              53316,
+              14901636.07450374,
+              171816.15099999978,
+              14729819.92350374
+            ],
+            [
+              19087,
+              "Not Provided Not Provided",
+              "Clerical",
+              10000000,
+              53967,
+              53265,
+              14663536.71050443,
+              194168.8004999995,
+              14469367.91000443
+            ],
+            [
+              19046,
+              "Not Provided Not Provided",
+              "Skilled Manual",
+              10000000,
+              66545,
+              65626,
+              14634231.369999854,
+              229989.7737999999,
+              14404241.596199853
+            ],
+            [
+              19086,
+              "Not Provided Not Provided",
+              "Manual",
+              10000000,
+              53947,
+              53334,
+              14391701.943004426,
+              164979.6044999999,
+              14226722.338504426
+            ],
+            [
+              19047,
+              "Not Provided Not Provided",
+              "Management",
+              10000000,
+              66387,
+              65686,
+              14029609.67729918,
+              180957.50259999966,
+              13848652.17469918
+            ],
+            [
+              19085,
+              "Not Provided Not Provided",
+              "Professional",
+              10000000,
+              53931,
+              53339,
+              13966925.147003597,
+              147606.12600000025,
+              13819319.021003596
+            ],
+            [
+              19060,
+              "Not Provided Not Provided",
+              "Clerical",
+              10000000,
+              66287,
+              65511,
+              13908333.365597863,
+              212653.48480000003,
+              13695679.880797863
+            ],
+            [
+              19068,
+              "Not Provided Not Provided",
+              "Skilled Manual",
+              10000000,
+              66285,
+              65822,
+              13828580.98200604,
+              169923.34899999984,
+              13658657.63300604
+            ],
+            [
+              19071,
+              "Not Provided Not Provided",
+              "Skilled Manual",
+              10000000,
+              66285,
+              65833,
+              13624008.93600553,
+              158910.5640000003,
+              13465098.37200553
+            ],
+            [
+              19106,
+              "Not Provided Not Provided",
+              "Professional",
+              10000000,
+              53589,
+              53120,
+              13586963.35600385,
+              171603.37749999997,
+              13415359.978503851
+            ],
+            [
+              19063,
+              "Not Provided Not Provided",
+              "Manual",
+              10000000,
+              66283,
+              65800,
+              13504432.460203217,
+              170227.39890000017,
+              13334205.061303217
+            ],
+            [
+              19089,
+              "Not Provided Not Provided",
+              "Professional",
+              10000000,
+              53913,
+              53305,
+              13370932.648997482,
+              161631.4315,
+              13209301.217497481
+            ],
+            [
+              19105,
+              "Not Provided Not Provided",
+              "Manual",
+              10000000,
+              53601,
+              53095,
+              13315140.470004134,
+              147571.9725000002,
+              13167568.497504134
+            ],
+            [
+              19072,
+              "Not Provided Not Provided",
+              "Professional",
+              10000000,
+              66289,
+              65785,
+              13290724.599004202,
+              163624.50600000037,
+              13127100.0930042
+            ],
+            [
+              19107,
+              "Not Provided Not Provided",
+              "Professional",
+              10000000,
+              53593,
+              53106,
+              13289240.325003875,
+              177069.08199999994,
+              13112171.243003875
+            ],
+            [
+              19090,
+              "Not Provided Not Provided",
+              "Management",
+              10000000,
+              53877,
+              53319,
+              13172947.88249734,
+              134296.02150000018,
+              13038651.86099734
+            ],
+            [
+              19062,
+              "Not Provided Not Provided",
+              "Clerical",
+              10000000,
+              66285,
+              65838,
+              13096318.104699932,
+              130540.53689999998,
+              12965777.567799931
+            ],
+            [
+              19066,
+              "Not Provided Not Provided",
+              "Professional",
+              10000000,
+              66285,
+              65841,
+              13091845.24230199,
+              155913.27890000006,
+              12935931.96340199
+            ],
+            [
+              19103,
+              "Not Provided Not Provided",
+              "Skilled Manual",
+              10000000,
+              53591,
+              53125,
+              13077176.26150251,
+              148877.74950000035,
+              12928298.51200251
+            ],
+            [
+              19070,
+              "Not Provided Not Provided",
+              "Skilled Manual",
+              10000000,
+              66285,
+              65825,
+              13020482.359004417,
+              162323.10200000013,
+              12858159.257004417
+            ],
+            [
+              19073,
+              "Not Provided Not Provided",
+              "Professional",
+              10000000,
+              66281,
+              65808,
+              12933040.402004613,
+              145351.88400000002,
+              12787688.518004613
+            ],
+            [
+              19067,
+              "Not Provided Not Provided",
+              "Professional",
+              10000000,
+              66285,
+              65818,
+              12886836.46200695,
+              155027.41300000003,
+              12731809.04900695
+            ],
+            [
+              19104,
+              "Not Provided Not Provided",
+              "Management",
+              10000000,
+              53595,
+              53080,
+              12886183.503503852,
+              147268.51450000008,
+              12738914.989003852
+            ],
+            [
+              19083,
+              "Not Provided Not Provided",
+              "Manual",
+              10000000,
+              53961,
+              53346,
+              12847156.586001072,
+              139669.84200000003,
+              12707486.744001072
+            ],
+            [
+              19102,
+              "Not Provided Not Provided",
+              "Skilled Manual",
+              10000000,
+              53595,
+              53145,
+              12805399.144502455,
+              133119.11300000036,
+              12672280.031502455
+            ],
+            [
+              19091,
+              "Not Provided Not Provided",
+              "Skilled Manual",
+              10000000,
+              53871,
+              53325,
+              12509055.158497486,
+              120367.77750000008,
+              12388687.380997486
+            ],
+            [
+              19110,
+              "Not Provided Not Provided",
+              "Professional",
+              10000000,
+              53595,
+              53207,
+              12476223.644497858,
+              111718.72749999988,
+              12364504.91699786
+            ],
+            [
+              19082,
+              "Not Provided Not Provided",
+              "Management",
+              10000000,
+              54045,
+              53337,
+              12433714.571000345,
+              144539.3069999997,
+              12289175.264000345
+            ],
+            [
+              19084,
+              "Not Provided Not Provided",
+              "Manual",
+              10000000,
+              53993,
+              53413,
+              12423999.297002666,
+              147216.68299999996,
+              12276782.614002666
+            ],
+            [
+              19111,
+              "Not Provided Not Provided",
+              "Management",
+              10000000,
+              53599,
+              53214,
+              12340123.721496409,
+              127863.35399999998,
+              12212260.367496409
+            ],
+            [
+              19108,
+              "Not Provided Not Provided",
+              "Clerical",
+              10000000,
+              53591,
+              53217,
+              12328626.196496932,
+              109717.11049999995,
+              12218909.085996931
+            ],
+            [
+              19099,
+              "Not Provided Not Provided",
+              "Management",
+              10000000,
+              53613,
+              53137,
+              12237245.42250141,
+              130367.89300000004,
+              12106877.52950141
+            ],
+            [
+              19074,
+              "Not Provided Not Provided",
+              "Manual",
+              10000000,
+              66281,
+              65747,
+              12129502.272000568,
+              188029.70700000043,
+              11941472.565000568
+            ],
+            [
+              19079,
+              "Not Provided Not Provided",
+              "Manual",
+              10000000,
+              54053,
+              53396,
+              12109075.555998199,
+              139197.7429999998,
+              11969877.812998198
+            ],
+            [
+              19101,
+              "Not Provided Not Provided",
+              "Clerical",
+              10000000,
+              53595,
+              53134,
+              12018062.923001532,
+              126501.88900000017,
+              11891561.034001531
+            ],
+            [
+              19064,
+              "Not Provided Not Provided",
+              "Clerical",
+              10000000,
+              66287,
+              65830,
+              11980324.635000935,
+              138490.35270000016,
+              11841834.282300934
+            ],
+            [
+              19094,
+              "Not Provided Not Provided",
+              "Management",
+              10000000,
+              53647,
+              52998,
+              11970730.184999447,
+              164432.42999999964,
+              11806297.754999448
+            ],
+            [
+              19109,
+              "Not Provided Not Provided",
+              "Professional",
+              10000000,
+              53593,
+              53222,
+              11807407.531995485,
+              112203.45950000001,
+              11695204.072495485
+            ],
+            [
+              19061,
+              "Not Provided Not Provided",
+              "Professional",
+              10000000,
+              66289,
+              65689,
+              11803685.799096651,
+              187058.2650000002,
+              11616627.53409665
+            ],
+            [
+              19097,
+              "Not Provided Not Provided",
+              "Professional",
+              10000000,
+              53623,
+              53058,
+              11782906.087999605,
+              137029.70799999972,
+              11645876.379999604
+            ],
+            [
+              19100,
+              "Not Provided Not Provided",
+              "Skilled Manual",
+              10000000,
+              53593,
+              53166,
+              11648408.687500747,
+              122168.36400000003,
+              11526240.323500747
+            ],
+            [
+              19076,
+              "Not Provided Not Provided",
+              "Clerical",
+              10000000,
+              66289,
+              65708,
+              11622717.679999908,
+              168102.07999999987,
+              11454615.599999908
+            ],
+            [
+              19078,
+              "Not Provided Not Provided",
+              "Clerical",
+              10000000,
+              66291,
+              65708,
+              11575240.711999172,
+              166482.4799999997,
+              11408758.231999172
+            ],
+            [
+              19136,
+              "Not Provided Not Provided",
+              "Professional",
+              10000000,
+              53589,
+              53218,
+              11558446.593503142,
+              153007.7,
+              11405438.893503143
+            ],
+            [
+              19065,
+              "Not Provided Not Provided",
+              "Skilled Manual",
+              10000000,
+              66289,
+              65885,
+              11558278.511099258,
+              139249.23860000016,
+              11419029.272499258
+            ],
+            [
+              19093,
+              "Not Provided Not Provided",
+              "Clerical",
+              10000000,
+              53651,
+              53197,
+              11554420.301498102,
+              113823.05499999986,
+              11440597.246498102
+            ],
+            [
+              19077,
+              "Not Provided Not Provided",
+              "Clerical",
+              10000000,
+              66285,
+              65724,
+              11506312.399998076,
+              151172.88799999966,
+              11355139.511998076
+            ],
+            [
+              19092,
+              "Not Provided Not Provided",
+              "Skilled Manual",
+              10000000,
+              53659,
+              53236,
+              11460470.602497265,
+              101732.35299999996,
+              11358738.249497265
+            ],
+            [
+              19075,
+              "Not Provided Not Provided",
+              "Professional",
+              10000000,
+              66291,
+              65729,
+              11426123.067999665,
+              160293.28399999952,
+              11265829.783999665
+            ],
+            [
+              19095,
+              "Not Provided Not Provided",
+              "Clerical",
+              10000000,
+              53653,
+              53058,
+              11300868.229000306,
+              162296.45199999984,
+              11138571.777000306
+            ],
+            [
+              19138,
+              "Not Provided Not Provided",
+              "Professional",
+              10000000,
+              53593,
+              53227,
+              11235199.702004854,
+              133728.22250000012,
+              11101471.479504853
+            ],
+            [
+              19137,
+              "Not Provided Not Provided",
+              "Clerical",
+              10000000,
+              53595,
+              53252,
+              11113033.272004163,
+              142884.26900000012,
+              10970149.003004164
+            ],
+            [
+              19080,
+              "Not Provided Not Provided",
+              "Clerical",
+              10000000,
+              54153,
+              53335,
+              11090788.029500606,
+              150221.1659999997,
+              10940566.863500606
+            ],
+            [
+              19081,
+              "Not Provided Not Provided",
+              "Skilled Manual",
+              10000000,
+              54039,
+              53223,
+              11043227.227000397,
+              166957.25999999937,
+              10876269.967000397
+            ],
+            [
+              19133,
+              "Not Provided Not Provided",
+              "Manual",
+              10000000,
+              53591,
+              53239,
+              10933021.155004079,
+              124607.58000000016,
+              10808413.575004078
+            ],
+            [
+              19096,
+              "Not Provided Not Provided",
+              "Professional",
+              10000000,
+              53617,
+              53019,
+              10791700.12250025,
+              146874.11199999967,
+              10644826.01050025
+            ],
+            [
+              19135,
+              "Not Provided Not Provided",
+              "Clerical",
+              10000000,
+              53599,
+              53237,
+              10752734.975504188,
+              122292.2500000002,
+              10630442.725504188
+            ],
+            [
+              19098,
+              "Not Provided Not Provided",
+              "Skilled Manual",
+              10000000,
+              53615,
+              53213,
+              10546154.262001265,
+              92059.23499999997,
+              10454095.027001265
+            ],
+            [
+              19134,
+              "Not Provided Not Provided",
+              "Manual",
+              10000000,
+              53591,
+              53242,
+              10456884.023004847,
+              118352.98800000006,
+              10338531.035004847
+            ],
+            [
+              19132,
+              "Not Provided Not Provided",
+              "Clerical",
+              10000000,
+              53597,
+              53267,
+              10169541.871505292,
+              115436.28000000004,
+              10054105.591505293
+            ],
+            [
+              19130,
+              "Not Provided Not Provided",
+              "Clerical",
+              10000000,
+              53593,
+              53274,
+              9865556.668003833,
+              135500.56100000016,
+              9730056.107003832
+            ],
+            [
+              19122,
+              "Not Provided Not Provided",
+              "Clerical",
+              10000000,
+              53591,
+              53220,
+              9801531.857100943,
+              124767.51900000017,
+              9676764.338100944
+            ],
+            [
+              19112,
+              "Not Provided Not Provided",
+              "Skilled Manual",
+              10000000,
+              53591,
+              53270,
+              9778284.980997395,
+              106424.14799999988,
+              9671860.832997395
+            ],
+            [
+              19120,
+              "Not Provided Not Provided",
+              "Skilled Manual",
+              10000000,
+              53595,
+              53156,
+              9510723.960499253,
+              124176.98999999967,
+              9386546.970499253
+            ],
+            [
+              19127,
+              "Not Provided Not Provided",
+              "Professional",
+              10000000,
+              53595,
+              53254,
+              9423419.859002143,
+              102387.05900000008,
+              9321032.800002143
+            ],
+            [
+              19128,
+              "Not Provided Not Provided",
+              "Manual",
+              10000000,
+              53589,
+              53283,
+              9321375.309503656,
+              95445.89600000008,
+              9225929.413503656
+            ],
+            [
+              19131,
+              "Not Provided Not Provided",
+              "Management",
+              10000000,
+              53589,
+              53251,
+              9246923.883504508,
+              126933.65000000026,
+              9119990.233504508
+            ],
+            [
+              19129,
+              "Not Provided Not Provided",
+              "Professional",
+              10000000,
+              53593,
+              53312,
+              9113799.839503871,
+              106882.42700000008,
+              9006917.412503872
+            ],
+            [
+              19126,
+              "Not Provided Not Provided",
+              "Manual",
+              10000000,
+              53599,
+              53286,
+              8954249.653501961,
+              113563.17099999993,
+              8840686.482501961
+            ],
+            [
+              19139,
+              "Not Provided Not Provided",
+              "Manual",
+              10000000,
+              53589,
+              53288,
+              8921717.028098272,
+              106794.72050000001,
+              8814922.307598272
+            ],
+            [
+              19125,
+              "Not Provided Not Provided",
+              "Skilled Manual",
+              10000000,
+              53591,
+              53289,
+              8857397.70400154,
+              98556.2539999999,
+              8758841.45000154
+            ],
+            [
+              19118,
+              "Not Provided Not Provided",
+              "Management",
+              10000000,
+              53589,
+              53222,
+              8808346.209198482,
+              115680.03649999983,
+              8692666.172698483
+            ],
+            [
+              19121,
+              "Not Provided Not Provided",
+              "Professional",
+              10000000,
+              53591,
+              53215,
+              8787155.089998968,
+              103872.16299999985,
+              8683282.926998967
+            ],
+            [
+              19123,
+              "Not Provided Not Provided",
+              "Skilled Manual",
+              10000000,
+              53593,
+              53284,
+              8724998.823700303,
+              108856.32020000002,
+              8616142.503500303
+            ],
+            [
+              19116,
+              "Not Provided Not Provided",
+              "Manual",
+              10000000,
+              53595,
+              53191,
+              8594314.9161002,
+              123641.34189999971,
+              8470673.5742002
+            ],
+            [
+              19119,
+              "Not Provided Not Provided",
+              "Professional",
+              10000000,
+              53591,
+              53229,
+              8554068.063898575,
+              98489.68999999984,
+              8455578.373898575
+            ],
+            [
+              19143,
+              "Not Provided Not Provided",
+              "Management",
+              10000000,
+              53593,
+              53304,
+              8540702.187496679,
+              93369.984,
+              8447332.20349668
+            ],
+            [
+              19141,
+              "Not Provided Not Provided",
+              "Management",
+              10000000,
+              53589,
+              53297,
+              8522927.499996673,
+              96640.7359999999,
+              8426286.763996674
+            ]
+          ]
+        },
+        "query_c8ea190645878453": {
+          "sql": "SELECT MIN(total_spent) AS min_spend, MAX(total_spent) AS max_spend, AVG(total_spent) AS avg_spend,\n       SUM(CASE WHEN total_spent > 10000 THEN 1 ELSE 0 END) AS over_10k,\n       SUM(CASE WHEN net_spent > 10000 THEN 1 ELSE 0 END) AS net_over_10k,\n       COUNT(*) AS all_customers\nFROM (\n  SELECT CustomerKey, SUM(SalesAmount) AS total_spent, SUM(SalesAmount) - SUM(ReturnAmount) AS net_spent\n  FROM internal.retail.FactOnlineSales\n  GROUP BY CustomerKey\n) t",
+          "columns": [
+            "min_spend",
+            "max_spend",
+            "avg_spend",
+            "over_10k",
+            "net_over_10k",
+            "all_customers"
+          ],
+          "row_count": 1,
+          "rows": [
+            [
+              14082.8619,
+              19130453.27650448,
+              144056.52815773588,
+              18869,
+              18869,
+              18869
+            ]
+          ]
+        }
+      }
+    },
+    "cappy-sem": {
+      "verdict": "pass",
+      "analytical_verdict": "pass",
+      "reason": "The complete main table uses the same online-sales aggregation and $10,000 filter, returning all 18,869 qualifying customers with equivalent names and spend totals, aside from extra columns, concatenated names, and harmless rounding.",
+      "skipped_judge": false,
+      "outputs": [
+        {
+          "type": "text",
+          "text": "I'll start by checking the project playbooks and relevant table docs."
+        },
+        {
+          "type": "text",
+          "text": "The join fanned out — let me check the customer dimension grain."
+        },
+        {
+          "type": "table",
+          "result_id": "query_ff063212e17bc77c",
+          "config": {
+            "query_id": "query_ff063212e17bc77c",
+            "chart_type": "table",
+            "title": "Customers with total online spend above $10,000 (all 18,869)"
+          }
+        },
+        {
+          "type": "table",
+          "result_id": "query_d1a8ffc00f1a5f14",
+          "config": {
+            "query_id": "query_d1a8ffc00f1a5f14",
+            "chart_type": "table",
+            "title": "Online spend bands — customer count and total spend"
+          }
+        },
+        {
+          "type": "text",
+          "text": "**Every customer qualifies.** In the online sales fact, the lowest-spending customer still spent <citation-number id=\"query_d6815d46f5ac2d97\" column=\"min_spend\">14,082.86</citation-number>, so the $10,000 cut-off excludes nobody — all <citation-number id=\"query_d6815d46f5ac2d97\" column=\"customers_gt_10k\">18,869</citation-number> customers are above it, with a median spend of <citation-number id=\"query_d6815d46f5ac2d97\" column=\"median_spend\">33,416.08</citation-number> and a maximum of <citation-number id=\"query_d6815d46f5ac2d97\" column=\"max_spend\">19,130,453.28</citation-number>.\n\nThe complete list is in the first table above (ranked by total spend, with first/last purchase dates).\n\n**Where the population sits.** Spend is extremely skewed: 385 customers account for $2.03B of the $2.72B total, and 16,491 sit in the $25K–$100K band. Notably, no customer falls in the $100K–$1M band, and all 385 seven-figure spenders carry the placeholder name \"Not Provided Not Provided\" in DimCustomer, so they can only be identified by CustomerKey.\n\n<table><caption>Online spend bands — customer count and total spend</caption><thead><tr><th>Spend band</th><th>Customers</th><th>Total spend</th></tr></thead><tbody><tr><td>$1M+</td><td>385</td><td>$2,032,448,947.75</td></tr><tr><td>$25K – $100K</td><td>16,491</td><td>$641,510,480.61</td></tr><tr><td>$10K – $25K</td><td>1,993</td><td>$44,243,201.44</td></tr></tbody></table>\n\nAssumptions: per the project's sales-table convention, unqualified \"spent\" uses `FactOnlineSales` (online channel only, 2007–2009, all USD); spend is gross `SUM(SalesAmount)`, i.e. before subtracting `ReturnAmount`. Say the word if you want net-of-returns or all-channels (`FactSales`) figures.\n\nSince the $10K threshold is non-selective, you may prefer a cut-off that actually narrows the list — I've added a few options below."
+        }
+      ],
+      "results": {
+        "query_ff063212e17bc77c": {
+          "sql": "SELECT c.CustomerKey,\n       CONCAT(c.FirstName, ' ', c.LastName) AS customer_name,\n       ROUND(SUM(f.SalesAmount), 2) AS total_spent,\n       MIN(f.DateKey) AS first_purchase_date,\n       MAX(f.DateKey) AS last_purchase_date\nFROM `internal`.`retail`.`FactOnlineSales` f\nJOIN `internal`.`retail`.`DimCustomer` c ON c.CustomerKey = f.CustomerKey\nGROUP BY c.CustomerKey, CONCAT(c.FirstName, ' ', c.LastName)\nHAVING SUM(f.SalesAmount) > 10000\nORDER BY total_spent DESC",
+          "columns": [
+            "CustomerKey",
+            "customer_name",
+            "total_spent",
+            "first_purchase_date",
+            "last_purchase_date"
+          ],
+          "row_count": 18869,
+          "rows": [
+            [
+              19053,
+              "Not Provided Not Provided",
+              19130453.28,
+              "2007-01-02",
+              "2009-02-18"
+            ],
+            [
+              19040,
+              "Not Provided Not Provided",
+              18599373.17,
+              "2007-01-01",
+              "2008-04-01"
+            ],
+            [
+              19041,
+              "Not Provided Not Provided",
+              18387863.33,
+              "2007-01-01",
+              "2008-04-28"
+            ],
+            [
+              19051,
+              "Not Provided Not Provided",
+              18268990.11,
+              "2007-01-01",
+              "2009-01-26"
+            ],
+            [
+              19043,
+              "Not Provided Not Provided",
+              18195922.77,
+              "2007-01-01",
+              "2008-06-25"
+            ],
+            [
+              19042,
+              "Not Provided Not Provided",
+              18106519.63,
+              "2007-01-01",
+              "2008-05-24"
+            ],
+            [
+              19052,
+              "Not Provided Not Provided",
+              17962159.96,
+              "2007-01-01",
+              "2009-02-04"
+            ],
+            [
+              19050,
+              "Not Provided Not Provided",
+              17957139.5,
+              "2007-01-01",
+              "2009-01-14"
+            ],
+            [
+              19055,
+              "Not Provided Not Provided",
+              17745174.91,
+              "2007-01-02",
+              "2009-03-08"
+            ],
+            [
+              19048,
+              "Not Provided Not Provided",
+              17729960.25,
+              "2007-01-01",
+              "2008-11-16"
+            ],
+            [
+              19039,
+              "Not Provided Not Provided",
+              17675165.37,
+              "2007-01-01",
+              "2008-03-06"
+            ],
+            [
+              19054,
+              "Not Provided Not Provided",
+              17614406.71,
+              "2007-01-02",
+              "2009-02-26"
+            ],
+            [
+              19049,
+              "Not Provided Not Provided",
+              16571387.41,
+              "2007-01-01",
+              "2008-12-25"
+            ],
+            [
+              19038,
+              "Not Provided Not Provided",
+              16531015.96,
+              "2007-01-01",
+              "2008-01-31"
+            ],
+            [
+              19037,
+              "Not Provided Not Provided",
+              16277265.13,
+              "2007-01-01",
+              "2007-12-29"
+            ],
+            [
+              19045,
+              "Not Provided Not Provided",
+              16249825,
+              "2007-01-01",
+              "2008-08-18"
+            ],
+            [
+              19056,
+              "Not Provided Not Provided",
+              16089048.94,
+              "2007-01-02",
+              "2009-03-23"
+            ],
+            [
+              19044,
+              "Not Provided Not Provided",
+              15822528.04,
+              "2007-01-01",
+              "2008-07-23"
+            ],
+            [
+              19057,
+              "Not Provided Not Provided",
+              15681626.5,
+              "2007-01-02",
+              "2009-04-04"
+            ],
+            [
+              19058,
+              "Not Provided Not Provided",
+              15051374.34,
+              "2007-01-02",
+              "2009-04-18"
+            ],
+            [
+              19069,
+              "Not Provided Not Provided",
+              14927983.83,
+              "2007-01-09",
+              "2009-09-10"
+            ],
+            [
+              19059,
+              "Not Provided Not Provided",
+              14924784.65,
+              "2007-01-02",
+              "2009-04-29"
+            ],
+            [
+              19088,
+              "Not Provided Not Provided",
+              14901636.07,
+              "2007-01-12",
+              "2008-04-23"
+            ],
+            [
+              19087,
+              "Not Provided Not Provided",
+              14663536.71,
+              "2007-01-12",
+              "2008-03-27"
+            ],
+            [
+              19046,
+              "Not Provided Not Provided",
+              14634231.37,
+              "2007-01-01",
+              "2008-09-14"
+            ],
+            [
+              19086,
+              "Not Provided Not Provided",
+              14391701.94,
+              "2007-01-12",
+              "2008-02-13"
+            ],
+            [
+              19047,
+              "Not Provided Not Provided",
+              14029609.68,
+              "2007-01-01",
+              "2008-10-19"
+            ],
+            [
+              19085,
+              "Not Provided Not Provided",
+              13966925.15,
+              "2007-01-12",
+              "2008-01-17"
+            ],
+            [
+              19060,
+              "Not Provided Not Provided",
+              13908333.37,
+              "2007-01-02",
+              "2009-05-19"
+            ],
+            [
+              19068,
+              "Not Provided Not Provided",
+              13828580.98,
+              "2007-01-02",
+              "2009-08-25"
+            ],
+            [
+              19071,
+              "Not Provided Not Provided",
+              13624008.94,
+              "2007-01-09",
+              "2009-10-03"
+            ],
+            [
+              19106,
+              "Not Provided Not Provided",
+              13586963.36,
+              "2007-01-13",
+              "2009-01-22"
+            ],
+            [
+              19063,
+              "Not Provided Not Provided",
+              13504432.46,
+              "2007-01-02",
+              "2009-06-22"
+            ],
+            [
+              19089,
+              "Not Provided Not Provided",
+              13370932.65,
+              "2007-01-12",
+              "2008-05-21"
+            ],
+            [
+              19105,
+              "Not Provided Not Provided",
+              13315140.47,
+              "2007-01-13",
+              "2009-01-12"
+            ],
+            [
+              19072,
+              "Not Provided Not Provided",
+              13290724.6,
+              "2007-01-09",
+              "2009-10-15"
+            ],
+            [
+              19107,
+              "Not Provided Not Provided",
+              13289240.33,
+              "2007-01-13",
+              "2009-02-01"
+            ],
+            [
+              19090,
+              "Not Provided Not Provided",
+              13172947.88,
+              "2007-01-12",
+              "2008-06-08"
+            ],
+            [
+              19062,
+              "Not Provided Not Provided",
+              13096318.1,
+              "2007-01-02",
+              "2009-06-08"
+            ],
+            [
+              19066,
+              "Not Provided Not Provided",
+              13091845.24,
+              "2007-01-02",
+              "2009-07-29"
+            ],
+            [
+              19103,
+              "Not Provided Not Provided",
+              13077176.26,
+              "2007-01-12",
+              "2008-12-14"
+            ],
+            [
+              19070,
+              "Not Provided Not Provided",
+              13020482.36,
+              "2007-01-09",
+              "2009-09-20"
+            ],
+            [
+              19073,
+              "Not Provided Not Provided",
+              12933040.4,
+              "2007-01-09",
+              "2009-10-26"
+            ],
+            [
+              19067,
+              "Not Provided Not Provided",
+              12886836.46,
+              "2007-01-02",
+              "2009-08-13"
+            ],
+            [
+              19104,
+              "Not Provided Not Provided",
+              12886183.5,
+              "2007-01-12",
+              "2008-12-29"
+            ],
+            [
+              19083,
+              "Not Provided Not Provided",
+              12847156.59,
+              "2007-01-12",
+              "2007-10-31"
+            ],
+            [
+              19102,
+              "Not Provided Not Provided",
+              12805399.14,
+              "2007-01-12",
+              "2008-12-02"
+            ],
+            [
+              19091,
+              "Not Provided Not Provided",
+              12509055.16,
+              "2007-01-12",
+              "2008-06-24"
+            ],
+            [
+              19110,
+              "Not Provided Not Provided",
+              12476223.64,
+              "2007-01-13",
+              "2009-03-04"
+            ],
+            [
+              19082,
+              "Not Provided Not Provided",
+              12433714.57,
+              "2007-01-12",
+              "2007-09-26"
+            ],
+            [
+              19084,
+              "Not Provided Not Provided",
+              12423999.3,
+              "2007-01-12",
+              "2007-12-14"
+            ],
+            [
+              19111,
+              "Not Provided Not Provided",
+              12340123.72,
+              "2007-01-13",
+              "2009-03-15"
+            ],
+            [
+              19108,
+              "Not Provided Not Provided",
+              12328626.2,
+              "2007-01-13",
+              "2009-02-12"
+            ],
+            [
+              19099,
+              "Not Provided Not Provided",
+              12237245.42,
+              "2007-01-12",
+              "2008-10-19"
+            ],
+            [
+              19074,
+              "Not Provided Not Provided",
+              12129502.27,
+              "2007-01-09",
+              "2009-11-04"
+            ],
+            [
+              19079,
+              "Not Provided Not Provided",
+              12109075.56,
+              "2007-01-01",
+              "2007-06-16"
+            ],
+            [
+              19101,
+              "Not Provided Not Provided",
+              12018062.92,
+              "2007-01-12",
+              "2008-11-20"
+            ],
+            [
+              19064,
+              "Not Provided Not Provided",
+              11980324.64,
+              "2007-01-02",
+              "2009-07-04"
+            ],
+            [
+              19094,
+              "Not Provided Not Provided",
+              11970730.18,
+              "2007-01-12",
+              "2008-08-07"
+            ],
+            [
+              19109,
+              "Not Provided Not Provided",
+              11807407.53,
+              "2007-01-13",
+              "2009-02-21"
+            ],
+            [
+              19061,
+              "Not Provided Not Provided",
+              11803685.8,
+              "2007-01-02",
+              "2009-06-01"
+            ],
+            [
+              19097,
+              "Not Provided Not Provided",
+              11782906.09,
+              "2007-01-12",
+              "2008-09-18"
+            ],
+            [
+              19100,
+              "Not Provided Not Provided",
+              11648408.69,
+              "2007-01-12",
+              "2008-11-03"
+            ],
+            [
+              19076,
+              "Not Provided Not Provided",
+              11622717.68,
+              "2007-01-09",
+              "2009-12-04"
+            ],
+            [
+              19078,
+              "Not Provided Not Provided",
+              11575240.71,
+              "2007-01-09",
+              "2009-12-31"
+            ],
+            [
+              19136,
+              "Not Provided Not Provided",
+              11558446.59,
+              "2007-01-23",
+              "2009-10-28"
+            ],
+            [
+              19065,
+              "Not Provided Not Provided",
+              11558278.51,
+              "2007-01-02",
+              "2009-07-18"
+            ],
+            [
+              19093,
+              "Not Provided Not Provided",
+              11554420.3,
+              "2007-01-12",
+              "2008-07-25"
+            ],
+            [
+              19077,
+              "Not Provided Not Provided",
+              11506312.4,
+              "2007-01-09",
+              "2009-12-17"
+            ],
+            [
+              19092,
+              "Not Provided Not Provided",
+              11460470.6,
+              "2007-01-12",
+              "2008-07-09"
+            ],
+            [
+              19075,
+              "Not Provided Not Provided",
+              11426123.07,
+              "2007-01-09",
+              "2009-11-17"
+            ],
+            [
+              19095,
+              "Not Provided Not Provided",
+              11300868.23,
+              "2007-01-12",
+              "2008-08-21"
+            ],
+            [
+              19138,
+              "Not Provided Not Provided",
+              11235199.7,
+              "2007-01-23",
+              "2009-11-12"
+            ],
+            [
+              19137,
+              "Not Provided Not Provided",
+              11113033.27,
+              "2007-01-23",
+              "2009-11-05"
+            ],
+            [
+              19080,
+              "Not Provided Not Provided",
+              11090788.03,
+              "2007-01-12",
+              "2007-07-18"
+            ],
+            [
+              19081,
+              "Not Provided Not Provided",
+              11043227.23,
+              "2007-01-12",
+              "2007-08-18"
+            ],
+            [
+              19133,
+              "Not Provided Not Provided",
+              10933021.16,
+              "2007-01-23",
+              "2009-09-24"
+            ],
+            [
+              19096,
+              "Not Provided Not Provided",
+              10791700.12,
+              "2007-01-12",
+              "2008-09-02"
+            ],
+            [
+              19135,
+              "Not Provided Not Provided",
+              10752734.98,
+              "2007-01-23",
+              "2009-10-15"
+            ],
+            [
+              19098,
+              "Not Provided Not Provided",
+              10546154.26,
+              "2007-01-12",
+              "2008-10-03"
+            ],
+            [
+              19134,
+              "Not Provided Not Provided",
+              10456884.02,
+              "2007-01-23",
+              "2009-10-05"
+            ],
+            [
+              19132,
+              "Not Provided Not Provided",
+              10169541.87,
+              "2007-01-23",
+              "2009-09-16"
+            ],
+            [
+              19130,
+              "Not Provided Not Provided",
+              9865556.67,
+              "2007-01-16",
+              "2009-08-29"
+            ],
+            [
+              19122,
+              "Not Provided Not Provided",
+              9801531.86,
+              "2007-01-16",
+              "2009-06-23"
+            ],
+            [
+              19112,
+              "Not Provided Not Provided",
+              9778284.98,
+              "2007-01-13",
+              "2009-03-29"
+            ],
+            [
+              19120,
+              "Not Provided Not Provided",
+              9510723.96,
+              "2007-01-16",
+              "2009-06-09"
+            ],
+            [
+              19127,
+              "Not Provided Not Provided",
+              9423419.86,
+              "2007-01-16",
+              "2009-07-31"
+            ],
+            [
+              19128,
+              "Not Provided Not Provided",
+              9321375.31,
+              "2007-01-16",
+              "2009-08-06"
+            ],
+            [
+              19131,
+              "Not Provided Not Provided",
+              9246923.88,
+              "2007-01-16",
+              "2009-09-10"
+            ],
+            [
+              19129,
+              "Not Provided Not Provided",
+              9113799.84,
+              "2007-01-16",
+              "2009-08-19"
+            ],
+            [
+              19126,
+              "Not Provided Not Provided",
+              8954249.65,
+              "2007-01-16",
+              "2009-07-22"
+            ],
+            [
+              19139,
+              "Not Provided Not Provided",
+              8921717.03,
+              "2007-01-23",
+              "2009-11-22"
+            ],
+            [
+              19125,
+              "Not Provided Not Provided",
+              8857397.7,
+              "2007-01-16",
+              "2009-07-17"
+            ],
+            [
+              19118,
+              "Not Provided Not Provided",
+              8808346.21,
+              "2007-01-13",
+              "2009-05-22"
+            ],
+            [
+              19121,
+              "Not Provided Not Provided",
+              8787155.09,
+              "2007-01-16",
+              "2009-06-15"
+            ],
+            [
+              19123,
+              "Not Provided Not Provided",
+              8724998.82,
+              "2007-01-16",
+              "2009-07-01"
+            ],
+            [
+              19116,
+              "Not Provided Not Provided",
+              8594314.92,
+              "2007-01-13",
+              "2009-05-07"
+            ],
+            [
+              19119,
+              "Not Provided Not Provided",
+              8554068.06,
+              "2007-01-16",
+              "2009-05-31"
+            ],
+            [
+              19143,
+              "Not Provided Not Provided",
+              8540702.19,
+              "2007-01-23",
+              "2009-12-19"
+            ],
+            [
+              19141,
+              "Not Provided Not Provided",
+              8522927.5,
+              "2007-01-23",
+              "2009-12-05"
+            ]
+          ]
+        },
+        "query_d1a8ffc00f1a5f14": {
+          "sql": "SELECT CASE\n         WHEN total_spent > 1000000 THEN '$1M+'\n         WHEN total_spent > 100000  THEN '$100K - $1M'\n         WHEN total_spent > 25000   THEN '$25K - $100K'\n         ELSE '$10K - $25K'\n       END AS spend_band,\n       COUNT(*) AS customers,\n       ROUND(SUM(total_spent), 2) AS total_spend\nFROM (\n  SELECT CustomerKey, SUM(SalesAmount) AS total_spent\n  FROM `internal`.`retail`.`FactOnlineSales`\n  GROUP BY CustomerKey\n) t\nGROUP BY 1\nORDER BY total_spend DESC",
+          "columns": [
+            "spend_band",
+            "customers",
+            "total_spend"
+          ],
+          "row_count": 3,
+          "rows": [
+            [
+              "$1M+",
+              385,
+              2032448947.75
+            ],
+            [
+              "$25K - $100K",
+              16491,
+              641510480.61
+            ],
+            [
+              "$10K - $25K",
+              1993,
+              44243201.44
+            ]
+          ]
+        },
+        "query_d6815d46f5ac2d97": {
+          "sql": "SELECT COUNT(*) AS customers_gt_10k,\n       MIN(total_spent) AS min_spend,\n       MAX(total_spent) AS max_spend,\n       PERCENTILE(total_spent, 0.5) AS median_spend\nFROM (\n  SELECT CustomerKey, SUM(SalesAmount) AS total_spent\n  FROM `internal`.`retail`.`FactOnlineSales`\n  GROUP BY CustomerKey\n  HAVING SUM(SalesAmount) > 10000\n) t",
+          "columns": [
+            "customers_gt_10k",
+            "min_spend",
+            "max_spend",
+            "median_spend"
+          ],
+          "row_count": 1,
+          "rows": [
+            [
+              18869,
+              14082.861900000005,
+              19130453.27650448,
+              33416.081999999995
+            ]
+          ]
+        }
+      }
+    }
+  }
+}

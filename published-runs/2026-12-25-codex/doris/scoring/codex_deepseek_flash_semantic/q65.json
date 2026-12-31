@@ -1,0 +1,13 @@
+{
+  "question_id": 65,
+  "verdict": "fail",
+  "analytical_verdict": "fail",
+  "reason": "The candidate applies the $5M threshold to each manager's combined sales rather than to each store and returns a different set of managers.",
+  "skipped_judge": false,
+  "judge_tokens_in": 6620,
+  "judge_tokens_out": 224,
+  "judge_latency_ms": 3043,
+  "judge_model": "k3.2-flash",
+  "judge_protocol": "analytical-v10",
+  "system": "codex_deepseek_flash_semantic"
+}

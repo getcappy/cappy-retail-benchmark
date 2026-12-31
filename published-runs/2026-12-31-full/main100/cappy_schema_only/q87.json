@@ -1,0 +1,247 @@
+{
+  "question_id": 87,
+  "model": "deepseek-flash",
+  "context": "cappy_schema_only",
+  "delivery": {
+    "outputs": [
+      {
+        "type": "table",
+        "result_id": "query_d4927e6ad8d7feb9",
+        "config": {
+          "query_id": "query_d4927e6ad8d7feb9",
+          "chart_type": "table",
+          "title": "Lowest 20 products by days of inventory coverage (on-hand 2009-12-26 vs Q4 2009 sales)",
+          "conditional_formats": {
+            "days_cover": {
+              "type": "color-scale",
+              "color": "#d64545",
+              "minColor": "#f6e3e3",
+              "maxColor": "#d64545"
+            }
+          }
+        }
+      },
+      {
+        "type": "text",
+        "text": "## 20 products with lowest days of inventory coverage\n\nMethod: coverage = on-hand quantity (latest inventory snapshot, 2009-12-26, summed across all 306 stores) ÷ average daily sales quantity over the last 90 days of 2009 (2009-10-03 → 2009-12-31, i.e. 90 calendar days, `FactSales` store channel).\n\nAcross the <citation-number id=\"query_8c5555375efd059b\" column=\"eligible_products\">2495</citation-number> products that have both a current inventory snapshot and sales in the window, average coverage is <citation-number id=\"query_8c5555375efd059b\" column=\"avg_cover\">15.8</citation-number> days; the 20 below sit between <citation-number id=\"query_8c5555375efd059b\" column=\"min_cover\">0.58</citation-number> and <citation-number id=\"query_8c5555375efd059b\" column=\"max_cover\">2.78</citation-number> days — effectively empty shelves.\n\nTop of the list: **MGS Age of Empires II Gold Edition E122** with 21 units on hand against 36.4 units/day of sales = <citation-number id=\"query_d4927e6ad8d7feb9\" column=\"days_cover\">0.58</citation-number> days of cover, followed by **MGS Bicycle Board Games2009 E165** at <citation-number id=\"query_d4927e6ad8d7feb9\" column=\"days_cover\">1.08</citation-number> days. There is no tie at the cutoff (rank 20 = 2.78 days, rank 21 = 2.81 days), so the set of 20 is unambiguous.\n\nNotes on the calculation:\n- **\"Current\"** = the most recent inventory snapshot in `FactInventory` (weekly cadence; last date 2009-12-26). 9 products with sales have no row on that date; all of them have 450–1,040 days of cover at their own latest snapshot, so they cannot enter the bottom 20.\n- **Sales basis** = `FactSales.SalesQuantity` (store channel, gross of the small return volumes, e.g. 7–24 units per product in the window). Online orders (`FactOnlineSales`) are excluded since inventory is held per store.\n- Products with zero sales in the window would have infinite coverage and are excluded from the ranking."
+      }
+    ],
+    "linked_data": {
+      "query_d4927e6ad8d7feb9": {
+        "sql": "WITH inv AS (\n  SELECT ProductKey, SUM(OnHandQuantity) AS on_hand_1226\n  FROM internal.retail.FactInventory\n  WHERE DateKey = '2009-12-26'\n  GROUP BY ProductKey\n),\ns AS (\n  SELECT ProductKey, SUM(SalesQuantity) AS qty_90d, SUM(ReturnQuantity) AS ret_90d\n  FROM internal.retail.FactSales\n  WHERE DateKey BETWEEN '2009-10-03' AND '2009-12-31'\n  GROUP BY ProductKey\n)\nSELECT p.ProductKey,\n       p.ProductName,\n       inv.on_hand_1226 AS on_hand,\n       s.qty_90d,\n       ROUND(s.qty_90d / 90.0, 2) AS avg_daily_sales,\n       ROUND(inv.on_hand_1226 * 90.0 / s.qty_90d, 2) AS days_cover,\n       s.ret_90d\nFROM internal.retail.DimProduct p\nJOIN s ON s.ProductKey = p.ProductKey\nJOIN inv ON inv.ProductKey = p.ProductKey\nWHERE s.qty_90d > 0\nORDER BY inv.on_hand_1226 * 90.0 / s.qty_90d ASC, p.ProductKey ASC\nLIMIT 20",
+        "rows": [
+          [
+            1756,
+            "MGS Age of Empires II Gold Edition E122",
+            21,
+            3276,
+            "36.40",
+            "0.58",
+            12
+          ],
+          [
+            1809,
+            "MGS Bicycle Board Games2009 E165",
+            37,
+            3080,
+            "34.22",
+            "1.08",
+            8
+          ],
+          [
+            188,
+            "SV 16xDVD M350 Silver",
+            14,
+            977,
+            "10.86",
+            "1.29",
+            15
+          ],
+          [
+            1732,
+            "MGS Age of Mythology: The Titans Expansion M350",
+            24,
+            1321,
+            "14.68",
+            "1.64",
+            10
+          ],
+          [
+            1805,
+            "MGS MechWarrior 4 Mach Paks2009 E161",
+            61,
+            3328,
+            "36.98",
+            "1.65",
+            22
+          ],
+          [
+            1738,
+            "MGS Impossible Creatures E114",
+            84,
+            3746,
+            "41.62",
+            "2.02",
+            13
+          ],
+          [
+            1715,
+            "MGS Shadow-run M230",
+            36,
+            1587,
+            "17.63",
+            "2.04",
+            21
+          ],
+          [
+            1774,
+            "MGS Halo 2 for Windows Vista 2009 E130",
+            80,
+            3474,
+            "38.60",
+            "2.07",
+            14
+          ],
+          [
+            1798,
+            "MGS Impossible Creatures2009 E154",
+            59,
+            2526,
+            "28.07",
+            "2.10",
+            10
+          ],
+          [
+            1807,
+            "MGS Dungeon Siege 2009 E163",
+            69,
+            2936,
+            "32.62",
+            "2.12",
+            10
+          ],
+          [
+            1758,
+            "MGS Train Simulator E124",
+            63,
+            2624,
+            "29.16",
+            "2.16",
+            8
+          ],
+          [
+            1813,
+            "MGS Racing Madness 2009 E169",
+            75,
+            3006,
+            "33.40",
+            "2.25",
+            10
+          ],
+          [
+            1747,
+            "MGS Dungeon Siege X300",
+            22,
+            819,
+            "9.10",
+            "2.42",
+            15
+          ],
+          [
+            1764,
+            "MGS Age of Empires II: The Age of Kings E126",
+            98,
+            3616,
+            "40.18",
+            "2.44",
+            13
+          ],
+          [
+            1781,
+            "MGS Rise of Nations: Rise of Legends 2008 E137",
+            94,
+            3378,
+            "37.53",
+            "2.50",
+            24
+          ],
+          [
+            1782,
+            "MGS Zoo Tycoon 2: End Range Species Expansion Pack 2008 E138",
+            96,
+            3292,
+            "36.58",
+            "2.62",
+            14
+          ],
+          [
+            1820,
+            "MGS Return of Arcade Anniversary Edition 2009 E176",
+            106,
+            3580,
+            "39.78",
+            "2.66",
+            7
+          ],
+          [
+            1814,
+            "MGS Zoo Tycoon2009 E170",
+            89,
+            2964,
+            "32.93",
+            "2.70",
+            10
+          ],
+          [
+            1808,
+            "MGS Classic Flight Collection2009 E164",
+            102,
+            3360,
+            "37.33",
+            "2.73",
+            8
+          ],
+          [
+            1759,
+            "MGS MechWarrior 4: Vengeance X800",
+            28,
+            908,
+            "10.09",
+            "2.78",
+            16
+          ]
+        ],
+        "columns": [
+          "ProductKey",
+          "ProductName",
+          "on_hand",
+          "qty_90d",
+          "avg_daily_sales",
+          "days_cover",
+          "ret_90d"
+        ],
+        "row_count": 20
+      },
+      "query_8c5555375efd059b": {
+        "sql": "WITH inv AS (\n  SELECT ProductKey, SUM(OnHandQuantity) AS on_hand\n  FROM internal.retail.FactInventory WHERE DateKey='2009-12-26' GROUP BY ProductKey\n),\ns AS (\n  SELECT ProductKey, SUM(SalesQuantity) AS qty_90d\n  FROM internal.retail.FactSales WHERE DateKey BETWEEN '2009-10-03' AND '2009-12-31' GROUP BY ProductKey\n),\ncov AS (\n  SELECT p.ProductKey, p.ProductName, inv.on_hand, s.qty_90d,\n         inv.on_hand * 90.0 / s.qty_90d AS days_cover\n  FROM internal.retail.DimProduct p\n  JOIN s ON s.ProductKey=p.ProductKey\n  JOIN inv ON inv.ProductKey=p.ProductKey\n  WHERE s.qty_90d > 0\n)\nSELECT COUNT(*) AS eligible_products,\n       ROUND(MIN(days_cover),2) AS min_cover,\n       ROUND(MAX(days_cover),2) AS max_cover,\n       ROUND(AVG(days_cover),1) AS avg_cover,\n       SUM(CASE WHEN days_cover <= 2.78 THEN 1 ELSE 0 END) AS at_or_below_row20\nFROM cov",
+        "rows": [
+          [
+            2495,
+            "0.58",
+            "39.54",
+            "15.8",
+            20
+          ]
+        ],
+        "columns": [
+          "eligible_products",
+          "min_cover",
+          "max_cover",
+          "avg_cover",
+          "at_or_below_row20"
+        ],
+        "row_count": 1
+      }
+    }
+  }
+}

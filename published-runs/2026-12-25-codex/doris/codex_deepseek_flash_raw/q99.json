@@ -1,0 +1,49 @@
+{
+  "question_id": 99,
+  "model": "deepseek-flash",
+  "sql": "WITH DailyCategorySales AS (\n  SELECT\n    pc.ProductCategoryName,\n    fs.DateKey,\n    CASE\n      WHEN dd.CalendarDayOfWeekLabel IN ('Saturday', 'Sunday') THEN 1\n      ELSE 0\n    END AS IsWeekend,\n    SUM(fs.SalesAmount) AS DailySalesAmount\n  FROM internal.retail.FactSales AS fs\n  INNER JOIN internal.retail.DimDate AS dd\n    ON fs.DateKey = dd.DateKey\n  INNER JOIN internal.retail.DimProduct AS dp\n    ON fs.ProductKey = dp.ProductKey\n  INNER JOIN internal.retail.DimProductSubcategory AS dps\n    ON dp.ProductSubcategoryKey = dps.ProductSubcategoryKey\n  INNER JOIN internal.retail.DimProductCategory AS pc\n    ON dps.ProductCategoryKey = pc.ProductCategoryKey\n  GROUP BY\n    pc.ProductCategoryName,\n    fs.DateKey,\n    CASE\n      WHEN dd.CalendarDayOfWeekLabel IN ('Saturday', 'Sunday') THEN 1\n      ELSE 0\n    END\n)\nSELECT\n  ProductCategoryName,\n  AVG(CASE WHEN IsWeekend = 1 THEN DailySalesAmount END)\n    - AVG(CASE WHEN IsWeekend = 0 THEN DailySalesAmount END) AS WeekendMinusWeekdayAverageSales\nFROM DailyCategorySales\nGROUP BY ProductCategoryName;",
+  "tokens_in": 65007,
+  "tokens_out": 885,
+  "latency_ms_gen": 7541,
+  "latency_ms_exec": 2193,
+  "variant": "raw",
+  "rows": [
+    [
+      "Music, Movies and Audio Books",
+      -2966.901286522072
+    ],
+    [
+      "TV and Video",
+      -610.5694754284341
+    ],
+    [
+      "Computers",
+      -13282.510383061133
+    ],
+    [
+      "Cell phones",
+      5913.55249563721
+    ],
+    [
+      "Audio",
+      2863.0252465168887
+    ],
+    [
+      "Home Appliances",
+      7179.614133069757
+    ],
+    [
+      "Games and Toys",
+      730.934664609551
+    ],
+    [
+      "Cameras and camcorders",
+      19195.252941519022
+    ]
+  ],
+  "columns": [
+    "ProductCategoryName",
+    "WeekendMinusWeekdayAverageSales"
+  ],
+  "row_count": 8
+}

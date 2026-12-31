@@ -1,0 +1,13 @@
+{
+  "question_id": 117,
+  "verdict": "pass",
+  "analytical_verdict": "pass",
+  "reason": "The candidate delivers all nine matching machine-type rows with correct counts, dominant subtypes, downtime values, and sort order, differing only in ordinary percentage rounding.",
+  "skipped_judge": false,
+  "judge_tokens_in": 6435,
+  "judge_tokens_out": 572,
+  "judge_latency_ms": 5012,
+  "judge_model": "k3.2-flash",
+  "judge_protocol": "analytical-v10",
+  "system": "cappy_question_sql_pairs"
+}

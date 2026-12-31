@@ -1,0 +1,13 @@
+{
+  "question_id": 84,
+  "verdict": "fail",
+  "analytical_verdict": "fail",
+  "reason": "The candidate uses FactSales instead of the reference's FactOnlineSales, producing different class counts (1,119/672/713 versus 1,131/666/707) and substantially different revenue amounts, with no applicable analytical-equivalence rule.",
+  "skipped_judge": false,
+  "judge_tokens_in": 6626,
+  "judge_tokens_out": 483,
+  "judge_latency_ms": 4284,
+  "judge_model": "k3.2-flash",
+  "judge_protocol": "analytical-v10",
+  "system": "cappy_schema_only"
+}

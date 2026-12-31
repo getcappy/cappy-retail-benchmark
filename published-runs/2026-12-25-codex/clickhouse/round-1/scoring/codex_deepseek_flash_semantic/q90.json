@@ -1,0 +1,13 @@
+{
+  "question_id": 90,
+  "verdict": "fail",
+  "analytical_verdict": "pass",
+  "reason": "The candidate provides the same category-year margins and YoY changes in a valid long-format breakdown, with null 2007 changes and only negligible rounding differences, rather than matching the reference's pivoted rows.",
+  "skipped_judge": false,
+  "judge_tokens_in": 4822,
+  "judge_tokens_out": 868,
+  "judge_latency_ms": 7783,
+  "judge_model": "k3.2-flash",
+  "judge_protocol": "cube-4c37310-kimi",
+  "system": "codex_deepseek_flash_semantic"
+}

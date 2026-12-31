@@ -1,0 +1,62 @@
+{
+  "question_id": 103,
+  "model": "deepseek-flash",
+  "context": "cappy_question_sql_pairs",
+  "delivery": {
+    "outputs": [
+      {
+        "type": "table",
+        "result_id": "query_946886928f2944de",
+        "config": {
+          "query_id": "query_946886928f2944de",
+          "chart_type": "table",
+          "title": "Online customer segments by recency (cutoff 2009-12-31)"
+        }
+      },
+      {
+        "type": "text",
+        "text": "Segmentation uses the dataset's recency cutoff of **2009-12-31** (the latest `DateKey` in online sales): Active = last purchase ≤6 months before the cutoff, At Risk = 7–12 months, Churned = >12 months. All 18,869 online customers fall into exactly one segment.\n\n**Active customers** — 16,890 customers, 38,288 returned units (<citation-number id=\"query_946886928f2944de\" column=\"returned_units\">38288</citation-number>), return-unit rate 0.62% (<citation-number id=\"query_946886928f2944de\" column=\"return_unit_pct\">0.62</citation-number>), gross lifetime revenue $1.30B, or $76,861.79 per customer.\n\n**At Risk** — 1,841 customers, return-unit rate 0.82%, $344,026.73 revenue per customer.\n\n**Churned** — only 138 customers but $5.70M revenue per customer (<citation-number id=\"query_946886928f2944de\" column=\"revenue_per_customer\">5700390.36</citation-number>) and the highest return-unit rate at 1.13% (<citation-number id=\"query_946886928f2944de\" column=\"return_unit_pct\">1.13</citation-number>).\n\nReturn propensity rises monotonically as customers go cold: 0.62% → 0.82% → 1.13%, while the per-customer revenue is heavily skewed to the long-dormant tail (Churned holds 28% of lifetime revenue from under 1% of the base).\n\nNote: returned units are gross lifetime returns (not netted against sales), and revenue is summed over the customer's full history, not just the period after their last purchase.\n\nWant me to dig into what that high-value churned cohort bought, or how to win them back?"
+      }
+    ],
+    "linked_data": {
+      "query_946886928f2944de": {
+        "sql": "WITH max_date AS (\n  SELECT MAX(DateKey) AS data_end FROM internal.retail.FactOnlineSales\n),\ncust AS (\n  SELECT CustomerKey,\n         MAX(DateKey) AS last_purchase,\n         SUM(SalesQuantity) AS sales_units,\n         SUM(ReturnQuantity) AS returned_units,\n         SUM(SalesAmount) AS revenue\n  FROM internal.retail.FactOnlineSales\n  WHERE NOT CustomerKey IS NULL\n  GROUP BY CustomerKey\n),\nseg AS (\n  SELECT c.*,\n         CASE WHEN TIMESTAMPDIFF(MONTH, c.last_purchase, md.data_end) <= 6 THEN 'Active'\n              WHEN TIMESTAMPDIFF(MONTH, c.last_purchase, md.data_end) <= 12 THEN 'At Risk'\n              ELSE 'Churned' END AS segment\n  FROM cust c CROSS JOIN max_date md\n)\nSELECT segment,\n       COUNT() AS customers,\n       SUM(returned_units) AS returned_units,\n       ROUND(SUM(returned_units) * 100.0 / NULLIF(SUM(sales_units), 0), 2) AS return_unit_pct,\n       ROUND(SUM(revenue), 2) AS gross_lifetime_revenue,\n       ROUND(SUM(revenue) / NULLIF(COUNT(), 0), 2) AS revenue_per_customer\nFROM seg\nGROUP BY segment\nORDER BY CASE segment WHEN 'Active' THEN 1 WHEN 'At Risk' THEN 2 ELSE 3 END",
+        "rows": [
+          [
+            "Active",
+            16890,
+            38288,
+            "0.62",
+            1298195551.06,
+            76861.79
+          ],
+          [
+            "At Risk",
+            1841,
+            24976,
+            "0.82",
+            633353209.45,
+            344026.73
+          ],
+          [
+            "Churned",
+            138,
+            36902,
+            "1.13",
+            786653869.3,
+            5700390.36
+          ]
+        ],
+        "columns": [
+          "segment",
+          "customers",
+          "returned_units",
+          "return_unit_pct",
+          "gross_lifetime_revenue",
+          "revenue_per_customer"
+        ],
+        "row_count": 3
+      }
+    }
+  }
+}

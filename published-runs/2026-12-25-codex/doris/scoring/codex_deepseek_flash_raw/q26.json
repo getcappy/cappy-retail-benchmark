@@ -1,0 +1,13 @@
+{
+  "question_id": 26,
+  "verdict": "fail",
+  "analytical_verdict": "fail",
+  "reason": "The candidate matches the nonzero quarters but omits the required Q3 and Q4 rows showing zero first-time customers.",
+  "skipped_judge": false,
+  "judge_tokens_in": 5276,
+  "judge_tokens_out": 238,
+  "judge_latency_ms": 2847,
+  "judge_model": "k3.2-flash",
+  "judge_protocol": "analytical-v10",
+  "system": "codex_deepseek_flash_raw"
+}

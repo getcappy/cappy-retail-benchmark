@@ -1,0 +1,13 @@
+{
+  "question_id": 98,
+  "verdict": "fail",
+  "analytical_verdict": "pass",
+  "reason": "The candidate correctly computes and ranks each category's peak-quarter share using overall FactSales, a supported interpretation of unspecified sales, although this scope differs from the online-sales reference.",
+  "skipped_judge": false,
+  "judge_tokens_in": 5950,
+  "judge_tokens_out": 1033,
+  "judge_latency_ms": 8523,
+  "judge_model": "k3.2-flash",
+  "judge_protocol": "analytical-v10",
+  "system": "codex_deepseek_flash_raw"
+}

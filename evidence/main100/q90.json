@@ -1,0 +1,718 @@
+{
+  "question_id": 90,
+  "reference": {
+    "sql": "WITH yearly AS (SELECT pc.ProductCategoryName AS category, YEAR(fos.DateKey) AS y, SUM(fos.SalesAmount) AS rev, SUM(fos.TotalCost) AS cost FROM internal.retail.FactOnlineSales AS fos JOIN internal.retail.DimProduct AS p ON p.ProductKey = fos.ProductKey JOIN internal.retail.DimProductSubcategory AS psc ON CAST(p.ProductSubcategoryKey AS INT) = psc.ProductSubcategoryKey JOIN internal.retail.DimProductCategory AS pc ON pc.ProductCategoryKey = psc.ProductCategoryKey GROUP BY category, y), margins AS (SELECT category, y, (rev - cost) * 100.0 / NULLIF(rev, 0) AS margin_pct FROM yearly), pivoted AS (SELECT category, ANY_VALUE(CASE WHEN y = 2007 THEN margin_pct ELSE NULL END) AS m_2007, ANY_VALUE(CASE WHEN y = 2008 THEN margin_pct ELSE NULL END) AS m_2008, ANY_VALUE(CASE WHEN y = 2009 THEN margin_pct ELSE NULL END) AS m_2009 FROM margins GROUP BY category) SELECT category, ROUND(m_2007, 2) AS margin_2007_pct, ROUND(m_2008, 2) AS margin_2008_pct, ROUND(m_2009, 2) AS margin_2009_pct, ROUND(m_2008 - m_2007, 2) AS delta_08_07_pp, ROUND(m_2009 - m_2008, 2) AS delta_09_08_pp FROM pivoted ORDER BY m_2009 DESC",
+    "columns": [
+      "category",
+      "margin_2007_pct",
+      "margin_2008_pct",
+      "margin_2009_pct",
+      "delta_08_07_pp",
+      "delta_09_08_pp"
+    ],
+    "row_count": 8,
+    "rows": [
+      [
+        "Music, Movies and Audio Books",
+        57.14,
+        57.51,
+        54.92,
+        0.37,
+        -2.59
+      ],
+      [
+        "Cameras and camcorders",
+        59.5,
+        55.72,
+        54.65,
+        -3.78,
+        -1.07
+      ],
+      [
+        "Computers",
+        51.88,
+        52.15,
+        52.79,
+        0.27,
+        0.64
+      ],
+      [
+        "Audio",
+        48.66,
+        53.27,
+        51.78,
+        4.62,
+        -1.49
+      ],
+      [
+        "Home Appliances",
+        50.4,
+        50.6,
+        51.76,
+        0.21,
+        1.16
+      ],
+      [
+        "Cell phones",
+        51.21,
+        50.87,
+        50.97,
+        -0.34,
+        0.1
+      ],
+      [
+        "TV and Video",
+        23.76,
+        50.28,
+        50.68,
+        26.52,
+        0.4
+      ],
+      [
+        "Games and Toys",
+        51.39,
+        49.44,
+        46.9,
+        -1.95,
+        -2.54
+      ]
+    ]
+  },
+  "arms": {
+    "cappy-raw": {
+      "verdict": "fail",
+      "analytical_verdict": "fail",
+      "reason": "The candidate computes margins from FactSales rather than the reference's FactOnlineSales, producing substantially different margin and YoY values for every category.",
+      "skipped_judge": false,
+      "outputs": [
+        {
+          "type": "text",
+          "text": "I'll start by reading the relevant knowledge files."
+        },
+        {
+          "type": "text",
+          "text": "Let me verify how returns and discounts flow into the cost and revenue columns before finalizing."
+        },
+        {
+          "type": "text",
+          "text": "Row-level validation confirms the exact formulas: `SalesAmount = UnitPrice×SalesQuantity − DiscountAmount` (all rows), while `TotalCost = UnitCost×(SalesQuantity − ReturnQuantity)` (99% of rows). Now the final pivot."
+        },
+        {
+          "type": "table",
+          "result_id": "query_512ff3f4d75cafbe",
+          "config": {
+            "query_id": "query_512ff3f4d75cafbe",
+            "chart_type": "table",
+            "title": "Gross margin % by product category, 2007–2009, with YoY change (pp)",
+            "conditional_formats": {
+              "yoy_2008_pp": {
+                "type": "color-scale",
+                "color": "#1a7f37",
+                "minColor": "#ffd7d5",
+                "maxColor": "#1a7f37",
+                "min": -3,
+                "max": 3
+              },
+              "yoy_2009_pp": {
+                "type": "color-scale",
+                "color": "#1a7f37",
+                "minColor": "#ffd7d5",
+                "maxColor": "#1a7f37",
+                "min": -3,
+                "max": 3
+              },
+              "change_2007_to_2009_pp": {
+                "type": "color-scale",
+                "color": "#1a7f37",
+                "minColor": "#ffd7d5",
+                "maxColor": "#1a7f37",
+                "min": -4,
+                "max": 4
+              }
+            }
+          }
+        },
+        {
+          "type": "text",
+          "text": "Single currency (USD) across all 3,406,089 rows, so no FX conversion is needed.\n\n## Gross margin trend by product category, 2007–2009\n\n**Definition used:** gross margin % = (SalesAmount − TotalCost) / SalesAmount, from `FactSales` at its native grain, grouped by calendar year and product category (Store/Channel/Currency all included; USD only).\n\nThe table above is the complete result. Headline: **margin compressed in 6 of 8 categories across the two years**, with the erosion accelerating in 2009 — the average category lost margin in 2009 versus 2008, while 2008 was roughly flat.\n\nKey movements:\n- **Games and Toys** is the worst performer: 55.97% → 54.28% → 51.97%, a cumulative **−4.0 pp** over two years (−1.69 pp in 2008, then −2.32 pp in 2009).\n- **Music, Movies and Audio Books** fell the hardest in a single year, **−2.62 pp** in 2009 (61.51% → 58.88%) after a small gain in 2008.\n- **Audio** declined steadily: −0.29 pp then −1.89 pp, ending −2.19 pp below 2007.\n- **Cameras and camcorders** dropped from the #1 margin position in 2007 (60.49%) to −1.60 pp by 2009, largely from a −1.29 pp dip in 2009.\n- **TV and Video** is the clear improver: 53.12% → 55.19% → 55.33%, **+2.21 pp**, nearly all of it in 2008.\n- **Home Appliances** is the only category that gained in both years (+0.25 pp, then +0.51 pp, +0.76 pp cumulative).\n- **Computers** and **Cell phones** were essentially stable (Computers +0.03 pp cumulative; Cell phones −0.56 pp, drifting down slowly).\n\nFor context, the **all-category blended margin** moved 56.88% → 56.87% → 56.57% (<citation-number id=\"query_fe675ef8df80071f\" column=\"yoy_pp\">-0.3</citation-number> pp in 2009), so the mix shift toward higher-margin categories partly masked category-level deterioration.\n\n### Caveat checked: returns are handled asymmetrically\nI verified the column formulas at row level: `SalesAmount = UnitPrice × SalesQuantity − DiscountAmount` on **100%** of 2008 rows (returns *not* deducted), whereas `TotalCost = UnitCost × (SalesQuantity − ReturnQuantity)` on ~99% of rows (returns *are* deducted). So the primary figures above slightly overstate margin. Recomputing on a returns-net basis (net revenue = SalesAmount − ReturnAmount) moves every category level down ~0.2–0.6 pp and leaves the direction of every YoY move unchanged — e.g. Games and Toys −1.39 pp / −2.12 pp, TV and Video +2.18 pp / +0.17 pp. Return rates are 0.5–1.6% of gross sales in 2009, so the trend conclusion is robust to this choice.\n\nLet me know if you'd like this broken out by subcategory or by sales channel."
+        }
+      ],
+      "results": {
+        "query_512ff3f4d75cafbe": {
+          "sql": "WITH m AS (\n  SELECT d.CalendarYear AS yr,\n         c.ProductCategoryName AS category,\n         SUM(f.SalesAmount) AS revenue,\n         SUM(f.TotalCost) AS cogs\n  FROM internal.retail.FactSales f\n  JOIN internal.retail.DimDate d ON f.DateKey = d.DateKey\n  JOIN internal.retail.DimProduct p ON f.ProductKey = p.ProductKey\n  JOIN internal.retail.DimProductSubcategory s ON p.ProductSubcategoryKey = s.ProductSubcategoryKey\n  JOIN internal.retail.DimProductCategory c ON s.ProductCategoryKey = c.ProductCategoryKey\n  WHERE d.CalendarYear IN (2007, 2008, 2009)\n  GROUP BY 1, 2\n),\ng AS (\n  SELECT yr, category, 100.0*(revenue-cogs)/revenue AS gm\n  FROM m\n)\nSELECT category,\n       ROUND(MAX(CASE WHEN yr=2007 THEN gm END),2) AS gm_pct_2007,\n       ROUND(MAX(CASE WHEN yr=2008 THEN gm END),2) AS gm_pct_2008,\n       ROUND(MAX(CASE WHEN yr=2009 THEN gm END),2) AS gm_pct_2009,\n       ROUND(MAX(CASE WHEN yr=2008 THEN gm END) - MAX(CASE WHEN yr=2007 THEN gm END),2) AS yoy_2008_pp,\n       ROUND(MAX(CASE WHEN yr=2009 THEN gm END) - MAX(CASE WHEN yr=2008 THEN gm END),2) AS yoy_2009_pp,\n       ROUND(MAX(CASE WHEN yr=2009 THEN gm END) - MAX(CASE WHEN yr=2007 THEN gm END),2) AS change_2007_to_2009_pp\nFROM g\nGROUP BY category\nORDER BY gm_pct_2009 DESC",
+          "columns": [
+            "category",
+            "gm_pct_2007",
+            "gm_pct_2008",
+            "gm_pct_2009",
+            "yoy_2008_pp",
+            "yoy_2009_pp",
+            "change_2007_to_2009_pp"
+          ],
+          "row_count": 8,
+          "rows": [
+            [
+              "Cameras and camcorders",
+              60.49,
+              60.18,
+              58.89,
+              -0.31,
+              -1.29,
+              -1.6
+            ],
+            [
+              "Music, Movies and Audio Books",
+              61.34,
+              61.51,
+              58.88,
+              0.17,
+              -2.62,
+              -2.46
+            ],
+            [
+              "Computers",
+              56.79,
+              57.01,
+              56.82,
+              0.22,
+              -0.19,
+              0.03
+            ],
+            [
+              "Audio",
+              58.31,
+              58.01,
+              56.12,
+              -0.29,
+              -1.89,
+              -2.19
+            ],
+            [
+              "Home Appliances",
+              55.25,
+              55.5,
+              56.01,
+              0.25,
+              0.51,
+              0.76
+            ],
+            [
+              "Cell phones",
+              55.92,
+              55.63,
+              55.36,
+              -0.29,
+              -0.27,
+              -0.56
+            ],
+            [
+              "TV and Video",
+              53.12,
+              55.19,
+              55.33,
+              2.07,
+              0.14,
+              2.21
+            ],
+            [
+              "Games and Toys",
+              55.97,
+              54.28,
+              51.97,
+              -1.69,
+              -2.32,
+              -4
+            ]
+          ]
+        },
+        "query_fe675ef8df80071f": {
+          "sql": "SELECT d.CalendarYear AS yr,\n       ROUND(SUM(f.SalesAmount)/1e6,1) AS revenue_musd,\n       ROUND(100.0*(SUM(f.SalesAmount)-SUM(f.TotalCost))/SUM(f.SalesAmount),2) AS gm_pct,\n       ROUND(100.0*(SUM(f.SalesAmount)-SUM(f.TotalCost))/SUM(f.SalesAmount)\n             - LAG(100.0*(SUM(f.SalesAmount)-SUM(f.TotalCost))/SUM(f.SalesAmount)) OVER (ORDER BY d.CalendarYear),2) AS yoy_pp\nFROM internal.retail.FactSales f\nJOIN internal.retail.DimDate d ON f.DateKey = d.DateKey\nWHERE d.CalendarYear IN (2007,2008,2009)\nGROUP BY 1 ORDER BY 1",
+          "columns": [
+            "yr",
+            "revenue_musd",
+            "gm_pct",
+            "yoy_pp"
+          ],
+          "row_count": 3,
+          "rows": [
+            [
+              2007,
+              4561.9,
+              56.88,
+              null
+            ],
+            [
+              2008,
+              4111.2,
+              56.87,
+              -0.02
+            ],
+            [
+              2009,
+              3740.5,
+              56.57,
+              -0.3
+            ]
+          ]
+        }
+      }
+    },
+    "cappy-sem": {
+      "verdict": "pass",
+      "analytical_verdict": "pass",
+      "reason": "The delivered table matches all expected categories, margins, and year-over-year percentage-point changes; the extra two-year change column is harmless.",
+      "skipped_judge": false,
+      "outputs": [
+        {
+          "type": "text",
+          "text": "I'll start with the playbooks and metric definitions."
+        },
+        {
+          "type": "table",
+          "result_id": "query_5866d5d210787027",
+          "config": {
+            "query_id": "query_5866d5d210787027",
+            "chart_type": "table",
+            "title": "Gross margin % by product category, 2007–2009 with YoY change (pp)",
+            "conditional_formats": {
+              "yoy_2008_pp": {
+                "type": "color-scale",
+                "color": "#2E7D32",
+                "minColor": "#C62828",
+                "min": -4,
+                "max": 4
+              },
+              "yoy_2009_pp": {
+                "type": "color-scale",
+                "color": "#2E7D32",
+                "minColor": "#C62828",
+                "min": -3,
+                "max": 3
+              },
+              "change_2007_to_2009_pp": {
+                "type": "color-scale",
+                "color": "#2E7D32",
+                "minColor": "#C62828",
+                "min": -5,
+                "max": 5
+              }
+            }
+          }
+        },
+        {
+          "type": "chart",
+          "result_id": "query_b4c98b772332ba4e",
+          "config": {
+            "query_id": "query_b4c98b772332ba4e",
+            "chart_type": "line",
+            "x_axis_key": "calendar_year",
+            "x_axis_type": "category",
+            "x_axis_label": "Year",
+            "series": [
+              {
+                "data_key": "gross_margin_pct",
+                "label": "Gross margin %",
+                "value_format": {
+                  "d3_format": ".1f",
+                  "suffix": "%"
+                }
+              }
+            ],
+            "y_axis_label": "Gross margin %",
+            "title": "Gross margin % trend by product category, 2007–2009"
+          }
+        },
+        {
+          "type": "chart",
+          "result_id": "query_72bfe82719f5c424",
+          "config": {
+            "query_id": "query_72bfe82719f5c424",
+            "chart_type": "line",
+            "x_axis_key": "calendar_year",
+            "x_axis_type": "category",
+            "x_axis_label": "Year",
+            "series": [
+              {
+                "data_key": "Music, Movies and Audio Books"
+              },
+              {
+                "data_key": "Cameras and camcorders"
+              },
+              {
+                "data_key": "Computers"
+              },
+              {
+                "data_key": "Audio"
+              },
+              {
+                "data_key": "Home Appliances"
+              },
+              {
+                "data_key": "Cell phones"
+              },
+              {
+                "data_key": "TV and Video"
+              },
+              {
+                "data_key": "Games and Toys"
+              }
+            ],
+            "y_axis_min": 20,
+            "y_axis_max": 62,
+            "y_axis_label": "Gross margin %",
+            "title": "Gross margin % trend by product category, 2007–2009"
+          }
+        },
+        {
+          "type": "text",
+          "text": "**Headline:** margins were remarkably flat around 50–52% for most categories, so the real stories are two outliers — *Cameras and camcorders* sliding from the top of the pack, and a 2007 cost anomaly in *TV and Video*.\n\nAnalysis basis (assumption): unqualified gross-margin questions default to `FactOnlineSales` per the project's fact-table rule; margin = (SalesAmount − TotalCost) / SalesAmount, grouped by `DimProductCategory` via the product hierarchy, with years taken from `DimDate.CalendarYear`. All 8 categories are included and no year is excluded.\n\n- **Cameras and camcorders** held the highest margin in 2007 at <citation-number id=\"query_5866d5d210787027\" column=\"gm_pct_2007\">59.5</citation-number>%, then lost <citation-number id=\"query_5866d5d210787027\" column=\"yoy_2008_pp\">-3.78</citation-number> pp in 2008 and <citation-number id=\"query_5866d5d210787027\" column=\"yoy_2009_pp\">-1.07</citation-number> pp in 2009 — the largest two-year erosion (<citation-number id=\"query_5866d5d210787027\" column=\"change_2007_to_2009_pp\">-4.85</citation-number> pp), falling behind Music/Movies.\n- **Games and Toys** fell every year: <citation-number id=\"query_5866d5d210787027\" column=\"yoy_2008_pp\">-1.95</citation-number> pp then <citation-number id=\"query_5866d5d210787027\" column=\"yoy_2009_pp\">-2.54</citation-number> pp, ending at <citation-number id=\"query_5866d5d210787027\" column=\"gm_pct_2009\">46.9</citation-number>% — the weakest 2009 margin of any category.\n- **TV and Video** jumped from <citation-number id=\"query_5866d5d210787027\" column=\"gm_pct_2007\">23.76</citation-number>% in 2007 to <citation-number id=\"query_5866d5d210787027\" column=\"gm_pct_2008\">50.28</citation-number>% (<citation-number id=\"query_5866d5d210787027\" column=\"yoy_2008_pp\">26.52</citation-number> pp), then held flat. Its 2007 cost was ~76% of revenue versus ~50% thereafter, so this is almost certainly a costing/unit-cost data issue in 2007 rather than a real price move — treat the 2008 swing as non-comparable.\n- **Audio** had the best 2008 improvement (<citation-number id=\"query_5866d5d210787027\" column=\"yoy_2008_pp\">4.62</citation-number> pp) before giving back <citation-number id=\"query_5866d5d210787027\" column=\"yoy_2009_pp\">-1.49</citation-number> pp.\n- **Computers** and **Home Appliances** improved steadily (Computers <citation-number id=\"query_5866d5d210787027\" column=\"gm_pct_2007\">51.88</citation-number>% → <citation-number id=\"query_5866d5d210787027\" column=\"gm_pct_2009\">52.79</citation-number>%; Home Appliances <citation-number id=\"query_5866d5d210787027\" column=\"gm_pct_2007\">50.4</citation-number>% → <citation-number id=\"query_5866d5d210787027\" column=\"gm_pct_2009\">51.76</citation-number>%), and **Cell phones** was essentially flat (±0.3 pp).\n\nWant me to dig into the TV and Video 2007 cost anomaly, or run the same trend on all-channel `FactSales` for comparison?"
+        }
+      ],
+      "results": {
+        "query_5866d5d210787027": {
+          "sql": "WITH base AS (\n  SELECT\n    d.CalendarYear AS calendar_year,\n    c.ProductCategoryName AS product_category,\n    SUM(f.SalesAmount) AS revenue,\n    SUM(f.TotalCost) AS total_cost\n  FROM `internal`.`retail`.`FactOnlineSales` f\n  JOIN `internal`.`retail`.`DimProduct` p ON f.ProductKey = p.ProductKey\n  JOIN `internal`.`retail`.`DimProductSubcategory` sc ON p.ProductSubcategoryKey = sc.ProductSubcategoryKey\n  JOIN `internal`.`retail`.`DimProductCategory` c ON sc.ProductCategoryKey = c.ProductCategoryKey\n  JOIN `internal`.`retail`.`DimDate` d ON f.DateKey = d.DateKey\n  WHERE d.CalendarYear IN (2007, 2008, 2009)\n  GROUP BY d.CalendarYear, c.ProductCategoryName\n),\nr AS (\n  SELECT product_category, calendar_year,\n         (revenue - total_cost) / NULLIF(revenue, 0) * 100 AS gm_pct\n  FROM base\n),\np AS (\n  SELECT\n    product_category,\n    MAX(CASE WHEN calendar_year = 2007 THEN gm_pct END) AS gm_2007,\n    MAX(CASE WHEN calendar_year = 2008 THEN gm_pct END) AS gm_2008,\n    MAX(CASE WHEN calendar_year = 2009 THEN gm_pct END) AS gm_2009\n  FROM r\n  GROUP BY product_category\n)\nSELECT\n  product_category,\n  ROUND(gm_2007, 2) AS gm_pct_2007,\n  ROUND(gm_2008, 2) AS gm_pct_2008,\n  ROUND(gm_2009, 2) AS gm_pct_2009,\n  ROUND(gm_2008 - gm_2007, 2) AS yoy_2008_pp,\n  ROUND(gm_2009 - gm_2008, 2) AS yoy_2009_pp,\n  ROUND(gm_2009 - gm_2007, 2) AS change_2007_to_2009_pp\nFROM p\nORDER BY gm_2009 DESC",
+          "columns": [
+            "product_category",
+            "gm_pct_2007",
+            "gm_pct_2008",
+            "gm_pct_2009",
+            "yoy_2008_pp",
+            "yoy_2009_pp",
+            "change_2007_to_2009_pp"
+          ],
+          "row_count": 8,
+          "rows": [
+            [
+              "Music, Movies and Audio Books",
+              57.14,
+              57.51,
+              54.92,
+              0.37,
+              -2.59,
+              -2.22
+            ],
+            [
+              "Cameras and camcorders",
+              59.5,
+              55.72,
+              54.65,
+              -3.78,
+              -1.07,
+              -4.85
+            ],
+            [
+              "Computers",
+              51.88,
+              52.15,
+              52.79,
+              0.27,
+              0.64,
+              0.91
+            ],
+            [
+              "Audio",
+              48.66,
+              53.27,
+              51.78,
+              4.62,
+              -1.49,
+              3.13
+            ],
+            [
+              "Home Appliances",
+              50.4,
+              50.6,
+              51.76,
+              0.21,
+              1.16,
+              1.36
+            ],
+            [
+              "Cell phones",
+              51.21,
+              50.87,
+              50.97,
+              -0.34,
+              0.1,
+              -0.24
+            ],
+            [
+              "TV and Video",
+              23.76,
+              50.28,
+              50.68,
+              26.52,
+              0.4,
+              26.91
+            ],
+            [
+              "Games and Toys",
+              51.39,
+              49.44,
+              46.9,
+              -1.95,
+              -2.54,
+              -4.49
+            ]
+          ]
+        },
+        "query_b4c98b772332ba4e": {
+          "sql": "WITH base AS (\n  SELECT\n    d.CalendarYear AS calendar_year,\n    c.ProductCategoryName AS product_category,\n    SUM(f.SalesAmount) AS revenue,\n    SUM(f.TotalCost) AS total_cost\n  FROM `internal`.`retail`.`FactOnlineSales` f\n  JOIN `internal`.`retail`.`DimProduct` p ON f.ProductKey = p.ProductKey\n  JOIN `internal`.`retail`.`DimProductSubcategory` sc ON p.ProductSubcategoryKey = sc.ProductSubcategoryKey\n  JOIN `internal`.`retail`.`DimProductCategory` c ON sc.ProductCategoryKey = c.ProductCategoryKey\n  JOIN `internal`.`retail`.`DimDate` d ON f.DateKey = d.DateKey\n  WHERE d.CalendarYear IN (2007, 2008, 2009)\n  GROUP BY d.CalendarYear, c.ProductCategoryName\n),\nm AS (\n  SELECT\n    calendar_year,\n    product_category,\n    revenue,\n    total_cost,\n    (revenue - total_cost) / NULLIF(revenue, 0) AS gm_rate\n  FROM base\n)\nSELECT\n  product_category,\n  calendar_year,\n  ROUND(revenue, 2) AS revenue,\n  ROUND(total_cost, 2) AS total_cost,\n  ROUND(gm_rate * 100, 2) AS gross_margin_pct,\n  ROUND((gm_rate - LAG(gm_rate) OVER (PARTITION BY product_category ORDER BY calendar_year)) * 100, 2) AS yoy_change_pp\nFROM m\nORDER BY product_category, calendar_year",
+          "columns": [
+            "product_category",
+            "calendar_year",
+            "revenue",
+            "total_cost",
+            "gross_margin_pct",
+            "yoy_change_pp"
+          ],
+          "row_count": 24,
+          "rows": [
+            [
+              "Audio",
+              2007,
+              10303173.11,
+              5290065.41,
+              48.66,
+              null
+            ],
+            [
+              "Audio",
+              2008,
+              10457839.1,
+              4886841.73,
+              53.27,
+              4.62
+            ],
+            [
+              "Audio",
+              2009,
+              16095707.25,
+              7761059.56,
+              51.78,
+              -1.49
+            ],
+            [
+              "Cameras and camcorders",
+              2007,
+              288272579.6,
+              116745386.68,
+              59.5,
+              null
+            ],
+            [
+              "Cameras and camcorders",
+              2008,
+              163097876.39,
+              72221999.59,
+              55.72,
+              -3.78
+            ],
+            [
+              "Cameras and camcorders",
+              2009,
+              150579692.86,
+              68287342.21,
+              54.65,
+              -1.07
+            ],
+            [
+              "Cell phones",
+              2007,
+              52723726.93,
+              25726399.79,
+              51.21,
+              null
+            ],
+            [
+              "Cell phones",
+              2008,
+              51218178.75,
+              25164745.59,
+              50.87,
+              -0.34
+            ],
+            [
+              "Cell phones",
+              2009,
+              63592597.2,
+              31181771.55,
+              50.97,
+              0.1
+            ],
+            [
+              "Computers",
+              2007,
+              194825652.07,
+              93744633.02,
+              51.88,
+              null
+            ],
+            [
+              "Computers",
+              2008,
+              195788601.04,
+              93685126.12,
+              52.15,
+              0.27
+            ],
+            [
+              "Computers",
+              2009,
+              211260277.62,
+              99738065.2,
+              52.79,
+              0.64
+            ],
+            [
+              "Games and Toys",
+              2007,
+              8322726.46,
+              4045615.34,
+              51.39,
+              null
+            ],
+            [
+              "Games and Toys",
+              2008,
+              8500004.66,
+              4297358.41,
+              49.44,
+              -1.95
+            ],
+            [
+              "Games and Toys",
+              2009,
+              16602252.1,
+              8815939.96,
+              46.9,
+              -2.54
+            ],
+            [
+              "Home Appliances",
+              2007,
+              235070159.35,
+              116604088.97,
+              50.4,
+              null
+            ],
+            [
+              "Home Appliances",
+              2008,
+              316630171.54,
+              156410125.04,
+              50.6,
+              0.21
+            ],
+            [
+              "Home Appliances",
+              2009,
+              282211447.64,
+              136138327.31,
+              51.76,
+              1.16
+            ],
+            [
+              "Music, Movies and Audio Books",
+              2007,
+              10918079.08,
+              4679369.28,
+              57.14,
+              null
+            ],
+            [
+              "Music, Movies and Audio Books",
+              2008,
+              10569776.35,
+              4491065.84,
+              57.51,
+              0.37
+            ],
+            [
+              "Music, Movies and Audio Books",
+              2009,
+              8857910.87,
+              3993140.91,
+              54.92,
+              -2.59
+            ],
+            [
+              "TV and Video",
+              2007,
+              210367298.43,
+              160375210,
+              23.76,
+              null
+            ],
+            [
+              "TV and Video",
+              2008,
+              93408755.59,
+              46442168.16,
+              50.28,
+              26.52
+            ],
+            [
+              "TV and Video",
+              2009,
+              108528145.8,
+              53529062.05,
+              50.68,
+              0.4
+            ]
+          ]
+        },
+        "query_72bfe82719f5c424": {
+          "sql": "WITH base AS (\n  SELECT\n    d.CalendarYear AS calendar_year,\n    c.ProductCategoryName AS product_category,\n    (SUM(f.SalesAmount) - SUM(f.TotalCost)) / NULLIF(SUM(f.SalesAmount), 0) * 100 AS gm_pct\n  FROM `internal`.`retail`.`FactOnlineSales` f\n  JOIN `internal`.`retail`.`DimProduct` p ON f.ProductKey = p.ProductKey\n  JOIN `internal`.`retail`.`DimProductSubcategory` sc ON p.ProductSubcategoryKey = sc.ProductSubcategoryKey\n  JOIN `internal`.`retail`.`DimProductCategory` c ON sc.ProductCategoryKey = c.ProductCategoryKey\n  JOIN `internal`.`retail`.`DimDate` d ON f.DateKey = d.DateKey\n  WHERE d.CalendarYear IN (2007, 2008, 2009)\n  GROUP BY d.CalendarYear, c.ProductCategoryName\n)\nSELECT\n  calendar_year,\n  ROUND(MAX(CASE WHEN product_category = 'Music, Movies and Audio Books' THEN gm_pct END), 2) AS \"Music, Movies and Audio Books\",\n  ROUND(MAX(CASE WHEN product_category = 'Cameras and camcorders' THEN gm_pct END), 2) AS \"Cameras and camcorders\",\n  ROUND(MAX(CASE WHEN product_category = 'Computers' THEN gm_pct END), 2) AS \"Computers\",\n  ROUND(MAX(CASE WHEN product_category = 'Audio' THEN gm_pct END), 2) AS \"Audio\",\n  ROUND(MAX(CASE WHEN product_category = 'Home Appliances' THEN gm_pct END), 2) AS \"Home Appliances\",\n  ROUND(MAX(CASE WHEN product_category = 'Cell phones' THEN gm_pct END), 2) AS \"Cell phones\",\n  ROUND(MAX(CASE WHEN product_category = 'TV and Video' THEN gm_pct END), 2) AS \"TV and Video\",\n  ROUND(MAX(CASE WHEN product_category = 'Games and Toys' THEN gm_pct END), 2) AS \"Games and Toys\"\nFROM base\nGROUP BY calendar_year\nORDER BY calendar_year",
+          "columns": [
+            "calendar_year",
+            "Music, Movies and Audio Books",
+            "Cameras and camcorders",
+            "Computers",
+            "Audio",
+            "Home Appliances",
+            "Cell phones",
+            "TV and Video",
+            "Games and Toys"
+          ],
+          "row_count": 3,
+          "rows": [
+            [
+              2007,
+              57.14,
+              59.5,
+              51.88,
+              48.66,
+              50.4,
+              51.21,
+              23.76,
+              51.39
+            ],
+            [
+              2008,
+              57.51,
+              55.72,
+              52.15,
+              53.27,
+              50.6,
+              50.87,
+              50.28,
+              49.44
+            ],
+            [
+              2009,
+              54.92,
+              54.65,
+              52.79,
+              51.78,
+              51.76,
+              50.97,
+              50.68,
+              46.9
+            ]
+          ]
+        }
+      }
+    }
+  }
+}

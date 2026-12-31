@@ -1,0 +1,13 @@
+{
+  "question_id": 46,
+  "verdict": "fail",
+  "analytical_verdict": "pass",
+  "reason": "The answer explicitly identifies Partial College with the matching profit, and the additional education-level breakdown provides valid supporting detail.",
+  "skipped_judge": false,
+  "judge_tokens_in": 6711,
+  "judge_tokens_out": 584,
+  "judge_latency_ms": 3803,
+  "judge_model": "k3.2-flash",
+  "judge_protocol": "analytical-v10",
+  "system": "cappy_schema_only"
+}

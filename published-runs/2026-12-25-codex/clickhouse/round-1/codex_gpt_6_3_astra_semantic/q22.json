@@ -1,0 +1,11 @@
+{
+  "question_id": 22,
+  "model": "gpt-6.3-astra",
+  "sql": "WITH customer_spend AS\n(\n    SELECT\n        g.RegionCountryName AS country,\n        c.CustomerKey,\n        c.FirstName,\n        c.LastName,\n        sum(s.SalesAmount) AS total_spend\n    FROM retail.FactOnlineSales AS s\n    INNER JOIN retail.DimCustomer AS c ON s.CustomerKey = c.CustomerKey\n    INNER JOIN retail.DimGeography AS g ON c.GeographyKey = g.GeographyKey\n    GROUP BY\n        g.RegionCountryName,\n        c.CustomerKey,\n        c.FirstName,\n        c.LastName\n)\nSELECT\n    country,\n    CustomerKey,\n    FirstName,\n    LastName,\n    total_spend,\n    row_number() OVER (\n        PARTITION BY country\n        ORDER BY total_spend DESC, CustomerKey ASC\n    ) AS customer_rank\nFROM customer_spend\nQUALIFY customer_rank <= 5\nORDER BY country ASC, customer_rank ASC;",
+  "tokens_in": 15537,
+  "tokens_out": 198,
+  "latency_ms_gen": 10435,
+  "latency_ms_exec": 5,
+  "variant": "semantic",
+  "sql_error": "ClickHouse 47 (UNKNOWN_IDENTIFIER)"
+}

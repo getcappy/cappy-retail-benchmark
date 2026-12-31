@@ -1,0 +1,13 @@
+{
+  "question_id": 15,
+  "verdict": "pass",
+  "analytical_verdict": "pass",
+  "reason": "The candidate returns the same 29 country totals as the reference, with only negligible rounding differences and extra breakdown columns that do not affect the match.",
+  "skipped_judge": false,
+  "judge_tokens_in": 6606,
+  "judge_tokens_out": 147,
+  "judge_latency_ms": 1974,
+  "judge_model": "k3.2-flash",
+  "judge_protocol": "analytical-v10",
+  "system": "cappy_schema_only"
+}

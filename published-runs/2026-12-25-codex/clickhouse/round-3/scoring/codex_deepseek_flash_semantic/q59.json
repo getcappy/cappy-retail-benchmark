@@ -1,0 +1,13 @@
+{
+  "question_id": 59,
+  "verdict": "pass",
+  "analytical_verdict": "pass",
+  "reason": "Both queries return 731 holidays, with distinct date counting yielding the same result as counting rows.",
+  "skipped_judge": false,
+  "judge_tokens_in": 3845,
+  "judge_tokens_out": 79,
+  "judge_latency_ms": 1775,
+  "judge_model": "k3.2-flash",
+  "judge_protocol": "cube-4c37310-kimi",
+  "system": "codex_deepseek_flash_semantic"
+}

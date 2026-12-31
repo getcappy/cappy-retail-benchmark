@@ -1,0 +1,19 @@
+{
+  "question_id": 9,
+  "model": "deepseek-flash",
+  "sql": "SELECT AVG(UnitCost) AS AverageUnitCost FROM internal.retail.DimProduct",
+  "tokens_in": 65427,
+  "tokens_out": 42,
+  "latency_ms_gen": 5683,
+  "latency_ms_exec": 10,
+  "variant": "raw",
+  "rows": [
+    [
+      147.65556217719492
+    ]
+  ],
+  "columns": [
+    "AverageUnitCost"
+  ],
+  "row_count": 1
+}

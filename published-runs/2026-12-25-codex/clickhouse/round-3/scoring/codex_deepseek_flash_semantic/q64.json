@@ -1,0 +1,13 @@
+{
+  "question_id": 64,
+  "verdict": "pass",
+  "analytical_verdict": "pass",
+  "reason": "Candidate matches all 12 months and gross-margin values, with only extra label columns and negligible rounding/floating-point differences in margin percentages.",
+  "skipped_judge": false,
+  "judge_tokens_in": 4422,
+  "judge_tokens_out": 186,
+  "judge_latency_ms": 2227,
+  "judge_model": "k3.2-flash",
+  "judge_protocol": "cube-4c37310-kimi",
+  "system": "codex_deepseek_flash_semantic"
+}

@@ -1,0 +1,23 @@
+{
+  "question_id": 69,
+  "model": "deepseek-flash",
+  "sql": "SELECT\n    p.PromotionCategory AS promotion_category,\n    sum(f.DiscountAmount) AS total_discounted_revenue,\n    avg(p.DiscountPercent) AS avg_discount_percent\nFROM retail.FactOnlineSales AS f\nINNER JOIN retail.DimPromotion AS p\n    ON f.PromotionKey = p.PromotionKey\nWHERE f.PromotionKey != 1\nGROUP BY p.PromotionCategory\nORDER BY total_discounted_revenue DESC",
+  "tokens_in": 5935,
+  "tokens_out": 494,
+  "latency_ms_gen": 5177,
+  "latency_ms_exec": 42,
+  "variant": "semantic",
+  "rows": [
+    [
+      "Store",
+      268904117.39138997,
+      0.12996414067555634
+    ]
+  ],
+  "columns": [
+    "promotion_category",
+    "total_discounted_revenue",
+    "avg_discount_percent"
+  ],
+  "row_count": 1
+}

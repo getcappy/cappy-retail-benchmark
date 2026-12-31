@@ -1,0 +1,64 @@
+{
+  "question_id": 106,
+  "model": "deepseek-flash",
+  "context": "cappy_semantic",
+  "delivery": {
+    "outputs": [
+      {
+        "type": "table",
+        "result_id": "query_035e682f451fd00b",
+        "config": {
+          "query_id": "query_035e682f451fd00b",
+          "chart_type": "table",
+          "title": "Online customers by number of active calendar years",
+          "conditional_formats": {
+            "revenue_pct": {
+              "type": "color-scale",
+              "color": "#2b6cb0"
+            }
+          }
+        }
+      },
+      {
+        "type": "text",
+        "text": "**Online customers grouped by number of active calendar years**\n\n| Years active | Customers | Customer % | Gross lifetime revenue | Revenue % |\n|---|---|---|---|---|\n| 1 | 8 | 0.04% | 88,286,158.28 | 3.25% |\n| 2 | 1,190 | 6.31% | 1,438,783,249.25 | 52.93% |\n| 3 | 17,671 | 93.65% | 1,191,133,222.28 | 43.82% |\n\nNearly all online customers bought in all three calendar years (<citation-number id=\"query_035e682f451fd00b\" column=\"customer_count\">17671</citation-number> customers, <citation-number id=\"query_035e682f451fd00b\" column=\"customer_pct\">93.65</citation-number>%), but they generate slightly under half the revenue (<citation-number id=\"query_035e682f451fd00b\" column=\"revenue_pct\">43.82</citation-number>%). The 1,190 two-year customers punch well above their weight, contributing <citation-number id=\"query_035e682f451fd00b\" column=\"revenue_pct\">52.93</citation-number>% of gross revenue. Single-year customers are essentially a rounding error in both count and value.\n\nMethod and assumptions:\n- Population: each customer with at least one `FactOnlineSales` order line, counted once; \"years active\" = distinct `YEAR(DateKey)` of their online purchases (per the Customer Recency definition; dataset spans 2007–2009).\n- \"Gross lifetime revenue\" = `SUM(SalesAmount)` per customer, i.e. before netting returns (`ReturnAmount`); percentages are of the 18,869-customer and 2,718,202,629.81-revenue totals.\n\nWant me to also show the same split net of returns, or a reconciliation to the paper table to confirm how your active-year splits are defined?"
+      }
+    ],
+    "linked_data": {
+      "query_035e682f451fd00b": {
+        "sql": "SELECT\n  CAST(years_active AS INT) AS years_active,\n  CAST(customer_count AS BIGINT) AS customer_count,\n  ROUND(CAST(customer_pct AS DOUBLE), 2) AS customer_pct,\n  ROUND(CAST(gross_lifetime_revenue AS DOUBLE), 2) AS gross_lifetime_revenue,\n  ROUND(CAST(revenue_pct AS DOUBLE), 2) AS revenue_pct\nFROM query_d346d3883d1b51b9\nORDER BY years_active",
+        "rows": [
+          [
+            1,
+            8,
+            0.04,
+            88286158.28,
+            3.25
+          ],
+          [
+            2,
+            1190,
+            6.31,
+            1438783249.25,
+            52.93
+          ],
+          [
+            3,
+            17671,
+            93.65,
+            1191133222.28,
+            43.82
+          ]
+        ],
+        "columns": [
+          "years_active",
+          "customer_count",
+          "customer_pct",
+          "gross_lifetime_revenue",
+          "revenue_pct"
+        ],
+        "row_count": 3
+      }
+    }
+  }
+}

@@ -1,0 +1,448 @@
+{
+  "question_id": 116,
+  "reference": {
+    "sql": "WITH machine_total AS (SELECT COUNT() AS machines FROM internal.retail.DimMachine), events AS (SELECT COALESCE(o.OutageSubType, 'Unspecified') AS outage_subtype, i.MachineKey, i.ITSLAkey, i.DownTime FROM internal.retail.FactITSLA AS i JOIN internal.retail.DimOutage AS o ON i.OutageKey = o.OutageKey WHERE NOT i.DownTime IS NULL), summarized AS (SELECT e.outage_subtype, COUNT(DISTINCT e.MachineKey) AS affected_machines, COUNT() AS outage_events, MAX(machine_total.machines) AS machine_total FROM events AS e CROSS JOIN machine_total GROUP BY e.outage_subtype), ranked AS (SELECT *, ROW_NUMBER() OVER (ORDER BY affected_machines DESC, CASE WHEN outage_subtype IS NULL THEN 1 ELSE 0 END, outage_subtype) AS rn FROM summarized) SELECT outage_subtype, affected_machines, ROUND(affected_machines * 100.0 / machine_total, 4) AS affected_machine_pct, outage_events, ROUND(outage_events / affected_machines, 4) AS avg_events_per_affected_machine FROM ranked WHERE rn <= 10 ORDER BY affected_machine_pct DESC, CASE WHEN outage_subtype IS NULL THEN 1 ELSE 0 END, outage_subtype",
+    "columns": [
+      "outage_subtype",
+      "affected_machines",
+      "affected_machine_pct",
+      "outage_events",
+      "avg_events_per_affected_machine"
+    ],
+    "row_count": 10,
+    "rows": [
+      [
+        "Upgrade",
+        210,
+        "2.6868",
+        224,
+        1.0667
+      ],
+      [
+        "Other",
+        197,
+        "2.5205",
+        203,
+        1.0305
+      ],
+      [
+        "Install/Update Software",
+        156,
+        "1.9959",
+        159,
+        1.0192
+      ],
+      [
+        "Memory",
+        144,
+        "1.8424",
+        148,
+        1.0278
+      ],
+      [
+        "Vulnerability",
+        135,
+        "1.7272",
+        142,
+        1.0519
+      ],
+      [
+        "Power Supply",
+        106,
+        "1.3562",
+        108,
+        1.0189
+      ],
+      [
+        "NIC",
+        82,
+        "1.0491",
+        86,
+        1.0488
+      ],
+      [
+        "Decommission",
+        78,
+        "0.9980",
+        78,
+        1.0
+      ],
+      [
+        "General",
+        71,
+        "0.9084",
+        72,
+        1.0141
+      ],
+      [
+        "Add Account",
+        68,
+        "0.8700",
+        71,
+        1.0441
+      ]
+    ]
+  },
+  "arms": {
+    "icl-schema": {
+      "verdict": "pass",
+      "analytical_verdict": "pass",
+      "reason": "The candidate returns the same top-ten subtypes and counts in the required order, with percentages and averages differing only by ordinary two-decimal rounding.",
+      "skipped_judge": false,
+      "outputs": [
+        {
+          "type": "table",
+          "result_id": "query_72b5f75a09f12370",
+          "config": {
+            "query_id": "query_72b5f75a09f12370",
+            "chart_type": "table",
+            "title": "Top 10 outage subtypes by share of registered machines"
+          }
+        },
+        {
+          "type": "text",
+          "text": "Grouping the 4,925 ITSLA outage events by `DimOutage.OutageSubType` and dividing distinct affected machines by the 7,816 registered machines in `DimMachine`, the top 10 subtypes are above.\n\nKey points:\n- The most widespread subtype is **Upgrade** at <citation-number id=\"query_72b5f75a09f12370\" column=\"affected_machines\">210</citation-number> machines (<citation-number id=\"query_72b5f75a09f12370\" column=\"pct_of_all_machines\">2.69</citation-number>% of all registered machines) with <citation-number id=\"query_72b5f75a09f12370\" column=\"outage_events\">224</citation-number> events.\n- Every leading subtype is shallow rather than repetitive: average events per affected machine stays between <citation-number id=\"query_72b5f75a09f12370\" column=\"avg_events_per_affected_machine\">1.00</citation-number> and <citation-number id=\"query_72b5f75a09f12370\" column=\"avg_events_per_affected_machine\">1.07</citation-number>, i.e. nearly one event per machine.\n- Overall, only <citation-number id=\"query_6130e8a3c57abf7a\" column=\"machines_with_events\">2553</citation-number> of the 7,816 registered machines ever appear in an outage record, so no subtype reaches even 3% coverage.\n\nNote on grouping: 159 distinct `OutageSubType` values exist but 214 distinct type/subtype pairs, because labels like \"Other\", \"Networking\" and \"Human Error\" recur under different outage types. I followed the request literally and grouped by subtype label. If you'd rather treat each type/subtype pair as its own subtype, the ranking shifts — top five become Software‑Install/Update Software (156 machines, 2.00%), Violation‑Vulnerability (135, 1.73%), Hardware‑Memory (126, 1.61%), Hardware‑Power Supply (106, 1.36%), Hardware‑NIC (82, 1.05%).\n\nWant me to run either breakdown for all subtypes, or add downtime hours?"
+        }
+      ],
+      "results": {
+        "query_72b5f75a09f12370": {
+          "sql": "WITH base AS (\n  SELECT o.OutageSubType AS outage_subtype,\n         COUNT(DISTINCT f.MachineKey) AS affected_machines,\n         COUNT(*) AS outage_events\n  FROM internal.retail.FactITSLA f\n  JOIN internal.retail.DimOutage o ON o.OutageKey = f.OutageKey\n  GROUP BY o.OutageSubType\n)\nSELECT outage_subtype, affected_machines,\n       ROUND(affected_machines * 100.0 / 7816, 2) AS pct_of_all_machines,\n       outage_events,\n       ROUND(outage_events * 1.0 / affected_machines, 2) AS avg_events_per_affected_machine\nFROM base\nORDER BY affected_machines * 100.0 / 7816 DESC, outage_subtype\nLIMIT 10",
+          "columns": [
+            "outage_subtype",
+            "affected_machines",
+            "pct_of_all_machines",
+            "outage_events",
+            "avg_events_per_affected_machine"
+          ],
+          "row_count": 10,
+          "rows": [
+            [
+              "Upgrade",
+              210,
+              "2.69",
+              224,
+              "1.07"
+            ],
+            [
+              "Other",
+              197,
+              "2.52",
+              203,
+              "1.03"
+            ],
+            [
+              "Install/Update Software",
+              156,
+              "2.00",
+              159,
+              "1.02"
+            ],
+            [
+              "Memory",
+              144,
+              "1.84",
+              148,
+              "1.03"
+            ],
+            [
+              "Vulnerability",
+              135,
+              "1.73",
+              142,
+              "1.05"
+            ],
+            [
+              "Power Supply",
+              106,
+              "1.36",
+              108,
+              "1.02"
+            ],
+            [
+              "NIC",
+              82,
+              "1.05",
+              86,
+              "1.05"
+            ],
+            [
+              "Decommission",
+              78,
+              "1.00",
+              78,
+              "1.00"
+            ],
+            [
+              "General",
+              71,
+              "0.91",
+              72,
+              "1.01"
+            ],
+            [
+              "Add Account",
+              68,
+              "0.87",
+              71,
+              "1.04"
+            ]
+          ]
+        },
+        "query_6130e8a3c57abf7a": {
+          "sql": "SELECT (SELECT COUNT(DISTINCT OutageSubType) FROM internal.retail.DimOutage) AS distinct_subtypes, (SELECT COUNT(*) FROM (SELECT DISTINCT OutageType, OutageSubType FROM internal.retail.DimOutage) t) AS distinct_type_subtype, (SELECT COUNT(DISTINCT MachineKey) FROM internal.retail.FactITSLA) AS machines_with_events, (SELECT COUNT(*) FROM internal.retail.FactITSLA) AS fact_rows",
+          "columns": [
+            "distinct_subtypes",
+            "distinct_type_subtype",
+            "machines_with_events",
+            "fact_rows"
+          ],
+          "row_count": 1,
+          "rows": [
+            [
+              159,
+              214,
+              2553,
+              4925
+            ]
+          ]
+        }
+      }
+    },
+    "icl-semantic": {
+      "verdict": "pass",
+      "analytical_verdict": "pass",
+      "reason": "The candidate returns the same ten subtypes, counts, and ordering, with only coarser rounding that stays within 1% relative drift.",
+      "skipped_judge": false,
+      "outputs": [
+        {
+          "type": "text",
+          "text": "I'll start by reading the relevant playbooks and table docs."
+        },
+        {
+          "type": "table",
+          "result_id": "query_9faaf4d182b8ec25",
+          "config": {
+            "query_id": "query_9faaf4d182b8ec25",
+            "chart_type": "table",
+            "title": "Top 10 outage subtypes by affected-machine percentage"
+          }
+        },
+        {
+          "type": "text",
+          "text": "**Top 10 outage subtypes by share of registered machines affected**\n\nDenominator is all 7,816 registered machines in `DimMachine` (all carry `Status = 'Used'`); events are rows in `FactITSLA` over the full history (4,925 rows, none unmatched to `DimOutage`).\n\n| Outage subtype | Affected machines | % of all registered machines | Outage events | Avg events per affected machine |\n|---|---|---|---|---|\n| Upgrade | 210 | 2.69% | 224 | 1.07 |\n| Other | 197 | 2.52% | 203 | 1.03 |\n| Install/Update Software | 156 | 2.00% | 159 | 1.02 |\n| Memory | 144 | 1.84% | 148 | 1.03 |\n| Vulnerability | 135 | 1.73% | 142 | 1.05 |\n| Power Supply | 106 | 1.36% | 108 | 1.02 |\n| NIC | 82 | 1.05% | 86 | 1.05 |\n| Decommission | 78 | 1.00% | 78 | 1.00 |\n| General | 71 | 0.91% | 72 | 1.01 |\n| Add Account | 68 | 0.87% | 71 | 1.04 |\n\nUpgrade is the broadest subtype — <citation-number id=\"query_9faaf4d182b8ec25\" column=\"affected_machines\">210</citation-number> machines, <citation-number id=\"query_9faaf4d182b8ec25\" column=\"pct_of_all_machines\">2.69</citation-number> of the fleet. Even the top subtype touches under 3% of machines, and events per affected machine hover near 1.0 throughout, so outages in this dataset are overwhelmingly one-off per machine rather than recurring."
+        }
+      ],
+      "results": {
+        "query_9faaf4d182b8ec25": {
+          "sql": "SELECT o.OutageSubType,\n       COUNT(DISTINCT f.MachineKey) AS affected_machines,\n       ROUND(100.0 * COUNT(DISTINCT f.MachineKey) / (SELECT COUNT(DISTINCT MachineKey) FROM internal.retail.DimMachine), 2) AS pct_of_all_machines,\n       COUNT(*) AS outage_events,\n       ROUND(COUNT(*) * 1.0 / COUNT(DISTINCT f.MachineKey), 2) AS avg_events_per_affected_machine\nFROM internal.retail.FactITSLA f\nJOIN internal.retail.DimOutage o ON f.OutageKey = o.OutageKey\nWHERE o.OutageSubType IS NOT NULL AND TRIM(o.OutageSubType) <> ''\nGROUP BY o.OutageSubType\nORDER BY pct_of_all_machines DESC, o.OutageSubType ASC\nLIMIT 10",
+          "columns": [
+            "OutageSubType",
+            "affected_machines",
+            "pct_of_all_machines",
+            "outage_events",
+            "avg_events_per_affected_machine"
+          ],
+          "row_count": 10,
+          "rows": [
+            [
+              "Upgrade",
+              210,
+              "2.69",
+              224,
+              "1.07"
+            ],
+            [
+              "Other",
+              197,
+              "2.52",
+              203,
+              "1.03"
+            ],
+            [
+              "Install/Update Software",
+              156,
+              "2.00",
+              159,
+              "1.02"
+            ],
+            [
+              "Memory",
+              144,
+              "1.84",
+              148,
+              "1.03"
+            ],
+            [
+              "Vulnerability",
+              135,
+              "1.73",
+              142,
+              "1.05"
+            ],
+            [
+              "Power Supply",
+              106,
+              "1.36",
+              108,
+              "1.02"
+            ],
+            [
+              "NIC",
+              82,
+              "1.05",
+              86,
+              "1.05"
+            ],
+            [
+              "Decommission",
+              78,
+              "1.00",
+              78,
+              "1.00"
+            ],
+            [
+              "General",
+              71,
+              "0.91",
+              72,
+              "1.01"
+            ],
+            [
+              "Add Account",
+              68,
+              "0.87",
+              71,
+              "1.04"
+            ]
+          ]
+        }
+      }
+    },
+    "icl-pairs": {
+      "verdict": "pass",
+      "analytical_verdict": "pass",
+      "reason": "The candidate returns the same ten subtypes in the required order with matching counts and correctly rounded percentage and average values.",
+      "skipped_judge": false,
+      "outputs": [
+        {
+          "type": "table",
+          "result_id": "query_7c2e46df1c626346",
+          "config": {
+            "query_id": "query_7c2e46df1c626346",
+            "chart_type": "table",
+            "title": "Top 10 outage subtypes by share of registered machines affected"
+          }
+        },
+        {
+          "type": "text",
+          "text": "Here are the ten outage subtypes affecting the largest share of the machine fleet.\n\nAffected machines are counted as distinct `MachineKey` in `FactITSLA`; the percentage base is all <citation-number id=\"query_fc8ff5947bc9d632\" column=\"dim_machines\">7816</citation-number> registered machines in `DimMachine`. Outage events are the ITSLA records for that subtype (156 subtypes total; no tie at the 10th position).\n\nUpgrade tops the list, hitting <citation-number id=\"query_7c2e46df1c626346\" column=\"pct_of_all_machines\">2.69</citation-number>% of the fleet. Across all ten, average events per affected machine stays close to 1, so these are mostly one-off events per machine rather than repeat failures."
+        }
+      ],
+      "results": {
+        "query_7c2e46df1c626346": {
+          "sql": "WITH total AS (SELECT COUNT() AS all_machines FROM internal.retail.DimMachine),\nev AS (\n  SELECT o.OutageSubType AS outage_subtype,\n         COUNT(DISTINCT f.MachineKey) AS affected_machines,\n         COUNT() AS outage_events\n  FROM internal.retail.FactITSLA f\n  JOIN internal.retail.DimOutage o ON o.OutageKey = f.OutageKey\n  GROUP BY o.OutageSubType\n)\nSELECT ev.outage_subtype,\n       ev.affected_machines,\n       ev.outage_events,\n       ROUND(ev.affected_machines * 100.0 / t.all_machines, 2) AS pct_of_all_machines,\n       ROUND(ev.outage_events * 1.0 / NULLIF(ev.affected_machines, 0), 2) AS avg_events_per_machine\nFROM ev CROSS JOIN total t\nORDER BY pct_of_all_machines DESC, ev.outage_subtype\nLIMIT 10",
+          "columns": [
+            "outage_subtype",
+            "affected_machines",
+            "outage_events",
+            "pct_of_all_machines",
+            "avg_events_per_machine"
+          ],
+          "row_count": 10,
+          "rows": [
+            [
+              "Upgrade",
+              210,
+              224,
+              "2.69",
+              "1.07"
+            ],
+            [
+              "Other",
+              197,
+              203,
+              "2.52",
+              "1.03"
+            ],
+            [
+              "Install/Update Software",
+              156,
+              159,
+              "2.00",
+              "1.02"
+            ],
+            [
+              "Memory",
+              144,
+              148,
+              "1.84",
+              "1.03"
+            ],
+            [
+              "Vulnerability",
+              135,
+              142,
+              "1.73",
+              "1.05"
+            ],
+            [
+              "Power Supply",
+              106,
+              108,
+              "1.36",
+              "1.02"
+            ],
+            [
+              "NIC",
+              82,
+              86,
+              "1.05",
+              "1.05"
+            ],
+            [
+              "Decommission",
+              78,
+              78,
+              "1.00",
+              "1.00"
+            ],
+            [
+              "General",
+              71,
+              72,
+              "0.91",
+              "1.01"
+            ],
+            [
+              "Add Account",
+              68,
+              71,
+              "0.87",
+              "1.04"
+            ]
+          ]
+        },
+        "query_fc8ff5947bc9d632": {
+          "sql": "SELECT (SELECT COUNT() FROM internal.retail.DimMachine) AS dim_machines,\n       COUNT(DISTINCT f.MachineKey) AS sla_machines,\n       COUNT() AS sla_rows,\n       SUM(CASE WHEN o.OutageSubType IS NULL OR o.OutageSubType = '' THEN 1 ELSE 0 END) AS missing_subtype_rows,\n       COUNT(DISTINCT o.OutageSubType) AS n_subtypes\nFROM internal.retail.FactITSLA f\nLEFT JOIN internal.retail.DimOutage o ON o.OutageKey = f.OutageKey",
+          "columns": [
+            "dim_machines",
+            "sla_machines",
+            "sla_rows",
+            "missing_subtype_rows",
+            "n_subtypes"
+          ],
+          "row_count": 1,
+          "rows": [
+            [
+              7816,
+              2553,
+              4925,
+              0,
+              156
+            ]
+          ]
+        }
+      }
+    }
+  }
+}

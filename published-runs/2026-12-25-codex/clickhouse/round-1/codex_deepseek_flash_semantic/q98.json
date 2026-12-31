@@ -1,0 +1,11 @@
+{
+  "question_id": 98,
+  "model": "deepseek-flash",
+  "sql": "WITH category_quarter AS (\n    SELECT\n        c.ProductCategoryName AS ProductCategoryName,\n        d.CalendarYear AS CalendarYear,\n        d.CalendarQuarterLabel AS CalendarQuarterLabel,\n        sum(f.SalesAmount) AS quarter_sales\n    FROM retail.FactOnlineSales AS f\n    INNER JOIN retail.DimProduct AS p\n        ON f.ProductKey = p.ProductKey\n    INNER JOIN retail.DimProductSubcategory AS sc\n        ON toInt32OrZero(p.ProductSubcategoryKey) = sc.ProductSubcategoryKey\n    INNER JOIN retail.DimProductCategory AS c\n        ON sc.ProductCategoryKey = c.ProductCategoryKey\n    INNER JOIN retail.DimDate AS d\n        ON f.DateKey = d.DateKey\n    GROUP BY\n        c.ProductCategoryName,\n        d.CalendarYear,\n        d.CalendarQuarterLabel\n),\nwith_annual AS (\n    SELECT\n        ProductCategoryName,\n        CalendarYear,\n        CalendarQuarterLabel,\n        quarter_sales,\n        sum(quarter_sales) OVER (PARTITION BY ProductCategoryName, CalendarYear) AS annual_sales\n    FROM category_quarter\n),\nshares AS (\n    SELECT\n        ProductCategoryName,\n        CalendarYear,\n        CalendarQuarterLabel,\n        quarter_sales,\n        annual_sales,\n        quarter_sales / nullIf(annual_sales, 0) AS quarter_share\n    FROM with_annual\n),\nranked AS (\n    SELECT\n        *,\n        row_number() OVER (\n            PARTITION BY ProductCategoryName\n            ORDER BY quarter_share DESC\n        ) AS rn\n    FROM shares\n)\nSELECT\n    ProductCategoryName,\n    CalendarYear,\n    CalendarQuarterLabel,\n    round(quarter_share * 100, 2) AS max_quarter_share_pct\nFROM ranked\nWHERE rn = 1\nORDER BY quarter_share DESC;",
+  "tokens_in": 5931,
+  "tokens_out": 1969,
+  "latency_ms_gen": 8658,
+  "latency_ms_exec": 6,
+  "variant": "semantic",
+  "sql_error": "ClickHouse 43 (ILLEGAL_TYPE_OF_ARGUMENT)"
+}

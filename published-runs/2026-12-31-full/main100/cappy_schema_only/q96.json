@@ -1,0 +1,68 @@
+{
+  "question_id": 96,
+  "model": "deepseek-flash",
+  "context": "cappy_schema_only",
+  "delivery": {
+    "outputs": [
+      {
+        "type": "table",
+        "result_id": "query_6f6e806f729b717e",
+        "config": {
+          "query_id": "query_6f6e806f729b717e",
+          "chart_type": "table",
+          "title": "Yearly customer cohorts — share buying again in a later year (online sales, 2007–2009)",
+          "conditional_formats": {
+            "returning_pct": {
+              "type": "color-scale",
+              "color": "#2E7D32",
+              "min": 0,
+              "max": 100
+            }
+          }
+        }
+      },
+      {
+        "type": "text",
+        "text": "**Answer: essentially all of them — <citation-number id=\"query_6f6e806f729b717e\" column=\"returning_pct\">99.96</citation-number>% of the 2007 cohort bought again in a later year.** But the data really only supports one cohort, so read this with the caveats below.\n\nAssumption: \"bought again\" means any online purchase (a sales row) in a year after the customer's first purchase year. Cohort = calendar year of the customer's first online purchase.\n\n| Cohort | Customers | Bought again in a later year | Rate |\n|---|---|---|---|\n| 2007 | 18,868 | 18,861 | 99.96% |\n| 2009 | 1 | 0 | 0.00% |\n\nOnly 7 customers of the 2007 cohort never purchased again. Within that cohort, <citation-number id=\"query_6f6e806f729b717e\" column=\"next_year_pct\">99.23</citation-number>% were still buying the next year (18,723 in 2008) and <citation-number id=\"query_6f6e806f729b717e\" column=\"year_plus2_pct\">94.39</citation-number>% in year+2 (17,809 in 2009).\n\nThree things to keep in mind:\n\n1. **FactOnlineSales only spans 2007-01-01 → 2009-12-31.** With three years of history and 18,868 of the 18,869 purchasing customers having their first purchase in 2007, the \"yearly cohorts\" collapse to a single meaningful cohort. There is no 2008 cohort at all.\n2. **The 2009 cohort (1 customer) has no later year in the data**, so its 0% is a construction artifact, not churn.\n3. **Only online sales carry a CustomerKey.** Store sales (`FactSales`) are pre-aggregated to DateKey × StoreKey × ProductKey × ChannelKey, so store repeat purchases cannot be attributed to a customer. This is therefore an online-channel retention rate, and any customer who \"came back\" to a store would be counted as lapsed.\n\nFor a richer retention curve you'd need customer-level store transactions — happy to extend the analysis to monthly/quarterly cohorts instead, where 2007–2009 gives enough waves. Let me know if you'd like me to run that."
+      }
+    ],
+    "linked_data": {
+      "query_6f6e806f729b717e": {
+        "sql": "WITH first_year AS (\n  SELECT `CustomerKey`, MIN(YEAR(`DateKey`)) AS cohort_year\n  FROM `internal`.`retail`.`FactOnlineSales`\n  GROUP BY `CustomerKey`\n),\nactivity AS (\n  SELECT DISTINCT `CustomerKey`, YEAR(`DateKey`) AS yr\n  FROM `internal`.`retail`.`FactOnlineSales`\n)\nSELECT f.cohort_year,\n       COUNT(DISTINCT f.`CustomerKey`) AS cohort_customers,\n       COUNT(DISTINCT CASE WHEN a.yr > f.cohort_year THEN f.`CustomerKey` END) AS returning_any_later_year,\n       ROUND(100.0 * COUNT(DISTINCT CASE WHEN a.yr > f.cohort_year THEN f.`CustomerKey` END)\n             / COUNT(DISTINCT f.`CustomerKey`), 2) AS returning_pct,\n       COUNT(DISTINCT CASE WHEN a.yr = f.cohort_year + 1 THEN f.`CustomerKey` END) AS active_next_year,\n       ROUND(100.0 * COUNT(DISTINCT CASE WHEN a.yr = f.cohort_year + 1 THEN f.`CustomerKey` END)\n             / COUNT(DISTINCT f.`CustomerKey`), 2) AS next_year_pct,\n       COUNT(DISTINCT CASE WHEN a.yr > f.cohort_year + 1 THEN f.`CustomerKey` END) AS active_year_plus2_or_later,\n       ROUND(100.0 * COUNT(DISTINCT CASE WHEN a.yr > f.cohort_year + 1 THEN f.`CustomerKey` END)\n             / COUNT(DISTINCT f.`CustomerKey`), 2) AS year_plus2_pct\nFROM first_year f\nJOIN activity a ON a.`CustomerKey` = f.`CustomerKey`\nGROUP BY f.cohort_year\nORDER BY f.cohort_year",
+        "rows": [
+          [
+            2007,
+            18868,
+            18861,
+            "99.96",
+            18723,
+            "99.23",
+            17809,
+            "94.39"
+          ],
+          [
+            2009,
+            1,
+            0,
+            "0.00",
+            0,
+            "0.00",
+            0,
+            "0.00"
+          ]
+        ],
+        "columns": [
+          "cohort_year",
+          "cohort_customers",
+          "returning_any_later_year",
+          "returning_pct",
+          "active_next_year",
+          "next_year_pct",
+          "active_year_plus2_or_later",
+          "year_plus2_pct"
+        ],
+        "row_count": 2
+      }
+    }
+  }
+}

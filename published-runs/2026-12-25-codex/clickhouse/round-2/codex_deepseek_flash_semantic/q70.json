@@ -1,0 +1,38 @@
+{
+  "question_id": 70,
+  "model": "deepseek-flash",
+  "sql": "SELECT\n    st.StoreType,\n    coalesce(sa.total_sales, 0) AS total_sales,\n    st.avg_selling_area\nFROM (\n    SELECT StoreType, avg(SellingAreaSize) AS avg_selling_area\n    FROM retail.DimStore\n    GROUP BY StoreType\n) AS st\nLEFT JOIN (\n    SELECT s.StoreType AS StoreType, sum(f.SalesAmount) AS total_sales\n    FROM retail.FactSales AS f\n    INNER JOIN retail.DimStore AS s ON f.StoreKey = s.StoreKey\n    GROUP BY s.StoreType\n) AS sa ON st.StoreType = sa.StoreType\nORDER BY total_sales DESC",
+  "tokens_in": 5934,
+  "tokens_out": 499,
+  "latency_ms_gen": 3267,
+  "latency_ms_exec": 27,
+  "variant": "semantic",
+  "rows": [
+    [
+      "Store",
+      6942853195.142913,
+      607.5953177257525
+    ],
+    [
+      "Online",
+      2677599035.074838,
+      31766.666666666668
+    ],
+    [
+      "Reseller",
+      1715197831.44215,
+      31600.333333333332
+    ],
+    [
+      "Catalog",
+      1078007547.2267015,
+      462.0
+    ]
+  ],
+  "columns": [
+    "StoreType",
+    "total_sales",
+    "avg_selling_area"
+  ],
+  "row_count": 4
+}

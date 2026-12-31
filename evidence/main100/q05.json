@@ -1,0 +1,177 @@
+{
+  "question_id": 5,
+  "reference": {
+    "sql": "SELECT pc.ProductCategoryName, COUNT() AS product_count FROM internal.retail.DimProduct AS p JOIN internal.retail.DimProductSubcategory AS ps ON p.ProductSubcategoryKey = ps.ProductSubcategoryKey JOIN internal.retail.DimProductCategory AS pc ON ps.ProductCategoryKey = pc.ProductCategoryKey GROUP BY pc.ProductCategoryName",
+    "columns": [
+      "ProductCategoryName",
+      "product_count"
+    ],
+    "row_count": 8,
+    "rows": [
+      [
+        "Audio",
+        115
+      ],
+      [
+        "TV and Video",
+        222
+      ],
+      [
+        "Computers",
+        606
+      ],
+      [
+        "Cell phones",
+        285
+      ],
+      [
+        "Games and Toys",
+        166
+      ],
+      [
+        "Home Appliances",
+        661
+      ],
+      [
+        "Cameras and camcorders",
+        372
+      ],
+      [
+        "Music, Movies and Audio Books",
+        90
+      ]
+    ]
+  },
+  "arms": {
+    "cappy-raw": {
+      "verdict": "pass",
+      "analytical_verdict": "pass",
+      "reason": "The candidate returns the exact eight product categories and matching product counts, with row order irrelevant to the question.",
+      "skipped_judge": false,
+      "outputs": [
+        {
+          "type": "table",
+          "result_id": "query_7bdab98e181a5889",
+          "config": {
+            "query_id": "query_7bdab98e181a5889",
+            "chart_type": "table",
+            "title": "Products by product category"
+          }
+        },
+        {
+          "type": "text",
+          "text": "There are 2,517 products in total, spread across 8 product categories. Home Appliances is the largest category with <citation-number id=\"query_7bdab98e181a5889\" column=\"product_count\">661</citation-number> products, followed by Computers with <citation-number id=\"query_7bdab98e181a5889\" column=\"product_count\">606</citation-number>; Music, Movies and Audio Books is the smallest with <citation-number id=\"query_7bdab98e181a5889\" column=\"product_count\">90</citation-number>.\n\nCounts come from `DimProduct` joined through `DimProductSubcategory` to `DimProductCategory`; every product maps to exactly one category (no uncategorized products), so the category counts sum to the full product table.\n\nHere are a few things you could look into next if useful."
+        }
+      ],
+      "results": {
+        "query_7bdab98e181a5889": {
+          "sql": "SELECT IFNULL(c.ProductCategoryName, '(Uncategorized)') AS product_category_name,\n       COUNT(DISTINCT p.ProductKey) AS product_count\nFROM `internal`.`retail`.`DimProduct` p\nLEFT JOIN `internal`.`retail`.`DimProductSubcategory` s ON p.ProductSubcategoryKey = s.ProductSubcategoryKey\nLEFT JOIN `internal`.`retail`.`DimProductCategory` c ON s.ProductCategoryKey = c.ProductCategoryKey\nGROUP BY IFNULL(c.ProductCategoryName, '(Uncategorized)')\nORDER BY product_count DESC",
+          "columns": [
+            "product_category_name",
+            "product_count"
+          ],
+          "row_count": 8,
+          "rows": [
+            [
+              "Home Appliances",
+              661
+            ],
+            [
+              "Computers",
+              606
+            ],
+            [
+              "Cameras and camcorders",
+              372
+            ],
+            [
+              "Cell phones",
+              285
+            ],
+            [
+              "TV and Video",
+              222
+            ],
+            [
+              "Games and Toys",
+              166
+            ],
+            [
+              "Audio",
+              115
+            ],
+            [
+              "Music, Movies and Audio Books",
+              90
+            ]
+          ]
+        }
+      }
+    },
+    "cappy-sem": {
+      "verdict": "pass",
+      "analytical_verdict": "pass",
+      "reason": "The candidate returns all eight product categories with exactly the expected product counts, and its total is consistent with those counts.",
+      "skipped_judge": false,
+      "outputs": [
+        {
+          "type": "table",
+          "result_id": "query_f3451e7783db0157",
+          "config": {
+            "query_id": "query_f3451e7783db0157",
+            "chart_type": "table",
+            "title": "Products per product category"
+          }
+        },
+        {
+          "type": "text",
+          "text": "There are 2,517 products in total, spread across all 8 categories (no uncategorized products):\n\n| Category | Products |\n|---|---|\n| Home Appliances | 661 |\n| Computers | 606 |\n| Cameras and camcorders | 372 |\n| Cell phones | 285 |\n| TV and Video | 222 |\n| Games and Toys | 166 |\n| Audio | 115 |\n| Music, Movies and Audio Books | 90 |\n\nHome Appliances and Computers together account for just over half the catalog (~50%). Category was resolved through the product hierarchy: `DimProduct.ProductSubcategoryKey` → `DimProductSubcategory.ProductCategoryKey` → `DimProductCategory`.\n\nLet me know if you'd like the same breakdown by subcategory or weighted by sales."
+        }
+      ],
+      "results": {
+        "query_f3451e7783db0157": {
+          "sql": "SELECT c.ProductCategoryName,\n       COUNT(DISTINCT p.ProductKey) AS product_count\nFROM `internal`.`retail`.`DimProductCategory` c\nLEFT JOIN `internal`.`retail`.`DimProductSubcategory` s\n       ON s.ProductCategoryKey = c.ProductCategoryKey\nLEFT JOIN `internal`.`retail`.`DimProduct` p\n       ON p.ProductSubcategoryKey = s.ProductSubcategoryKey\nGROUP BY c.ProductCategoryName\nORDER BY product_count DESC",
+          "columns": [
+            "ProductCategoryName",
+            "product_count"
+          ],
+          "row_count": 8,
+          "rows": [
+            [
+              "Home Appliances",
+              661
+            ],
+            [
+              "Computers",
+              606
+            ],
+            [
+              "Cameras and camcorders",
+              372
+            ],
+            [
+              "Cell phones",
+              285
+            ],
+            [
+              "TV and Video",
+              222
+            ],
+            [
+              "Games and Toys",
+              166
+            ],
+            [
+              "Audio",
+              115
+            ],
+            [
+              "Music, Movies and Audio Books",
+              90
+            ]
+          ]
+        }
+      }
+    }
+  }
+}

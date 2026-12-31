@@ -1,0 +1,23 @@
+{
+  "question_id": 29,
+  "model": "gpt-6.3-astra",
+  "sql": "WITH daily_sales AS\n(\n    SELECT\n        s.DateKey,\n        d.IsHoliday,\n        sum(s.SalesAmount) AS daily_sales_amount\n    FROM retail.FactSales AS s\n    INNER JOIN retail.DimDate AS d ON s.DateKey = d.DateKey\n    GROUP BY s.DateKey, d.IsHoliday\n)\nSELECT\n    round(avgIf(daily_sales_amount, lower(IsHoliday) IN ('yes', 'true', '1')), 2) AS avg_holiday_sales,\n    round(avgIf(daily_sales_amount, lower(IsHoliday) IN ('no', 'false', '0')), 2) AS avg_regular_day_sales,\n    round(\n        (avgIf(daily_sales_amount, lower(IsHoliday) IN ('yes', 'true', '1'))\n        / nullIf(avgIf(daily_sales_amount, lower(IsHoliday) IN ('no', 'false', '0')), 0) - 1) * 100,\n        2\n    ) AS percentage_change\nFROM daily_sales;",
+  "tokens_in": 13085,
+  "tokens_out": 238,
+  "latency_ms_gen": 10637,
+  "latency_ms_exec": 37,
+  "variant": "raw",
+  "rows": [
+    [
+      11339937.2,
+      11320914.8,
+      0.17
+    ]
+  ],
+  "columns": [
+    "avg_holiday_sales",
+    "avg_regular_day_sales",
+    "percentage_change"
+  ],
+  "row_count": 1
+}

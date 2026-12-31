@@ -1,0 +1,13 @@
+{
+  "question_id": 10,
+  "verdict": "pass",
+  "analytical_verdict": "pass",
+  "reason": "Both queries return the identical count of 294 open stores; the candidate's filter yields the exact same result on this data.",
+  "skipped_judge": false,
+  "judge_tokens_in": 3843,
+  "judge_tokens_out": 122,
+  "judge_latency_ms": 1898,
+  "judge_model": "k3.2-flash",
+  "judge_protocol": "cube-4c37310-kimi",
+  "system": "codex_deepseek_flash_semantic"
+}

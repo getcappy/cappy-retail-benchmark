@@ -1,0 +1,1023 @@
+{
+  "question_id": 74,
+  "model": "gpt-6.3-astra",
+  "sql": "WITH product_sales AS\n(\n    SELECT\n        StoreKey,\n        ProductKey,\n        sum(SalesAmount) AS product_sales_amount\n    FROM retail.FactSales\n    WHERE toYear(DateKey) = 2009\n    GROUP BY StoreKey, ProductKey\n),\nranked_products AS\n(\n    SELECT\n        StoreKey,\n        ProductKey,\n        product_sales_amount,\n        row_number() OVER (\n            PARTITION BY StoreKey\n            ORDER BY product_sales_amount DESC, ProductKey\n        ) AS sales_rank,\n        sum(product_sales_amount) OVER (PARTITION BY StoreKey) AS store_total_sales\n    FROM product_sales\n)\nSELECT\n    r.StoreKey,\n    s.StoreName,\n    r.sales_rank,\n    r.ProductKey,\n    p.ProductName,\n    r.product_sales_amount,\n    r.store_total_sales,\n    round(100.0 * r.product_sales_amount / nullIf(r.store_total_sales, 0), 2) AS sales_share_pct\nFROM ranked_products AS r\nINNER JOIN retail.DimStore AS s ON r.StoreKey = s.StoreKey\nINNER JOIN retail.DimProduct AS p ON r.ProductKey = p.ProductKey\nWHERE r.sales_rank <= 3\nORDER BY r.StoreKey, r.sales_rank;",
+  "tokens_in": 13101,
+  "tokens_out": 265,
+  "latency_ms_gen": 11268,
+  "latency_ms_exec": 46,
+  "variant": "raw",
+  "rows": [
+    [
+      1,
+      "Contoso Seattle No.1 Store",
+      1,
+      395,
+      "WWI Laptop8.9 E0089 Black",
+      54474.600000000006,
+      5894604.2360000005,
+      0.92
+    ],
+    [
+      1,
+      "Contoso Seattle No.1 Store",
+      2,
+      1945,
+      "Litware Refrigerator 24.7CuFt X980 Brown",
+      50879.841,
+      5894604.2360000005,
+      0.86
+    ],
+    [
+      1,
+      "Contoso Seattle No.1 Store",
+      3,
+      358,
+      "Fabrikam Laptop8.9 E8002 Red",
+      47139.6,
+      5894604.2360000005,
+      0.8
+    ],
+    [
+      2,
+      "Contoso Seattle No.2 Store",
+      1,
+      1903,
+      "Fabrikam Refrigerator 24.7CuFt X9800 Brown",
+      63999.8,
+      5829718.989499999,
+      1.1
+    ],
+    [
+      2,
+      "Contoso Seattle No.2 Store",
+      2,
+      343,
+      "Fabrikam Laptop19 M9000 Black",
+      62862.8,
+      5829718.989499999,
+      1.08
+    ],
+    [
+      2,
+      "Contoso Seattle No.2 Store",
+      3,
+      1933,
+      "Fabrikam Refrigerator 24.7CuFt X9800 Orange",
+      51199.84,
+      5829718.989499999,
+      0.88
+    ],
+    [
+      3,
+      "Contoso Kennewick Store",
+      1,
+      380,
+      "Adventure Works Laptop19W X1980 Red",
+      56636.4,
+      5443097.9645,
+      1.04
+    ],
+    [
+      3,
+      "Contoso Kennewick Store",
+      2,
+      1975,
+      "Litware Refrigerator L1200 Orange",
+      50559.842000000004,
+      5443097.9645,
+      0.93
+    ],
+    [
+      3,
+      "Contoso Kennewick Store",
+      3,
+      341,
+      "Fabrikam Laptop16W M6080 Black",
+      48640.1,
+      5443097.9645,
+      0.89
+    ],
+    [
+      4,
+      "Contoso Bellevue Store",
+      1,
+      1903,
+      "Fabrikam Refrigerator 24.7CuFt X9800 Brown",
+      63999.8,
+      5223093.4785,
+      1.23
+    ],
+    [
+      4,
+      "Contoso Bellevue Store",
+      2,
+      1897,
+      "Fabrikam Refrigerator 24.7CuFt X9800 White",
+      60799.81,
+      5223093.4785,
+      1.16
+    ],
+    [
+      4,
+      "Contoso Bellevue Store",
+      3,
+      1909,
+      "Fabrikam Refrigerator 24.7CuFt X9800 Silver",
+      49279.846000000005,
+      5223093.4785,
+      0.94
+    ],
+    [
+      5,
+      "Contoso Redmond Store",
+      1,
+      368,
+      "Adventure Works Laptop19W X1980 White",
+      55727.1,
+      5690083.9035,
+      0.98
+    ],
+    [
+      5,
+      "Contoso Redmond Store",
+      2,
+      1945,
+      "Litware Refrigerator 24.7CuFt X980 Brown",
+      47679.850999999995,
+      5690083.9035,
+      0.84
+    ],
+    [
+      5,
+      "Contoso Redmond Store",
+      3,
+      338,
+      "Fabrikam Laptop19W M9800 Black",
+      45382.15,
+      5690083.9035,
+      0.8
+    ],
+    [
+      6,
+      "Contoso Yakima Store",
+      1,
+      1951,
+      "Litware Refrigerator 24.7CuFt X980 Silver",
+      60639.81050000001,
+      5658486.206,
+      1.07
+    ],
+    [
+      6,
+      "Contoso Yakima Store",
+      2,
+      368,
+      "Adventure Works Laptop19W X1980 White",
+      50401.2,
+      5658486.206,
+      0.89
+    ],
+    [
+      6,
+      "Contoso Yakima Store",
+      3,
+      2514,
+      "Contoso Bluetooth Active Headphones L15 White",
+      49396.2,
+      5658486.206,
+      0.87
+    ],
+    [
+      7,
+      "Contoso Granger Store",
+      1,
+      2512,
+      "Contoso Bluetooth Active Headphones L15 Black",
+      72755.403,
+      5466525.2825,
+      1.33
+    ],
+    [
+      7,
+      "Contoso Granger Store",
+      2,
+      1969,
+      "Litware Refrigerator 24.7CuFt X980 Grey",
+      63999.8,
+      5466525.2825,
+      1.17
+    ],
+    [
+      7,
+      "Contoso Granger Store",
+      3,
+      539,
+      "Proseware Projector 1080p LCD86 Black",
+      63686.25,
+      5466525.2825,
+      1.17
+    ],
+    [
+      8,
+      "Contoso Sunnyside Store",
+      1,
+      358,
+      "Fabrikam Laptop8.9 E8002 Red",
+      48476.200000000004,
+      5413995.746,
+      0.9
+    ],
+    [
+      8,
+      "Contoso Sunnyside Store",
+      2,
+      1207,
+      "Fabrikam Independent Filmmaker 2/3'' 17mm X100 Grey",
+      47880.0,
+      5413995.746,
+      0.88
+    ],
+    [
+      8,
+      "Contoso Sunnyside Store",
+      3,
+      341,
+      "Fabrikam Laptop16W M6080 Black",
+      44578.7,
+      5413995.746,
+      0.82
+    ],
+    [
+      9,
+      "Contoso Toppenish Store",
+      1,
+      375,
+      "Adventure Works Laptop15 M1501 Silver",
+      60673.2,
+      5527158.039,
+      1.1
+    ],
+    [
+      9,
+      "Contoso Toppenish Store",
+      2,
+      2158,
+      "Adventure Works Coffee Maker Super-Auto 12C X125 Grey",
+      49665.0,
+      5527158.039,
+      0.9
+    ],
+    [
+      9,
+      "Contoso Toppenish Store",
+      3,
+      1951,
+      "Litware Refrigerator 24.7CuFt X980 Silver",
+      46079.856,
+      5527158.039,
+      0.83
+    ],
+    [
+      10,
+      "Contoso Wapato Store",
+      1,
+      1939,
+      "Litware Refrigerator 24.7CuFt X980 White",
+      65439.79549999999,
+      5911069.2765,
+      1.11
+    ],
+    [
+      10,
+      "Contoso Wapato Store",
+      2,
+      1945,
+      "Litware Refrigerator 24.7CuFt X980 Brown",
+      60479.811,
+      5911069.2765,
+      1.02
+    ],
+    [
+      10,
+      "Contoso Wapato Store",
+      3,
+      343,
+      "Fabrikam Laptop19 M9000 Black",
+      58192.05,
+      5911069.2765,
+      0.98
+    ],
+    [
+      11,
+      "Contoso Cle Elum Store",
+      1,
+      564,
+      "Proseware Projector 1080p DLP86 Silver",
+      64974.0,
+      5938246.982500001,
+      1.09
+    ],
+    [
+      11,
+      "Contoso Cle Elum Store",
+      2,
+      1939,
+      "Litware Refrigerator 24.7CuFt X980 White",
+      63999.8,
+      5938246.982500001,
+      1.08
+    ],
+    [
+      11,
+      "Contoso Cle Elum Store",
+      3,
+      319,
+      "SV Car Video LCD9.2W X9281 Silver",
+      47273.6,
+      5938246.982500001,
+      0.8
+    ],
+    [
+      12,
+      "Contoso North Bend Store",
+      1,
+      611,
+      "WWI Projector 1080p LCD86 Black",
+      63915.75,
+      5793175.660499999,
+      1.1
+    ],
+    [
+      12,
+      "Contoso North Bend Store",
+      2,
+      1945,
+      "Litware Refrigerator 24.7CuFt X980 Brown",
+      49919.844,
+      5793175.660499999,
+      0.86
+    ],
+    [
+      12,
+      "Contoso North Bend Store",
+      3,
+      552,
+      "Proseware Projector 1080p DLP86 White",
+      46981.2,
+      5793175.660499999,
+      0.81
+    ],
+    [
+      13,
+      "Contoso Snoqualmie Store",
+      1,
+      2513,
+      "Contoso Bluetooth Active Headphones L15 Red",
+      67542.804,
+      5805181.357499999,
+      1.16
+    ],
+    [
+      13,
+      "Contoso Snoqualmie Store",
+      2,
+      386,
+      "Adventure Works Laptop19W X1980 Blue",
+      60793.2,
+      5805181.357499999,
+      1.05
+    ],
+    [
+      13,
+      "Contoso Snoqualmie Store",
+      3,
+      2512,
+      "Contoso Bluetooth Active Headphones L15 Black",
+      51996.0,
+      5805181.357499999,
+      0.9
+    ],
+    [
+      14,
+      "Contoso Fall City Store",
+      1,
+      386,
+      "Adventure Works Laptop19W X1980 Blue",
+      64430.399999999994,
+      5869155.4520000005,
+      1.1
+    ],
+    [
+      14,
+      "Contoso Fall City Store",
+      2,
+      345,
+      "Fabrikam Laptop15 M5000 White",
+      56898.600000000006,
+      5869155.4520000005,
+      0.97
+    ],
+    [
+      14,
+      "Contoso Fall City Store",
+      3,
+      367,
+      "Adventure Works Laptop8.9 E0890 Black",
+      56039.4,
+      5869155.4520000005,
+      0.95
+    ],
+    [
+      15,
+      "Contoso Renton Store",
+      1,
+      1915,
+      "Fabrikam Refrigerator 24.7CuFt X9800 Green",
+      60319.811499999996,
+      5633681.395999999,
+      1.07
+    ],
+    [
+      15,
+      "Contoso Renton Store",
+      2,
+      368,
+      "Adventure Works Laptop19W X1980 White",
+      58325.1,
+      5633681.395999999,
+      1.04
+    ],
+    [
+      15,
+      "Contoso Renton Store",
+      3,
+      380,
+      "Adventure Works Laptop19W X1980 Red",
+      58065.299999999996,
+      5633681.395999999,
+      1.03
+    ],
+    [
+      16,
+      "Contoso Everett Store",
+      1,
+      374,
+      "Adventure Works Laptop19W X1980 Silver",
+      67548.0,
+      5701476.676499999,
+      1.18
+    ],
+    [
+      16,
+      "Contoso Everett Store",
+      2,
+      1957,
+      "Litware Refrigerator 24.7CuFt X980 Green",
+      50879.841,
+      5701476.676499999,
+      0.89
+    ],
+    [
+      16,
+      "Contoso Everett Store",
+      3,
+      540,
+      "Proseware Projector 1080p DLP86 Black",
+      47231.1,
+      5701476.676499999,
+      0.83
+    ],
+    [
+      17,
+      "Contoso Spokane Store",
+      1,
+      633,
+      "WWI Projector 1080p LCD86 Silver",
+      53129.25,
+      5530706.173,
+      0.96
+    ],
+    [
+      17,
+      "Contoso Spokane Store",
+      2,
+      343,
+      "Fabrikam Laptop19 M9000 Black",
+      49015.399999999994,
+      5530706.173,
+      0.89
+    ],
+    [
+      17,
+      "Contoso Spokane Store",
+      3,
+      367,
+      "Adventure Works Laptop8.9 E0890 Black",
+      44596.799999999996,
+      5530706.173,
+      0.81
+    ],
+    [
+      18,
+      "Contoso Veradale Store",
+      1,
+      2513,
+      "Contoso Bluetooth Active Headphones L15 Red",
+      51996.0,
+      5629972.107999999,
+      0.92
+    ],
+    [
+      18,
+      "Contoso Veradale Store",
+      2,
+      1927,
+      "Fabrikam Refrigerator 24.7CuFt X9800 Grey",
+      47039.853,
+      5629972.107999999,
+      0.84
+    ],
+    [
+      18,
+      "Contoso Veradale Store",
+      3,
+      345,
+      "Fabrikam Laptop15 M5000 White",
+      43233.15,
+      5629972.107999999,
+      0.77
+    ],
+    [
+      19,
+      "Contoso Cheney Store",
+      1,
+      1957,
+      "Litware Refrigerator 24.7CuFt X980 Green",
+      92159.712,
+      5601093.6740000015,
+      1.65
+    ],
+    [
+      19,
+      "Contoso Cheney Store",
+      2,
+      386,
+      "Adventure Works Laptop19W X1980 Blue",
+      55207.5,
+      5601093.6740000015,
+      0.99
+    ],
+    [
+      19,
+      "Contoso Cheney Store",
+      3,
+      368,
+      "Adventure Works Laptop19W X1980 White",
+      39879.3,
+      5601093.6740000015,
+      0.71
+    ],
+    [
+      20,
+      "Contoso Englewood Store",
+      1,
+      386,
+      "Adventure Works Laptop19W X1980 Blue",
+      69301.65000000001,
+      5559369.226,
+      1.25
+    ],
+    [
+      20,
+      "Contoso Englewood Store",
+      2,
+      343,
+      "Fabrikam Laptop19 M9000 Black",
+      54785.15,
+      5559369.226,
+      0.99
+    ],
+    [
+      20,
+      "Contoso Englewood Store",
+      3,
+      397,
+      "WWI Laptop15 M0150 White",
+      54661.8,
+      5559369.226,
+      0.98
+    ],
+    [
+      21,
+      "Contoso Wheat Ridge Store",
+      1,
+      345,
+      "Fabrikam Laptop15 M5000 White",
+      55745.25,
+      5753184.777000002,
+      0.97
+    ],
+    [
+      21,
+      "Contoso Wheat Ridge Store",
+      2,
+      396,
+      "WWI Laptop19W X0196 White",
+      46764.0,
+      5753184.777000002,
+      0.81
+    ],
+    [
+      21,
+      "Contoso Wheat Ridge Store",
+      3,
+      551,
+      "Proseware Projector 1080p LCD86 White",
+      43605.0,
+      5753184.777000002,
+      0.76
+    ],
+    [
+      22,
+      "Contoso Westminster Store",
+      1,
+      390,
+      "WWI Laptop19W X0196 Black",
+      46634.1,
+      5398120.765,
+      0.86
+    ],
+    [
+      22,
+      "Contoso Westminster Store",
+      2,
+      338,
+      "Fabrikam Laptop19W M9800 Black",
+      45322.2,
+      5398120.765,
+      0.84
+    ],
+    [
+      22,
+      "Contoso Westminster Store",
+      3,
+      611,
+      "WWI Projector 1080p LCD86 Black",
+      43146.0,
+      5398120.765,
+      0.8
+    ],
+    [
+      23,
+      "Contoso Grand Junction Store",
+      1,
+      1969,
+      "Litware Refrigerator 24.7CuFt X980 Grey",
+      92479.71100000001,
+      5695060.8950000005,
+      1.62
+    ],
+    [
+      23,
+      "Contoso Grand Junction Store",
+      2,
+      1945,
+      "Litware Refrigerator 24.7CuFt X980 Brown",
+      60159.812000000005,
+      5695060.8950000005,
+      1.06
+    ],
+    [
+      23,
+      "Contoso Grand Junction Store",
+      3,
+      160,
+      "Adventure Works 37\" 1080p LCD HDTV M150W Brown",
+      54889.501000000004,
+      5695060.8950000005,
+      0.96
+    ],
+    [
+      24,
+      "Contoso New Castle Store",
+      1,
+      338,
+      "Fabrikam Laptop19W M9800 Black",
+      69182.3,
+      5783502.136500002,
+      1.2
+    ],
+    [
+      24,
+      "Contoso New Castle Store",
+      2,
+      2134,
+      "Contoso Coffee Maker Super-Auto 12C X1250 Grey",
+      52305.0,
+      5783502.136500002,
+      0.9
+    ],
+    [
+      24,
+      "Contoso New Castle Store",
+      3,
+      1229,
+      "Fabrikam Independent Filmmaker 1/2'' 3mm X300 Black",
+      46800.0,
+      5783502.136500002,
+      0.81
+    ],
+    [
+      25,
+      "Contoso Greeley  No.1 Store",
+      1,
+      394,
+      "WWI Laptop15.4W M0156 Black",
+      50331.2,
+      5858814.129999997,
+      0.86
+    ],
+    [
+      25,
+      "Contoso Greeley  No.1 Store",
+      2,
+      1951,
+      "Litware Refrigerator 24.7CuFt X980 Silver",
+      47679.850999999995,
+      5858814.129999997,
+      0.81
+    ],
+    [
+      25,
+      "Contoso Greeley  No.1 Store",
+      3,
+      384,
+      "Adventure Works Laptop15.4W M1548 Red",
+      47109.700000000004,
+      5858814.129999997,
+      0.8
+    ],
+    [
+      26,
+      "Contoso Loveland Store",
+      1,
+      1915,
+      "Fabrikam Refrigerator 24.7CuFt X9800 Green",
+      45919.8565,
+      5612752.198999999,
+      0.82
+    ],
+    [
+      26,
+      "Contoso Loveland Store",
+      2,
+      588,
+      "Contoso Projector 1080p X981 White",
+      43232.7,
+      5612752.198999999,
+      0.77
+    ],
+    [
+      26,
+      "Contoso Loveland Store",
+      3,
+      358,
+      "Fabrikam Laptop8.9 E8002 Red",
+      37750.8,
+      5612752.198999999,
+      0.67
+    ],
+    [
+      27,
+      "Contoso Lafayette Store",
+      1,
+      367,
+      "Adventure Works Laptop8.9 E0890 Black",
+      70090.0,
+      5648188.835,
+      1.24
+    ],
+    [
+      27,
+      "Contoso Lafayette Store",
+      2,
+      386,
+      "Adventure Works Laptop19W X1980 Blue",
+      55077.6,
+      5648188.835,
+      0.98
+    ],
+    [
+      27,
+      "Contoso Lafayette Store",
+      3,
+      338,
+      "Fabrikam Laptop19W M9800 Black",
+      50358.0,
+      5648188.835,
+      0.89
+    ],
+    [
+      28,
+      "Contoso Castle Rock Store",
+      1,
+      1915,
+      "Fabrikam Refrigerator 24.7CuFt X9800 Green",
+      50559.842000000004,
+      5998183.693,
+      0.84
+    ],
+    [
+      28,
+      "Contoso Castle Rock Store",
+      2,
+      393,
+      "WWI Laptop16 M0160 Black",
+      50016.5,
+      5998183.693,
+      0.83
+    ],
+    [
+      28,
+      "Contoso Castle Rock Store",
+      3,
+      2128,
+      "Contoso Coffee Maker Super-Auto 12C X1250 White",
+      49995.0,
+      5998183.693,
+      0.83
+    ],
+    [
+      29,
+      "Contoso Sedalia Store",
+      1,
+      1969,
+      "Litware Refrigerator 24.7CuFt X980 Grey",
+      60799.81,
+      5953730.7565,
+      1.02
+    ],
+    [
+      29,
+      "Contoso Sedalia Store",
+      2,
+      381,
+      "Adventure Works Laptop15 M1501 Red",
+      47462.1,
+      5953730.7565,
+      0.8
+    ],
+    [
+      29,
+      "Contoso Sedalia Store",
+      3,
+      145,
+      "Adventure Works 52\" LCD HDTV X590 Silver",
+      45529.843,
+      5953730.7565,
+      0.76
+    ],
+    [
+      30,
+      "Contoso Fort Collins Store",
+      1,
+      1963,
+      "Litware Refrigerator 24.7CuFt X980 Blue",
+      51199.84,
+      5856826.4004999995,
+      0.87
+    ],
+    [
+      30,
+      "Contoso Fort Collins Store",
+      2,
+      1975,
+      "Litware Refrigerator L1200 Orange",
+      51199.84,
+      5856826.4004999995,
+      0.87
+    ],
+    [
+      30,
+      "Contoso Fort Collins Store",
+      3,
+      1204,
+      "Fabrikam Independent Filmmaker 1'' 25mm X400 Grey",
+      48000.0,
+      5856826.4004999995,
+      0.82
+    ],
+    [
+      31,
+      "Contoso Greeley No.2 Store",
+      1,
+      1939,
+      "Litware Refrigerator 24.7CuFt X980 White",
+      81279.746,
+      5806960.206000001,
+      1.4
+    ],
+    [
+      31,
+      "Contoso Greeley No.2 Store",
+      2,
+      1933,
+      "Fabrikam Refrigerator 24.7CuFt X9800 Orange",
+      63999.8,
+      5806960.206000001,
+      1.1
+    ],
+    [
+      31,
+      "Contoso Greeley No.2 Store",
+      3,
+      1945,
+      "Litware Refrigerator 24.7CuFt X980 Brown",
+      63999.8,
+      5806960.206000001,
+      1.1
+    ],
+    [
+      32,
+      "Contoso Milliken Store",
+      1,
+      2512,
+      "Contoso Bluetooth Active Headphones L15 Black",
+      77994.0,
+      5598149.761,
+      1.39
+    ],
+    [
+      32,
+      "Contoso Milliken Store",
+      2,
+      1909,
+      "Fabrikam Refrigerator 24.7CuFt X9800 Silver",
+      63999.8,
+      5598149.761,
+      1.14
+    ],
+    [
+      32,
+      "Contoso Milliken Store",
+      3,
+      622,
+      "WWI Projector 1080p LCD86 White",
+      58752.0,
+      5598149.761,
+      1.05
+    ],
+    [
+      33,
+      "Contoso Berthoud Store",
+      1,
+      380,
+      "Adventure Works Laptop19W X1980 Red",
+      115870.8,
+      5967438.362,
+      1.94
+    ],
+    [
+      33,
+      "Contoso Berthoud Store",
+      2,
+      1945,
+      "Litware Refrigerator 24.7CuFt X980 Brown",
+      60479.811,
+      5967438.362,
+      1.01
+    ],
+    [
+      33,
+      "Contoso Berthoud Store",
+      3,
+      343,
+      "Fabrikam Laptop19 M9000 Black",
+      55114.85,
+      5967438.362,
+      0.92
+    ],
+    [
+      34,
+      "Contoso Denver No.1 Store",
+      1,
+      564,
+      "Proseware Projector 1080p DLP86 Silver",
+      49980.0,
+      5398392.4735,
+      0.93
+    ]
+  ],
+  "columns": [
+    "r.StoreKey",
+    "StoreName",
+    "sales_rank",
+    "r.ProductKey",
+    "ProductName",
+    "product_sales_amount",
+    "store_total_sales",
+    "sales_share_pct"
+  ],
+  "row_count": 100
+}

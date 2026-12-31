@@ -1,0 +1,19 @@
+{
+  "question_id": 41,
+  "model": "deepseek-flash",
+  "sql": "SELECT SUM(SalesAmount) AS LastQuarterSales\nFROM internal.retail.FactSales\nWHERE YEAR(DateKey) = YEAR(DATE_SUB(CURRENT_DATE(), INTERVAL 3 MONTH))\n  AND QUARTER(DateKey) = QUARTER(DATE_SUB(CURRENT_DATE(), INTERVAL 3 MONTH));",
+  "tokens_in": 64991,
+  "tokens_out": 451,
+  "latency_ms_gen": 4928,
+  "latency_ms_exec": 30,
+  "variant": "raw",
+  "rows": [
+    [
+      null
+    ]
+  ],
+  "columns": [
+    "LastQuarterSales"
+  ],
+  "row_count": 1
+}

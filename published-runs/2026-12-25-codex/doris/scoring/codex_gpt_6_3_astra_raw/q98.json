@@ -1,0 +1,13 @@
+{
+  "question_id": 98,
+  "verdict": "fail",
+  "analytical_verdict": "pass",
+  "reason": "Although FactSales rather than online-only sales produces different values and ordering, the candidate completely and correctly ranks all categories by peak-quarter share for 2009, which is a supported alternative for this open-analysis question.",
+  "skipped_judge": false,
+  "judge_tokens_in": 5921,
+  "judge_tokens_out": 2987,
+  "judge_latency_ms": 24252,
+  "judge_model": "k3.2-flash",
+  "judge_protocol": "analytical-v10",
+  "system": "codex_gpt_6_3_astra_raw"
+}

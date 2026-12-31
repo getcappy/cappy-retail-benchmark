@@ -1,0 +1,13 @@
+{
+  "question_id": 56,
+  "verdict": "pass",
+  "analytical_verdict": "pass",
+  "reason": "The candidate returns the same average yearly income value as the reference.",
+  "skipped_judge": false,
+  "judge_tokens_in": 5029,
+  "judge_tokens_out": 78,
+  "judge_latency_ms": 1874,
+  "judge_model": "k3.2-flash",
+  "judge_protocol": "analytical-v10",
+  "system": "codex_deepseek_flash_semantic"
+}

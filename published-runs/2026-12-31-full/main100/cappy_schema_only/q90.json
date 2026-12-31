@@ -1,0 +1,179 @@
+{
+  "question_id": 90,
+  "model": "deepseek-flash",
+  "context": "cappy_schema_only",
+  "delivery": {
+    "outputs": [
+      {
+        "type": "text",
+        "text": "I'll start by reading the relevant knowledge files."
+      },
+      {
+        "type": "text",
+        "text": "Let me verify how returns and discounts flow into the cost and revenue columns before finalizing."
+      },
+      {
+        "type": "text",
+        "text": "Row-level validation confirms the exact formulas: `SalesAmount = UnitPrice×SalesQuantity − DiscountAmount` (all rows), while `TotalCost = UnitCost×(SalesQuantity − ReturnQuantity)` (99% of rows). Now the final pivot."
+      },
+      {
+        "type": "table",
+        "result_id": "query_512ff3f4d75cafbe",
+        "config": {
+          "query_id": "query_512ff3f4d75cafbe",
+          "chart_type": "table",
+          "title": "Gross margin % by product category, 2007–2009, with YoY change (pp)",
+          "conditional_formats": {
+            "yoy_2008_pp": {
+              "type": "color-scale",
+              "color": "#1a7f37",
+              "minColor": "#ffd7d5",
+              "maxColor": "#1a7f37",
+              "min": -3,
+              "max": 3
+            },
+            "yoy_2009_pp": {
+              "type": "color-scale",
+              "color": "#1a7f37",
+              "minColor": "#ffd7d5",
+              "maxColor": "#1a7f37",
+              "min": -3,
+              "max": 3
+            },
+            "change_2007_to_2009_pp": {
+              "type": "color-scale",
+              "color": "#1a7f37",
+              "minColor": "#ffd7d5",
+              "maxColor": "#1a7f37",
+              "min": -4,
+              "max": 4
+            }
+          }
+        }
+      },
+      {
+        "type": "text",
+        "text": "Single currency (USD) across all 3,406,089 rows, so no FX conversion is needed.\n\n## Gross margin trend by product category, 2007–2009\n\n**Definition used:** gross margin % = (SalesAmount − TotalCost) / SalesAmount, from `FactSales` at its native grain, grouped by calendar year and product category (Store/Channel/Currency all included; USD only).\n\nThe table above is the complete result. Headline: **margin compressed in 6 of 8 categories across the two years**, with the erosion accelerating in 2009 — the average category lost margin in 2009 versus 2008, while 2008 was roughly flat.\n\nKey movements:\n- **Games and Toys** is the worst performer: 55.97% → 54.28% → 51.97%, a cumulative **−4.0 pp** over two years (−1.69 pp in 2008, then −2.32 pp in 2009).\n- **Music, Movies and Audio Books** fell the hardest in a single year, **−2.62 pp** in 2009 (61.51% → 58.88%) after a small gain in 2008.\n- **Audio** declined steadily: −0.29 pp then −1.89 pp, ending −2.19 pp below 2007.\n- **Cameras and camcorders** dropped from the #1 margin position in 2007 (60.49%) to −1.60 pp by 2009, largely from a −1.29 pp dip in 2009.\n- **TV and Video** is the clear improver: 53.12% → 55.19% → 55.33%, **+2.21 pp**, nearly all of it in 2008.\n- **Home Appliances** is the only category that gained in both years (+0.25 pp, then +0.51 pp, +0.76 pp cumulative).\n- **Computers** and **Cell phones** were essentially stable (Computers +0.03 pp cumulative; Cell phones −0.56 pp, drifting down slowly).\n\nFor context, the **all-category blended margin** moved 56.88% → 56.87% → 56.57% (<citation-number id=\"query_fe675ef8df80071f\" column=\"yoy_pp\">-0.3</citation-number> pp in 2009), so the mix shift toward higher-margin categories partly masked category-level deterioration.\n\n### Caveat checked: returns are handled asymmetrically\nI verified the column formulas at row level: `SalesAmount = UnitPrice × SalesQuantity − DiscountAmount` on **100%** of 2008 rows (returns *not* deducted), whereas `TotalCost = UnitCost × (SalesQuantity − ReturnQuantity)` on ~99% of rows (returns *are* deducted). So the primary figures above slightly overstate margin. Recomputing on a returns-net basis (net revenue = SalesAmount − ReturnAmount) moves every category level down ~0.2–0.6 pp and leaves the direction of every YoY move unchanged — e.g. Games and Toys −1.39 pp / −2.12 pp, TV and Video +2.18 pp / +0.17 pp. Return rates are 0.5–1.6% of gross sales in 2009, so the trend conclusion is robust to this choice.\n\nLet me know if you'd like this broken out by subcategory or by sales channel."
+      }
+    ],
+    "linked_data": {
+      "query_512ff3f4d75cafbe": {
+        "sql": "WITH m AS (\n  SELECT d.CalendarYear AS yr,\n         c.ProductCategoryName AS category,\n         SUM(f.SalesAmount) AS revenue,\n         SUM(f.TotalCost) AS cogs\n  FROM internal.retail.FactSales f\n  JOIN internal.retail.DimDate d ON f.DateKey = d.DateKey\n  JOIN internal.retail.DimProduct p ON f.ProductKey = p.ProductKey\n  JOIN internal.retail.DimProductSubcategory s ON p.ProductSubcategoryKey = s.ProductSubcategoryKey\n  JOIN internal.retail.DimProductCategory c ON s.ProductCategoryKey = c.ProductCategoryKey\n  WHERE d.CalendarYear IN (2007, 2008, 2009)\n  GROUP BY 1, 2\n),\ng AS (\n  SELECT yr, category, 100.0*(revenue-cogs)/revenue AS gm\n  FROM m\n)\nSELECT category,\n       ROUND(MAX(CASE WHEN yr=2007 THEN gm END),2) AS gm_pct_2007,\n       ROUND(MAX(CASE WHEN yr=2008 THEN gm END),2) AS gm_pct_2008,\n       ROUND(MAX(CASE WHEN yr=2009 THEN gm END),2) AS gm_pct_2009,\n       ROUND(MAX(CASE WHEN yr=2008 THEN gm END) - MAX(CASE WHEN yr=2007 THEN gm END),2) AS yoy_2008_pp,\n       ROUND(MAX(CASE WHEN yr=2009 THEN gm END) - MAX(CASE WHEN yr=2008 THEN gm END),2) AS yoy_2009_pp,\n       ROUND(MAX(CASE WHEN yr=2009 THEN gm END) - MAX(CASE WHEN yr=2007 THEN gm END),2) AS change_2007_to_2009_pp\nFROM g\nGROUP BY category\nORDER BY gm_pct_2009 DESC",
+        "rows": [
+          [
+            "Cameras and camcorders",
+            60.49,
+            60.18,
+            58.89,
+            -0.31,
+            -1.29,
+            -1.6
+          ],
+          [
+            "Music, Movies and Audio Books",
+            61.34,
+            61.51,
+            58.88,
+            0.17,
+            -2.62,
+            -2.46
+          ],
+          [
+            "Computers",
+            56.79,
+            57.01,
+            56.82,
+            0.22,
+            -0.19,
+            0.03
+          ],
+          [
+            "Audio",
+            58.31,
+            58.01,
+            56.12,
+            -0.29,
+            -1.89,
+            -2.19
+          ],
+          [
+            "Home Appliances",
+            55.25,
+            55.5,
+            56.01,
+            0.25,
+            0.51,
+            0.76
+          ],
+          [
+            "Cell phones",
+            55.92,
+            55.63,
+            55.36,
+            -0.29,
+            -0.27,
+            -0.56
+          ],
+          [
+            "TV and Video",
+            53.12,
+            55.19,
+            55.33,
+            2.07,
+            0.14,
+            2.21
+          ],
+          [
+            "Games and Toys",
+            55.97,
+            54.28,
+            51.97,
+            -1.69,
+            -2.32,
+            -4
+          ]
+        ],
+        "columns": [
+          "category",
+          "gm_pct_2007",
+          "gm_pct_2008",
+          "gm_pct_2009",
+          "yoy_2008_pp",
+          "yoy_2009_pp",
+          "change_2007_to_2009_pp"
+        ],
+        "row_count": 8
+      },
+      "query_fe675ef8df80071f": {
+        "sql": "SELECT d.CalendarYear AS yr,\n       ROUND(SUM(f.SalesAmount)/1e6,1) AS revenue_musd,\n       ROUND(100.0*(SUM(f.SalesAmount)-SUM(f.TotalCost))/SUM(f.SalesAmount),2) AS gm_pct,\n       ROUND(100.0*(SUM(f.SalesAmount)-SUM(f.TotalCost))/SUM(f.SalesAmount)\n             - LAG(100.0*(SUM(f.SalesAmount)-SUM(f.TotalCost))/SUM(f.SalesAmount)) OVER (ORDER BY d.CalendarYear),2) AS yoy_pp\nFROM internal.retail.FactSales f\nJOIN internal.retail.DimDate d ON f.DateKey = d.DateKey\nWHERE d.CalendarYear IN (2007,2008,2009)\nGROUP BY 1 ORDER BY 1",
+        "rows": [
+          [
+            2007,
+            4561.9,
+            56.88,
+            null
+          ],
+          [
+            2008,
+            4111.2,
+            56.87,
+            -0.02
+          ],
+          [
+            2009,
+            3740.5,
+            56.57,
+            -0.3
+          ]
+        ],
+        "columns": [
+          "yr",
+          "revenue_musd",
+          "gm_pct",
+          "yoy_pp"
+        ],
+        "row_count": 3
+      }
+    }
+  }
+}

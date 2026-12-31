@@ -1,0 +1,13 @@
+{
+  "question_id": 79,
+  "verdict": "pass",
+  "analytical_verdict": "pass",
+  "reason": "The candidate delivers the same 10 stores in the reference order using ScenarioKey = 2 quotas, with matching sales and quota amounts subject only to ordinary rounding and permissible extra columns.",
+  "skipped_judge": false,
+  "judge_tokens_in": 7509,
+  "judge_tokens_out": 446,
+  "judge_latency_ms": 3515,
+  "judge_model": "k3.2-flash",
+  "judge_protocol": "analytical-v10",
+  "system": "cappy"
+}

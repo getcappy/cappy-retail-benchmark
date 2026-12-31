@@ -1,0 +1,13 @@
+{
+  "question_id": 88,
+  "verdict": "fail",
+  "analytical_verdict": "pass",
+  "reason": "The candidate correctly ranks total 2009 spend highest to lowest, differing only in tie-break ordering, name formatting, and an allowed tied-value substitution at the top-20 cutoff.",
+  "skipped_judge": false,
+  "judge_tokens_in": 5959,
+  "judge_tokens_out": 1664,
+  "judge_latency_ms": 11085,
+  "judge_model": "k3.2-flash",
+  "judge_protocol": "analytical-v10",
+  "system": "codex_gpt_6_3_astra_semantic"
+}

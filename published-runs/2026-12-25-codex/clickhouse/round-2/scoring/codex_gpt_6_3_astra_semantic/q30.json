@@ -1,0 +1,13 @@
+{
+  "question_id": 30,
+  "verdict": "fail",
+  "analytical_verdict": "fail",
+  "reason": "The candidate uses November sales to compute December 1–6 moving averages, producing different values from the reference’s December-only window; this is not a valid aggregation or breakdown match.",
+  "skipped_judge": false,
+  "judge_tokens_in": 4613,
+  "judge_tokens_out": 891,
+  "judge_latency_ms": 8567,
+  "judge_model": "k3.2-flash",
+  "judge_protocol": "cube-4c37310-kimi",
+  "system": "codex_gpt_6_3_astra_semantic"
+}

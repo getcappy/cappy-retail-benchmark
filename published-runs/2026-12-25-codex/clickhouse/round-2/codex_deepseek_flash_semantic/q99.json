@@ -1,0 +1,11 @@
+{
+  "question_id": 99,
+  "model": "deepseek-flash",
+  "sql": "SELECT\n  pc.ProductCategoryName AS category,\n  avgIf(day_sales, day_type = 'WeekEnd') AS avg_weekend_day_sales,\n  avgIf(day_sales, day_type = 'WorkDay') AS avg_weekday_sales,\n  avgIf(day_sales, day_type = 'WeekEnd') - avgIf(day_sales, day_type = 'WorkDay') AS weekend_minus_weekday\nFROM (\n  SELECT\n    pc.ProductCategoryName AS category,\n    d.DateKey AS date_key,\n    any(d.IsWorkDay) AS day_type,\n    sum(f.SalesAmount) AS day_sales\n  FROM retail.FactOnlineSales f\n  JOIN retail.DimDate d ON f.DateKey = d.DateKey\n  JOIN retail.DimProduct p ON f.ProductKey = p.ProductKey\n  JOIN retail.DimProductSubcategory ps ON toFloat64(ps.ProductSubcategoryKey) = p.ProductSubcategoryKey\n  JOIN retail.DimProductCategory pc ON ps.ProductCategoryKey = pc.ProductCategoryKey\n  GROUP BY pc.ProductCategoryName, d.DateKey\n) t\nGROUP BY category\nORDER BY weekend_minus_weekday DESC",
+  "tokens_in": 5935,
+  "tokens_out": 914,
+  "latency_ms_gen": 7679,
+  "latency_ms_exec": 4,
+  "variant": "semantic",
+  "sql_error": "ClickHouse 47 (UNKNOWN_IDENTIFIER)"
+}

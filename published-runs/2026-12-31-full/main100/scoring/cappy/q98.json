@@ -1,0 +1,13 @@
+{
+  "question_id": 98,
+  "verdict": "fail",
+  "analytical_verdict": "pass",
+  "reason": "The candidate delivers all eight categories with matching peak quarters and equivalent rounded shares, plus valid quarterly detail; the only ordering difference is a near-tie between categories both displayed as 27.4%.",
+  "skipped_judge": false,
+  "judge_tokens_in": 6588,
+  "judge_tokens_out": 1277,
+  "judge_latency_ms": 9518,
+  "judge_model": "k3.2-flash",
+  "judge_protocol": "analytical-v10",
+  "system": "cappy"
+}

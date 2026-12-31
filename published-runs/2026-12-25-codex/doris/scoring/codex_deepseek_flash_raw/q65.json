@@ -1,0 +1,13 @@
+{
+  "question_id": 65,
+  "verdict": "pass",
+  "analytical_verdict": "pass",
+  "reason": "The candidate delivers the same set of store managers; the extra sales-total column and different row ordering are irrelevant to the requested answer.",
+  "skipped_judge": false,
+  "judge_tokens_in": 6661,
+  "judge_tokens_out": 6799,
+  "judge_latency_ms": 50860,
+  "judge_model": "k3.2-flash",
+  "judge_protocol": "analytical-v10",
+  "system": "codex_deepseek_flash_raw"
+}

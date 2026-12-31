@@ -1,0 +1,33 @@
+{
+  "question_id": 45,
+  "model": "deepseek-flash",
+  "sql": "SELECT\n  s.StoreKey,\n  s.StoreName,\n  SUM(f.SalesAmount) / NULLIF(s.SellingAreaSize, 0) AS sales_per_square_foot\nFROM internal.retail.FactOnlineSales f\nJOIN internal.retail.DimStore s\n  ON f.StoreKey = s.StoreKey\nWHERE s.SellingAreaSize > 0\nGROUP BY s.StoreKey, s.StoreName, s.SellingAreaSize\nORDER BY sales_per_square_foot DESC;",
+  "tokens_in": 67573,
+  "tokens_out": 720,
+  "latency_ms_gen": 6442,
+  "latency_ms_exec": 135,
+  "variant": "semantic",
+  "rows": [
+    [
+      199,
+      "Contoso North America Online Store",
+      2062522.9056037038
+    ],
+    [
+      306,
+      "Contoso Europe Online Store",
+      837356.2281896954
+    ],
+    [
+      307,
+      "Contoso Asia Online Store",
+      9057.408836277895
+    ]
+  ],
+  "columns": [
+    "StoreKey",
+    "StoreName",
+    "sales_per_square_foot"
+  ],
+  "row_count": 3
+}

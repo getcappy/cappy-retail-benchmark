@@ -1,0 +1,75 @@
+{
+  "question_id": 71,
+  "model": "deepseek-flash",
+  "context": "cappy",
+  "delivery": {
+    "outputs": [
+      {
+        "type": "table",
+        "result_id": "query_b4f972cde41c7394",
+        "config": {
+          "query_id": "query_b4f972cde41c7394",
+          "chart_type": "table",
+          "title": "Top online subcategory per product category, 2009"
+        }
+      },
+      {
+        "type": "text",
+        "text": "For each of the 8 product categories, here is the highest-selling online subcategory in 2009 (source: `FactOnlineSales`, USD).\n\n**Top-selling online subcategory per product category — 2009**\n\n| Product category | Top subcategory | Online sales |\n|---|---|---:|\n| Cameras and camcorders | Camcorders | $73,068,729.83 |\n| Computers | Projectors & Screens | $67,523,354.94 |\n| Home Appliances | Washers & Dryers | $64,400,719.66 |\n| TV and Video | Home Theater System | $52,866,813.41 |\n| Cell phones | Smart phones & PDAs | $24,839,157.88 |\n| Games and Toys | Download Games | $14,545,054.21 |\n| Music, Movies and Audio Books | Movie DVD | $8,857,910.87 |\n| Audio | MP4&MP3 | $6,199,726.49 |\n\nCamcorders leads the pack, and in Computers the race was tight — Projectors & Screens edged out Laptops ($66.9M) by less than $0.6M."
+      }
+    ],
+    "linked_data": {
+      "query_b4f972cde41c7394": {
+        "sql": "WITH sub AS (\n  SELECT c.ProductCategoryName, s.ProductSubcategoryName, SUM(f.SalesAmount) AS online_sales\n  FROM `internal`.`retail`.`FactOnlineSales` f\n  JOIN `internal`.`retail`.`DimProduct` p ON f.ProductKey = p.ProductKey\n  JOIN `internal`.`retail`.`DimProductSubcategory` s ON p.ProductSubcategoryKey = s.ProductSubcategoryKey\n  JOIN `internal`.`retail`.`DimProductCategory` c ON s.ProductCategoryKey = c.ProductCategoryKey\n  JOIN `internal`.`retail`.`DimDate` d ON f.DateKey = d.DateKey\n  WHERE d.CalendarYear = 2009\n  GROUP BY c.ProductCategoryName, s.ProductSubcategoryName\n), r AS (\n  SELECT ProductCategoryName, ProductSubcategoryName, online_sales,\n         ROW_NUMBER() OVER (PARTITION BY ProductCategoryName ORDER BY online_sales DESC, ProductSubcategoryName) AS rn\n  FROM sub\n)\nSELECT ProductCategoryName, ProductSubcategoryName, ROUND(online_sales, 2) AS online_sales\nFROM r WHERE rn = 1\nORDER BY online_sales DESC",
+        "rows": [
+          [
+            "Cameras and camcorders",
+            "Camcorders",
+            73068729.83
+          ],
+          [
+            "Computers",
+            "Projectors & Screens",
+            67523354.94
+          ],
+          [
+            "Home Appliances",
+            "Washers & Dryers",
+            64400719.66
+          ],
+          [
+            "TV and Video",
+            "Home Theater System",
+            52866813.41
+          ],
+          [
+            "Cell phones",
+            "Smart phones & PDAs",
+            24839157.88
+          ],
+          [
+            "Games and Toys",
+            "Download Games",
+            14545054.21
+          ],
+          [
+            "Music, Movies and Audio Books",
+            "Movie DVD",
+            8857910.87
+          ],
+          [
+            "Audio",
+            "MP4&MP3",
+            6199726.49
+          ]
+        ],
+        "columns": [
+          "ProductCategoryName",
+          "ProductSubcategoryName",
+          "online_sales"
+        ],
+        "row_count": 8
+      }
+    }
+  }
+}

@@ -1,0 +1,49 @@
+{
+  "question_id": 24,
+  "model": "gpt-6.3-astra",
+  "sql": "SELECT\n    c.ProductCategoryName,\n    100.0 * SUM(f.ReturnQuantity) / NULLIF(SUM(f.SalesQuantity), 0) AS ReturnRatePercent\nFROM internal.retail.FactSales f\nJOIN internal.retail.DimProduct p ON f.ProductKey = p.ProductKey\nJOIN internal.retail.DimProductSubcategory s ON p.ProductSubcategoryKey = s.ProductSubcategoryKey\nJOIN internal.retail.DimProductCategory c ON s.ProductCategoryKey = c.ProductCategoryKey\nGROUP BY c.ProductCategoryName\nORDER BY ReturnRatePercent DESC;",
+  "tokens_in": 18782,
+  "tokens_out": 124,
+  "latency_ms_gen": 6956,
+  "latency_ms_exec": 37,
+  "variant": "raw",
+  "rows": [
+    [
+      "Home Appliances",
+      "1.27199"
+    ],
+    [
+      "Music, Movies and Audio Books",
+      "1.21280"
+    ],
+    [
+      "TV and Video",
+      "1.20164"
+    ],
+    [
+      "Audio",
+      "1.18296"
+    ],
+    [
+      "Cameras and camcorders",
+      "1.18160"
+    ],
+    [
+      "Computers",
+      "1.10713"
+    ],
+    [
+      "Games and Toys",
+      "0.58360"
+    ],
+    [
+      "Cell phones",
+      "0.41615"
+    ]
+  ],
+  "columns": [
+    "ProductCategoryName",
+    "ReturnRatePercent"
+  ],
+  "row_count": 8
+}

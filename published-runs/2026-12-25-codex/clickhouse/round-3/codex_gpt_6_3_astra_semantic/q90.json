@@ -1,0 +1,163 @@
+{
+  "question_id": 90,
+  "model": "gpt-6.3-astra",
+  "sql": "WITH annual_margins AS\n(\n    SELECT\n        pc.ProductCategoryKey AS category_key,\n        pc.ProductCategoryName AS category_name,\n        toYear(s.DateKey) AS sales_year,\n        (sum(s.SalesAmount) - sum(s.TotalCost)) * 100.0\n            / nullIf(sum(s.SalesAmount), 0) AS gross_margin_pct\n    FROM retail.FactOnlineSales AS s\n    INNER JOIN retail.DimProduct AS p\n        ON s.ProductKey = p.ProductKey\n    INNER JOIN retail.DimProductSubcategory AS ps\n        ON p.ProductSubcategoryKey = ps.ProductSubcategoryKey\n    INNER JOIN retail.DimProductCategory AS pc\n        ON ps.ProductCategoryKey = pc.ProductCategoryKey\n    WHERE s.DateKey >= toDate('2007-01-01')\n      AND s.DateKey < toDate('2010-01-01')\n    GROUP BY\n        pc.ProductCategoryKey,\n        pc.ProductCategoryName,\n        toYear(s.DateKey)\n)\nSELECT\n    category_name,\n    sales_year,\n    round(gross_margin_pct, 2) AS gross_margin_percentage,\n    round(\n        gross_margin_pct - lagInFrame(gross_margin_pct, 1, NULL) OVER (\n            PARTITION BY category_key\n            ORDER BY sales_year\n            RANGE BETWEEN 1 PRECEDING AND CURRENT ROW\n        ),\n        2\n    ) AS yoy_change_percentage_points\nFROM annual_margins\nORDER BY category_name, sales_year;",
+  "tokens_in": 15560,
+  "tokens_out": 318,
+  "latency_ms_gen": 12649,
+  "latency_ms_exec": 91,
+  "variant": "semantic",
+  "rows": [
+    [
+      "Audio",
+      2007,
+      48.66,
+      null
+    ],
+    [
+      "Audio",
+      2008,
+      53.27,
+      4.62
+    ],
+    [
+      "Audio",
+      2009,
+      51.78,
+      -1.49
+    ],
+    [
+      "Cameras and camcorders",
+      2007,
+      59.56,
+      null
+    ],
+    [
+      "Cameras and camcorders",
+      2008,
+      55.76,
+      -3.81
+    ],
+    [
+      "Cameras and camcorders",
+      2009,
+      54.7,
+      -1.06
+    ],
+    [
+      "Cell phones",
+      2007,
+      51.21,
+      null
+    ],
+    [
+      "Cell phones",
+      2008,
+      50.93,
+      -0.27
+    ],
+    [
+      "Cell phones",
+      2009,
+      51.12,
+      0.19
+    ],
+    [
+      "Computers",
+      2007,
+      54.0,
+      null
+    ],
+    [
+      "Computers",
+      2008,
+      53.58,
+      -0.43
+    ],
+    [
+      "Computers",
+      2009,
+      53.43,
+      -0.15
+    ],
+    [
+      "Games and Toys",
+      2007,
+      54.98,
+      null
+    ],
+    [
+      "Games and Toys",
+      2008,
+      52.43,
+      -2.55
+    ],
+    [
+      "Games and Toys",
+      2009,
+      48.96,
+      -3.46
+    ],
+    [
+      "Home Appliances",
+      2007,
+      50.4,
+      null
+    ],
+    [
+      "Home Appliances",
+      2008,
+      50.6,
+      0.21
+    ],
+    [
+      "Home Appliances",
+      2009,
+      51.76,
+      1.16
+    ],
+    [
+      "Music, Movies and Audio Books",
+      2007,
+      57.14,
+      null
+    ],
+    [
+      "Music, Movies and Audio Books",
+      2008,
+      57.51,
+      0.37
+    ],
+    [
+      "Music, Movies and Audio Books",
+      2009,
+      54.92,
+      -2.59
+    ],
+    [
+      "TV and Video",
+      2007,
+      23.76,
+      null
+    ],
+    [
+      "TV and Video",
+      2008,
+      50.28,
+      26.52
+    ],
+    [
+      "TV and Video",
+      2009,
+      50.68,
+      0.4
+    ]
+  ],
+  "columns": [
+    "category_name",
+    "sales_year",
+    "gross_margin_percentage",
+    "yoy_change_percentage_points"
+  ],
+  "row_count": 24
+}

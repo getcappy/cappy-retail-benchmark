@@ -1,0 +1,13 @@
+{
+  "question_id": 97,
+  "verdict": "fail",
+  "analytical_verdict": "fail",
+  "reason": "The candidate ranks products by absolute sales increase and returns a different set and order, rather than matching or breaking down the reference's top percentage-comeback products.",
+  "skipped_judge": false,
+  "judge_tokens_in": 5076,
+  "judge_tokens_out": 191,
+  "judge_latency_ms": 3007,
+  "judge_model": "k3.2-flash",
+  "judge_protocol": "cube-4c37310-kimi",
+  "system": "codex_deepseek_flash_semantic"
+}

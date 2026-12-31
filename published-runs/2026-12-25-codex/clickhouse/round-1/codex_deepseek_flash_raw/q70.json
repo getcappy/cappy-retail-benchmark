@@ -1,0 +1,38 @@
+{
+  "question_id": 70,
+  "model": "deepseek-flash",
+  "sql": "WITH\n    store_sales AS (\n        SELECT\n            StoreKey,\n            sum(SalesAmount) AS total_sales\n        FROM (\n            SELECT StoreKey, SalesAmount\n            FROM retail.FactSales\n            UNION ALL\n            SELECT StoreKey, SalesAmount\n            FROM retail.FactOnlineSales\n        ) AS all_sales\n        GROUP BY StoreKey\n    ),\n    sales_by_type AS (\n        SELECT\n            s.StoreType AS StoreType,\n            sum(ss.total_sales) AS total_all_channel_sales\n        FROM retail.DimStore AS s\n        INNER JOIN store_sales AS ss ON s.StoreKey = ss.StoreKey\n        GROUP BY s.StoreType\n    ),\n    area_by_type AS (\n        SELECT\n            StoreType,\n            avg(SellingAreaSize) AS avg_selling_area_size\n        FROM retail.DimStore\n        GROUP BY StoreType\n    )\nSELECT\n    a.StoreType AS StoreType,\n    coalesce(s.total_all_channel_sales, 0) AS total_all_channel_sales,\n    a.avg_selling_area_size AS avg_selling_area_size\nFROM area_by_type AS a\nLEFT JOIN sales_by_type AS s\n    ON (a.StoreType = s.StoreType OR (a.StoreType IS NULL AND s.StoreType IS NULL))\nORDER BY a.StoreType;",
+  "tokens_in": 3412,
+  "tokens_out": 2849,
+  "latency_ms_gen": 12327,
+  "latency_ms_exec": 30,
+  "variant": "raw",
+  "rows": [
+    [
+      "Catalog",
+      1078007547.226702,
+      462.0
+    ],
+    [
+      "Online",
+      5395801664.881419,
+      31766.666666666668
+    ],
+    [
+      "Reseller",
+      1715197831.4420843,
+      31600.333333333332
+    ],
+    [
+      "Store",
+      6942853195.143996,
+      607.5953177257525
+    ]
+  ],
+  "columns": [
+    "StoreType",
+    "total_all_channel_sales",
+    "avg_selling_area_size"
+  ],
+  "row_count": 4
+}

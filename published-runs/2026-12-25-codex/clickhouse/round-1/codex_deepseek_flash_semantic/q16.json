@@ -1,0 +1,25 @@
+{
+  "question_id": 16,
+  "model": "deepseek-flash",
+  "sql": "SELECT\n    sumIf(SalesAmount, toYear(DateKey) = 2008) AS Sales_2008,\n    sumIf(SalesAmount, toYear(DateKey) = 2009) AS Sales_2009,\n    sumIf(SalesAmount, toYear(DateKey) = 2009) - sumIf(SalesAmount, toYear(DateKey) = 2008) AS Sales_Difference,\n    (sumIf(SalesAmount, toYear(DateKey) = 2009) - sumIf(SalesAmount, toYear(DateKey) = 2008)) * 100.0\n        / nullIf(sumIf(SalesAmount, toYear(DateKey) = 2008), 0) AS Growth_Percent\nFROM retail.FactOnlineSales\nWHERE toYear(DateKey) IN (2008, 2009)",
+  "tokens_in": 5928,
+  "tokens_out": 271,
+  "latency_ms_gen": 2232,
+  "latency_ms_exec": 14,
+  "variant": "semantic",
+  "rows": [
+    [
+      849671203.4239941,
+      857728031.3458965,
+      8056827.921902418,
+      0.9482289018899448
+    ]
+  ],
+  "columns": [
+    "Sales_2008",
+    "Sales_2009",
+    "Sales_Difference",
+    "Growth_Percent"
+  ],
+  "row_count": 1
+}

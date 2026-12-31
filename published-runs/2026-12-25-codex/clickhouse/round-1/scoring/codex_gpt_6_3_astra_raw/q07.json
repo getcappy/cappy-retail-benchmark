@@ -1,0 +1,13 @@
+{
+  "question_id": 7,
+  "verdict": "fail",
+  "analytical_verdict": "pass",
+  "reason": "Both queries correctly return top-10 products at the maximum unit price, differing only in which tied products appear due to tie-breaking.",
+  "skipped_judge": false,
+  "judge_tokens_in": 4339,
+  "judge_tokens_out": 310,
+  "judge_latency_ms": 3762,
+  "judge_model": "k3.2-flash",
+  "judge_protocol": "cube-4c37310-kimi",
+  "system": "codex_gpt_6_3_astra_raw"
+}

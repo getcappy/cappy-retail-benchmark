@@ -1,0 +1,25 @@
+{
+  "question_id": 26,
+  "model": "gpt-6.3-astra",
+  "sql": "SELECT\n    toQuarter(first_purchase_date) AS quarter,\n    count() AS new_customers\nFROM\n(\n    SELECT\n        CustomerKey,\n        min(DateKey) AS first_purchase_date\n    FROM retail.FactOnlineSales\n    GROUP BY CustomerKey\n)\nWHERE toYear(first_purchase_date) = 2007\nGROUP BY quarter\nORDER BY quarter;",
+  "tokens_in": 15549,
+  "tokens_out": 79,
+  "latency_ms_gen": 8013,
+  "latency_ms_exec": 22,
+  "variant": "semantic",
+  "rows": [
+    [
+      1,
+      18015
+    ],
+    [
+      2,
+      853
+    ]
+  ],
+  "columns": [
+    "quarter",
+    "new_customers"
+  ],
+  "row_count": 2
+}

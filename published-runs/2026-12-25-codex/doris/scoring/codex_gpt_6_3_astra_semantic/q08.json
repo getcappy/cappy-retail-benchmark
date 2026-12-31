@@ -1,0 +1,13 @@
+{
+  "question_id": 8,
+  "verdict": "pass",
+  "analytical_verdict": "pass",
+  "reason": "Candidate returns the same 17 sales employees as the reference, with only additional employee detail columns and different ordering.",
+  "skipped_judge": false,
+  "judge_tokens_in": 5531,
+  "judge_tokens_out": 101,
+  "judge_latency_ms": 1534,
+  "judge_model": "k3.2-flash",
+  "judge_protocol": "analytical-v10",
+  "system": "codex_gpt_6_3_astra_semantic"
+}

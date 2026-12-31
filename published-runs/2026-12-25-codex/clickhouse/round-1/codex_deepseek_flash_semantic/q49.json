@@ -1,0 +1,11 @@
+{
+  "question_id": 49,
+  "model": "deepseek-flash",
+  "sql": "WITH RECURSIVE entity_ancestors AS (\n    SELECT EntityKey, EntityKey AS AncestorKey\n    FROM retail.DimEntity\n    UNION ALL\n    SELECT ea.EntityKey, CAST(e.ParentEntityKey AS Int32) AS AncestorKey\n    FROM entity_ancestors ea\n    JOIN retail.DimEntity e ON ea.AncestorKey = e.EntityKey\n    WHERE e.ParentEntityKey IS NOT NULL\n)\nSELECT\n    de.EntityKey,\n    de.EntityName,\n    sum(f.SalesAmount) AS total_sales\nFROM retail.FactOnlineSales f\nJOIN retail.DimStore s ON f.StoreKey = s.StoreKey\nJOIN entity_ancestors ea ON ea.EntityKey = CAST(s.EntityKey AS Int32)\nJOIN retail.DimEntity de ON de.EntityKey = ea.AncestorKey\nGROUP BY de.EntityKey, de.EntityName\nORDER BY total_sales DESC",
+  "tokens_in": 5924,
+  "tokens_out": 1354,
+  "latency_ms_gen": 6697,
+  "latency_ms_exec": 501,
+  "variant": "semantic",
+  "sql_error": "ClickHouse 306 (TOO_DEEP_RECURSION)"
+}

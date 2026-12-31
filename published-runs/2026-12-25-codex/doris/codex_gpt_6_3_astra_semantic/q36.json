@@ -1,0 +1,29 @@
+{
+  "question_id": 36,
+  "model": "gpt-6.3-astra",
+  "sql": "WITH customer_recency AS (\n    SELECT\n        CustomerKey,\n        TIMESTAMPDIFF(MONTH, MAX(DateKey), CAST('2009-12-31' AS DATE)) AS months_since_last_purchase\n    FROM internal.retail.FactOnlineSales\n    GROUP BY CustomerKey\n),\ncustomer_segments AS (\n    SELECT\n        CustomerKey,\n        CASE\n            WHEN months_since_last_purchase <= 6 THEN 'Active'\n            WHEN months_since_last_purchase <= 12 THEN 'At Risk'\n            ELSE 'Churned'\n        END AS recency_segment\n    FROM customer_recency\n)\nSELECT\n    recency_segment,\n    COUNT(DISTINCT CustomerKey) AS customer_count\nFROM customer_segments\nGROUP BY recency_segment\nORDER BY CASE recency_segment\n    WHEN 'Active' THEN 1\n    WHEN 'At Risk' THEN 2\n    WHEN 'Churned' THEN 3\nEND;",
+  "tokens_in": 21185,
+  "tokens_out": 195,
+  "latency_ms_gen": 16023,
+  "latency_ms_exec": 110,
+  "variant": "semantic",
+  "rows": [
+    [
+      "Active",
+      16890
+    ],
+    [
+      "At Risk",
+      1841
+    ],
+    [
+      "Churned",
+      138
+    ]
+  ],
+  "columns": [
+    "recency_segment",
+    "customer_count"
+  ],
+  "row_count": 3
+}

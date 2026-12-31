@@ -1,0 +1,13 @@
+{
+  "question_id": 65,
+  "verdict": "fail",
+  "analytical_verdict": "pass",
+  "reason": "The candidate matches the reference values but returns 100 rows instead of the reference's LIMIT 50; the extra rows are additional qualifying managers and fully answer the question.",
+  "skipped_judge": false,
+  "judge_tokens_in": 4341,
+  "judge_tokens_out": 506,
+  "judge_latency_ms": 8353,
+  "judge_model": "k3.2-flash",
+  "judge_protocol": "cube-4c37310-kimi",
+  "system": "codex_deepseek_flash_semantic"
+}

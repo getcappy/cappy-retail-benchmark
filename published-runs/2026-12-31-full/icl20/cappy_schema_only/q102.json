@@ -1,0 +1,166 @@
+{
+  "question_id": 102,
+  "model": "deepseek-flash",
+  "context": "cappy_schema_only",
+  "delivery": {
+    "outputs": [
+      {
+        "type": "text",
+        "text": "I'll start by reading the relevant table documentation."
+      },
+      {
+        "type": "table",
+        "result_id": "query_972c5d5d8c4be4c0",
+        "config": {
+          "query_id": "query_972c5d5d8c4be4c0",
+          "chart_type": "table",
+          "title": "Product category snapshot age and over-90-day inventory value (latest snapshot per store-product, as of 2009-12-26)"
+        }
+      },
+      {
+        "type": "text",
+        "text": "**Product category inventory snapshot age and over-90-day value**\n\nAssumptions used (stated per project rules):\n- **Population**: one row per (StoreKey, ProductKey) — the row with the pair's latest `DateKey` in `FactInventory` (600,241 pairs, no duplicates on that grain).\n- **Snapshot age**: days from the pair's latest snapshot date to the dataset's last date, 2009-12-26 (the \"as of\" date). Measuring against today (2026-12-31) would put every snapshot far past 90 days and make the share 100% everywhere.\n- **Catalog-cost inventory value**: `OnHandQuantity × DimProduct.UnitCost` (the catalog cost; it matches `FactInventory.UnitCost` on all latest-date rows).\n- **Over-90-day**: value held in snapshots older than 90 days.\n\nMusic, Movies and Audio Books holds the highest share of stale value — <citation-number id=\"query_972c5d5d8c4be4c0\" column=\"Over-90-day share of category value (%)\">79.8</citation-number>% of its <citation-number id=\"query_972c5d5d8c4be4c0\" column=\"Total inventory value\">15126455.66</citation-number> inventory value sits in snapshots older than 90 days, alongside the oldest weighted average snapshot age at <citation-number id=\"query_972c5d5d8c4be4c0\" column=\"Value-weighted avg snapshot age (days)\">361.1</citation-number> days. Games and Toys is the freshest category on both measures (<citation-number id=\"query_972c5d5d8c4be4c0\" column=\"Over-90-day share of category value (%)\">46.8</citation-number>%, <citation-number id=\"query_972c5d5d8c4be4c0\" column=\"Value-weighted avg snapshot age (days)\">199.5</citation-number> days), yet it is also the smallest by value.\n\nIn absolute terms, Home Appliances carries the most stale value: <citation-number id=\"query_972c5d5d8c4be4c0\" column=\"Over-90-day snapshot value\">332935028.2</citation-number> of its <citation-number id=\"query_972c5d5d8c4be4c0\" column=\"Total inventory value\">431126114.66</citation-number> total, ahead of Cameras and camcorders (<citation-number id=\"query_972c5d5d8c4be4c0\" column=\"Over-90-day snapshot value\">191868498.9</citation-number>) and Computers (<citation-number id=\"query_972c5d5d8c4be4c0\" column=\"Over-90-day snapshot value\">224529716.76</citation-number>, at a lower 70.7% share).\n\n**Supplementary alternative reading — aging measured by `DaysInStock` instead of snapshot age** (i.e., over-90-day = units in stock more than 90 days at the latest snapshot): the picture inverts, with every category under 6% of value over 90 days in stock — Home Appliances highest at 5.4% (<citation-number id=\"query_96a9c22e120ed5fe\" column=\"days_in_stock_over_90_pct\">5.361644174171389</citation-number>%), Games and Toys lowest at 0.8% (<citation-number id=\"query_96a9c22e120ed5fe\" column=\"days_in_stock_over_90_pct\">0.8264659028019317</citation-number>%). Weighted average days-in-stock is tightly clustered at 44.9–47.8 days across all categories.\n\nIf you meant the second reading (stock aging rather than snapshot freshness), say so and I'll re-cast the primary table on that basis."
+      }
+    ],
+    "linked_data": {
+      "query_972c5d5d8c4be4c0": {
+        "sql": "WITH ref AS (\n  SELECT MAX(`DateKey`) AS ref_date FROM `internal`.`retail`.`FactInventory`\n),\npair_latest AS (\n  SELECT `StoreKey`, `ProductKey`, MAX(`DateKey`) AS snap_date\n  FROM `internal`.`retail`.`FactInventory`\n  GROUP BY `StoreKey`, `ProductKey`\n),\nval AS (\n  SELECT p.`UnitCost` AS catalog_cost, f.`OnHandQuantity`,\n         f.`OnHandQuantity` * p.`UnitCost` AS inventory_value,\n         DATEDIFF(r.ref_date, f.`DateKey`) AS snapshot_age_days,\n         c.`ProductCategoryName` AS category_name\n  FROM pair_latest pl\n  JOIN ref r ON 1 = 1\n  JOIN `internal`.`retail`.`FactInventory` f\n    ON f.`StoreKey` = pl.`StoreKey` AND f.`ProductKey` = pl.`ProductKey` AND f.`DateKey` = pl.snap_date\n  JOIN `internal`.`retail`.`DimProduct` p ON f.`ProductKey` = p.`ProductKey`\n  JOIN `internal`.`retail`.`DimProductSubcategory` sc ON p.`ProductSubcategoryKey` = sc.`ProductSubcategoryKey`\n  JOIN `internal`.`retail`.`DimProductCategory` c ON sc.`ProductCategoryKey` = c.`ProductCategoryKey`\n)\nSELECT category_name AS `Category`,\n       COUNT(*) AS `Store-product pairs`,\n       ROUND(SUM(inventory_value), 2) AS `Total inventory value`,\n       ROUND(SUM(inventory_value * snapshot_age_days) / SUM(inventory_value), 1) AS `Value-weighted avg snapshot age (days)`,\n       ROUND(SUM(CASE WHEN snapshot_age_days > 90 THEN inventory_value ELSE 0 END), 2) AS `Over-90-day snapshot value`,\n       ROUND(100.0 * SUM(CASE WHEN snapshot_age_days > 90 THEN inventory_value ELSE 0 END) / SUM(inventory_value), 1) AS `Over-90-day share of category value (%)`\nFROM val\nGROUP BY category_name\nORDER BY 100.0 * SUM(CASE WHEN snapshot_age_days > 90 THEN inventory_value ELSE 0 END) / SUM(inventory_value) DESC, category_name ASC",
+        "rows": [
+          [
+            "Music, Movies and Audio Books",
+            23151,
+            15126455.66,
+            361.1,
+            12070655.75,
+            79.8
+          ],
+          [
+            "Cameras and camcorders",
+            97007,
+            243973075.56,
+            353.4,
+            191868498.9,
+            78.6
+          ],
+          [
+            "Home Appliances",
+            168902,
+            431126114.66,
+            328.6,
+            332935028.2,
+            77.2
+          ],
+          [
+            "TV and Video",
+            54740,
+            167272326.97,
+            311.5,
+            126061129.46,
+            75.4
+          ],
+          [
+            "Cell phones",
+            70624,
+            92137413.57,
+            321.6,
+            69163874.34,
+            75.1
+          ],
+          [
+            "Computers",
+            149413,
+            317650100.76,
+            283.1,
+            224529716.76,
+            70.7
+          ],
+          [
+            "Audio",
+            24095,
+            20595564.16,
+            254.1,
+            14436216.07,
+            70.1
+          ],
+          [
+            "Games and Toys",
+            12309,
+            3415410.11,
+            199.5,
+            1599294.43,
+            46.8
+          ]
+        ],
+        "columns": [
+          "Category",
+          "Store-product pairs",
+          "Total inventory value",
+          "Value-weighted avg snapshot age (days)",
+          "Over-90-day snapshot value",
+          "Over-90-day share of category value (%)"
+        ],
+        "row_count": 8
+      },
+      "query_96a9c22e120ed5fe": {
+        "sql": "WITH pair_latest AS (\n  SELECT `StoreKey`, `ProductKey`, MAX(`DateKey`) AS snap_date\n  FROM `internal`.`retail`.`FactInventory`\n  GROUP BY `StoreKey`, `ProductKey`\n),\nval AS (\n  SELECT p.`UnitCost` AS catalog_cost, f.`OnHandQuantity`, f.`DaysInStock`, f.`OnHandQuantity` * p.`UnitCost` AS inventory_value,\n         c.`ProductCategoryName` AS category_name\n  FROM pair_latest pl\n  JOIN `internal`.`retail`.`FactInventory` f\n    ON f.`StoreKey` = pl.`StoreKey` AND f.`ProductKey` = pl.`ProductKey` AND f.`DateKey` = pl.snap_date\n  JOIN `internal`.`retail`.`DimProduct` p ON f.`ProductKey` = p.`ProductKey`\n  JOIN `internal`.`retail`.`DimProductSubcategory` sc ON p.`ProductSubcategoryKey` = sc.`ProductSubcategoryKey`\n  JOIN `internal`.`retail`.`DimProductCategory` c ON sc.`ProductCategoryKey` = c.`ProductCategoryKey`\n)\nSELECT category_name,\n       SUM(inventory_value * `DaysInStock`) / SUM(inventory_value) AS weighted_avg_days_in_stock,\n       SUM(CASE WHEN `DaysInStock` > 90 THEN inventory_value ELSE 0 END) AS days_in_stock_over_90_value,\n       100.0 * SUM(CASE WHEN `DaysInStock` > 90 THEN inventory_value ELSE 0 END) / SUM(inventory_value) AS days_in_stock_over_90_pct\nFROM val\nGROUP BY category_name\nORDER BY days_in_stock_over_90_pct DESC, category_name ASC",
+        "rows": [
+          [
+            "Home Appliances",
+            47.7707618599289,
+            23115448.209999982,
+            5.361644174171389
+          ],
+          [
+            "TV and Video",
+            45.78552117143411,
+            3503142.2399999853,
+            2.094274829229975
+          ],
+          [
+            "Audio",
+            46.02640243480528,
+            427307.78999999963,
+            2.074756421724569
+          ],
+          [
+            "Music, Movies and Audio Books",
+            46.03269226718555,
+            290189.80000000034,
+            1.9184256148476055
+          ],
+          [
+            "Computers",
+            45.925867503225255,
+            6031242.40999997,
+            1.8987062795099687
+          ],
+          [
+            "Cameras and camcorders",
+            45.8492809118571,
+            4614524.550000013,
+            1.89140729541906
+          ],
+          [
+            "Cell phones",
+            45.87355049421748,
+            1583883.139999999,
+            1.7190444995470475
+          ],
+          [
+            "Games and Toys",
+            44.88353839006436,
+            28227.19999999999,
+            0.8264659028019317
+          ]
+        ],
+        "columns": [
+          "category_name",
+          "weighted_avg_days_in_stock",
+          "days_in_stock_over_90_value",
+          "days_in_stock_over_90_pct"
+        ],
+        "row_count": 8
+      }
+    }
+  }
+}

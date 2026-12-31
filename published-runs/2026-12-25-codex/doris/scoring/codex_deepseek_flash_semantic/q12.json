@@ -1,0 +1,13 @@
+{
+  "question_id": 12,
+  "verdict": "pass",
+  "analytical_verdict": "pass",
+  "reason": "Candidate returns the same 12 monthly online sales totals for 2008, with only negligible floating-point differences and an extra month-name column.",
+  "skipped_judge": false,
+  "judge_tokens_in": 5463,
+  "judge_tokens_out": 111,
+  "judge_latency_ms": 2068,
+  "judge_model": "k3.2-flash",
+  "judge_protocol": "analytical-v10",
+  "system": "codex_deepseek_flash_semantic"
+}

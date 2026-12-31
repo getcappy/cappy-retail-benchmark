@@ -1,0 +1,13 @@
+{
+  "question_id": 73,
+  "verdict": "pass",
+  "analytical_verdict": "pass",
+  "reason": "Candidate returns the same top 10 products in the required order with identical inventory and gap values; the extra ProductKey column is ignored.",
+  "skipped_judge": false,
+  "judge_tokens_in": 4699,
+  "judge_tokens_out": 88,
+  "judge_latency_ms": 1885,
+  "judge_model": "k3.2-flash",
+  "judge_protocol": "cube-4c37310-kimi",
+  "system": "codex_deepseek_flash_semantic"
+}

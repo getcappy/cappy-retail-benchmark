@@ -1,0 +1,13 @@
+{
+  "question_id": 37,
+  "verdict": "fail",
+  "analytical_verdict": "fail",
+  "reason": "The candidate uses online sales instead of total FactSales sales, returns only three stores instead of all 306, and its values and percentile scale do not match the reference.",
+  "skipped_judge": false,
+  "judge_tokens_in": 7456,
+  "judge_tokens_out": 152,
+  "judge_latency_ms": 2717,
+  "judge_model": "k3.2-flash",
+  "judge_protocol": "analytical-v10",
+  "system": "codex_deepseek_flash_semantic"
+}

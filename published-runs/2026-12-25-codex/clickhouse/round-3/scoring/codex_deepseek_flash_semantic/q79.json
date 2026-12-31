@@ -1,0 +1,13 @@
+{
+  "question_id": 79,
+  "verdict": "pass",
+  "analytical_verdict": "pass",
+  "reason": "The candidate returns the same 10 stores in the same order with identical sales, quota, and attainment values, ignoring its extra StoreKey column.",
+  "skipped_judge": false,
+  "judge_tokens_in": 4808,
+  "judge_tokens_out": 96,
+  "judge_latency_ms": 1909,
+  "judge_model": "k3.2-flash",
+  "judge_protocol": "cube-4c37310-kimi",
+  "system": "codex_deepseek_flash_semantic"
+}

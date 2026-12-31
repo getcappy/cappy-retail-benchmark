@@ -1,0 +1,91 @@
+{
+  "question_id": 72,
+  "model": "gpt-6.3-astra",
+  "sql": "SELECT\n    toYear(DateKey) AS year,\n    toQuarter(DateKey) AS quarter,\n    sum(SalesAmount) AS quarterly_sales,\n    sum(sum(SalesAmount)) OVER (\n        ORDER BY toYear(DateKey), toQuarter(DateKey)\n        ROWS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW\n    ) AS cumulative_sales\nFROM retail.FactOnlineSales\nWHERE DateKey >= toDate('2007-01-01')\n  AND DateKey < toDate('2010-01-01')\nGROUP BY toYear(DateKey), toQuarter(DateKey)\nORDER BY year, quarter;",
+  "tokens_in": 15540,
+  "tokens_out": 131,
+  "latency_ms_gen": 9737,
+  "latency_ms_exec": 39,
+  "variant": "semantic",
+  "rows": [
+    [
+      2007,
+      1,
+      245958338.86386773,
+      245958338.86386773
+    ],
+    [
+      2007,
+      2,
+      273913970.8968512,
+      519872309.76071894
+    ],
+    [
+      2007,
+      3,
+      260994081.97660178,
+      780866391.7373207
+    ],
+    [
+      2007,
+      4,
+      229937003.30089864,
+      1010803395.0382193
+    ],
+    [
+      2008,
+      1,
+      177970951.072779,
+      1188774346.1109984
+    ],
+    [
+      2008,
+      2,
+      229982830.92524663,
+      1418757177.036245
+    ],
+    [
+      2008,
+      3,
+      231094485.09014332,
+      1649851662.1263885
+    ],
+    [
+      2008,
+      4,
+      210622936.33546585,
+      1860474598.4618545
+    ],
+    [
+      2009,
+      1,
+      178152181.5879305,
+      2038626780.049785
+    ],
+    [
+      2009,
+      2,
+      233793837.51186317,
+      2272420617.561648
+    ],
+    [
+      2009,
+      3,
+      235064027.54729915,
+      2507484645.108947
+    ],
+    [
+      2009,
+      4,
+      210717984.69893283,
+      2718202629.8078794
+    ]
+  ],
+  "columns": [
+    "year",
+    "quarter",
+    "quarterly_sales",
+    "cumulative_sales"
+  ],
+  "row_count": 12
+}

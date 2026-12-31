@@ -1,0 +1,39 @@
+{
+  "question_id": 63,
+  "exec_ms": 7912,
+  "error": null,
+  "sql": "SELECT c.Occupation, SUM(f.SalesAmount) / NULLIF(COUNT(DISTINCT f.SalesOrderNumber), 0) AS avg_order_value, COUNT(DISTINCT f.SalesOrderNumber) AS orders FROM internal.retail.FactOnlineSales AS f JOIN internal.retail.DimCustomer AS c ON f.CustomerKey = c.CustomerKey GROUP BY c.Occupation ORDER BY avg_order_value DESC",
+  "rows": [
+    [
+      "Management",
+      1848.799900355748,
+      263193
+    ],
+    [
+      "Clerical",
+      1700.4820648472091,
+      351214
+    ],
+    [
+      "Professional",
+      1665.2560593520154,
+      403399
+    ],
+    [
+      "Manual",
+      1534.3909634726879,
+      289971
+    ],
+    [
+      "Skilled Manual",
+      1405.7568213788284,
+      368262
+    ]
+  ],
+  "columns": [
+    "Occupation",
+    "avg_order_value",
+    "orders"
+  ],
+  "row_count": 5
+}

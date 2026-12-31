@@ -1,0 +1,13 @@
+{
+  "question_id": 65,
+  "verdict": "fail",
+  "analytical_verdict": "fail",
+  "reason": "Candidate aggregates sales by manager across all their stores rather than evaluating each store separately, producing different entities and totals.",
+  "skipped_judge": false,
+  "judge_tokens_in": 4266,
+  "judge_tokens_out": 247,
+  "judge_latency_ms": 3206,
+  "judge_model": "k3.2-flash",
+  "judge_protocol": "cube-4c37310-kimi",
+  "system": "codex_deepseek_flash_semantic"
+}

@@ -1,0 +1,33 @@
+{
+  "question_id": 84,
+  "exec_ms": 74,
+  "error": null,
+  "sql": "WITH prod_rev AS (SELECT ProductKey, SUM(SalesAmount) AS rev FROM internal.retail.FactOnlineSales WHERE YEAR(DateKey) = 2009 GROUP BY ProductKey), ranked AS (SELECT ProductKey, rev, SUM(rev) OVER (ORDER BY rev DESC ROWS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW) AS cum_rev, SUM(rev) OVER () AS total_rev FROM prod_rev), classed AS (SELECT ProductKey, CASE WHEN cum_rev / total_rev <= 0.80 THEN 'A' WHEN cum_rev / total_rev <= 0.95 THEN 'B' ELSE 'C' END AS abc_class, rev FROM ranked) SELECT abc_class, COUNT() AS product_count, ROUND(SUM(rev), 2) AS revenue, ROUND(SUM(rev) * 100.0 / (SELECT SUM(rev) FROM prod_rev), 2) AS pct_of_revenue FROM classed GROUP BY abc_class ORDER BY CASE WHEN abc_class IS NULL THEN 1 ELSE 0 END, abc_class",
+  "rows": [
+    [
+      "A",
+      1131,
+      686163556.22,
+      80.0
+    ],
+    [
+      "B",
+      666,
+      128626493.5,
+      15.0
+    ],
+    [
+      "C",
+      707,
+      42937981.63,
+      5.01
+    ]
+  ],
+  "columns": [
+    "abc_class",
+    "product_count",
+    "revenue",
+    "pct_of_revenue"
+  ],
+  "row_count": 3
+}

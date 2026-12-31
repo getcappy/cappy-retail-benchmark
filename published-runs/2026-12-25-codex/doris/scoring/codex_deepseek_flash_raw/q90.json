@@ -1,0 +1,13 @@
+{
+  "question_id": 90,
+  "verdict": "fail",
+  "analytical_verdict": "fail",
+  "reason": "The candidate computes margins from FactSales instead of the reference's FactOnlineSales, producing substantially different margin and year-over-year values rather than a valid breakdown of the expected answer.",
+  "skipped_judge": false,
+  "judge_tokens_in": 6627,
+  "judge_tokens_out": 269,
+  "judge_latency_ms": 3645,
+  "judge_model": "k3.2-flash",
+  "judge_protocol": "analytical-v10",
+  "system": "codex_deepseek_flash_raw"
+}

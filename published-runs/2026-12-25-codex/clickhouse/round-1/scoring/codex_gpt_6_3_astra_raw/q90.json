@@ -1,0 +1,13 @@
+{
+  "question_id": 90,
+  "verdict": "fail",
+  "analytical_verdict": "fail",
+  "reason": "The candidate uses FactSales instead of FactOnlineSales and returns differently valued yearly breakdown rows that do not reconcile with the reference's pivoted margins.",
+  "skipped_judge": false,
+  "judge_tokens_in": 4877,
+  "judge_tokens_out": 239,
+  "judge_latency_ms": 3033,
+  "judge_model": "k3.2-flash",
+  "judge_protocol": "cube-4c37310-kimi",
+  "system": "codex_gpt_6_3_astra_raw"
+}

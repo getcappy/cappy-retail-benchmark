@@ -1,0 +1,19 @@
+{
+  "question_id": 55,
+  "model": "deepseek-flash",
+  "sql": "SELECT count() AS FemaleCustomerCount FROM retail.DimCustomer WHERE Gender = 'Female'",
+  "tokens_in": 3403,
+  "tokens_out": 71,
+  "latency_ms_gen": 1910,
+  "latency_ms_exec": 5,
+  "variant": "raw",
+  "rows": [
+    [
+      0
+    ]
+  ],
+  "columns": [
+    "FemaleCustomerCount"
+  ],
+  "row_count": 1
+}

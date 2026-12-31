@@ -1,0 +1,33 @@
+{
+  "question_id": 89,
+  "model": "deepseek-flash",
+  "sql": "WITH\n    max_date AS (\n        SELECT max(DateKey) AS ref_date\n        FROM retail.FactOnlineSales\n    ),\n    customer_sales AS (\n        SELECT\n            CustomerKey,\n            max(DateKey) AS last_purchase_date,\n            sum(SalesAmount - ReturnAmount) AS total_spend,\n            uniqExact(ProductKey) AS distinct_products\n        FROM retail.FactOnlineSales\n        GROUP BY CustomerKey\n    ),\n    customer_segments AS (\n        SELECT\n            c.CustomerKey,\n            multiIf(\n                cs.last_purchase_date IS NULL, 'Churned',\n                dateDiff('day', cs.last_purchase_date, md.ref_date) <= 90, 'Active',\n                dateDiff('day', cs.last_purchase_date, md.ref_date) <= 180, 'At Risk',\n                'Churned'\n            ) AS segment,\n            ifNull(cs.total_spend, 0) AS total_spend,\n            ifNull(cs.distinct_products, 0) AS distinct_products\n        FROM retail.DimCustomer AS c\n        LEFT JOIN customer_sales AS cs ON c.CustomerKey = cs.CustomerKey\n        CROSS JOIN max_date AS md\n    )\nSELECT\n    segment,\n    avg(total_spend) AS avg_spend,\n    avg(distinct_products) AS avg_product_variety\nFROM customer_segments\nGROUP BY segment\nORDER BY segment",
+  "tokens_in": 3430,
+  "tokens_out": 2075,
+  "latency_ms_gen": 8824,
+  "latency_ms_exec": 61,
+  "variant": "raw",
+  "rows": [
+    [
+      "Active",
+      54624.95637360145,
+      72.0442462087422
+    ],
+    [
+      "At Risk",
+      4662069.060204403,
+      695.948275862069
+    ],
+    [
+      "Churned",
+      751522.8781009811,
+      189.04709418837675
+    ]
+  ],
+  "columns": [
+    "segment",
+    "avg_spend",
+    "avg_product_variety"
+  ],
+  "row_count": 3
+}

@@ -1,0 +1,13 @@
+{
+  "question_id": 70,
+  "verdict": "fail",
+  "analytical_verdict": "fail",
+  "reason": "Total sales match, but averaging SellingAreaSize after joining at the sales-transaction level weights areas by row count and produces incorrect averages (e.g., Online 29,372.7 vs. 31,766.7).",
+  "skipped_judge": false,
+  "judge_tokens_in": 5939,
+  "judge_tokens_out": 493,
+  "judge_latency_ms": 4430,
+  "judge_model": "k3.2-flash",
+  "judge_protocol": "analytical-v10",
+  "system": "cappy_schema_only"
+}

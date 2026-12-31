@@ -1,0 +1,13 @@
+{
+  "question_id": 42,
+  "verdict": "fail",
+  "analytical_verdict": "pass",
+  "reason": "For this open-ended question, the candidate gives a supported category-level performance summary whose total sales exactly reconcile to the reference’s annual sales, even though it omits the year-by-year breakdown.",
+  "skipped_judge": false,
+  "judge_tokens_in": 5650,
+  "judge_tokens_out": 556,
+  "judge_latency_ms": 4786,
+  "judge_model": "k3.2-flash",
+  "judge_protocol": "analytical-v10",
+  "system": "codex_gpt_6_3_astra_semantic"
+}

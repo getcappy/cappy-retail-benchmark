@@ -1,0 +1,13 @@
+{
+  "question_id": 77,
+  "verdict": "fail",
+  "analytical_verdict": "pass",
+  "reason": "February–December growth rates match, and the January difference is a valid month-over-month calculation using December 2008 rather than the reference's null baseline.",
+  "skipped_judge": false,
+  "judge_tokens_in": 4636,
+  "judge_tokens_out": 654,
+  "judge_latency_ms": 6167,
+  "judge_model": "k3.2-flash",
+  "judge_protocol": "cube-4c37310-kimi",
+  "system": "codex_deepseek_flash_semantic"
+}

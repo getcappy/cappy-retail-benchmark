@@ -1,0 +1,56 @@
+{
+  "question_id": 3,
+  "reference": {
+    "sql": "SELECT COUNT(DISTINCT CustomerKey) FROM internal.retail.FactOnlineSales",
+    "columns": [
+      "COUNT(DISTINCT CustomerKey)"
+    ],
+    "row_count": 1,
+    "rows": [
+      [
+        18869
+      ]
+    ]
+  },
+  "arms": {
+    "cappy-raw": {
+      "verdict": "pass",
+      "analytical_verdict": "pass",
+      "reason": "The candidate reports exactly 18,869 unique customers, matching the reference count.",
+      "skipped_judge": false,
+      "outputs": [
+        {
+          "type": "text",
+          "text": "**18,869 unique customers** have made online purchases — based on distinct `CustomerKey` in `FactOnlineSales` (query_7d1e53bb5c54428b).\n\nNotable: every single customer in `DimCustomer` (18,869 rows, 18,869 distinct keys) appears in the online sales fact table, with no unmatched or unknown (negative) customer keys. In other words, online purchase coverage is 100% of the customer base — the customer dimension contains no non-buyers."
+        }
+      ],
+      "results": {}
+    },
+    "cappy-sem": {
+      "verdict": "pass",
+      "analytical_verdict": "pass",
+      "reason": "The candidate returns and reports the exact count of 18,869 unique online customers, matching the reference.",
+      "skipped_judge": false,
+      "outputs": [
+        {
+          "type": "text",
+          "text": "**18,869 unique customers** have made online purchases. The value was calculated as `COUNT(DISTINCT CustomerKey)` across all order lines in `FactOnlineSales` (the online-channel sales fact), spanning the full history of the dataset. <citation-number id=\"query_715362b80a719cca\" column=\"unique_customers\">18869</citation-number>\n\nLet me know if you'd like this split by year, geography, or compared against the total customer base."
+        }
+      ],
+      "results": {
+        "query_715362b80a719cca": {
+          "sql": "SELECT COUNT(DISTINCT `CustomerKey`) AS unique_customers FROM `internal`.`retail`.`FactOnlineSales`",
+          "columns": [
+            "unique_customers"
+          ],
+          "row_count": 1,
+          "rows": [
+            [
+              18869
+            ]
+          ]
+        }
+      }
+    }
+  }
+}

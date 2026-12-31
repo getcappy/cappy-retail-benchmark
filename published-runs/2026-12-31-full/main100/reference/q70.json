@@ -1,0 +1,34 @@
+{
+  "question_id": 70,
+  "exec_ms": 37,
+  "error": null,
+  "sql": "SELECT s.StoreType, SUM(f.store_revenue) AS revenue, AVG(s.SellingAreaSize) AS avg_area FROM (SELECT StoreKey, SUM(SalesAmount) AS store_revenue FROM internal.retail.FactSales GROUP BY StoreKey) AS f JOIN internal.retail.DimStore AS s ON f.StoreKey = s.StoreKey GROUP BY s.StoreType ORDER BY revenue DESC",
+  "rows": [
+    [
+      "Store",
+      6942853195.14396,
+      607.5953177257525
+    ],
+    [
+      "Online",
+      2677599035.0744805,
+      31766.666666666668
+    ],
+    [
+      "Reseller",
+      1715197831.4419575,
+      31600.333333333332
+    ],
+    [
+      "Catalog",
+      1078007547.226571,
+      462.0
+    ]
+  ],
+  "columns": [
+    "StoreType",
+    "revenue",
+    "avg_area"
+  ],
+  "row_count": 4
+}

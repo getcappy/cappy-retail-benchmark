@@ -1,0 +1,25 @@
+{
+  "question_id": 28,
+  "model": "gpt-6.3-astra",
+  "sql": "SELECT\n    c.ChannelName,\n    avg(s.SalesAmount) AS AverageTransactionValue\nFROM retail.FactSales AS s\nINNER JOIN retail.DimChannel AS c ON s.channelKey = c.ChannelKey\nWHERE c.ChannelName IN ('Store', 'Online')\nGROUP BY c.ChannelName\nORDER BY c.ChannelName;",
+  "tokens_in": 15537,
+  "tokens_out": 87,
+  "latency_ms_gen": 29233,
+  "latency_ms_exec": 25,
+  "variant": "semantic",
+  "rows": [
+    [
+      "Online",
+      4255.405532020923
+    ],
+    [
+      "Store",
+      3193.7727681960896
+    ]
+  ],
+  "columns": [
+    "ChannelName",
+    "AverageTransactionValue"
+  ],
+  "row_count": 2
+}

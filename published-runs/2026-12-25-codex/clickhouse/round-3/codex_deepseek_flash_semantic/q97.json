@@ -1,0 +1,181 @@
+{
+  "question_id": 97,
+  "model": "deepseek-flash",
+  "sql": "SELECT\n    p.ProductKey,\n    p.ProductName,\n    sumIf(f.SalesAmount, toMonth(f.DateKey) <= 6) AS h1_2009_sales,\n    sumIf(f.SalesAmount, toMonth(f.DateKey) >= 7) AS h2_2009_sales,\n    h2_2009_sales - h1_2009_sales AS comeback_amount,\n    round((h2_2009_sales - h1_2009_sales) * 100.0 / nullIf(h1_2009_sales, 0), 2) AS comeback_pct\nFROM retail.FactOnlineSales AS f\nINNER JOIN retail.DimProduct AS p ON p.ProductKey = f.ProductKey\nWHERE toYear(f.DateKey) = 2009\nGROUP BY p.ProductKey, p.ProductName\nHAVING h1_2009_sales > 0\nORDER BY comeback_amount DESC\nLIMIT 20",
+  "tokens_in": 5938,
+  "tokens_out": 460,
+  "latency_ms_gen": 2757,
+  "latency_ms_exec": 50,
+  "variant": "semantic",
+  "rows": [
+    [
+      1915,
+      "Fabrikam Refrigerator 24.7CuFt X9800 Green",
+      850077.3434999995,
+      1435515.514000001,
+      585438.1705000014,
+      68.87
+    ],
+    [
+      147,
+      "Adventure Works 52\" LCD HDTV X590 White",
+      338718.83199999994,
+      878696.9699999996,
+      539978.1379999997,
+      159.42
+    ],
+    [
+      2158,
+      "Adventure Works Coffee Maker Super-Auto 12C X125 Grey",
+      319852.5,
+      838200.0,
+      518347.5,
+      162.06
+    ],
+    [
+      1933,
+      "Fabrikam Refrigerator 24.7CuFt X9800 Orange",
+      677053.8842,
+      1183036.3030000003,
+      505982.41880000033,
+      74.73
+    ],
+    [
+      390,
+      "WWI Laptop19W X0196 Black",
+      298172.4600000003,
+      791480.7000000019,
+      493308.2400000016,
+      165.44
+    ],
+    [
+      146,
+      "Adventure Works 52\" LCD HDTV X590 Black",
+      539340.1401999993,
+      1032396.4399999992,
+      493056.2997999999,
+      91.42
+    ],
+    [
+      587,
+      "Contoso Projector 1080p X980 White",
+      761572.8,
+      1248250.5,
+      486677.69999999995,
+      63.9
+    ],
+    [
+      220,
+      "Litware Home Theater System 7.1 Channel X711 Silver",
+      72528.59999999999,
+      522560.79999999993,
+      450032.19999999995,
+      620.49
+    ],
+    [
+      1975,
+      "Litware Refrigerator L1200 Orange",
+      812765.4600999989,
+      1250236.0929999987,
+      437470.63289999985,
+      53.82
+    ],
+    [
+      145,
+      "Adventure Works 52\" LCD HDTV X590 Silver",
+      712179.5441999987,
+      1133606.091,
+      421426.5468000013,
+      59.17
+    ],
+    [
+      1903,
+      "Fabrikam Refrigerator 24.7CuFt X9800 Brown",
+      667741.9132999992,
+      1088956.596999999,
+      421214.6836999997,
+      63.08
+    ],
+    [
+      399,
+      "WWI Laptop16 M0160 White",
+      103267.60000000021,
+      502890.44999999925,
+      399622.84999999905,
+      386.98
+    ],
+    [
+      1867,
+      "Contoso Washer & Dryer 27in L270 White",
+      401274.1199999997,
+      785787.6000000002,
+      384513.4800000005,
+      95.82
+    ],
+    [
+      148,
+      "Adventure Works 52\" LCD HDTV X590 Brown",
+      379840.6901999993,
+      750517.4119999997,
+      370676.72180000035,
+      97.59
+    ],
+    [
+      1909,
+      "Fabrikam Refrigerator 24.7CuFt X9800 Silver",
+      838269.380399999,
+      1191356.2769999998,
+      353086.8966000008,
+      42.12
+    ],
+    [
+      1957,
+      "Litware Refrigerator 24.7CuFt X980 Green",
+      1052124.7120999994,
+      1399035.627999999,
+      346910.9158999997,
+      32.97
+    ],
+    [
+      1235,
+      "Fabrikam Business Videographer 2/3\" 17mm M280 Blue",
+      297959.2799999999,
+      621251.2999999988,
+      323292.01999999885,
+      108.5
+    ],
+    [
+      149,
+      "Adventure Works 40\" LCD HDTV M690 Silver",
+      491442.60809999995,
+      796536.8339999999,
+      305094.22589999996,
+      62.08
+    ],
+    [
+      402,
+      "WWI Laptop19W X0196 Blue",
+      460547.46000000025,
+      764201.7000000012,
+      303654.240000001,
+      65.93
+    ],
+    [
+      2140,
+      "Adventure Works Coffee Maker Super-Auto 12C X125 Black",
+      538296.0,
+      832590.0,
+      294294.0,
+      54.67
+    ]
+  ],
+  "columns": [
+    "p.ProductKey",
+    "ProductName",
+    "h1_2009_sales",
+    "h2_2009_sales",
+    "comeback_amount",
+    "comeback_pct"
+  ],
+  "row_count": 20
+}

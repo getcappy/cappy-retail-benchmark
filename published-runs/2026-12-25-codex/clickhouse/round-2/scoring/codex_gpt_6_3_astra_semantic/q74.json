@@ -1,0 +1,13 @@
+{
+  "question_id": 74,
+  "verdict": "pass",
+  "analytical_verdict": "pass",
+  "reason": "Candidate returns the same nine ranked products with matching sales amounts (within rounding tolerance) and identical store-share percentages; extra identifier/rank columns and row order do not affect equivalence.",
+  "skipped_judge": false,
+  "judge_tokens_in": 5028,
+  "judge_tokens_out": 186,
+  "judge_latency_ms": 2545,
+  "judge_model": "k3.2-flash",
+  "judge_protocol": "cube-4c37310-kimi",
+  "system": "codex_gpt_6_3_astra_semantic"
+}

@@ -1,0 +1,99 @@
+{
+  "question_id": 25,
+  "model": "deepseek-flash",
+  "context": "cappy_schema_only",
+  "delivery": {
+    "outputs": [
+      {
+        "type": "chart",
+        "result_id": "query_72c403ea14cb4381",
+        "config": {
+          "query_id": "query_72c403ea14cb4381",
+          "chart_type": "bar",
+          "x_axis_key": "season",
+          "x_axis_type": "category",
+          "x_axis_label": "North America season",
+          "series": [
+            {
+              "data_key": "avg_daily_sales",
+              "label": "Average daily sales",
+              "value_format": {
+                "d3_format": ",.0f",
+                "compact": "financial",
+                "prefix": "$"
+              }
+            }
+          ],
+          "y_axis_label": "Average daily sales (USD)",
+          "title": "北美各季节平均日销售额"
+        }
+      },
+      {
+        "type": "chart",
+        "result_id": "query_72c403ea14cb4381",
+        "config": {
+          "query_id": "query_72c403ea14cb4381",
+          "chart_type": "bar",
+          "x_axis_key": "season",
+          "x_axis_type": "category",
+          "x_axis_label": "North America season",
+          "series": [
+            {
+              "data_key": "avg_daily_sales",
+              "label": "Average daily sales",
+              "value_format": {
+                "d3_format": ",.0f",
+                "compact": "financial",
+                "prefix": "$"
+              }
+            }
+          ],
+          "y_axis_label": "Average daily sales (USD)",
+          "title": "Average daily sales by North America season"
+        }
+      },
+      {
+        "type": "text",
+        "text": "**Holiday**, at roughly $7.71M average daily sales in North America — about 9% above the runner-up (No Season).\n\n| Season | Total sales | Days with sales | Avg daily sales |\n|---|---|---|---|\n| Holiday | $1,410,825,426 | 183 | $7,709,429 |\n| No Season | $2,586,370,092 | 366 | $7,066,585 |\n| Back to School | $1,911,237,037 | 276 | $6,924,772 |\n| Spring/Back to Business | $1,401,058,550 | 271 | $5,169,958 |\n\nMethod and assumptions:\n- **North America** = stores whose geography maps to `SalesTerritoryGroup = 'North America'` in DimSalesTerritory (184 territories); online channel rows in FactSales carry a store key too, so all 3,406,089 fact rows are covered by this join.\n- **Season** = `DimDate.NorthAmericaSeason`.\n- **Average daily sales** = total SalesAmount ÷ number of distinct dates with North America sales in that season. Dividing instead by all calendar days in each season gives the same ranking (Holiday $3.30M/day > No Season $3.03M > Back to School $2.97M > Spring/Back to Business $2.22M), so the conclusion is robust to that choice.\n- Sales in FactSales cover 2007–2009 only. Holiday is the top season in 2007 and 2008; in 2009 No Season edges it out ($5.94M vs $5.89M per day).\n\nLet me know if you'd like the same breakdown by territory, channel, or product category."
+      }
+    ],
+    "linked_data": {
+      "query_72c403ea14cb4381": {
+        "sql": "SELECT d.NorthAmericaSeason AS season,\n       SUM(f.SalesAmount) AS total_sales,\n       COUNT(DISTINCT f.DateKey) AS sales_days,\n       SUM(f.SalesAmount) / COUNT(DISTINCT f.DateKey) AS avg_daily_sales\nFROM internal.retail.FactSales f\nJOIN internal.retail.DimDate d ON f.DateKey = d.DateKey\nJOIN internal.retail.DimStore s ON f.StoreKey = s.StoreKey\nJOIN internal.retail.DimSalesTerritory t ON s.GeographyKey = t.GeographyKey\nWHERE t.SalesTerritoryGroup = 'North America'\nGROUP BY 1\nORDER BY avg_daily_sales DESC",
+        "rows": [
+          [
+            "Holiday",
+            1410825425.5780027,
+            183,
+            7709428.555071053
+          ],
+          [
+            "No Season",
+            2586370092.432014,
+            366,
+            7066584.952000038
+          ],
+          [
+            "Back to School",
+            1911237036.845402,
+            276,
+            6924771.872628268
+          ],
+          [
+            "Spring/Back to Business",
+            1401058550.2345028,
+            271,
+            5169957.749942815
+          ]
+        ],
+        "columns": [
+          "season",
+          "total_sales",
+          "sales_days",
+          "avg_daily_sales"
+        ],
+        "row_count": 4
+      }
+    }
+  }
+}

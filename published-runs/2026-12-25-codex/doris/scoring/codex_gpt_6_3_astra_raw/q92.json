@@ -1,0 +1,13 @@
+{
+  "question_id": 92,
+  "verdict": "fail",
+  "analytical_verdict": "fail",
+  "reason": "The candidate returned no rows and uses a different sales fact table and a current-date-relative period instead of the reference period, so it does not answer the same question.",
+  "skipped_judge": false,
+  "judge_tokens_in": 5585,
+  "judge_tokens_out": 152,
+  "judge_latency_ms": 2303,
+  "judge_model": "k3.2-flash",
+  "judge_protocol": "analytical-v10",
+  "system": "codex_gpt_6_3_astra_raw"
+}

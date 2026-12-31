@@ -1,0 +1,13 @@
+{
+  "question_id": 44,
+  "verdict": "fail",
+  "analytical_verdict": "pass",
+  "reason": "Candidate matches yearly sales and 2008–2009 growth, differing only in representing undefined 2007 growth as null instead of Infinity.",
+  "skipped_judge": false,
+  "judge_tokens_in": 4141,
+  "judge_tokens_out": 401,
+  "judge_latency_ms": 5394,
+  "judge_model": "k3.2-flash",
+  "judge_protocol": "cube-4c37310-kimi",
+  "system": "codex_deepseek_flash_semantic"
+}

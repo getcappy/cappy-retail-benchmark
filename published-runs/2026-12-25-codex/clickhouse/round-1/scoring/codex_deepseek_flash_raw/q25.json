@@ -1,0 +1,13 @@
+{
+  "question_id": 25,
+  "verdict": "fail",
+  "analytical_verdict": "fail",
+  "reason": "The candidate uses FactSales instead of FactOnlineSales and returns Holiday with a value that does not match the expected Back to School result.",
+  "skipped_judge": false,
+  "judge_tokens_in": 3974,
+  "judge_tokens_out": 115,
+  "judge_latency_ms": 2137,
+  "judge_model": "k3.2-flash",
+  "judge_protocol": "cube-4c37310-kimi",
+  "system": "codex_deepseek_flash_raw"
+}

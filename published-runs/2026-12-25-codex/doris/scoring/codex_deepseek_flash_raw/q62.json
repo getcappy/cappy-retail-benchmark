@@ -1,0 +1,13 @@
+{
+  "question_id": 62,
+  "verdict": "pass",
+  "analytical_verdict": "pass",
+  "reason": "The candidate returns the same 11 brands, revenues, and unit totals as the reference, with only negligible floating-point differences and acceptable row ordering.",
+  "skipped_judge": false,
+  "judge_tokens_in": 5569,
+  "judge_tokens_out": 127,
+  "judge_latency_ms": 2471,
+  "judge_model": "k3.2-flash",
+  "judge_protocol": "analytical-v10",
+  "system": "codex_deepseek_flash_raw"
+}

@@ -1,0 +1,13 @@
+{
+  "question_id": 31,
+  "verdict": "fail",
+  "analytical_verdict": "fail",
+  "reason": "The candidate uses FactSales and FactSalesQuota instead of FactStrategyPlan, yielding substantially different actual and budget values that do not reconcile to the expected results.",
+  "skipped_judge": false,
+  "judge_tokens_in": 4727,
+  "judge_tokens_out": 244,
+  "judge_latency_ms": 3075,
+  "judge_model": "k3.2-flash",
+  "judge_protocol": "cube-4c37310-kimi",
+  "system": "codex_gpt_6_3_astra_raw"
+}

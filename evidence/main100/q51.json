@@ -1,0 +1,97 @@
+{
+  "question_id": 51,
+  "reference": {
+    "sql": "SELECT COUNT(*) AS total_stores FROM internal.retail.DimStore",
+    "columns": [
+      "total_stores"
+    ],
+    "row_count": 1,
+    "rows": [
+      [
+        306
+      ]
+    ]
+  },
+  "arms": {
+    "cappy-raw": {
+      "verdict": "pass",
+      "analytical_verdict": "pass",
+      "reason": "The candidate explicitly reports 306 total stores, matching the reference, and its status breakdown sums to the same total.",
+      "skipped_judge": false,
+      "outputs": [
+        {
+          "type": "text",
+          "text": "There are **306 stores** in total in `DimStore` (306 distinct `StoreKey` values, so no duplicates): <citation-number id=\"query_4980a845f2fcd580\" column=\"store_count\">306</citation-number>\n\nOf these, <citation-number id=\"query_4980a845f2fcd580\" column=\"open_stores\">294</citation-number> have status “On” and <citation-number id=\"query_9c413ae5be699f66\" column=\"store_count\">12</citation-number> are “Off” (closed).\n\nLet me know if you'd like this split by store type, geography, or entity."
+        }
+      ],
+      "results": {
+        "query_4980a845f2fcd580": {
+          "sql": "SELECT COUNT(*) AS store_count, COUNT(DISTINCT StoreKey) AS distinct_store_key, SUM(CASE WHEN Status = 'On' THEN 1 ELSE 0 END) AS open_stores FROM internal.retail.DimStore",
+          "columns": [
+            "store_count",
+            "distinct_store_key",
+            "open_stores"
+          ],
+          "row_count": 1,
+          "rows": [
+            [
+              306,
+              306,
+              294
+            ]
+          ]
+        },
+        "query_9c413ae5be699f66": {
+          "sql": "SELECT Status, COUNT(*) AS store_count FROM internal.retail.DimStore GROUP BY Status ORDER BY store_count DESC",
+          "columns": [
+            "Status",
+            "store_count"
+          ],
+          "row_count": 2,
+          "rows": [
+            [
+              "On",
+              294
+            ],
+            [
+              "Off",
+              12
+            ]
+          ]
+        }
+      }
+    },
+    "cappy-sem": {
+      "verdict": "pass",
+      "analytical_verdict": "pass",
+      "reason": "The candidate reports the exact expected total of 306 stores, with additional status breakdowns that are consistent and non-contradictory.",
+      "skipped_judge": false,
+      "outputs": [
+        {
+          "type": "text",
+          "text": "There are **306 stores** in total in `DimStore` — one row per store, all with unique StoreKeys.\n\nOf those, <citation-number id=\"query_d178452f239e6e99\" column=\"status_on\">294</citation-number> are currently active (Status = On) and <citation-number id=\"query_d178452f239e6e99\" column=\"status_off\">12</citation-number> are closed (Status = Off).\n\nWant me to break these down by store type, entity, or geography?"
+        }
+      ],
+      "results": {
+        "query_d178452f239e6e99": {
+          "sql": "SELECT COUNT(*) AS total_stores,\n       COUNT(DISTINCT `StoreKey`) AS distinct_store_keys,\n       SUM(CASE WHEN `Status` = 'On' THEN 1 ELSE 0 END) AS status_on,\n       SUM(CASE WHEN `Status` = 'Off' THEN 1 ELSE 0 END) AS status_off\nFROM `internal`.`retail`.`DimStore`",
+          "columns": [
+            "total_stores",
+            "distinct_store_keys",
+            "status_on",
+            "status_off"
+          ],
+          "row_count": 1,
+          "rows": [
+            [
+              306,
+              306,
+              294,
+              12
+            ]
+          ]
+        }
+      }
+    }
+  }
+}

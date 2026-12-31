@@ -1,0 +1,13 @@
+{
+  "question_id": 79,
+  "verdict": "fail",
+  "analytical_verdict": "fail",
+  "reason": "The candidate restricts analysis to online sales and online-channel quotas without filtering to ScenarioKey 1, returning three different stores with roughly 33% attainment instead of the expected ten stores at 100%.",
+  "skipped_judge": false,
+  "judge_tokens_in": 4627,
+  "judge_tokens_out": 141,
+  "judge_latency_ms": 2113,
+  "judge_model": "k3.2-flash",
+  "judge_protocol": "cube-4c37310-kimi",
+  "system": "codex_gpt_6_3_astra_semantic"
+}

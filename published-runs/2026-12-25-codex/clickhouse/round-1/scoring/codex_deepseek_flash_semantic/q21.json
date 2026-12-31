@@ -1,0 +1,13 @@
+{
+  "question_id": 21,
+  "verdict": "pass",
+  "analytical_verdict": "pass",
+  "reason": "Both queries return the latest OnHandQuantity for each store-product pair; the candidate only adds extra columns and sorts the rows.",
+  "skipped_judge": false,
+  "judge_tokens_in": 4751,
+  "judge_tokens_out": 169,
+  "judge_latency_ms": 2558,
+  "judge_model": "k3.2-flash",
+  "judge_protocol": "cube-4c37310-kimi",
+  "system": "codex_deepseek_flash_semantic"
+}

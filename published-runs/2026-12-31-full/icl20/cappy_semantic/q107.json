@@ -1,0 +1,147 @@
+{
+  "question_id": 107,
+  "model": "deepseek-flash",
+  "context": "cappy_semantic",
+  "delivery": {
+    "outputs": [
+      {
+        "type": "text",
+        "text": "I'll start by consulting the project playbooks and relevant metric definitions."
+      },
+      {
+        "type": "table",
+        "result_id": "query_5cf97129980c1607",
+        "config": {
+          "query_id": "query_5cf97129980c1607",
+          "chart_type": "table",
+          "title": "2009 discounted online sales by promotion category"
+        }
+      },
+      {
+        "type": "table",
+        "result_id": "query_11a4e813ba76d066",
+        "config": {
+          "query_id": "query_11a4e813ba76d066",
+          "chart_type": "table",
+          "title": "2009 discounted online sales by promotion (supplementary detail)"
+        }
+      },
+      {
+        "type": "text",
+        "text": "**Primary result — discounted online sales by promotion category, 2009**\n\nIn 2009, the only promotion category carrying discounted online sales is `Store`; every discounted promotion (PromotionKey 2–28) is tagged `Store` / \"Seasonal Discount\". So the category summary reduces to a single row:\n\n| Promotion category | Distinct orders | Gross revenue | Gross margin % | Average order value |\n|---|---|---|---|---|\n| Store | 264,379 | 546,194,604.92 | 49.50% | 2,065.95 |\n\nThe category carried <citation-number id=\"query_5cf97129980c1607\" column=\"discount_amount\">84,164,891.87</citation-number> of discount across <citation-number id=\"query_5cf97129980c1607\" column=\"order_lines\">3,416,639</citation-number> order lines. Figures come from `FactOnlineSales` filtered to `DateKey` in 2009 and `PromotionCategory <> 'No Discount'` (the documented `PromotionKey = 1` no-discount exclusion).\n\n**Two notes on the definitions used**\n\n- Gross revenue = `SUM(SalesAmount)`, the metric convention for this fact. `SalesAmount` is already net of discount (quantity × unit price reconciles to sales + discount), so pre-discount gross would be 941.9M.\n- Gross margin % = `(sum(SalesAmount) - sum(TotalCost)) / sum(SalesAmount)`; average order value = `sum(SalesAmount) / COUNT(DISTINCT SalesOrderNumber)`.\n\nSince the category level gives you one row, I've added the same four measures per individual promotion above — note that order counts per promotion don't sum to the category total, because an online order can contain lines from several promotions. The category card and the promotion detail agree on revenue, margin and order lines.\n\nWant me to add the no-discount baseline for comparison so you can see what discounting actually costs in margin?"
+      }
+    ],
+    "linked_data": {
+      "query_5cf97129980c1607": {
+        "sql": "SELECT p.PromotionCategory AS promotion_category,\n       COUNT(DISTINCT f.SalesOrderNumber) AS distinct_orders,\n       SUM(f.SalesAmount) AS gross_revenue,\n       (SUM(f.SalesAmount) - SUM(f.TotalCost)) / NULLIF(SUM(f.SalesAmount), 0) AS gross_margin_pct,\n       SUM(f.SalesAmount) / NULLIF(COUNT(DISTINCT f.SalesOrderNumber), 0) AS avg_order_value,\n       SUM(f.DiscountAmount) AS discount_amount,\n       COUNT(*) AS order_lines\nFROM internal.retail.FactOnlineSales f\nJOIN internal.retail.DimPromotion p ON f.PromotionKey = p.PromotionKey\nWHERE f.DateKey >= '2009-01-01' AND f.DateKey < '2010-01-01'\n  AND p.PromotionCategory <> 'No Discount'\nGROUP BY p.PromotionCategory\nORDER BY gross_revenue DESC, promotion_category ASC",
+        "rows": [
+          [
+            "Store",
+            264379,
+            546194604.91966,
+            0.4949726218925223,
+            2065.9530632904275,
+            84164891.8700436,
+            3416639
+          ]
+        ],
+        "columns": [
+          "promotion_category",
+          "distinct_orders",
+          "gross_revenue",
+          "gross_margin_pct",
+          "avg_order_value",
+          "discount_amount",
+          "order_lines"
+        ],
+        "row_count": 1
+      },
+      "query_11a4e813ba76d066": {
+        "sql": "SELECT p.PromotionName AS promotion_name,\n       p.DiscountPercent AS discount_pct,\n       COUNT(DISTINCT f.SalesOrderNumber) AS distinct_orders,\n       SUM(f.SalesAmount) AS gross_revenue,\n       (SUM(f.SalesAmount) - SUM(f.TotalCost)) / NULLIF(SUM(f.SalesAmount), 0) AS gross_margin_pct,\n       SUM(f.SalesAmount) / NULLIF(COUNT(DISTINCT f.SalesOrderNumber), 0) AS avg_order_value\nFROM internal.retail.FactOnlineSales f\nJOIN internal.retail.DimPromotion p ON f.PromotionKey = p.PromotionKey\nWHERE f.DateKey >= '2009-01-01' AND f.DateKey < '2010-01-01'\n  AND p.PromotionCategory <> 'No Discount'\nGROUP BY p.PromotionName, p.DiscountPercent\nORDER BY gross_revenue DESC, promotion_name ASC",
+        "rows": [
+          [
+            "North America Back-to-School Promotion",
+            0.1,
+            22166,
+            78974980.30059955,
+            0.5079939333680185,
+            3562.8882207254146
+          ],
+          [
+            "Asian Holiday Promotion",
+            0.15,
+            20841,
+            75450011.02921376,
+            0.47675227463164066,
+            3620.2682706786504
+          ],
+          [
+            "North America Spring Promotion",
+            0.05,
+            25292,
+            63479073.88536799,
+            0.5436163896731478,
+            2509.847931573936
+          ],
+          [
+            "European Spring Promotion",
+            0.07,
+            53534,
+            63453247.4709615,
+            0.5203243174599842,
+            1185.288741191794
+          ],
+          [
+            "European Holiday Promotion",
+            0.2,
+            65843,
+            63320915.734399006,
+            0.4608258752414392,
+            961.6954837173125
+          ],
+          [
+            "Asian Spring Promotion",
+            0.2,
+            11917,
+            56129786.281598784,
+            0.4609807359994973,
+            4710.060105865468
+          ],
+          [
+            "Asian Summer Promotion",
+            0.1,
+            9914,
+            53118242.83435723,
+            0.5117653279517762,
+            5357.902242723142
+          ],
+          [
+            "North America Holiday Promotion",
+            0.2,
+            15281,
+            49869389.4223668,
+            0.44563905894548117,
+            3263.489917045141
+          ],
+          [
+            "European Back-to-Scholl Promotion",
+            0.1,
+            39592,
+            42398957.962804586,
+            0.5253567418411581,
+            1070.8970994848603
+          ]
+        ],
+        "columns": [
+          "promotion_name",
+          "discount_pct",
+          "distinct_orders",
+          "gross_revenue",
+          "gross_margin_pct",
+          "avg_order_value"
+        ],
+        "row_count": 9
+      }
+    }
+  }
+}

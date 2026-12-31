@@ -1,0 +1,13 @@
+{
+  "question_id": 37,
+  "verdict": "fail",
+  "analytical_verdict": "fail",
+  "reason": "The candidate reverses the percentile-rank direction, assigning the highest-sales store 0 instead of 100, which is not fixed by decimal-to-percentage conversion.",
+  "skipped_judge": false,
+  "judge_tokens_in": 10406,
+  "judge_tokens_out": 878,
+  "judge_latency_ms": 8890,
+  "judge_model": "k3.2-flash",
+  "judge_protocol": "analytical-v10",
+  "system": "codex_deepseek_flash_raw"
+}

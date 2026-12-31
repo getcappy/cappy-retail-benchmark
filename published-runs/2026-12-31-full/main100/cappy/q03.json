@@ -1,0 +1,27 @@
+{
+  "question_id": 3,
+  "model": "deepseek-flash",
+  "context": "cappy",
+  "delivery": {
+    "outputs": [
+      {
+        "type": "text",
+        "text": "**18,869 unique customers** have made online purchases. The value was calculated as `COUNT(DISTINCT CustomerKey)` across all order lines in `FactOnlineSales` (the online-channel sales fact), spanning the full history of the dataset. <citation-number id=\"query_715362b80a719cca\" column=\"unique_customers\">18869</citation-number>\n\nLet me know if you'd like this split by year, geography, or compared against the total customer base."
+      }
+    ],
+    "linked_data": {
+      "query_715362b80a719cca": {
+        "sql": "SELECT COUNT(DISTINCT `CustomerKey`) AS unique_customers FROM `internal`.`retail`.`FactOnlineSales`",
+        "rows": [
+          [
+            18869
+          ]
+        ],
+        "columns": [
+          "unique_customers"
+        ],
+        "row_count": 1
+      }
+    }
+  }
+}

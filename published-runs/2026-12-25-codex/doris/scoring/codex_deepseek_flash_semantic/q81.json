@@ -1,0 +1,13 @@
+{
+  "question_id": 81,
+  "verdict": "pass",
+  "analytical_verdict": "pass",
+  "reason": "The candidate matches both cohorts' customer counts and average lifetime values within rounding, and includes all measures requested by the question.",
+  "skipped_judge": false,
+  "judge_tokens_in": 5373,
+  "judge_tokens_out": 282,
+  "judge_latency_ms": 3260,
+  "judge_model": "k3.2-flash",
+  "judge_protocol": "analytical-v10",
+  "system": "codex_deepseek_flash_semantic"
+}

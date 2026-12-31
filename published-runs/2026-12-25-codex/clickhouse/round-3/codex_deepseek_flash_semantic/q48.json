@@ -1,0 +1,29 @@
+{
+  "question_id": 48,
+  "model": "deepseek-flash",
+  "sql": "WITH daily_sales AS (\n    SELECT StoreKey, DateKey, sum(SalesAmount) AS SalesAmount\n    FROM retail.FactSales\n    GROUP BY StoreKey, DateKey\n),\ndaily_outages AS (\n    SELECT StoreKey, DateKey, sum(coalesce(DownTime, 0)) AS DownTime\n    FROM retail.FactITSLA\n    GROUP BY StoreKey, DateKey\n)\nSELECT\n    corr(ifNull(o.DownTime, 0), s.SalesAmount) AS downtime_sales_correlation,\n    count() AS store_days,\n    countIf(ifNull(o.DownTime, 0) > 0) AS outage_days,\n    avgIf(s.SalesAmount, ifNull(o.DownTime, 0) > 0) AS avg_sales_outage_days,\n    avgIf(s.SalesAmount, ifNull(o.DownTime, 0) = 0) AS avg_sales_no_outage_days,\n    avgIf(ifNull(o.DownTime, 0), ifNull(o.DownTime, 0) > 0) AS avg_downtime_minutes_outage_days\nFROM daily_sales AS s\nLEFT JOIN daily_outages AS o\n    ON s.StoreKey = o.StoreKey\n   AND s.DateKey = o.DateKey",
+  "tokens_in": 5927,
+  "tokens_out": 1217,
+  "latency_ms_gen": 8863,
+  "latency_ms_exec": 31,
+  "variant": "semantic",
+  "rows": [
+    [
+      0.05707768505415845,
+      309058,
+      4710,
+      124698.07089624208,
+      38857.91822179325,
+      80.01252653927813
+    ]
+  ],
+  "columns": [
+    "downtime_sales_correlation",
+    "store_days",
+    "outage_days",
+    "avg_sales_outage_days",
+    "avg_sales_no_outage_days",
+    "avg_downtime_minutes_outage_days"
+  ],
+  "row_count": 1
+}

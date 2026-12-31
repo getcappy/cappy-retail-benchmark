@@ -1,0 +1,13 @@
+{
+  "question_id": 19,
+  "verdict": "fail",
+  "analytical_verdict": "fail",
+  "reason": "The candidate averages total order values rather than individual sales amounts, producing values roughly seven times higher than the reference.",
+  "skipped_judge": false,
+  "judge_tokens_in": 4013,
+  "judge_tokens_out": 148,
+  "judge_latency_ms": 2585,
+  "judge_model": "k3.2-flash",
+  "judge_protocol": "cube-4c37310-kimi",
+  "system": "codex_deepseek_flash_raw"
+}

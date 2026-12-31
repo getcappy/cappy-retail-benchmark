@@ -1,0 +1,13 @@
+{
+  "question_id": 75,
+  "verdict": "fail",
+  "analytical_verdict": "pass",
+  "reason": "The candidate identifies the same qualifying customers and spending amounts, with growth expressed as a decimal ratio instead of the reference's percentage values.",
+  "skipped_judge": false,
+  "judge_tokens_in": 11943,
+  "judge_tokens_out": 967,
+  "judge_latency_ms": 11924,
+  "judge_model": "k3.2-flash",
+  "judge_protocol": "analytical-v10",
+  "system": "codex_deepseek_flash_raw"
+}

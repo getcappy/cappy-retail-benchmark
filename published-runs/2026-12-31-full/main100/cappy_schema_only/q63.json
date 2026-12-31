@@ -1,0 +1,72 @@
+{
+  "question_id": 63,
+  "model": "deepseek-flash",
+  "context": "cappy_schema_only",
+  "delivery": {
+    "outputs": [
+      {
+        "type": "table",
+        "result_id": "query_267afc869faeeee7",
+        "config": {
+          "query_id": "query_267afc869faeeee7",
+          "chart_type": "table",
+          "title": "Average online order value by customer occupation",
+          "conditional_formats": {
+            "avg_order_value": {
+              "type": "color-scale",
+              "color": "#2f7ed8"
+            }
+          }
+        }
+      },
+      {
+        "type": "text",
+        "text": "**Answer:** Management customers have the highest average online order value at <citation-number id=\"query_267afc869faeeee7\" column=\"avg_order_value\">1848.80</citation-number>, followed by Clerical (<citation-number id=\"query_267afc869faeeee7\" column=\"avg_order_value\">1698.96</citation-number>) and Professional (<citation-number id=\"query_267afc869faeeee7\" column=\"avg_order_value\">1665.26</citation-number>). Skilled Manual is lowest at <citation-number id=\"query_267afc869faeeee7\" column=\"avg_order_value\">1405.76</citation-number>.\n\nMethod: `FactOnlineSales` holds one row per order line, so I summed `SalesAmount` per order to get order value, then averaged those order values per `Occupation` from `DimCustomer`. Order identity is `SalesOrderNumber` + `CustomerKey` — 2,034 order numbers appear under more than one customer, so keying on the order number alone would have merged unrelated customers' orders."
+      }
+    ],
+    "linked_data": {
+      "query_267afc869faeeee7": {
+        "sql": "WITH order_totals AS (\n  SELECT SalesOrderNumber, CustomerKey, SUM(SalesAmount) AS order_value\n  FROM internal.retail.FactOnlineSales\n  GROUP BY SalesOrderNumber, CustomerKey\n)\nSELECT c.Occupation,\n       COUNT(*) AS order_count,\n       AVG(o.order_value) AS avg_order_value,\n       SUM(o.order_value) AS total_sales_amount\nFROM order_totals o\nJOIN internal.retail.DimCustomer c ON o.CustomerKey = c.CustomerKey\nGROUP BY c.Occupation\nORDER BY avg_order_value DESC",
+        "rows": [
+          [
+            "Management",
+            263193,
+            1848.7999003553607,
+            486591192.1742284
+          ],
+          [
+            "Clerical",
+            351529,
+            1698.9582877186194,
+            597233107.9234385
+          ],
+          [
+            "Professional",
+            403399,
+            1665.2560593522694,
+            671762629.0866461
+          ],
+          [
+            "Manual",
+            289971,
+            1534.3909634731467,
+            444928882.0692718
+          ],
+          [
+            "Skilled Manual",
+            368262,
+            1405.7568213787522,
+            517686818.554582
+          ]
+        ],
+        "columns": [
+          "Occupation",
+          "order_count",
+          "avg_order_value",
+          "total_sales_amount"
+        ],
+        "row_count": 5
+      }
+    }
+  }
+}

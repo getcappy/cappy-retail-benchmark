@@ -1,0 +1,13 @@
+{
+  "question_id": 38,
+  "verdict": "pass",
+  "analytical_verdict": "pass",
+  "reason": "The delivered category table contains all eight reference categories with matching actuals, forecasts, and absolute percentage errors, differing only in rounding and extra columns.",
+  "skipped_judge": false,
+  "judge_tokens_in": 9810,
+  "judge_tokens_out": 1296,
+  "judge_latency_ms": 10018,
+  "judge_model": "k3.2-flash",
+  "judge_protocol": "analytical-v10",
+  "system": "cappy"
+}

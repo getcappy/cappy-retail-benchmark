@@ -1,0 +1,104 @@
+{
+  "date": "2026-12-31",
+  "cappy_backend": "26.6.1",
+  "cappy_server_sha256": "60ff5ebe900d5b024caabc31dc3fe522663ad72ee21a01e7d6fe1a7408deed53",
+  "doris": "4.1.5",
+  "fixtures": {
+    "main100": {
+      "public_sha256": "1325346e6349c4b80b650f5b3e5871c62f9375a17b19320e701e33f2b4b30bcb",
+      "questions_sha256": "9179887f04c4da9b8d7cb8e83104e0edb737e7e0afb2034849ed553da6ba12a9"
+    },
+    "icl20": {
+      "public_sha256": "e5470da2aa733a956dbf09d9fed44f1098232e5d4e06d742aa2c339878a96627",
+      "questions_sha256": "d1b5b9f4f949127c47172433248691fdd48c28dc42ef871ab784fde20c879eed"
+    }
+  },
+  "experiments": [
+    {
+      "experiment": "Main-Schema",
+      "arm": "cappy-raw",
+      "study": "controlled-context",
+      "suite": "main100",
+      "system": "cappy",
+      "context": "cappy_schema_only",
+      "judge_model": "k3.2-flash",
+      "judge_protocol": "analytical-v10",
+      "judge_prompt_sha256": "1f091e4d2052dd5688de81dec209c9c9b8ace6703b1d39bf7aba3098b86bf748",
+      "benchmark_sha256": "1325346e6349c4b80b650f5b3e5871c62f9375a17b19320e701e33f2b4b30bcb",
+      "schema_sha256": "4c15fecae044def54018db07786577a83b8f83cf8ab7998b0793c6ca72f7b786",
+      "context_sha256": "c69c4ea3873ef17603648bfbc5b08c2d4c185e2aa8bf8c5f4d01f9eff09bd3f9",
+      "model": "deepseek-flash",
+      "data_manifest_sha256": "a897b7be4bb77ca0df46cb5981113a48b46a61d186d5b877fbff2e3db732bbb2",
+      "workers": 4
+    },
+    {
+      "experiment": "Main-Semantics",
+      "arm": "cappy-sem",
+      "study": "controlled-context",
+      "suite": "main100",
+      "system": "cappy",
+      "context": "cappy",
+      "judge_model": "k3.2-flash",
+      "judge_protocol": "analytical-v10",
+      "judge_prompt_sha256": "1f091e4d2052dd5688de81dec209c9c9b8ace6703b1d39bf7aba3098b86bf748",
+      "benchmark_sha256": "1325346e6349c4b80b650f5b3e5871c62f9375a17b19320e701e33f2b4b30bcb",
+      "schema_sha256": "4c15fecae044def54018db07786577a83b8f83cf8ab7998b0793c6ca72f7b786",
+      "context_sha256": "833e8d6e59592cc2b7240f60135ad6a8387717d34c7c3296aefaf8ae75dde106",
+      "model": "deepseek-flash",
+      "data_manifest_sha256": "a897b7be4bb77ca0df46cb5981113a48b46a61d186d5b877fbff2e3db732bbb2",
+      "workers": 4
+    },
+    {
+      "experiment": "ICL-Schema",
+      "arm": "icl-schema",
+      "study": "controlled-context",
+      "suite": "icl20",
+      "system": "cappy",
+      "context": "cappy_schema_only",
+      "judge_model": "k3.2-flash",
+      "judge_protocol": "analytical-v10",
+      "judge_prompt_sha256": "1f091e4d2052dd5688de81dec209c9c9b8ace6703b1d39bf7aba3098b86bf748",
+      "benchmark_sha256": "e5470da2aa733a956dbf09d9fed44f1098232e5d4e06d742aa2c339878a96627",
+      "schema_sha256": "4c15fecae044def54018db07786577a83b8f83cf8ab7998b0793c6ca72f7b786",
+      "context_sha256": "c69c4ea3873ef17603648bfbc5b08c2d4c185e2aa8bf8c5f4d01f9eff09bd3f9",
+      "model": "deepseek-flash",
+      "data_manifest_sha256": "a897b7be4bb77ca0df46cb5981113a48b46a61d186d5b877fbff2e3db732bbb2",
+      "workers": 4
+    },
+    {
+      "experiment": "ICL-Semantics",
+      "arm": "icl-semantic",
+      "study": "controlled-context",
+      "suite": "icl20",
+      "system": "cappy",
+      "context": "cappy_semantic",
+      "judge_model": "k3.2-flash",
+      "judge_protocol": "analytical-v10",
+      "judge_prompt_sha256": "1f091e4d2052dd5688de81dec209c9c9b8ace6703b1d39bf7aba3098b86bf748",
+      "benchmark_sha256": "e5470da2aa733a956dbf09d9fed44f1098232e5d4e06d742aa2c339878a96627",
+      "schema_sha256": "4c15fecae044def54018db07786577a83b8f83cf8ab7998b0793c6ca72f7b786",
+      "context_sha256": "833e8d6e59592cc2b7240f60135ad6a8387717d34c7c3296aefaf8ae75dde106",
+      "model": "deepseek-flash",
+      "data_manifest_sha256": "a897b7be4bb77ca0df46cb5981113a48b46a61d186d5b877fbff2e3db732bbb2",
+      "workers": 4
+    },
+    {
+      "experiment": "ICL-Pairs",
+      "arm": "icl-pairs",
+      "study": "controlled-context",
+      "suite": "icl20",
+      "system": "cappy",
+      "context": "cappy_question_sql_pairs",
+      "judge_model": "k3.2-flash",
+      "judge_protocol": "analytical-v10",
+      "judge_prompt_sha256": "1f091e4d2052dd5688de81dec209c9c9b8ace6703b1d39bf7aba3098b86bf748",
+      "benchmark_sha256": "e5470da2aa733a956dbf09d9fed44f1098232e5d4e06d742aa2c339878a96627",
+      "schema_sha256": "4c15fecae044def54018db07786577a83b8f83cf8ab7998b0793c6ca72f7b786",
+      "context_sha256": "612beef76d693d209f247b04e4996fc99b4d8ad4a406b8d30c249c5cc0b7c1a2",
+      "model": "deepseek-flash",
+      "data_manifest_sha256": "a897b7be4bb77ca0df46cb5981113a48b46a61d186d5b877fbff2e3db732bbb2",
+      "workers": 4
+    }
+  ],
+  "build_type": "pre-release"
+}

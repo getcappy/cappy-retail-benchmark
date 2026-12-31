@@ -1,0 +1,13 @@
+{
+  "question_id": 83,
+  "verdict": "pass",
+  "analytical_verdict": "pass",
+  "reason": "The candidate returns the exact cohort and sequential retention counts requested (18868, 18723, and 17671), matching the corresponding reference values; it simply omits the reference’s unrequested percentage columns.",
+  "skipped_judge": false,
+  "judge_tokens_in": 5666,
+  "judge_tokens_out": 378,
+  "judge_latency_ms": 4227,
+  "judge_model": "k3.2-flash",
+  "judge_protocol": "analytical-v10",
+  "system": "codex_deepseek_flash_raw"
+}

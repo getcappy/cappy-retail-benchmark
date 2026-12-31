@@ -1,0 +1,13 @@
+{
+  "question_id": 88,
+  "verdict": "pass",
+  "analytical_verdict": "pass",
+  "reason": "The candidate applies the same four-quarter loyalty condition and 2009 spend ranking, differing only in name projection, rounding, and tie ordering.",
+  "skipped_judge": false,
+  "judge_tokens_in": 4461,
+  "judge_tokens_out": 2423,
+  "judge_latency_ms": 19141,
+  "judge_model": "k3.2-flash",
+  "judge_protocol": "cube-4c37310-kimi",
+  "system": "codex_gpt_6_3_astra_raw"
+}

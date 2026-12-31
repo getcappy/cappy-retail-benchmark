@@ -1,0 +1,57 @@
+{
+  "question_id": 92,
+  "model": "deepseek-flash",
+  "sql": "SELECT\n  p.BrandName,\n  SUM(f.SalesAmount) - SUM(f.TotalCost) AS gross_profit\nFROM internal.retail.FactOnlineSales f\nJOIN internal.retail.DimProduct p\n  ON f.ProductKey = p.ProductKey\nJOIN internal.retail.DimDate d\n  ON f.DateKey = d.DateKey\nWHERE d.CalendarYear = 2009\n  AND d.CalendarQuarterLabel = 'Q4'\n  AND p.BrandName IS NOT NULL\n  AND p.BrandName <> ''\nGROUP BY p.BrandName\nORDER BY gross_profit DESC\nLIMIT 10;",
+  "tokens_in": 67571,
+  "tokens_out": 537,
+  "latency_ms_gen": 5903,
+  "latency_ms_exec": 52,
+  "variant": "semantic",
+  "rows": [
+    [
+      "Contoso",
+      23547071.21099984
+    ],
+    [
+      "Fabrikam",
+      20332736.69450004
+    ],
+    [
+      "Litware",
+      12492043.59800006
+    ],
+    [
+      "Adventure Works",
+      12031825.32050003
+    ],
+    [
+      "Wide World Importers",
+      8850951.476000011
+    ],
+    [
+      "Proseware",
+      8814022.416500038
+    ],
+    [
+      "The Phone Company",
+      4965669.200000005
+    ],
+    [
+      "A. Datum",
+      4831477.619999992
+    ],
+    [
+      "Southridge Video",
+      4154881.2135000033
+    ],
+    [
+      "Northwind Traders",
+      2345100.613
+    ]
+  ],
+  "columns": [
+    "BrandName",
+    "gross_profit"
+  ],
+  "row_count": 10
+}

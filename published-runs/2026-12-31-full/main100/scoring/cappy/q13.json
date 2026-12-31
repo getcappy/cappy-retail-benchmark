@@ -1,0 +1,13 @@
+{
+  "question_id": 13,
+  "verdict": "pass",
+  "analytical_verdict": "pass",
+  "reason": "The candidate returns all 306 stores with the same per-store sales, quantity, and cost values, differing only by negligible two-decimal rounding and an ignorable extra StoreKey column.",
+  "skipped_judge": false,
+  "judge_tokens_in": 11955,
+  "judge_tokens_out": 549,
+  "judge_latency_ms": 5381,
+  "judge_model": "k3.2-flash",
+  "judge_protocol": "analytical-v10",
+  "system": "cappy"
+}

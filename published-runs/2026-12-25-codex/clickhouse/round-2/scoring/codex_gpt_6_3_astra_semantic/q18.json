@@ -1,0 +1,13 @@
+{
+  "question_id": 18,
+  "verdict": "fail",
+  "analytical_verdict": "fail",
+  "reason": "The candidate groups by PromotionCategory and returns 'Store' rather than the requested PromotionType label 'Seasonal Discount', so it does not provide the correct per-promotion-type breakdown.",
+  "skipped_judge": false,
+  "judge_tokens_in": 3965,
+  "judge_tokens_out": 2241,
+  "judge_latency_ms": 18550,
+  "judge_model": "k3.2-flash",
+  "judge_protocol": "cube-4c37310-kimi",
+  "system": "codex_gpt_6_3_astra_semantic"
+}

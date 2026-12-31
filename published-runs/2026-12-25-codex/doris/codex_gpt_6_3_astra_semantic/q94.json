@@ -1,0 +1,37 @@
+{
+  "question_id": 94,
+  "model": "gpt-6.3-astra",
+  "sql": "WITH quarterly_sales AS (\n    SELECT\n        s.StoreKey,\n        s.StoreName,\n        SUM(IF(f.DateKey < '2009-10-01', f.SalesAmount, 0)) AS q3_sales,\n        SUM(IF(f.DateKey >= '2009-10-01', f.SalesAmount, 0)) AS q4_sales\n    FROM internal.retail.FactOnlineSales f\n    JOIN internal.retail.DimStore s ON f.StoreKey = s.StoreKey\n    WHERE f.DateKey >= '2009-07-01'\n      AND f.DateKey < '2010-01-01'\n    GROUP BY s.StoreKey, s.StoreName\n)\nSELECT\n    StoreKey,\n    StoreName,\n    q3_sales,\n    q4_sales,\n    q4_sales - q3_sales AS sales_change,\n    ROUND((q4_sales - q3_sales) * 100.0 / NULLIF(q3_sales, 0), 2) AS sales_change_pct\nFROM quarterly_sales\nWHERE q4_sales < q3_sales\nORDER BY sales_change_pct ASC, sales_change ASC;",
+  "tokens_in": 21532,
+  "tokens_out": 237,
+  "latency_ms_gen": 17622,
+  "latency_ms_exec": 90,
+  "variant": "semantic",
+  "rows": [
+    [
+      306,
+      "Contoso Europe Online Store",
+      68987563.18279926,
+      49851406.3552012,
+      -19136156.827598065,
+      -27.74
+    ],
+    [
+      307,
+      "Contoso Asia Online Store",
+      87101484.06399849,
+      81786134.28060044,
+      -5315349.783398047,
+      -6.1
+    ]
+  ],
+  "columns": [
+    "StoreKey",
+    "StoreName",
+    "q3_sales",
+    "q4_sales",
+    "sales_change",
+    "sales_change_pct"
+  ],
+  "row_count": 2
+}

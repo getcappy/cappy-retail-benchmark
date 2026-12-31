@@ -1,0 +1,13 @@
+{
+  "question_id": 72,
+  "verdict": "pass",
+  "analytical_verdict": "pass",
+  "reason": "The candidate returns all 12 quarters in chronological order with matching quarterly and cumulative online sales, using equivalent quarter labels and unrounded numeric values.",
+  "skipped_judge": false,
+  "judge_tokens_in": 5895,
+  "judge_tokens_out": 273,
+  "judge_latency_ms": 3427,
+  "judge_model": "k3.2-flash",
+  "judge_protocol": "analytical-v10",
+  "system": "codex_deepseek_flash_semantic"
+}

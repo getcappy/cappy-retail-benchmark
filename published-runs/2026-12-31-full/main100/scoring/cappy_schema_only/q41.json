@@ -1,0 +1,13 @@
+{
+  "question_id": 41,
+  "verdict": "fail",
+  "analytical_verdict": "fail",
+  "reason": "The candidate reports Q4 2009 sales from all FactSales channels ($979.7M), not the reference's FactOnlineSales total ($210.7M), and its values do not aggregate to the expected result.",
+  "skipped_judge": false,
+  "judge_tokens_in": 6538,
+  "judge_tokens_out": 325,
+  "judge_latency_ms": 3307,
+  "judge_model": "k3.2-flash",
+  "judge_protocol": "analytical-v10",
+  "system": "cappy_schema_only"
+}

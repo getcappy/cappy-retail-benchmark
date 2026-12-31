@@ -1,0 +1,68 @@
+{
+  "question_id": 27,
+  "model": "deepseek-flash",
+  "sql": "SELECT\n  p.ProductKey,\n  p.ProductName,\n  ROUND(\n    (SUM(f.SalesAmount) - SUM(f.TotalCost)) / NULLIF(SUM(f.SalesAmount), 0) * 100,\n    2\n  ) AS ProfitMarginPct\nFROM internal.retail.FactSales f\nJOIN internal.retail.DimProduct p\n  ON f.ProductKey = p.ProductKey\nGROUP BY p.ProductKey, p.ProductName\nHAVING SUM(f.SalesAmount) > 0\nORDER BY ProfitMarginPct DESC\nLIMIT 10;",
+  "tokens_in": 64998,
+  "tokens_out": 443,
+  "latency_ms_gen": 5108,
+  "latency_ms_exec": 50,
+  "variant": "raw",
+  "rows": [
+    [
+      628,
+      "WWI Screen 125in M1611 White",
+      66.85
+    ],
+    [
+      2512,
+      "Contoso Bluetooth Active Headphones L15 Black",
+      66.84
+    ],
+    [
+      639,
+      "WWI Screen 125in M1611 Silver",
+      66.84
+    ],
+    [
+      506,
+      "Adventure Works LCD22W M200 White",
+      66.84
+    ],
+    [
+      2514,
+      "Contoso Bluetooth Active Headphones L15 White",
+      66.83
+    ],
+    [
+      2513,
+      "Contoso Bluetooth Active Headphones L15 Red",
+      66.83
+    ],
+    [
+      1225,
+      "Fabrikam Trendsetter 1/2\" 3mm X300 Orange",
+      66.82
+    ],
+    [
+      971,
+      "A. Datum Full Frame Digital Camera X300 Grey",
+      66.82
+    ],
+    [
+      1097,
+      "Contoso SLR Camera 35\" X358 Pink",
+      66.81
+    ],
+    [
+      557,
+      "Proseware Screen 125in X1609 White",
+      66.81
+    ]
+  ],
+  "columns": [
+    "ProductKey",
+    "ProductName",
+    "ProfitMarginPct"
+  ],
+  "row_count": 10
+}

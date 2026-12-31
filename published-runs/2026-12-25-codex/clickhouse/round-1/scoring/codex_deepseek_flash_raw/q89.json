@@ -1,0 +1,13 @@
+{
+  "question_id": 89,
+  "verdict": "fail",
+  "analytical_verdict": "fail",
+  "reason": "The candidate uses different recency cutoffs, a different reference date, and net rather than gross spend, producing different segments and average values.",
+  "skipped_judge": false,
+  "judge_tokens_in": 4476,
+  "judge_tokens_out": 310,
+  "judge_latency_ms": 3723,
+  "judge_model": "k3.2-flash",
+  "judge_protocol": "cube-4c37310-kimi",
+  "system": "codex_deepseek_flash_raw"
+}

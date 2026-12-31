@@ -1,0 +1,13 @@
+{
+  "question_id": 27,
+  "verdict": "fail",
+  "analytical_verdict": "fail",
+  "reason": "The candidate computes realized sales margins from FactSales rather than the reference's catalog UnitPrice/UnitCost margins, producing different products and values.",
+  "skipped_judge": false,
+  "judge_tokens_in": 4458,
+  "judge_tokens_out": 155,
+  "judge_latency_ms": 2193,
+  "judge_model": "k3.2-flash",
+  "judge_protocol": "cube-4c37310-kimi",
+  "system": "codex_deepseek_flash_raw"
+}

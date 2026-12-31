@@ -1,0 +1,61 @@
+{
+  "question_id": 12,
+  "exec_ms": 53,
+  "error": null,
+  "sql": "SELECT MONTH(DateKey) AS month, SUM(SalesAmount) AS monthly_sales FROM internal.retail.FactOnlineSales WHERE YEAR(DateKey) = 2008 GROUP BY month ORDER BY CASE WHEN month IS NULL THEN 1 ELSE 0 END, month",
+  "rows": [
+    [
+      1,
+      56738060.40716656
+    ],
+    [
+      2,
+      60673391.766321406
+    ],
+    [
+      3,
+      60559498.89931722
+    ],
+    [
+      4,
+      75567228.14843404
+    ],
+    [
+      5,
+      77899819.79756327
+    ],
+    [
+      6,
+      76515782.9791543
+    ],
+    [
+      7,
+      84399362.09033866
+    ],
+    [
+      8,
+      74672334.95434256
+    ],
+    [
+      9,
+      72022788.04575148
+    ],
+    [
+      10,
+      69434585.45284514
+    ],
+    [
+      11,
+      69174095.22247505
+    ],
+    [
+      12,
+      72014255.66007213
+    ]
+  ],
+  "columns": [
+    "month",
+    "monthly_sales"
+  ],
+  "row_count": 12
+}

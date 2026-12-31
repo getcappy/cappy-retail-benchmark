@@ -1,0 +1,13 @@
+{
+  "question_id": 100,
+  "verdict": "fail",
+  "analytical_verdict": "pass",
+  "reason": "Candidate uses identical filters and measures but returns all 100 qualifying customers (a superset containing all 30 reference customers) without the reference's arbitrary LIMIT 30 and lifetime_value ordering/column, which an analyst would accept.",
+  "skipped_judge": false,
+  "judge_tokens_in": 4705,
+  "judge_tokens_out": 1697,
+  "judge_latency_ms": 11667,
+  "judge_model": "k3.2-flash",
+  "judge_protocol": "cube-4c37310-kimi",
+  "system": "codex_deepseek_flash_semantic"
+}

@@ -1,0 +1,49 @@
+{
+  "question_id": 5,
+  "model": "deepseek-flash",
+  "sql": "SELECT\n    c.ProductCategoryName,\n    countDistinct(p.ProductKey) AS ProductCount\nFROM retail.DimProductCategory AS c\nLEFT JOIN retail.DimProductSubcategory AS s\n    ON c.ProductCategoryKey = s.ProductCategoryKey\nLEFT JOIN retail.DimProduct AS p\n    ON s.ProductSubcategoryKey = p.ProductSubcategoryKey\nGROUP BY c.ProductCategoryKey, c.ProductCategoryName\nORDER BY c.ProductCategoryName",
+  "tokens_in": 3404,
+  "tokens_out": 339,
+  "latency_ms_gen": 3899,
+  "latency_ms_exec": 7,
+  "variant": "raw",
+  "rows": [
+    [
+      "Audio",
+      116
+    ],
+    [
+      "Cameras and camcorders",
+      359
+    ],
+    [
+      "Cell phones",
+      282
+    ],
+    [
+      "Computers",
+      460
+    ],
+    [
+      "Games and Toys",
+      47
+    ],
+    [
+      "Home Appliances",
+      661
+    ],
+    [
+      "Music, Movies and Audio Books",
+      91
+    ],
+    [
+      "TV and Video",
+      223
+    ]
+  ],
+  "columns": [
+    "ProductCategoryName",
+    "ProductCount"
+  ],
+  "row_count": 8
+}

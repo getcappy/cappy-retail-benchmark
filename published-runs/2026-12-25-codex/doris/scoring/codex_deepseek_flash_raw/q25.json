@@ -1,0 +1,13 @@
+{
+  "question_id": 25,
+  "verdict": "fail",
+  "analytical_verdict": "fail",
+  "reason": "The candidate uses unfiltered total FactSales instead of North America customer online sales, producing a different winning season and incompatible daily averages.",
+  "skipped_judge": false,
+  "judge_tokens_in": 5261,
+  "judge_tokens_out": 149,
+  "judge_latency_ms": 2327,
+  "judge_model": "k3.2-flash",
+  "judge_protocol": "analytical-v10",
+  "system": "codex_deepseek_flash_raw"
+}

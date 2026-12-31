@@ -1,0 +1,168 @@
+{
+  "question_id": 86,
+  "model": "deepseek-flash",
+  "sql": "WITH promo_sales AS\n(\n    SELECT\n        ps.ProductSubcategoryName AS ProductSubcategoryName,\n        fs.PromotionKey AS PromotionKey,\n        toFloat64(any(p.DiscountPercent)) AS DiscountPercent,\n        toFloat64(sum(fs.SalesQuantity)) AS TotalQty\n    FROM retail.FactOnlineSales AS fs\n    INNER JOIN retail.DimProduct AS dp\n        ON fs.ProductKey = dp.ProductKey\n    INNER JOIN retail.DimProductSubcategory AS ps\n        ON dp.ProductSubcategoryKey = ps.ProductSubcategoryKey\n    INNER JOIN retail.DimPromotion AS p\n        ON fs.PromotionKey = p.PromotionKey\n    WHERE toYear(fs.DateKey) = 2009\n      AND p.DiscountPercent IS NOT NULL\n    GROUP BY ps.ProductSubcategoryName, fs.PromotionKey\n)\nSELECT\n    ProductSubcategoryName,\n    count() AS PromotionCount,\n    corr(DiscountPercent, TotalQty) AS CorrelationDiscountVsQuantity\nFROM promo_sales\nGROUP BY ProductSubcategoryName\nORDER BY CorrelationDiscountVsQuantity DESC;",
+  "tokens_in": 5947,
+  "tokens_out": 998,
+  "latency_ms_gen": 5266,
+  "latency_ms_exec": 44,
+  "variant": "semantic",
+  "rows": [
+    [
+      "Laptops",
+      10,
+      -0.552016292868553
+    ],
+    [
+      "VCD & DVD",
+      12,
+      -0.6112218623498843
+    ],
+    [
+      "Boxed Games",
+      12,
+      -0.612266382692523
+    ],
+    [
+      "Water Heaters",
+      12,
+      -0.617832736646262
+    ],
+    [
+      "Cameras & Camcorders Accessories",
+      12,
+      -0.619086265089641
+    ],
+    [
+      "Bluetooth Headphones",
+      12,
+      -0.6214564906287979
+    ],
+    [
+      "Car Video",
+      12,
+      -0.6244631904063491
+    ],
+    [
+      "Smart phones & PDAs",
+      12,
+      -0.6303122156034763
+    ],
+    [
+      "Televisions",
+      12,
+      -0.6319957365805056
+    ],
+    [
+      "Air Conditioners",
+      12,
+      -0.6322476782870532
+    ],
+    [
+      "Cell phones Accessories",
+      12,
+      -0.6332336131938019
+    ],
+    [
+      "Home Theater System",
+      12,
+      -0.6339005149153896
+    ],
+    [
+      "Touch Screen Phones",
+      12,
+      -0.6340251702817004
+    ],
+    [
+      "Microwaves",
+      12,
+      -0.638355675321207
+    ],
+    [
+      "Camcorders",
+      12,
+      -0.6435401598743903
+    ],
+    [
+      "Movie DVD",
+      12,
+      -0.644816509527144
+    ],
+    [
+      "Home & Office Phones",
+      12,
+      -0.6448925905886969
+    ],
+    [
+      "MP4&MP3",
+      12,
+      -0.6456694971795435
+    ],
+    [
+      "Recording Pen",
+      12,
+      -0.6485654175846454
+    ],
+    [
+      "Computers Accessories",
+      12,
+      -0.6492061127673685
+    ],
+    [
+      "Printers, Scanners & Fax",
+      12,
+      -0.6497868285660262
+    ],
+    [
+      "Digital Cameras",
+      12,
+      -0.6539412105164779
+    ],
+    [
+      "Fans",
+      12,
+      -0.6551002721212175
+    ],
+    [
+      "Digital SLR Cameras",
+      12,
+      -0.6551287684370954
+    ],
+    [
+      "Lamps",
+      12,
+      -0.6572594219463971
+    ],
+    [
+      "Refrigerators",
+      12,
+      -0.6580440737538391
+    ],
+    [
+      "Projectors & Screens",
+      12,
+      -0.6603201564505976
+    ],
+    [
+      "Coffee Machines",
+      12,
+      -0.6668122597930577
+    ],
+    [
+      "Washers & Dryers",
+      12,
+      -0.6737420857164043
+    ],
+    [
+      "Monitors",
+      12,
+      -0.6830412214115974
+    ]
+  ],
+  "columns": [
+    "ProductSubcategoryName",
+    "PromotionCount",
+    "CorrelationDiscountVsQuantity"
+  ],
+  "row_count": 30
+}

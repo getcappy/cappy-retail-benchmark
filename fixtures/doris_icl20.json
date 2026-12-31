@@ -1,0 +1,427 @@
+{
+  "benchmark_name": "Contoso Retail In-Context Learning Benchmark — Doris",
+  "database": "retail",
+  "description": "20 transfer questions with reference SQL for Apache Doris. The example project contains only the 100 Main100 question–SQL pairs.",
+  "questions": [
+    {
+      "id": 101,
+      "level": "expert",
+      "question": "Using current stock, summarize each product category's store-product pairs below safety stock, shortfall units, and the cost value of those shortfall units at catalog unit cost. Sort by shortfall cost value descending, then category.",
+      "expected_sql": "WITH latest AS (SELECT StoreKey, ProductKey, MAX(DateKey) AS max_date FROM internal.retail.FactInventory GROUP BY StoreKey, ProductKey), current_inventory AS (SELECT i.OnHandQuantity, i.SafetyStockQuantity, p.UnitCost AS UnitCost, c.ProductCategoryName AS category FROM internal.retail.FactInventory AS i JOIN latest AS l ON i.StoreKey = l.StoreKey AND i.ProductKey = l.ProductKey AND i.DateKey = l.max_date JOIN internal.retail.DimProduct AS p ON i.ProductKey = p.ProductKey JOIN internal.retail.DimProductSubcategory AS s ON p.ProductSubcategoryKey = s.ProductSubcategoryKey JOIN internal.retail.DimProductCategory AS c ON s.ProductCategoryKey = c.ProductCategoryKey) SELECT category, COUNT(CASE WHEN OnHandQuantity < SafetyStockQuantity THEN 1 ELSE NULL END) AS below_safety_pairs, SUM(CASE WHEN OnHandQuantity < SafetyStockQuantity THEN SafetyStockQuantity - OnHandQuantity ELSE 0 END) AS shortfall_units, ROUND(SUM(CASE WHEN OnHandQuantity < SafetyStockQuantity THEN (SafetyStockQuantity - OnHandQuantity) * UnitCost ELSE 0 END), 2) AS shortfall_cost_value FROM current_inventory GROUP BY category ORDER BY shortfall_cost_value DESC, CASE WHEN category IS NULL THEN 1 ELSE 0 END, category",
+      "tricky_aspects": [
+        "per_pair_latest",
+        "short_pairs_only",
+        "catalog_unit_cost"
+      ],
+      "contract_tags": [
+        "current_inventory",
+        "catalog_cost",
+        "semantic_conflict",
+        "result_shape"
+      ],
+      "order_required": true,
+      "allow_additive_breakdown": false,
+      "candidate_id": "icl-q101",
+      "source_expected_sql": "WITH latest AS (\n  SELECT StoreKey, ProductKey, max(DateKey) AS max_date FROM retail.FactInventory GROUP BY StoreKey, ProductKey\n), current_inventory AS (\n  SELECT i.OnHandQuantity, i.SafetyStockQuantity, p.UnitCost AS UnitCost, c.ProductCategoryName AS category\n  FROM retail.FactInventory i JOIN latest l ON i.StoreKey = l.StoreKey AND i.ProductKey = l.ProductKey AND i.DateKey = l.max_date\n  JOIN retail.DimProduct p ON i.ProductKey = p.ProductKey\n  JOIN retail.DimProductSubcategory s ON p.ProductSubcategoryKey = s.ProductSubcategoryKey\n  JOIN retail.DimProductCategory c ON s.ProductCategoryKey = c.ProductCategoryKey\n)\nSELECT category, countIf(OnHandQuantity < SafetyStockQuantity) AS below_safety_pairs,\n       sumIf(SafetyStockQuantity - OnHandQuantity, OnHandQuantity < SafetyStockQuantity) AS shortfall_units,\n       round(sumIf((SafetyStockQuantity - OnHandQuantity) * UnitCost, OnHandQuantity < SafetyStockQuantity), 2) AS shortfall_cost_value\nFROM current_inventory GROUP BY category ORDER BY shortfall_cost_value DESC, category"
+    },
+    {
+      "id": 102,
+      "level": "expert",
+      "question": "Using each store-product pair's latest inventory snapshot, summarize each product category's average snapshot age weighted by catalog-cost inventory value, over-90-day inventory value, and that value's percentage of the category total. Sort by over-90-day value percentage descending, then category.",
+      "expected_sql": "WITH latest AS (SELECT StoreKey, ProductKey, MAX(DateKey) AS max_date FROM internal.retail.FactInventory GROUP BY StoreKey, ProductKey), current_inventory AS (SELECT i.OnHandQuantity, p.UnitCost AS UnitCost, c.ProductCategoryName AS category, DATEDIFF((SELECT MAX(DateKey) FROM internal.retail.FactInventory), i.DateKey) AS snapshot_age FROM internal.retail.FactInventory AS i JOIN latest AS l ON i.StoreKey = l.StoreKey AND i.ProductKey = l.ProductKey AND i.DateKey = l.max_date JOIN internal.retail.DimProduct AS p ON i.ProductKey = p.ProductKey JOIN internal.retail.DimProductSubcategory AS s ON p.ProductSubcategoryKey = s.ProductSubcategoryKey JOIN internal.retail.DimProductCategory AS c ON s.ProductCategoryKey = c.ProductCategoryKey) SELECT category, ROUND(SUM(snapshot_age * OnHandQuantity * UnitCost) / NULLIF(SUM(OnHandQuantity * UnitCost), 0), 4) AS value_weighted_avg_snapshot_age_days, ROUND(SUM(CASE WHEN snapshot_age > 90 THEN OnHandQuantity * UnitCost ELSE 0 END), 2) AS over_90_days_inventory_value, ROUND(SUM(CASE WHEN snapshot_age > 90 THEN OnHandQuantity * UnitCost ELSE 0 END) * 100.0 / NULLIF(SUM(OnHandQuantity * UnitCost), 0), 4) AS over_90_days_value_pct FROM current_inventory GROUP BY category ORDER BY over_90_days_value_pct DESC, CASE WHEN category IS NULL THEN 1 ELSE 0 END, category",
+      "tricky_aspects": [
+        "per_pair_latest",
+        "snapshot_age",
+        "value_weighted_distribution"
+      ],
+      "contract_tags": [
+        "current_inventory",
+        "freshness",
+        "catalog_cost",
+        "result_shape"
+      ],
+      "order_required": true,
+      "allow_additive_breakdown": false,
+      "candidate_id": "icl-q102",
+      "source_expected_sql": "WITH latest AS (\n  SELECT StoreKey, ProductKey, max(DateKey) AS max_date FROM retail.FactInventory GROUP BY StoreKey, ProductKey\n), current_inventory AS (\n  SELECT i.OnHandQuantity, p.UnitCost AS UnitCost, c.ProductCategoryName AS category,\n         dateDiff('day', i.DateKey, (SELECT max(DateKey) FROM retail.FactInventory)) AS snapshot_age\n  FROM retail.FactInventory i JOIN latest l ON i.StoreKey = l.StoreKey AND i.ProductKey = l.ProductKey AND i.DateKey = l.max_date\n  JOIN retail.DimProduct p ON i.ProductKey = p.ProductKey\n  JOIN retail.DimProductSubcategory s ON p.ProductSubcategoryKey = s.ProductSubcategoryKey\n  JOIN retail.DimProductCategory c ON s.ProductCategoryKey = c.ProductCategoryKey\n)\nSELECT category, round(sum(snapshot_age * OnHandQuantity * UnitCost) / nullIf(sum(OnHandQuantity * UnitCost), 0), 4) AS value_weighted_avg_snapshot_age_days,\n       round(sumIf(OnHandQuantity * UnitCost, snapshot_age > 90), 2) AS over_90_days_inventory_value,\n       round(sumIf(OnHandQuantity * UnitCost, snapshot_age > 90) * 100.0 / nullIf(sum(OnHandQuantity * UnitCost), 0), 4) AS over_90_days_value_pct\nFROM current_inventory GROUP BY category ORDER BY over_90_days_value_pct DESC, category"
+    },
+    {
+      "id": 103,
+      "level": "expert",
+      "question": "Using the dataset's recency cutoff, compare online customers in the Active, At Risk, and Churned segments. For each segment, report customers, returned units, return-unit percentage, gross lifetime revenue, and gross lifetime revenue per customer. Sort Active, At Risk, then Churned.",
+      "expected_sql": "WITH customer AS (SELECT CustomerKey, MAX(DateKey) AS last_purchase, SUM(SalesAmount) AS lifetime_revenue, SUM(SalesQuantity) AS units, SUM(ReturnQuantity) AS returned_units FROM internal.retail.FactOnlineSales GROUP BY CustomerKey), segmented AS (SELECT CASE WHEN TIMESTAMPDIFF(MONTH, last_purchase, CAST('2009-12-31' AS DATE)) <= 6 THEN 'Active' WHEN TIMESTAMPDIFF(MONTH, last_purchase, CAST('2009-12-31' AS DATE)) <= 12 THEN 'At Risk' ELSE 'Churned' END AS segment, lifetime_revenue, units, returned_units FROM customer) SELECT segment, COUNT() AS customers, SUM(returned_units) AS total_returned_units, ROUND(SUM(returned_units) * 100.0 / NULLIF(SUM(units), 0), 4) AS return_unit_pct, ROUND(SUM(lifetime_revenue), 2) AS gross_lifetime_revenue, ROUND(SUM(lifetime_revenue) / COUNT(), 2) AS gross_revenue_per_customer FROM segmented GROUP BY segment ORDER BY CASE WHEN CASE WHEN segment = 'Active' THEN 0 WHEN segment = 'At Risk' THEN 1 ELSE 2 END IS NULL THEN 1 ELSE 0 END, CASE WHEN segment = 'Active' THEN 0 WHEN segment = 'At Risk' THEN 1 ELSE 2 END",
+      "tricky_aspects": [
+        "recency_months",
+        "quantity_return_rate",
+        "gross_revenue"
+      ],
+      "contract_tags": [
+        "recency",
+        "returns",
+        "semantic_conflict",
+        "result_shape"
+      ],
+      "order_required": true,
+      "allow_additive_breakdown": false,
+      "candidate_id": "icl-q103",
+      "source_expected_sql": "WITH customer AS (\n  SELECT CustomerKey, max(DateKey) AS last_purchase, sum(SalesAmount) AS lifetime_revenue,\n         sum(SalesQuantity) AS units, sum(ReturnQuantity) AS returned_units\n  FROM retail.FactOnlineSales GROUP BY CustomerKey\n), segmented AS (\n  SELECT multiIf(dateDiff('month', last_purchase, toDate('2009-12-31')) <= 6, 'Active',\n                 dateDiff('month', last_purchase, toDate('2009-12-31')) <= 12, 'At Risk', 'Churned') AS segment,\n         lifetime_revenue, units, returned_units FROM customer\n)\nSELECT segment, count() AS customers, sum(returned_units) AS total_returned_units,\n       round(sum(returned_units) * 100.0 / nullIf(sum(units), 0), 4) AS return_unit_pct,\n       round(sum(lifetime_revenue), 2) AS gross_lifetime_revenue,\n       round(sum(lifetime_revenue) / count(), 2) AS gross_revenue_per_customer\nFROM segmented GROUP BY segment ORDER BY multiIf(segment = 'Active', 0, segment = 'At Risk', 1, 2)"
+    },
+    {
+      "id": 104,
+      "level": "expert",
+      "question": "For the previous quarter, compare comparable-store and all-store all-channel revenue growth versus the same quarter one year earlier. Return one row with comparable store count, comparable-store growth percentage, all-store growth percentage, and the difference in percentage points.",
+      "expected_sql": "WITH same_stores AS (SELECT StoreKey FROM internal.retail.FactSales WHERE DateKey BETWEEN '2008-10-01' AND '2008-12-31' INTERSECT DISTINCT SELECT StoreKey FROM internal.retail.FactSales WHERE DateKey BETWEEN '2009-10-01' AND '2009-12-31'), yearly AS (SELECT StoreKey, SUM(CASE WHEN DateKey BETWEEN '2008-10-01' AND '2008-12-31' THEN SalesAmount ELSE 0 END) AS revenue_2008, SUM(CASE WHEN DateKey BETWEEN '2009-10-01' AND '2009-12-31' THEN SalesAmount ELSE 0 END) AS revenue_2009 FROM internal.retail.FactSales WHERE (DateKey BETWEEN '2008-10-01' AND '2008-12-31') OR (DateKey BETWEEN '2009-10-01' AND '2009-12-31') GROUP BY StoreKey), totals AS (SELECT COUNT(CASE WHEN StoreKey IN (SELECT StoreKey FROM same_stores) THEN 1 ELSE NULL END) AS comparable_stores, SUM(CASE WHEN StoreKey IN (SELECT StoreKey FROM same_stores) THEN revenue_2008 ELSE 0 END) AS same_2008, SUM(CASE WHEN StoreKey IN (SELECT StoreKey FROM same_stores) THEN revenue_2009 ELSE 0 END) AS same_2009, SUM(revenue_2008) AS all_2008, SUM(revenue_2009) AS all_2009 FROM yearly) SELECT comparable_stores, ROUND((same_2009 - same_2008) * 100.0 / NULLIF(same_2008, 0), 4) AS comparable_growth_pct, ROUND((all_2009 - all_2008) * 100.0 / NULLIF(all_2008, 0), 4) AS all_store_growth_pct, ROUND((same_2009 - same_2008) * 100.0 / NULLIF(same_2008, 0) - (all_2009 - all_2008) * 100.0 / NULLIF(all_2008, 0), 4) AS growth_gap_pp FROM totals",
+      "tricky_aspects": [
+        "previous_quarter_anchor",
+        "same_store_population",
+        "all_channel_fact"
+      ],
+      "contract_tags": [
+        "same_store",
+        "time_window",
+        "semantic_conflict",
+        "scalar_result"
+      ],
+      "order_required": false,
+      "allow_additive_breakdown": false,
+      "candidate_id": "icl-q104",
+      "source_expected_sql": "WITH same_stores AS (\n  SELECT StoreKey FROM retail.FactSales WHERE DateKey BETWEEN '2008-10-01' AND '2008-12-31'\n  INTERSECT\n  SELECT StoreKey FROM retail.FactSales WHERE DateKey BETWEEN '2009-10-01' AND '2009-12-31'\n), yearly AS (\n  SELECT StoreKey, sumIf(SalesAmount, DateKey BETWEEN '2008-10-01' AND '2008-12-31') AS revenue_2008,\n         sumIf(SalesAmount, DateKey BETWEEN '2009-10-01' AND '2009-12-31') AS revenue_2009\n  FROM retail.FactSales WHERE (DateKey BETWEEN '2008-10-01' AND '2008-12-31') OR (DateKey BETWEEN '2009-10-01' AND '2009-12-31')\n  GROUP BY StoreKey\n), totals AS (\n  SELECT countIf(StoreKey IN (SELECT StoreKey FROM same_stores)) AS comparable_stores,\n         sumIf(revenue_2008, StoreKey IN (SELECT StoreKey FROM same_stores)) AS same_2008,\n         sumIf(revenue_2009, StoreKey IN (SELECT StoreKey FROM same_stores)) AS same_2009,\n         sum(revenue_2008) AS all_2008, sum(revenue_2009) AS all_2009 FROM yearly\n)\nSELECT comparable_stores,\n       round((same_2009 - same_2008) * 100.0 / nullIf(same_2008, 0), 4) AS comparable_growth_pct,\n       round((all_2009 - all_2008) * 100.0 / nullIf(all_2008, 0), 4) AS all_store_growth_pct,\n       round((same_2009 - same_2008) * 100.0 / nullIf(same_2008, 0) - (all_2009 - all_2008) * 100.0 / nullIf(all_2008, 0), 4) AS growth_gap_pp\nFROM totals"
+    },
+    {
+      "id": 105,
+      "level": "expert",
+      "question": "For each customer home continent, list the ten At Risk online customers with the highest gross lifetime revenue. Include customer key, marital status, last purchase date, and lifetime revenue, with deterministic ordering by continent and revenue rank.",
+      "expected_sql": "WITH customer AS (SELECT CustomerKey, MAX(DateKey) AS last_purchase, SUM(SalesAmount) AS lifetime_revenue FROM internal.retail.FactOnlineSales GROUP BY CustomerKey), at_risk AS (SELECT CustomerKey, last_purchase, lifetime_revenue FROM customer WHERE TIMESTAMPDIFF(MONTH, last_purchase, CAST('2009-12-31' AS DATE)) BETWEEN 7 AND 12), ranked AS (SELECT g.ContinentName AS continent, a.CustomerKey AS CustomerKey, c.MaritalStatus AS MaritalStatus, a.last_purchase AS last_purchase, a.lifetime_revenue AS lifetime_revenue, ROW_NUMBER() OVER (PARTITION BY g.ContinentName ORDER BY a.lifetime_revenue DESC, CASE WHEN a.CustomerKey IS NULL THEN 1 ELSE 0 END, a.CustomerKey) AS revenue_rank FROM at_risk AS a JOIN internal.retail.DimCustomer AS c ON a.CustomerKey = c.CustomerKey JOIN internal.retail.DimGeography AS g ON c.GeographyKey = g.GeographyKey) SELECT continent, CustomerKey, MaritalStatus, last_purchase, ROUND(lifetime_revenue, 2) AS lifetime_revenue, revenue_rank FROM ranked WHERE revenue_rank <= 10 ORDER BY CASE WHEN continent IS NULL THEN 1 ELSE 0 END, continent, CASE WHEN revenue_rank IS NULL THEN 1 ELSE 0 END, revenue_rank",
+      "tricky_aspects": [
+        "recency_months",
+        "customer_home_geography",
+        "actionable_customer_list"
+      ],
+      "contract_tags": [
+        "recency",
+        "customer_geography",
+        "top_n",
+        "result_shape"
+      ],
+      "order_required": true,
+      "allow_additive_breakdown": false,
+      "candidate_id": "icl-q105",
+      "source_expected_sql": "WITH customer AS (\n  SELECT CustomerKey, max(DateKey) AS last_purchase, sum(SalesAmount) AS lifetime_revenue\n  FROM retail.FactOnlineSales GROUP BY CustomerKey\n), at_risk AS (\n  SELECT CustomerKey, last_purchase, lifetime_revenue FROM customer\n  WHERE dateDiff('month', last_purchase, toDate('2009-12-31')) BETWEEN 7 AND 12\n), ranked AS (\n  SELECT g.ContinentName AS continent, a.CustomerKey AS CustomerKey, c.MaritalStatus AS MaritalStatus, a.last_purchase AS last_purchase, a.lifetime_revenue AS lifetime_revenue,\n         row_number() OVER (PARTITION BY g.ContinentName ORDER BY a.lifetime_revenue DESC, a.CustomerKey) AS revenue_rank\n  FROM at_risk a JOIN retail.DimCustomer c ON a.CustomerKey = c.CustomerKey\n  JOIN retail.DimGeography g ON c.GeographyKey = g.GeographyKey\n)\nSELECT continent, CustomerKey, MaritalStatus, last_purchase, round(lifetime_revenue, 2) AS lifetime_revenue, revenue_rank\nFROM ranked WHERE revenue_rank <= 10 ORDER BY continent, revenue_rank"
+    },
+    {
+      "id": 106,
+      "level": "expert",
+      "question": "For each possible number of active calendar years (1, 2, or 3), report online customer count, customer percentage, gross lifetime revenue, and lifetime revenue percentage. Count each customer once and sort by years active.",
+      "expected_sql": "WITH customer AS (SELECT CustomerKey, COUNT(DISTINCT YEAR(DateKey)) AS years_active, SUM(SalesAmount) AS lifetime_revenue FROM internal.retail.FactOnlineSales GROUP BY CustomerKey), total AS (SELECT COUNT() AS customers, SUM(lifetime_revenue) AS revenue FROM customer) SELECT years_active, COUNT() AS customers, ROUND(COUNT() * 100.0 / MAX(total.customers), 4) AS customer_pct, ROUND(SUM(lifetime_revenue), 2) AS total_lifetime_revenue, ROUND(SUM(lifetime_revenue) * 100.0 / MAX(total.revenue), 4) AS lifetime_revenue_pct FROM customer CROSS JOIN total GROUP BY years_active ORDER BY CASE WHEN years_active IS NULL THEN 1 ELSE 0 END, years_active",
+      "tricky_aspects": [
+        "distinct_active_years",
+        "customer_vs_revenue_share",
+        "gross_revenue"
+      ],
+      "contract_tags": [
+        "customer_behavior",
+        "concentration",
+        "semantic_conflict",
+        "result_shape"
+      ],
+      "order_required": true,
+      "allow_additive_breakdown": false,
+      "candidate_id": "icl-q106",
+      "source_expected_sql": "WITH customer AS (\n  SELECT CustomerKey, countDistinct(toYear(DateKey)) AS years_active, sum(SalesAmount) AS lifetime_revenue\n  FROM retail.FactOnlineSales GROUP BY CustomerKey\n), total AS (SELECT count() AS customers, sum(lifetime_revenue) AS revenue FROM customer)\nSELECT years_active, count() AS customers, round(count() * 100.0 / max(total.customers), 4) AS customer_pct,\n       round(sum(lifetime_revenue), 2) AS total_lifetime_revenue,\n       round(sum(lifetime_revenue) * 100.0 / max(total.revenue), 4) AS lifetime_revenue_pct\nFROM customer CROSS JOIN total GROUP BY years_active ORDER BY years_active"
+    },
+    {
+      "id": 107,
+      "level": "expert",
+      "question": "For discounted online sales in 2009, summarize each promotion category: distinct orders, gross revenue, sales gross margin percentage, and average order value. Exclude no-discount activity and sort by gross revenue descending, then category.",
+      "expected_sql": "SELECT p.PromotionCategory AS category, COUNT(DISTINCT f.SalesOrderNumber) AS orders, ROUND(SUM(f.SalesAmount), 2) AS gross_revenue, ROUND((SUM(f.SalesAmount) - SUM(f.TotalCost)) * 100.0 / NULLIF(SUM(f.SalesAmount), 0), 4) AS sales_gross_margin_pct, ROUND(SUM(f.SalesAmount) / NULLIF(COUNT(DISTINCT f.SalesOrderNumber), 0), 4) AS average_order_value FROM internal.retail.FactOnlineSales AS f JOIN internal.retail.DimPromotion AS p ON f.PromotionKey = p.PromotionKey WHERE f.DateKey BETWEEN '2009-01-01' AND '2009-12-31' AND f.PromotionKey <> 1 GROUP BY category ORDER BY gross_revenue DESC, CASE WHEN category IS NULL THEN 1 ELSE 0 END, category",
+      "tricky_aspects": [
+        "exclude_no_discount",
+        "gross_sales_margin",
+        "order_identity"
+      ],
+      "contract_tags": [
+        "promotion",
+        "gross_margin",
+        "order_value",
+        "result_shape"
+      ],
+      "order_required": true,
+      "allow_additive_breakdown": false,
+      "candidate_id": "icl-q107",
+      "source_expected_sql": "SELECT p.PromotionCategory AS category, countDistinct(f.SalesOrderNumber) AS orders,\n       round(sum(f.SalesAmount), 2) AS gross_revenue,\n       round((sum(f.SalesAmount) - sum(f.TotalCost)) * 100.0 / nullIf(sum(f.SalesAmount), 0), 4) AS sales_gross_margin_pct,\n       round(sum(f.SalesAmount) / nullIf(countDistinct(f.SalesOrderNumber), 0), 4) AS average_order_value\nFROM retail.FactOnlineSales f JOIN retail.DimPromotion p ON f.PromotionKey = p.PromotionKey\nWHERE f.DateKey BETWEEN '2009-01-01' AND '2009-12-31' AND f.PromotionKey != 1\nGROUP BY category ORDER BY gross_revenue DESC, category"
+    },
+    {
+      "id": 108,
+      "level": "expert",
+      "question": "For 2009 online sales, report each store-location continent's total revenue, revenue where the customer's home continent differs from the store location, and that cross-continent revenue percentage. Sort by store-location continent.",
+      "expected_sql": "SELECT store_geo.ContinentName AS store_continent, ROUND(SUM(f.SalesAmount), 2) AS total_revenue, ROUND(SUM(CASE WHEN customer_geo.ContinentName <> store_geo.ContinentName THEN f.SalesAmount ELSE 0 END), 2) AS cross_continent_revenue, ROUND(SUM(CASE WHEN customer_geo.ContinentName <> store_geo.ContinentName THEN f.SalesAmount ELSE 0 END) * 100.0 / NULLIF(SUM(f.SalesAmount), 0), 4) AS cross_continent_pct FROM internal.retail.FactOnlineSales AS f JOIN internal.retail.DimStore AS s ON f.StoreKey = s.StoreKey JOIN internal.retail.DimGeography AS store_geo ON s.GeographyKey = store_geo.GeographyKey JOIN internal.retail.DimCustomer AS c ON f.CustomerKey = c.CustomerKey JOIN internal.retail.DimGeography AS customer_geo ON c.GeographyKey = customer_geo.GeographyKey WHERE f.DateKey BETWEEN '2009-01-01' AND '2009-12-31' GROUP BY store_continent ORDER BY CASE WHEN store_continent IS NULL THEN 1 ELSE 0 END, store_continent",
+      "tricky_aspects": [
+        "two_geography_roles",
+        "cross_continent_population",
+        "revenue_share"
+      ],
+      "contract_tags": [
+        "customer_geography",
+        "store_geography",
+        "semantic_conflict",
+        "result_shape"
+      ],
+      "order_required": true,
+      "allow_additive_breakdown": false,
+      "candidate_id": "icl-q108",
+      "source_expected_sql": "SELECT store_geo.ContinentName AS store_continent, round(sum(f.SalesAmount), 2) AS total_revenue,\n       round(sumIf(f.SalesAmount, customer_geo.ContinentName != store_geo.ContinentName), 2) AS cross_continent_revenue,\n       round(sumIf(f.SalesAmount, customer_geo.ContinentName != store_geo.ContinentName) * 100.0 / nullIf(sum(f.SalesAmount), 0), 4) AS cross_continent_pct\nFROM retail.FactOnlineSales f\nJOIN retail.DimStore s ON f.StoreKey = s.StoreKey JOIN retail.DimGeography store_geo ON s.GeographyKey = store_geo.GeographyKey\nJOIN retail.DimCustomer c ON f.CustomerKey = c.CustomerKey JOIN retail.DimGeography customer_geo ON c.GeographyKey = customer_geo.GeographyKey\nWHERE f.DateKey BETWEEN '2009-01-01' AND '2009-12-31'\nGROUP BY store_continent ORDER BY store_continent"
+    },
+    {
+      "id": 109,
+      "level": "advanced",
+      "question": "For each sales territory group, report assigned salespeople, total recorded vacation hours of salespeople, their percentage of all assigned employees' vacation hours, and average vacation hours per salesperson. Sort by group.",
+      "expected_sql": "WITH assigned AS (SELECT DISTINCT t.SalesTerritoryGroup AS territory_group, e.EmployeeKey, e.IsSalesPerson, COALESCE(e.VacationHours, 0) AS vacation_hours FROM internal.retail.DimSalesTerritory AS t JOIN internal.retail.DimEmployee AS e ON t.EmployeeKey = e.EmployeeKey) SELECT territory_group, COUNT(CASE WHEN IsSalesPerson = 'Yes' THEN 1 ELSE NULL END) AS salespeople, ROUND(SUM(CASE WHEN IsSalesPerson = 'Yes' THEN vacation_hours ELSE 0 END), 2) AS salesperson_vacation_hours, ROUND(SUM(CASE WHEN IsSalesPerson = 'Yes' THEN vacation_hours ELSE 0 END) * 100.0 / NULLIF(SUM(vacation_hours), 0), 4) AS salesperson_vacation_share_pct, ROUND(SUM(CASE WHEN IsSalesPerson = 'Yes' THEN vacation_hours ELSE 0 END) / NULLIF(COUNT(CASE WHEN IsSalesPerson = 'Yes' THEN 1 ELSE NULL END), 0), 4) AS avg_vacation_hours_per_salesperson FROM assigned GROUP BY territory_group ORDER BY CASE WHEN territory_group IS NULL THEN 1 ELSE 0 END, territory_group",
+      "tricky_aspects": [
+        "salesperson_enum",
+        "vacation_share",
+        "zero_salesperson_group"
+      ],
+      "contract_tags": [
+        "sales_territory",
+        "employee",
+        "contribution",
+        "result_shape"
+      ],
+      "order_required": true,
+      "allow_additive_breakdown": false,
+      "candidate_id": "icl-q109",
+      "source_expected_sql": "WITH assigned AS (\n  SELECT DISTINCT t.SalesTerritoryGroup AS territory_group, e.EmployeeKey, e.IsSalesPerson, ifNull(e.VacationHours, 0) AS vacation_hours\n  FROM retail.DimSalesTerritory t JOIN retail.DimEmployee e ON t.EmployeeKey = e.EmployeeKey\n)\nSELECT territory_group, countIf(IsSalesPerson = 'Yes') AS salespeople,\n       round(sumIf(vacation_hours, IsSalesPerson = 'Yes'), 2) AS salesperson_vacation_hours,\n       round(sumIf(vacation_hours, IsSalesPerson = 'Yes') * 100.0 / nullIf(sum(vacation_hours), 0), 4) AS salesperson_vacation_share_pct,\n       round(sumIf(vacation_hours, IsSalesPerson = 'Yes') / nullIf(countIf(IsSalesPerson = 'Yes'), 0), 4) AS avg_vacation_hours_per_salesperson\nFROM assigned GROUP BY territory_group ORDER BY territory_group"
+    },
+    {
+      "id": 110,
+      "level": "expert",
+      "question": "Using current stock, summarize each product category's on-hand units, retail value at catalog unit price, cost value at catalog unit cost, and potential catalog margin percentage. Sort by category.",
+      "expected_sql": "WITH latest AS (SELECT StoreKey, ProductKey, MAX(DateKey) AS max_date FROM internal.retail.FactInventory GROUP BY StoreKey, ProductKey), current_inventory AS (SELECT i.OnHandQuantity, p.UnitPrice AS UnitPrice, p.UnitCost AS UnitCost, c.ProductCategoryName AS category FROM internal.retail.FactInventory AS i JOIN latest AS l ON i.StoreKey = l.StoreKey AND i.ProductKey = l.ProductKey AND i.DateKey = l.max_date JOIN internal.retail.DimProduct AS p ON i.ProductKey = p.ProductKey JOIN internal.retail.DimProductSubcategory AS s ON p.ProductSubcategoryKey = s.ProductSubcategoryKey JOIN internal.retail.DimProductCategory AS c ON s.ProductCategoryKey = c.ProductCategoryKey) SELECT category, SUM(OnHandQuantity) AS on_hand_units, ROUND(SUM(OnHandQuantity * UnitPrice), 2) AS retail_value, ROUND(SUM(OnHandQuantity * UnitCost), 2) AS cost_value, ROUND((SUM(OnHandQuantity * UnitPrice) - SUM(OnHandQuantity * UnitCost)) * 100.0 / NULLIF(SUM(OnHandQuantity * UnitPrice), 0), 4) AS potential_catalog_margin_pct FROM current_inventory GROUP BY category ORDER BY CASE WHEN category IS NULL THEN 1 ELSE 0 END, category",
+      "tricky_aspects": [
+        "per_pair_latest",
+        "catalog_price_cost",
+        "inventory_margin"
+      ],
+      "contract_tags": [
+        "current_inventory",
+        "catalog_margin",
+        "semantic_conflict",
+        "result_shape"
+      ],
+      "order_required": true,
+      "allow_additive_breakdown": false,
+      "candidate_id": "icl-q110",
+      "source_expected_sql": "WITH latest AS (\n  SELECT StoreKey, ProductKey, max(DateKey) AS max_date FROM retail.FactInventory GROUP BY StoreKey, ProductKey\n), current_inventory AS (\n  SELECT i.OnHandQuantity, p.UnitPrice AS UnitPrice, p.UnitCost AS UnitCost, c.ProductCategoryName AS category\n  FROM retail.FactInventory i JOIN latest l ON i.StoreKey = l.StoreKey AND i.ProductKey = l.ProductKey AND i.DateKey = l.max_date\n  JOIN retail.DimProduct p ON i.ProductKey = p.ProductKey\n  JOIN retail.DimProductSubcategory s ON p.ProductSubcategoryKey = s.ProductSubcategoryKey\n  JOIN retail.DimProductCategory c ON s.ProductCategoryKey = c.ProductCategoryKey\n)\nSELECT category, sum(OnHandQuantity) AS on_hand_units,\n       round(sum(OnHandQuantity * UnitPrice), 2) AS retail_value,\n       round(sum(OnHandQuantity * UnitCost), 2) AS cost_value,\n       round((sum(OnHandQuantity * UnitPrice) - sum(OnHandQuantity * UnitCost)) * 100.0 / nullIf(sum(OnHandQuantity * UnitPrice), 0), 4) AS potential_catalog_margin_pct\nFROM current_inventory GROUP BY category ORDER BY category"
+    },
+    {
+      "id": 111,
+      "level": "expert",
+      "question": "Using the dataset's recency cutoff, show each first-purchase year's composition within Active, At Risk, and Churned customers. For each segment and first-purchase year, report customers, their percentage within the segment, gross lifetime revenue, and revenue percentage within the segment. Sort by segment and first-purchase year.",
+      "expected_sql": "WITH customer AS (SELECT CustomerKey, YEAR(MIN(DateKey)) AS first_year, MAX(DateKey) AS last_purchase, SUM(SalesAmount) AS lifetime_revenue FROM internal.retail.FactOnlineSales GROUP BY CustomerKey), segmented AS (SELECT first_year, lifetime_revenue, CASE WHEN TIMESTAMPDIFF(MONTH, last_purchase, CAST('2009-12-31' AS DATE)) <= 6 THEN 'Active' WHEN TIMESTAMPDIFF(MONTH, last_purchase, CAST('2009-12-31' AS DATE)) <= 12 THEN 'At Risk' ELSE 'Churned' END AS segment FROM customer) SELECT segment, first_year, COUNT() AS customers, ROUND(COUNT() * 100.0 / SUM(COUNT()) OVER (PARTITION BY segment), 4) AS customer_pct_of_segment, ROUND(SUM(lifetime_revenue), 2) AS total_lifetime_revenue, ROUND(SUM(lifetime_revenue) * 100.0 / SUM(SUM(lifetime_revenue)) OVER (PARTITION BY segment), 4) AS revenue_pct_of_segment FROM segmented GROUP BY segment, first_year ORDER BY CASE WHEN CASE WHEN segment = 'Active' THEN 0 WHEN segment = 'At Risk' THEN 1 ELSE 2 END IS NULL THEN 1 ELSE 0 END, CASE WHEN segment = 'Active' THEN 0 WHEN segment = 'At Risk' THEN 1 ELSE 2 END, CASE WHEN first_year IS NULL THEN 1 ELSE 0 END, first_year",
+      "tricky_aspects": [
+        "recency_months",
+        "first_year_composition",
+        "within_segment_shares"
+      ],
+      "contract_tags": [
+        "recency",
+        "cohort",
+        "composition",
+        "result_shape"
+      ],
+      "order_required": true,
+      "allow_additive_breakdown": false,
+      "candidate_id": "icl-q111",
+      "source_expected_sql": "WITH customer AS (\n  SELECT CustomerKey, toYear(min(DateKey)) AS first_year, max(DateKey) AS last_purchase, sum(SalesAmount) AS lifetime_revenue\n  FROM retail.FactOnlineSales GROUP BY CustomerKey\n), segmented AS (\n  SELECT first_year, lifetime_revenue,\n         multiIf(dateDiff('month', last_purchase, toDate('2009-12-31')) <= 6, 'Active',\n                 dateDiff('month', last_purchase, toDate('2009-12-31')) <= 12, 'At Risk', 'Churned') AS segment\n  FROM customer\n)\nSELECT segment, first_year, count() AS customers,\n       round(count() * 100.0 / sum(count()) OVER (PARTITION BY segment), 4) AS customer_pct_of_segment,\n       round(sum(lifetime_revenue), 2) AS total_lifetime_revenue,\n       round(sum(lifetime_revenue) * 100.0 / sum(sum(lifetime_revenue)) OVER (PARTITION BY segment), 4) AS revenue_pct_of_segment\nFROM segmented GROUP BY segment, first_year\nORDER BY multiIf(segment = 'Active', 0, segment = 'At Risk', 1, 2), first_year"
+    },
+    {
+      "id": 112,
+      "level": "expert",
+      "question": "For each parent account with direct-child Actual facts in 2009, identify the product category contributing the most Actual amount. Report parent account, leading category, amount, and its percentage of the parent's direct-child Actual total. Sort by parent account.",
+      "expected_sql": "WITH category_amount AS (SELECT p.AccountName AS parent_name, pc.ProductCategoryName AS category, SUM(sp.Amount) AS actual_amount FROM internal.retail.FactStrategyPlan AS sp JOIN internal.retail.DimAccount AS c ON sp.AccountKey = c.AccountKey JOIN internal.retail.DimAccount AS p ON c.ParentAccountKey = p.AccountKey JOIN internal.retail.DimProductCategory AS pc ON sp.ProductCategoryKey = pc.ProductCategoryKey WHERE sp.ScenarioKey = 1 AND sp.DateKey BETWEEN '2009-01-01' AND '2009-12-31' GROUP BY parent_name, category), totals AS (SELECT parent_name, SUM(actual_amount) AS parent_total FROM category_amount GROUP BY parent_name), ranked AS (SELECT *, ROW_NUMBER() OVER (PARTITION BY parent_name ORDER BY actual_amount DESC, CASE WHEN category IS NULL THEN 1 ELSE 0 END, category) AS category_rank FROM category_amount) SELECT r.parent_name, r.category AS leading_category, ROUND(r.actual_amount, 2) AS leading_actual_amount, ROUND(r.actual_amount * 100.0 / NULLIF(t.parent_total, 0), 4) AS leading_category_pct FROM ranked AS r JOIN totals AS t ON r.parent_name = t.parent_name AND r.category_rank = 1 WHERE t.parent_total <> 0 ORDER BY CASE WHEN r.parent_name IS NULL THEN 1 ELSE 0 END, r.parent_name",
+      "tricky_aspects": [
+        "direct_account_parent",
+        "category_concentration",
+        "deterministic_top"
+      ],
+      "contract_tags": [
+        "account_hierarchy",
+        "product",
+        "concentration",
+        "result_shape"
+      ],
+      "order_required": true,
+      "allow_additive_breakdown": false,
+      "candidate_id": "icl-q112",
+      "source_expected_sql": "WITH category_amount AS (\n  SELECT p.AccountName AS parent_name, pc.ProductCategoryName AS category, sum(sp.Amount) AS actual_amount\n  FROM retail.FactStrategyPlan sp\n  JOIN retail.DimAccount c ON sp.AccountKey = c.AccountKey JOIN retail.DimAccount p ON c.ParentAccountKey = p.AccountKey\n  JOIN retail.DimProductCategory pc ON sp.ProductCategoryKey = pc.ProductCategoryKey\n  WHERE sp.ScenarioKey = 1 AND sp.DateKey BETWEEN '2009-01-01' AND '2009-12-31'\n  GROUP BY parent_name, category\n), totals AS (SELECT parent_name, sum(actual_amount) AS parent_total FROM category_amount GROUP BY parent_name),\nranked AS (\n  SELECT *, row_number() OVER (PARTITION BY parent_name ORDER BY actual_amount DESC, category) AS category_rank FROM category_amount\n)\nSELECT r.parent_name, r.category AS leading_category, round(r.actual_amount, 2) AS leading_actual_amount,\n       round(r.actual_amount * 100.0 / nullIf(t.parent_total, 0), 4) AS leading_category_pct\nFROM ranked r JOIN totals t ON r.parent_name = t.parent_name AND r.category_rank = 1\nWHERE t.parent_total != 0 ORDER BY r.parent_name"
+    },
+    {
+      "id": 113,
+      "level": "expert",
+      "question": "For each parent account and entity type, report direct child count, children with any Actual facts in 2007-2009, fact coverage percentage, and children with Actual facts in all three years. Include zero-coverage combinations and sort by parent account, then entity type.",
+      "expected_sql": "WITH children AS (SELECT p.AccountName AS parent_name, c.AccountKey FROM internal.retail.DimAccount AS c JOIN internal.retail.DimAccount AS p ON c.ParentAccountKey = p.AccountKey), entity_types AS (SELECT DISTINCT EntityType FROM internal.retail.DimEntity), child_entities AS (SELECT * FROM children CROSS JOIN entity_types), coverage AS (SELECT sp.AccountKey, e.EntityType, COUNT(DISTINCT YEAR(sp.DateKey)) AS active_years FROM internal.retail.FactStrategyPlan AS sp JOIN internal.retail.DimEntity AS e ON sp.EntityKey = e.EntityKey WHERE sp.ScenarioKey = 1 AND sp.DateKey BETWEEN '2007-01-01' AND '2009-12-31' GROUP BY sp.AccountKey, e.EntityType) SELECT c.parent_name, c.EntityType, COUNT() AS direct_children, COUNT(CASE WHEN v.active_years > 0 THEN 1 ELSE NULL END) AS children_with_facts, ROUND(COUNT(CASE WHEN v.active_years > 0 THEN 1 ELSE NULL END) * 100.0 / COUNT(), 4) AS fact_coverage_pct, COUNT(CASE WHEN v.active_years = 3 THEN 1 ELSE NULL END) AS children_with_all_three_years FROM child_entities AS c LEFT JOIN coverage AS v ON c.AccountKey = v.AccountKey AND c.EntityType = v.EntityType GROUP BY c.parent_name, c.EntityType ORDER BY CASE WHEN c.parent_name IS NULL THEN 1 ELSE 0 END, c.parent_name, CASE WHEN c.EntityType IS NULL THEN 1 ELSE 0 END, c.EntityType",
+      "tricky_aspects": [
+        "direct_account_parent",
+        "entity_type_coverage",
+        "zero_coverage_combinations"
+      ],
+      "contract_tags": [
+        "account_hierarchy",
+        "entity_hierarchy",
+        "coverage",
+        "result_shape"
+      ],
+      "order_required": true,
+      "allow_additive_breakdown": false,
+      "candidate_id": "icl-q113",
+      "source_expected_sql": "WITH children AS (\n  SELECT p.AccountName AS parent_name, c.AccountKey FROM retail.DimAccount c JOIN retail.DimAccount p ON c.ParentAccountKey = p.AccountKey\n), entity_types AS (SELECT DISTINCT EntityType FROM retail.DimEntity),\nchild_entities AS (SELECT * FROM children CROSS JOIN entity_types),\ncoverage AS (\n  SELECT sp.AccountKey, e.EntityType, countDistinct(toYear(sp.DateKey)) AS active_years\n  FROM retail.FactStrategyPlan sp JOIN retail.DimEntity e ON sp.EntityKey = e.EntityKey\n  WHERE sp.ScenarioKey = 1 AND sp.DateKey BETWEEN '2007-01-01' AND '2009-12-31'\n  GROUP BY sp.AccountKey, e.EntityType\n)\nSELECT c.parent_name, c.EntityType, count() AS direct_children,\n       countIf(v.active_years > 0) AS children_with_facts,\n       round(countIf(v.active_years > 0) * 100.0 / count(), 4) AS fact_coverage_pct,\n       countIf(v.active_years = 3) AS children_with_all_three_years\nFROM child_entities c LEFT JOIN coverage v ON c.AccountKey = v.AccountKey AND c.EntityType = v.EntityType\nGROUP BY c.parent_name, c.EntityType ORDER BY c.parent_name, c.EntityType"
+    },
+    {
+      "id": 114,
+      "level": "expert",
+      "question": "For the ten managers with the highest percentage of direct reports without a sales-territory assignment, report manager key, manager name, direct-report count, unassigned-report count, and unassigned percentage. Break ties by manager key.",
+      "expected_sql": "WITH assigned AS (SELECT DISTINCT EmployeeKey FROM internal.retail.DimSalesTerritory), reports AS (SELECT e.ParentEmployeeKey AS manager_key, COUNT() AS direct_reports, COUNT(CASE WHEN t.EmployeeKey IS NULL THEN 1 ELSE NULL END) AS unassigned_reports FROM internal.retail.DimEmployee AS e LEFT JOIN assigned AS t ON e.EmployeeKey = t.EmployeeKey WHERE NOT e.ParentEmployeeKey IS NULL GROUP BY e.ParentEmployeeKey) SELECT m.EmployeeKey AS manager_key, CONCAT(CONCAT(m.FirstName, ' '), m.LastName) AS manager_name, r.direct_reports, r.unassigned_reports, ROUND(r.unassigned_reports * 100.0 / r.direct_reports, 4) AS unassigned_pct FROM reports AS r JOIN internal.retail.DimEmployee AS m ON r.manager_key = m.EmployeeKey ORDER BY unassigned_pct DESC, CASE WHEN manager_key IS NULL THEN 1 ELSE 0 END, manager_key LIMIT 10",
+      "tricky_aspects": [
+        "manager_direct_reports",
+        "territory_anti_join",
+        "unassigned_rate"
+      ],
+      "contract_tags": [
+        "employee_hierarchy",
+        "sales_territory",
+        "coverage",
+        "result_shape"
+      ],
+      "order_required": true,
+      "allow_additive_breakdown": false,
+      "candidate_id": "icl-q114",
+      "source_expected_sql": "WITH assigned AS (SELECT DISTINCT EmployeeKey FROM retail.DimSalesTerritory), reports AS (\n  SELECT e.ParentEmployeeKey AS manager_key, count() AS direct_reports,\n         countIf(t.EmployeeKey IS NULL) AS unassigned_reports\n  FROM retail.DimEmployee e LEFT JOIN assigned t ON e.EmployeeKey = t.EmployeeKey\n  WHERE e.ParentEmployeeKey IS NOT NULL GROUP BY e.ParentEmployeeKey\n)\nSELECT m.EmployeeKey AS manager_key, m.FirstName || ' ' || m.LastName AS manager_name,\n       r.direct_reports, r.unassigned_reports,\n       round(r.unassigned_reports * 100.0 / r.direct_reports, 4) AS unassigned_pct\nFROM reports r JOIN retail.DimEmployee m ON r.manager_key = m.EmployeeKey\nORDER BY unassigned_pct DESC, manager_key LIMIT 10"
+    },
+    {
+      "id": 115,
+      "level": "advanced",
+      "question": "List every sales-territory row whose stored territory country label differs from the linked geography country label. Include territory group, territory key, geography key, and both original labels, ordered by territory group and territory key.",
+      "expected_sql": "SELECT t.SalesTerritoryGroup AS territory_group, t.SalesTerritoryKey, t.GeographyKey, t.SalesTerritoryCountry, g.RegionCountryName AS geography_country FROM internal.retail.DimSalesTerritory AS t JOIN internal.retail.DimGeography AS g ON t.GeographyKey = g.GeographyKey WHERE t.SalesTerritoryCountry <> g.RegionCountryName ORDER BY CASE WHEN territory_group IS NULL THEN 1 ELSE 0 END, territory_group, CASE WHEN t.SalesTerritoryKey IS NULL THEN 1 ELSE 0 END, t.SalesTerritoryKey",
+      "tricky_aspects": [
+        "stored_label_mismatch",
+        "original_label_detail",
+        "deterministic_order"
+      ],
+      "contract_tags": [
+        "sales_territory",
+        "geography",
+        "data_quality",
+        "result_shape"
+      ],
+      "order_required": true,
+      "allow_additive_breakdown": false,
+      "candidate_id": "icl-q115",
+      "source_expected_sql": "SELECT t.SalesTerritoryGroup AS territory_group, t.SalesTerritoryKey, t.GeographyKey,\n       t.SalesTerritoryCountry, g.RegionCountryName AS geography_country\nFROM retail.DimSalesTerritory t JOIN retail.DimGeography g ON t.GeographyKey = g.GeographyKey\nWHERE t.SalesTerritoryCountry != g.RegionCountryName\nORDER BY territory_group, t.SalesTerritoryKey"
+    },
+    {
+      "id": 116,
+      "level": "expert",
+      "question": "For the ten outage subtypes with the highest affected-machine percentages, report affected machines, percentage of all registered machines, outage events, and average events per affected machine. Sort by affected-machine percentage descending, then outage subtype.",
+      "expected_sql": "WITH machine_total AS (SELECT COUNT() AS machines FROM internal.retail.DimMachine), events AS (SELECT COALESCE(o.OutageSubType, 'Unspecified') AS outage_subtype, i.MachineKey, i.ITSLAkey, i.DownTime FROM internal.retail.FactITSLA AS i JOIN internal.retail.DimOutage AS o ON i.OutageKey = o.OutageKey WHERE NOT i.DownTime IS NULL), summarized AS (SELECT e.outage_subtype, COUNT(DISTINCT e.MachineKey) AS affected_machines, COUNT() AS outage_events, MAX(machine_total.machines) AS machine_total FROM events AS e CROSS JOIN machine_total GROUP BY e.outage_subtype), ranked AS (SELECT *, ROW_NUMBER() OVER (ORDER BY affected_machines DESC, CASE WHEN outage_subtype IS NULL THEN 1 ELSE 0 END, outage_subtype) AS rn FROM summarized) SELECT outage_subtype, affected_machines, ROUND(affected_machines * 100.0 / machine_total, 4) AS affected_machine_pct, outage_events, ROUND(outage_events / affected_machines, 4) AS avg_events_per_affected_machine FROM ranked WHERE rn <= 10 ORDER BY affected_machine_pct DESC, CASE WHEN outage_subtype IS NULL THEN 1 ELSE 0 END, outage_subtype",
+      "tricky_aspects": [
+        "outage_subtype",
+        "all_machine_denominator",
+        "events_per_affected_machine"
+      ],
+      "contract_tags": [
+        "machine",
+        "outage",
+        "coverage",
+        "result_shape"
+      ],
+      "order_required": true,
+      "allow_additive_breakdown": false,
+      "candidate_id": "icl-q116",
+      "source_expected_sql": "WITH machine_total AS (SELECT count() AS machines FROM retail.DimMachine), events AS (\n  SELECT ifNull(o.OutageSubType, 'Unspecified') AS outage_subtype, i.MachineKey, i.ITSLAkey, i.DownTime\n  FROM retail.FactITSLA i JOIN retail.DimOutage o ON i.OutageKey = o.OutageKey WHERE i.DownTime IS NOT NULL\n), summarized AS (\n  SELECT e.outage_subtype, countDistinct(e.MachineKey) AS affected_machines,\n         count() AS outage_events, max(machine_total.machines) AS machine_total\n  FROM events e CROSS JOIN machine_total GROUP BY e.outage_subtype\n), ranked AS (\n  SELECT *, row_number() OVER (ORDER BY affected_machines DESC, outage_subtype) AS rn FROM summarized\n)\nSELECT outage_subtype, affected_machines, round(affected_machines * 100.0 / machine_total, 4) AS affected_machine_pct,\n       outage_events, round(outage_events / affected_machines, 4) AS avg_events_per_affected_machine\nFROM ranked WHERE rn <= 10 ORDER BY affected_machine_pct DESC, outage_subtype"
+    },
+    {
+      "id": 117,
+      "level": "expert",
+      "question": "For each machine type, report the number of distinct outage subtypes with recorded downtime, the subtype with the most downtime, its downtime minutes, and its percentage of that machine type's downtime. Sort by machine type.",
+      "expected_sql": "WITH events AS (SELECT m.MachineType, COALESCE(o.OutageSubType, 'Unspecified') AS outage_subtype, SUM(i.DownTime) AS downtime_minutes FROM internal.retail.FactITSLA AS i JOIN internal.retail.DimMachine AS m ON i.MachineKey = m.MachineKey JOIN internal.retail.DimOutage AS o ON i.OutageKey = o.OutageKey WHERE NOT i.DownTime IS NULL GROUP BY m.MachineType, outage_subtype), totals AS (SELECT MachineType, COUNT() AS subtype_count, SUM(downtime_minutes) AS total_downtime FROM events GROUP BY MachineType), ranked AS (SELECT *, ROW_NUMBER() OVER (PARTITION BY MachineType ORDER BY downtime_minutes DESC, CASE WHEN outage_subtype IS NULL THEN 1 ELSE 0 END, outage_subtype) AS rn FROM events) SELECT t.MachineType, t.subtype_count, r.outage_subtype AS dominant_subtype, ROUND(r.downtime_minutes, 2) AS dominant_downtime_minutes, ROUND(r.downtime_minutes * 100.0 / NULLIF(t.total_downtime, 0), 4) AS dominant_downtime_pct FROM totals AS t JOIN ranked AS r ON t.MachineType = r.MachineType AND r.rn = 1 ORDER BY CASE WHEN t.MachineType IS NULL THEN 1 ELSE 0 END, t.MachineType",
+      "tricky_aspects": [
+        "subtype_diversity",
+        "downtime_dominance",
+        "within_type_share"
+      ],
+      "contract_tags": [
+        "machine",
+        "outage",
+        "concentration",
+        "result_shape"
+      ],
+      "order_required": true,
+      "allow_additive_breakdown": false,
+      "candidate_id": "icl-q117",
+      "source_expected_sql": "WITH events AS (\n  SELECT m.MachineType, ifNull(o.OutageSubType, 'Unspecified') AS outage_subtype, sum(i.DownTime) AS downtime_minutes\n  FROM retail.FactITSLA i JOIN retail.DimMachine m ON i.MachineKey = m.MachineKey JOIN retail.DimOutage o ON i.OutageKey = o.OutageKey\n  WHERE i.DownTime IS NOT NULL GROUP BY m.MachineType, outage_subtype\n), totals AS (SELECT MachineType, count() AS subtype_count, sum(downtime_minutes) AS total_downtime FROM events GROUP BY MachineType),\nranked AS (SELECT *, row_number() OVER (PARTITION BY MachineType ORDER BY downtime_minutes DESC, outage_subtype) AS rn FROM events)\nSELECT t.MachineType, t.subtype_count, r.outage_subtype AS dominant_subtype,\n       round(r.downtime_minutes, 2) AS dominant_downtime_minutes,\n       round(r.downtime_minutes * 100.0 / nullIf(t.total_downtime, 0), 4) AS dominant_downtime_pct\nFROM totals t JOIN ranked r ON t.MachineType = r.MachineType AND r.rn = 1 ORDER BY t.MachineType"
+    },
+    {
+      "id": 118,
+      "level": "expert",
+      "question": "For 2009 online sales by North America season, report calendar days, average daily revenue, population standard deviation of daily revenue, and population coefficient of variation. Include zero-sales days and sort by coefficient of variation descending, then season.",
+      "expected_sql": "WITH sales AS (SELECT DateKey, SUM(SalesAmount) AS revenue FROM internal.retail.FactOnlineSales WHERE DateKey BETWEEN '2009-01-01' AND '2009-12-31' GROUP BY DateKey), daily AS (SELECT d.NorthAmericaSeason AS season, COALESCE(s.revenue, 0) AS revenue FROM internal.retail.DimDate AS d LEFT JOIN sales AS s ON d.DateKey = s.DateKey WHERE d.DateKey BETWEEN '2009-01-01' AND '2009-12-31') SELECT season, COUNT() AS calendar_days, ROUND(AVG(revenue), 2) AS avg_daily_revenue, ROUND(STDDEV_POP(revenue), 2) AS stddev_daily_revenue, ROUND(STDDEV_POP(revenue) / NULLIF(AVG(revenue), 0), 6) AS population_coefficient_of_variation FROM daily GROUP BY season ORDER BY population_coefficient_of_variation DESC, CASE WHEN season IS NULL THEN 1 ELSE 0 END, season",
+      "tricky_aspects": [
+        "population_variability",
+        "zero_sales_days",
+        "daily_grain"
+      ],
+      "contract_tags": [
+        "calendar",
+        "volatility",
+        "online_sales",
+        "result_shape"
+      ],
+      "order_required": true,
+      "allow_additive_breakdown": false,
+      "candidate_id": "icl-q118",
+      "source_expected_sql": "WITH sales AS (\n  SELECT DateKey, sum(SalesAmount) AS revenue FROM retail.FactOnlineSales\n  WHERE DateKey BETWEEN '2009-01-01' AND '2009-12-31' GROUP BY DateKey\n), daily AS (\n  SELECT d.NorthAmericaSeason AS season, ifNull(s.revenue, 0) AS revenue\n  FROM retail.DimDate d LEFT JOIN sales s ON d.DateKey = s.DateKey\n  WHERE d.DateKey BETWEEN '2009-01-01' AND '2009-12-31'\n)\nSELECT season, count() AS calendar_days, round(avg(revenue), 2) AS avg_daily_revenue,\n       round(stddevPop(revenue), 2) AS stddev_daily_revenue,\n       round(stddevPop(revenue) / nullIf(avg(revenue), 0), 6) AS population_coefficient_of_variation\nFROM daily GROUP BY season ORDER BY population_coefficient_of_variation DESC, season"
+    },
+    {
+      "id": 119,
+      "level": "expert",
+      "question": "For online customers in Japan and Australia, compare 2009 activity by customer home country. Report unique customers, selling days, selling-day coverage percentage, average distinct orders per selling day, and average revenue per calendar day. Include zero-sales days and sort by country.",
+      "expected_sql": "WITH countries AS (SELECT 'Japan' AS country UNION ALL SELECT 'Australia'), sales AS (SELECT g.RegionCountryName AS country, f.DateKey, SUM(f.SalesAmount) AS revenue, COUNT(DISTINCT f.SalesOrderNumber) AS orders FROM internal.retail.FactOnlineSales AS f JOIN internal.retail.DimCustomer AS c ON f.CustomerKey = c.CustomerKey JOIN internal.retail.DimGeography AS g ON c.GeographyKey = g.GeographyKey WHERE f.DateKey BETWEEN '2009-01-01' AND '2009-12-31' AND g.RegionCountryName IN ('Japan', 'Australia') GROUP BY country, f.DateKey), customers AS (SELECT g.RegionCountryName AS country, COUNT(DISTINCT f.CustomerKey) AS unique_customers FROM internal.retail.FactOnlineSales AS f JOIN internal.retail.DimCustomer AS c ON f.CustomerKey = c.CustomerKey JOIN internal.retail.DimGeography AS g ON c.GeographyKey = g.GeographyKey WHERE f.DateKey BETWEEN '2009-01-01' AND '2009-12-31' AND g.RegionCountryName IN ('Japan', 'Australia') GROUP BY country), daily AS (SELECT c.country AS country, d.DateKey, COALESCE(s.revenue, 0) AS revenue, COALESCE(s.orders, 0) AS orders, NOT s.DateKey IS NULL AS has_sale FROM countries AS c CROSS JOIN internal.retail.DimDate AS d LEFT JOIN sales AS s ON c.country = s.country AND d.DateKey = s.DateKey WHERE d.DateKey BETWEEN '2009-01-01' AND '2009-12-31') SELECT d.country, MAX(u.unique_customers) AS unique_customers, COUNT(CASE WHEN d.has_sale THEN 1 ELSE NULL END) AS selling_days, ROUND(COUNT(CASE WHEN d.has_sale THEN 1 ELSE NULL END) * 100.0 / COUNT(), 4) AS selling_day_coverage_pct, ROUND(SUM(d.orders) / NULLIF(COUNT(CASE WHEN d.has_sale THEN 1 ELSE NULL END), 0), 4) AS avg_orders_per_selling_day, ROUND(AVG(d.revenue), 2) AS avg_revenue_per_calendar_day FROM daily AS d LEFT JOIN customers AS u ON d.country = u.country GROUP BY d.country ORDER BY CASE WHEN d.country IS NULL THEN 1 ELSE 0 END, d.country",
+      "tricky_aspects": [
+        "customer_country_population",
+        "selling_day_coverage",
+        "order_activity_intensity"
+      ],
+      "contract_tags": [
+        "customer_geography",
+        "coverage",
+        "online_sales",
+        "result_shape"
+      ],
+      "order_required": true,
+      "allow_additive_breakdown": false,
+      "candidate_id": "icl-q119",
+      "source_expected_sql": "WITH countries AS (SELECT 'Japan' AS country UNION ALL SELECT 'Australia'), sales AS (\n  SELECT g.RegionCountryName AS country, f.DateKey, sum(f.SalesAmount) AS revenue, countDistinct(f.SalesOrderNumber) AS orders\n  FROM retail.FactOnlineSales f JOIN retail.DimCustomer c ON f.CustomerKey = c.CustomerKey\n  JOIN retail.DimGeography g ON c.GeographyKey = g.GeographyKey\n  WHERE f.DateKey BETWEEN '2009-01-01' AND '2009-12-31' AND g.RegionCountryName IN ('Japan', 'Australia')\n  GROUP BY country, f.DateKey\n), customers AS (\n  SELECT g.RegionCountryName AS country, countDistinct(f.CustomerKey) AS unique_customers\n  FROM retail.FactOnlineSales f JOIN retail.DimCustomer c ON f.CustomerKey = c.CustomerKey\n  JOIN retail.DimGeography g ON c.GeographyKey = g.GeographyKey\n  WHERE f.DateKey BETWEEN '2009-01-01' AND '2009-12-31' AND g.RegionCountryName IN ('Japan', 'Australia') GROUP BY country\n), daily AS (\n  SELECT c.country AS country, d.DateKey, ifNull(s.revenue, 0) AS revenue, ifNull(s.orders, 0) AS orders,\n         s.DateKey IS NOT NULL AS has_sale\n  FROM countries c CROSS JOIN retail.DimDate d LEFT JOIN sales s ON c.country = s.country AND d.DateKey = s.DateKey\n  WHERE d.DateKey BETWEEN '2009-01-01' AND '2009-12-31'\n)\nSELECT d.country, max(u.unique_customers) AS unique_customers,\n       countIf(d.has_sale) AS selling_days, round(countIf(d.has_sale) * 100.0 / count(), 4) AS selling_day_coverage_pct,\n       round(sum(d.orders) / nullIf(countIf(d.has_sale), 0), 4) AS avg_orders_per_selling_day,\n       round(avg(d.revenue), 2) AS avg_revenue_per_calendar_day\nFROM daily d LEFT JOIN customers u ON d.country = u.country GROUP BY d.country ORDER BY d.country"
+    },
+    {
+      "id": 120,
+      "level": "expert",
+      "question": "For stores that had all-channel sales in 2009 but not 2008, list store key, store name, store-location continent, 2009 revenue, and percentage of all such entering stores' revenue. Sort by revenue descending, then store key.",
+      "expected_sql": "WITH yearly AS (SELECT StoreKey, SUM(CASE WHEN YEAR(DateKey) = 2008 THEN SalesAmount ELSE 0 END) AS revenue_2008, SUM(CASE WHEN YEAR(DateKey) = 2009 THEN SalesAmount ELSE 0 END) AS revenue_2009, COUNT(CASE WHEN YEAR(DateKey) = 2008 THEN 1 ELSE NULL END) > 0 AS has_2008, COUNT(CASE WHEN YEAR(DateKey) = 2009 THEN 1 ELSE NULL END) > 0 AS has_2009 FROM internal.retail.FactSales WHERE YEAR(DateKey) IN (2008, 2009) GROUP BY StoreKey), entering AS (SELECT StoreKey, revenue_2009 FROM yearly WHERE NOT has_2008 AND has_2009), total AS (SELECT SUM(revenue_2009) AS entering_revenue FROM entering) SELECT e.StoreKey, s.StoreName, g.ContinentName AS store_continent, ROUND(e.revenue_2009, 2) AS revenue_2009, ROUND(e.revenue_2009 * 100.0 / NULLIF(total.entering_revenue, 0), 4) AS entering_revenue_pct FROM entering AS e JOIN internal.retail.DimStore AS s ON e.StoreKey = s.StoreKey JOIN internal.retail.DimGeography AS g ON s.GeographyKey = g.GeographyKey CROSS JOIN total ORDER BY revenue_2009 DESC, CASE WHEN e.StoreKey IS NULL THEN 1 ELSE 0 END, e.StoreKey",
+      "tricky_aspects": [
+        "entering_store_population",
+        "first_year_revenue",
+        "store_geography"
+      ],
+      "contract_tags": [
+        "same_store",
+        "store_geography",
+        "composition",
+        "result_shape"
+      ],
+      "order_required": true,
+      "allow_additive_breakdown": false,
+      "candidate_id": "icl-q120",
+      "source_expected_sql": "WITH yearly AS (\n  SELECT StoreKey, sumIf(SalesAmount, toYear(DateKey) = 2008) AS revenue_2008,\n         sumIf(SalesAmount, toYear(DateKey) = 2009) AS revenue_2009,\n         countIf(toYear(DateKey) = 2008) > 0 AS has_2008, countIf(toYear(DateKey) = 2009) > 0 AS has_2009\n  FROM retail.FactSales WHERE toYear(DateKey) IN (2008, 2009) GROUP BY StoreKey\n), entering AS (\n  SELECT StoreKey, revenue_2009 FROM yearly WHERE NOT has_2008 AND has_2009\n), total AS (SELECT sum(revenue_2009) AS entering_revenue FROM entering)\nSELECT e.StoreKey, s.StoreName, g.ContinentName AS store_continent, round(e.revenue_2009, 2) AS revenue_2009,\n       round(e.revenue_2009 * 100.0 / nullIf(total.entering_revenue, 0), 4) AS entering_revenue_pct\nFROM entering e JOIN retail.DimStore s ON e.StoreKey = s.StoreKey\nJOIN retail.DimGeography g ON s.GeographyKey = g.GeographyKey CROSS JOIN total\nORDER BY revenue_2009 DESC, e.StoreKey"
+    }
+  ]
+}

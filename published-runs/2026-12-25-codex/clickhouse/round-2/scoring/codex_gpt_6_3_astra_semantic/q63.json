@@ -1,0 +1,13 @@
+{
+  "question_id": 63,
+  "verdict": "pass",
+  "analytical_verdict": "pass",
+  "reason": "Candidate returns the same occupation-level average order values in the same order, with only negligible numeric precision differences and an omitted nonessential order-count column.",
+  "skipped_judge": false,
+  "judge_tokens_in": 4112,
+  "judge_tokens_out": 102,
+  "judge_latency_ms": 1880,
+  "judge_model": "k3.2-flash",
+  "judge_protocol": "cube-4c37310-kimi",
+  "system": "codex_gpt_6_3_astra_semantic"
+}

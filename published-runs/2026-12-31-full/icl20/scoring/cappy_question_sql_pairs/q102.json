@@ -1,0 +1,13 @@
+{
+  "question_id": 102,
+  "verdict": "pass",
+  "analytical_verdict": "pass",
+  "reason": "The candidate returns the same categories in the required order with matching values within allowed rounding and only extra informational columns.",
+  "skipped_judge": false,
+  "judge_tokens_in": 7048,
+  "judge_tokens_out": 521,
+  "judge_latency_ms": 4120,
+  "judge_model": "k3.2-flash",
+  "judge_protocol": "analytical-v10",
+  "system": "cappy_question_sql_pairs"
+}

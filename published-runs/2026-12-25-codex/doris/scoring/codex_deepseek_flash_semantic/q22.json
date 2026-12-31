@@ -1,0 +1,13 @@
+{
+  "question_id": 22,
+  "verdict": "pass",
+  "analytical_verdict": "pass",
+  "reason": "The candidate returns the same 65 country/rank results and matching spend totals, with only customer-name concatenation and omission of the redundant customer key differing.",
+  "skipped_judge": false,
+  "judge_tokens_in": 8563,
+  "judge_tokens_out": 1421,
+  "judge_latency_ms": 12481,
+  "judge_model": "k3.2-flash",
+  "judge_protocol": "analytical-v10",
+  "system": "codex_deepseek_flash_semantic"
+}

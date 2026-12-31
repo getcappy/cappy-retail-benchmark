@@ -1,0 +1,13 @@
+{
+  "question_id": 93,
+  "verdict": "fail",
+  "analytical_verdict": "pass",
+  "reason": "The candidate provides a per-promotion breakdown plus the exact discount–unit correlation, answering the same elasticity question despite omitting the reference's summary layout and secondary metrics.",
+  "skipped_judge": false,
+  "judge_tokens_in": 4688,
+  "judge_tokens_out": 699,
+  "judge_latency_ms": 6662,
+  "judge_model": "k3.2-flash",
+  "judge_protocol": "cube-4c37310-kimi",
+  "system": "codex_deepseek_flash_semantic"
+}

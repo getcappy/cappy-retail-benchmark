@@ -1,0 +1,13 @@
+{
+  "question_id": 83,
+  "verdict": "fail",
+  "analytical_verdict": "pass",
+  "reason": "The candidate returns the correct cohort and retention counts but omits the reference's additional percentage columns, which is acceptable under the more permissive analytical verdict.",
+  "skipped_judge": false,
+  "judge_tokens_in": 5684,
+  "judge_tokens_out": 1078,
+  "judge_latency_ms": 9239,
+  "judge_model": "k3.2-flash",
+  "judge_protocol": "analytical-v10",
+  "system": "codex_deepseek_flash_semantic"
+}

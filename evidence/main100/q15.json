@@ -1,0 +1,609 @@
+{
+  "question_id": 15,
+  "reference": {
+    "sql": "SELECT g.RegionCountryName, SUM(s.SalesAmount) AS total_sales FROM internal.retail.FactOnlineSales AS s JOIN internal.retail.DimCustomer AS c ON s.CustomerKey = c.CustomerKey JOIN internal.retail.DimGeography AS g ON c.GeographyKey = g.GeographyKey GROUP BY g.RegionCountryName ORDER BY total_sales DESC",
+    "columns": [
+      "RegionCountryName",
+      "total_sales"
+    ],
+    "row_count": 29,
+    "rows": [
+      [
+        "United States",
+        953619327.9303885
+      ],
+      [
+        "Australia",
+        597895913.4921613
+      ],
+      [
+        "United Kingdom",
+        344840923.7381668
+      ],
+      [
+        "Germany",
+        245542232.75652373
+      ],
+      [
+        "France",
+        120282308.43215072
+      ],
+      [
+        "Canada",
+        78198327.87549363
+      ],
+      [
+        "Japan",
+        65383370.29207861
+      ],
+      [
+        "China",
+        46976106.777512245
+      ],
+      [
+        "India",
+        29501320.347965654
+      ],
+      [
+        "Russia",
+        23635814.672005612
+      ],
+      [
+        "South Korea",
+        21359978.45059992
+      ],
+      [
+        "Spain",
+        13624008.936005529
+      ],
+      [
+        "Switzerland",
+        13504432.46020322
+      ],
+      [
+        "Greece",
+        13096318.10469993
+      ],
+      [
+        "Portugal",
+        13020482.359004417
+      ],
+      [
+        "Italy",
+        12933040.402004613
+      ],
+      [
+        "Ireland",
+        12886836.46200694
+      ],
+      [
+        "the Netherlands",
+        11803685.799096653
+      ],
+      [
+        "Poland",
+        11575240.711999169
+      ],
+      [
+        "Singapore",
+        11235199.702004854
+      ],
+      [
+        "Pakistan",
+        9423419.85900214
+      ],
+      [
+        "Taiwan",
+        8921717.028098272
+      ],
+      [
+        "Turkmenistan",
+        8808346.209198482
+      ],
+      [
+        "Kyrgyzstan",
+        8787155.089998968
+      ],
+      [
+        "Thailand",
+        8554068.063898575
+      ],
+      [
+        "Bhutan",
+        8522927.499996673
+      ],
+      [
+        "Syria",
+        8432194.825601352
+      ],
+      [
+        "Iran",
+        8356473.265998568
+      ],
+      [
+        "Armenia",
+        7481458.273998163
+      ]
+    ]
+  },
+  "arms": {
+    "cappy-raw": {
+      "verdict": "pass",
+      "analytical_verdict": "pass",
+      "reason": "The candidate returns the same 29 country totals as the reference, with only negligible rounding differences and extra breakdown columns that do not affect the match.",
+      "skipped_judge": false,
+      "outputs": [
+        {
+          "type": "text",
+          "text": "I'll start by checking the project knowledge for relevant definitions."
+        },
+        {
+          "type": "table",
+          "result_id": "query_e28ad5d1d02fdd1d",
+          "config": {
+            "query_id": "query_e28ad5d1d02fdd1d",
+            "chart_type": "table",
+            "title": "Total online sales by country"
+          }
+        },
+        {
+          "type": "text",
+          "text": "Online sales are attributed to the customer's country via `FactOnlineSales.CustomerKey → DimCustomer.GeographyKey → DimGeography.RegionCountryName`, summed over the full history of `FactOnlineSales.SalesAmount` (no date filter; returns not netted out).\n\n**United States leads with <citation-number id=\"query_e28ad5d1d02fdd1d\" column=\"total_sales_amount\">953,619,327.92</citation-number>, or <citation-number id=\"query_e28ad5d1d02fdd1d\" column=\"pct_of_total\">35.08</citation-number>% of all online sales**, followed by Australia (<citation-number id=\"query_e28ad5d1d02fdd1d\" column=\"pct_of_total\">22.00</citation-number>%), the UK and Germany — the top four countries make up roughly 79% of the total.\n\nThe 29 countries together total about 2.72 billion in online sales, and every country in the query resolved to a named geography (no \"Unknown\" bucket)."
+        }
+      ],
+      "results": {
+        "query_e28ad5d1d02fdd1d": {
+          "sql": "SELECT g.RegionCountryName AS country,\n       ROUND(SUM(f.SalesAmount), 2) AS total_sales_amount,\n       SUM(f.SalesQuantity) AS total_quantity,\n       COUNT(*) AS order_lines,\n       ROUND(SUM(f.SalesAmount) * 100.0 / SUM(SUM(f.SalesAmount)) OVER (), 2) AS pct_of_total\nFROM internal.retail.FactOnlineSales f\nLEFT JOIN internal.retail.DimCustomer c ON f.CustomerKey = c.CustomerKey\nLEFT JOIN internal.retail.DimGeography g ON c.GeographyKey = g.GeographyKey\nGROUP BY g.RegionCountryName\nORDER BY total_sales_amount DESC",
+          "columns": [
+            "country",
+            "total_sales_amount",
+            "total_quantity",
+            "order_lines",
+            "pct_of_total"
+          ],
+          "row_count": 29,
+          "rows": [
+            [
+              "United States",
+              953619327.92,
+              4313213,
+              4346395,
+              35.08
+            ],
+            [
+              "Australia",
+              597895913.49,
+              2664644,
+              2687608,
+              22
+            ],
+            [
+              "United Kingdom",
+              344840923.74,
+              1485252,
+              1498985,
+              12.69
+            ],
+            [
+              "Germany",
+              245542232.76,
+              1063885,
+              1073330,
+              9.03
+            ],
+            [
+              "France",
+              120282308.43,
+              605726,
+              610496,
+              4.43
+            ],
+            [
+              "Canada",
+              78198327.88,
+              298791,
+              300937,
+              2.88
+            ],
+            [
+              "Japan",
+              65383370.29,
+              372981,
+              375163,
+              2.41
+            ],
+            [
+              "China",
+              46976106.78,
+              266287,
+              267973,
+              1.73
+            ],
+            [
+              "India",
+              29501320.35,
+              159773,
+              160769,
+              1.09
+            ],
+            [
+              "Russia",
+              23635814.67,
+              131471,
+              132566,
+              0.87
+            ],
+            [
+              "South Korea",
+              21359978.45,
+              106438,
+              107180,
+              0.79
+            ],
+            [
+              "Spain",
+              13624008.94,
+              65833,
+              66285,
+              0.5
+            ],
+            [
+              "Switzerland",
+              13504432.46,
+              65800,
+              66283,
+              0.5
+            ],
+            [
+              "Greece",
+              13096318.1,
+              65838,
+              66285,
+              0.48
+            ],
+            [
+              "Portugal",
+              13020482.36,
+              65825,
+              66285,
+              0.48
+            ],
+            [
+              "Italy",
+              12933040.4,
+              65808,
+              66281,
+              0.48
+            ],
+            [
+              "Ireland",
+              12886836.46,
+              65818,
+              66285,
+              0.47
+            ],
+            [
+              "the Netherlands",
+              11803685.8,
+              65689,
+              66289,
+              0.43
+            ],
+            [
+              "Poland",
+              11575240.71,
+              65708,
+              66291,
+              0.43
+            ],
+            [
+              "Singapore",
+              11235199.7,
+              53227,
+              53593,
+              0.41
+            ],
+            [
+              "Pakistan",
+              9423419.86,
+              53254,
+              53595,
+              0.35
+            ],
+            [
+              "Taiwan",
+              8921717.03,
+              53288,
+              53589,
+              0.33
+            ],
+            [
+              "Turkmenistan",
+              8808346.21,
+              53222,
+              53589,
+              0.32
+            ],
+            [
+              "Kyrgyzstan",
+              8787155.09,
+              53215,
+              53591,
+              0.32
+            ],
+            [
+              "Thailand",
+              8554068.06,
+              53229,
+              53591,
+              0.31
+            ],
+            [
+              "Bhutan",
+              8522927.5,
+              53297,
+              53589,
+              0.31
+            ],
+            [
+              "Syria",
+              8432194.83,
+              53304,
+              53597,
+              0.31
+            ],
+            [
+              "Iran",
+              8356473.27,
+              53306,
+              53599,
+              0.31
+            ],
+            [
+              "Armenia",
+              7481458.27,
+              53320,
+              53589,
+              0.28
+            ]
+          ]
+        }
+      }
+    },
+    "cappy-sem": {
+      "verdict": "pass",
+      "analytical_verdict": "pass",
+      "reason": "The candidate delivers all 29 country rows with matching online sales amounts and only ordinary two-decimal display rounding, plus acceptable extra columns.",
+      "skipped_judge": false,
+      "outputs": [
+        {
+          "type": "text",
+          "text": "I'll start by loading the relevant playbooks and metric/dimension docs."
+        },
+        {
+          "type": "table",
+          "result_id": "query_ebc4df901ca867d6",
+          "config": {
+            "query_id": "query_ebc4df901ca867d6",
+            "chart_type": "table",
+            "title": "Total online sales by customer country (all years)",
+            "conditional_formats": {
+              "online_sales_amount": {
+                "type": "color-scale",
+                "color": "#2563eb"
+              }
+            }
+          }
+        },
+        {
+          "type": "text",
+          "text": "**Assumptions:** per the project playbooks, unqualified \"online sales\" maps to `FactOnlineSales` (online channel only), \"by country\" uses **customer geography** (`CustomerKey → DimCustomer → DimGeography.RegionCountryName`), and sales amount is `SUM(SalesAmount)` in USD across all dates (2007–2009, no period filter given).\n\nTotal online sales across all 29 countries: <citation-number id=\"query_74582cfe8a338b11\" column=\"total_online_sales\">2,718,202,629.82</citation-number> USD from <citation-number id=\"query_74582cfe8a338b11\" column=\"total_units\">12,527,442</citation-number> units.\n\nThe United States leads with <citation-number id=\"query_ebc4df901ca867d6\" column=\"online_sales_amount\">953,619,327.93</citation-number>, followed by Australia at <citation-number id=\"query_ebc4df901ca867d6\" column=\"online_sales_amount\">597,895,913.49</citation-number> and the United Kingdom at <citation-number id=\"query_ebc4df901ca867d6\" column=\"online_sales_amount\">344,840,923.74</citation-number>; the top three markets are roughly 70% of the total. The full breakdown is in the table above.\n\nLet me know if you'd like the same split restricted to a specific year, or rolled up to continent level — here are a few handy next steps."
+        }
+      ],
+      "results": {
+        "query_ebc4df901ca867d6": {
+          "sql": "SELECT IFNULL(g.RegionCountryName, 'Unknown') AS country,\n       ROUND(SUM(f.SalesAmount), 2) AS online_sales_amount,\n       SUM(f.SalesQuantity) AS units_sold,\n       COUNT(DISTINCT f.SalesOrderNumber) AS orders\nFROM `internal`.`retail`.`FactOnlineSales` f\nLEFT JOIN `internal`.`retail`.`DimCustomer` c ON f.CustomerKey = c.CustomerKey\nLEFT JOIN `internal`.`retail`.`DimGeography` g ON c.GeographyKey = g.GeographyKey\nGROUP BY 1\nORDER BY online_sales_amount DESC",
+          "columns": [
+            "country",
+            "online_sales_amount",
+            "units_sold",
+            "orders"
+          ],
+          "row_count": 29,
+          "rows": [
+            [
+              "United States",
+              953619327.93,
+              4313213,
+              578028
+            ],
+            [
+              "Australia",
+              597895913.49,
+              2664644,
+              333723
+            ],
+            [
+              "United Kingdom",
+              344840923.74,
+              1485252,
+              227600
+            ],
+            [
+              "Germany",
+              245542232.76,
+              1063885,
+              209990
+            ],
+            [
+              "France",
+              120282308.43,
+              605726,
+              210641
+            ],
+            [
+              "Canada",
+              78198327.88,
+              298791,
+              109391
+            ],
+            [
+              "Japan",
+              65383370.29,
+              372981,
+              907
+            ],
+            [
+              "China",
+              46976106.78,
+              266287,
+              746
+            ],
+            [
+              "India",
+              29501320.35,
+              159773,
+              427
+            ],
+            [
+              "Russia",
+              23635814.67,
+              131471,
+              384
+            ],
+            [
+              "South Korea",
+              21359978.45,
+              106438,
+              312
+            ],
+            [
+              "Spain",
+              13624008.94,
+              65833,
+              194
+            ],
+            [
+              "Switzerland",
+              13504432.46,
+              65800,
+              238
+            ],
+            [
+              "Greece",
+              13096318.1,
+              65838,
+              226
+            ],
+            [
+              "Portugal",
+              13020482.36,
+              65825,
+              192
+            ],
+            [
+              "Italy",
+              12933040.4,
+              65808,
+              201
+            ],
+            [
+              "Ireland",
+              12886836.46,
+              65818,
+              200
+            ],
+            [
+              "the Netherlands",
+              11803685.8,
+              65689,
+              283
+            ],
+            [
+              "Poland",
+              11575240.71,
+              65708,
+              170
+            ],
+            [
+              "Singapore",
+              11235199.7,
+              53227,
+              143
+            ],
+            [
+              "Pakistan",
+              9423419.86,
+              53254,
+              146
+            ],
+            [
+              "Taiwan",
+              8921717.03,
+              53288,
+              140
+            ],
+            [
+              "Turkmenistan",
+              8808346.21,
+              53222,
+              181
+            ],
+            [
+              "Kyrgyzstan",
+              8787155.09,
+              53215,
+              168
+            ],
+            [
+              "Thailand",
+              8554068.06,
+              53229,
+              172
+            ],
+            [
+              "Bhutan",
+              8522927.5,
+              53297,
+              121
+            ],
+            [
+              "Syria",
+              8432194.83,
+              53304,
+              144
+            ],
+            [
+              "Iran",
+              8356473.27,
+              53306,
+              124
+            ],
+            [
+              "Armenia",
+              7481458.27,
+              53320,
+              100
+            ]
+          ]
+        },
+        "query_74582cfe8a338b11": {
+          "sql": "SELECT ROUND(SUM(online_sales_amount),2) AS total_online_sales, SUM(units_sold) AS total_units, SUM(orders) AS total_order_country_rows FROM query_ebc4df901ca867d6",
+          "columns": [
+            "total_online_sales",
+            "total_units",
+            "total_order_country_rows"
+          ],
+          "row_count": 1,
+          "rows": [
+            [
+              2718202629.82,
+              12527442,
+              1675292
+            ]
+          ]
+        }
+      }
+    }
+  }
+}

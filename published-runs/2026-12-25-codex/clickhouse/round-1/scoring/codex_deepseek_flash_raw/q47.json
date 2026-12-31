@@ -1,0 +1,13 @@
+{
+  "question_id": 47,
+  "verdict": "pass",
+  "analytical_verdict": "pass",
+  "reason": "Candidate computes the same per-store average downtime with matching rows; AVG ignores NULLs and the extra StoreKey column is ignored.",
+  "skipped_judge": false,
+  "judge_tokens_in": 4282,
+  "judge_tokens_out": 110,
+  "judge_latency_ms": 2436,
+  "judge_model": "k3.2-flash",
+  "judge_protocol": "cube-4c37310-kimi",
+  "system": "codex_deepseek_flash_raw"
+}

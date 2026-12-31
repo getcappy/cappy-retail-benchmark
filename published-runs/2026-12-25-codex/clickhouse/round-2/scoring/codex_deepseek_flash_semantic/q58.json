@@ -1,0 +1,13 @@
+{
+  "question_id": 58,
+  "verdict": "pass",
+  "analytical_verdict": "pass",
+  "reason": "Candidate is semantically identical to the reference and returns the exact expected maximum value of 3199.99.",
+  "skipped_judge": false,
+  "judge_tokens_in": 3849,
+  "judge_tokens_out": 72,
+  "judge_latency_ms": 1524,
+  "judge_model": "k3.2-flash",
+  "judge_protocol": "cube-4c37310-kimi",
+  "system": "codex_deepseek_flash_semantic"
+}

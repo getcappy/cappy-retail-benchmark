@@ -1,0 +1,19 @@
+{
+  "question_id": 50,
+  "model": "deepseek-flash",
+  "sql": "WITH years AS (\n  SELECT YEAR(MAX(DateKey)) AS current_year\n  FROM internal.retail.FactSales\n),\nsame_stores AS (\n  SELECT f.StoreKey\n  FROM internal.retail.FactSales f\n  CROSS JOIN years y\n  WHERE YEAR(f.DateKey) IN (y.current_year, y.current_year - 1)\n  GROUP BY f.StoreKey\n  HAVING COUNT(DISTINCT YEAR(f.DateKey)) = 2\n)\nSELECT (\n  SUM(IF(YEAR(f.DateKey) = y.current_year, f.SalesAmount, 0)) -\n  SUM(IF(YEAR(f.DateKey) = y.current_year - 1, f.SalesAmount, 0))\n) * 100.0 / NULLIF(\n  SUM(IF(YEAR(f.DateKey) = y.current_year - 1, f.SalesAmount, 0)),\n  0\n) AS same_store_sales_growth_pct\nFROM internal.retail.FactSales f\nCROSS JOIN years y\nWHERE YEAR(f.DateKey) IN (y.current_year, y.current_year - 1)\n  AND f.StoreKey IN (SELECT StoreKey FROM same_stores);",
+  "tokens_in": 67581,
+  "tokens_out": 691,
+  "latency_ms_gen": 5669,
+  "latency_ms_exec": 83,
+  "variant": "semantic",
+  "rows": [
+    [
+      -9.536613090466355
+    ]
+  ],
+  "columns": [
+    "same_store_sales_growth_pct"
+  ],
+  "row_count": 1
+}

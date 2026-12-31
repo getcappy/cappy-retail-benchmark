@@ -1,0 +1,11 @@
+{
+  "question_id": 49,
+  "model": "deepseek-flash",
+  "sql": "WITH RECURSIVE entity_hierarchy AS (\n  SELECT EntityKey AS ancestor_key, EntityKey AS descendant_key\n  FROM retail.DimEntity\n  UNION ALL\n  SELECT eh.ancestor_key, e.EntityKey AS descendant_key\n  FROM entity_hierarchy eh\n  INNER JOIN retail.DimEntity e\n    ON toInt32OrNull(e.ParentEntityKey) = eh.descendant_key\n),\nsales_by_store AS (\n  SELECT StoreKey, sum(SalesAmount) AS total_sales\n  FROM retail.FactOnlineSales\n  GROUP BY StoreKey\n)\nSELECT\n  eh.ancestor_key AS EntityKey,\n  de.EntityName,\n  sum(sbs.total_sales) AS TotalSales\nFROM entity_hierarchy eh\nINNER JOIN retail.DimEntity de ON de.EntityKey = eh.ancestor_key\nINNER JOIN retail.DimStore s ON toInt32OrNull(s.EntityKey) = eh.descendant_key\nINNER JOIN sales_by_store sbs ON sbs.StoreKey = s.StoreKey\nGROUP BY eh.ancestor_key, de.EntityName\nORDER BY TotalSales DESC",
+  "tokens_in": 5924,
+  "tokens_out": 1672,
+  "latency_ms_gen": 6855,
+  "latency_ms_exec": 3,
+  "variant": "semantic",
+  "sql_error": "ClickHouse 43 (ILLEGAL_TYPE_OF_ARGUMENT)"
+}

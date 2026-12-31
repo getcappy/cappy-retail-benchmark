@@ -1,0 +1,87 @@
+{
+  "question_id": 6,
+  "reference": {
+    "sql": "SELECT SUM(SalesAmount) FROM internal.retail.FactOnlineSales WHERE YEAR(DateKey) = 2009",
+    "columns": [
+      "SUM(SalesAmount)"
+    ],
+    "row_count": 1,
+    "rows": [
+      [
+        857728031.3509918
+      ]
+    ]
+  },
+  "arms": {
+    "cappy-raw": {
+      "verdict": "pass",
+      "analytical_verdict": "pass",
+      "reason": "The candidate’s headline gross SalesAmount for calendar year 2009 matches the reference total within negligible precision, and extra measures do not change that answer.",
+      "skipped_judge": false,
+      "outputs": [
+        {
+          "type": "text",
+          "text": "Total online sales in 2009 (FactOnlineSales, full calendar year Jan 1 – Dec 31) were **$857,728,031.36** (<citation-number id=\"query_3f142621c1633d05\" column=\"total_sales_amount\">857,728,031.36</citation-number>), across <citation-number id=\"query_3f142621c1633d05\" column=\"line_count\">5,001,060</citation-number> order lines and <citation-number id=\"query_3f142621c1633d05\" column=\"total_quantity\">4,969,010</citation-number> units.\n\n| Measure | 2009 |\n|---|---|\n| Gross Sales Amount | 857,728,031.36 |\n| Return Amount | 10,370,799.63 |\n| Net (Sales − Returns) | 847,357,231.72 |\n| Units sold | 4,969,010 |\n| Order lines | 5,001,060 |\n\nReturns are reported separately; the headline figure above is gross SalesAmount, the standard sales measure in this table."
+        }
+      ],
+      "results": {
+        "query_3f142621c1633d05": {
+          "sql": "SELECT YEAR(DateKey) AS sales_year, SUM(SalesAmount) AS total_sales_amount, SUM(ReturnAmount) AS total_return_amount, SUM(SalesQuantity) AS total_quantity, COUNT(*) AS line_count\nFROM internal.retail.FactOnlineSales\nWHERE YEAR(DateKey) = 2009\nGROUP BY YEAR(DateKey)",
+          "columns": [
+            "sales_year",
+            "total_sales_amount",
+            "total_return_amount",
+            "total_quantity",
+            "line_count"
+          ],
+          "row_count": 1,
+          "rows": [
+            [
+              2009,
+              857728031.3575692,
+              10370799.633900568,
+              4969010,
+              5001060
+            ]
+          ]
+        }
+      }
+    },
+    "cappy-sem": {
+      "verdict": "pass",
+      "analytical_verdict": "pass",
+      "reason": "The candidate returns the same 2009 online sales total with negligible floating-point difference and rounds it correctly in the delivered answer.",
+      "skipped_judge": false,
+      "outputs": [
+        {
+          "type": "text",
+          "text": "I'll check the project's guidance on which fact table to use for online sales first."
+        },
+        {
+          "type": "text",
+          "text": "Total online sales in 2009 came to **<citation-number id=\"query_af4c8f0eb4f09ccd\" column=\"total_sales_amount\">857,728,031</citation-number> USD** (FactOnlineSales, `SalesAmount`, 1 Jan – 31 Dec 2009).\n\nBreakdown:\n- Sales quantity: <citation-number id=\"query_af4c8f0eb4f09ccd\" column=\"total_sales_quantity\">4,969,010</citation-number> units\n- Returns: <citation-number id=\"query_af4c8f0eb4f09ccd\" column=\"total_return_amount\">10,370,800</citation-number> USD, giving net sales of ~847.36M USD\n- Order lines: <citation-number id=\"query_af4c8f0eb4f09ccd\" column=\"line_count\">5,001,060</citation-number>\n\nLet me know if you'd like this split by month, product category, or compared against all-channel sales."
+        }
+      ],
+      "results": {
+        "query_af4c8f0eb4f09ccd": {
+          "sql": "SELECT SUM(SalesAmount) AS total_sales_amount,\n       SUM(SalesQuantity) AS total_sales_quantity,\n       SUM(ReturnAmount) AS total_return_amount,\n       COUNT(*) AS line_count\nFROM internal.retail.FactOnlineSales\nWHERE DateKey >= '2009-01-01' AND DateKey <= '2009-12-31'",
+          "columns": [
+            "total_sales_amount",
+            "total_sales_quantity",
+            "total_return_amount",
+            "line_count"
+          ],
+          "row_count": 1,
+          "rows": [
+            [
+              857728031.3493754,
+              4969010,
+              10370799.633900186,
+              5001060
+            ]
+          ]
+        }
+      }
+    }
+  }
+}

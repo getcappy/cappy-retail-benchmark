@@ -1,0 +1,13 @@
+{
+  "question_id": 58,
+  "verdict": "pass",
+  "analytical_verdict": "pass",
+  "reason": "The candidate’s single row includes the correct maximum SalesAmount of 3199.99; extra detail columns are ignored.",
+  "skipped_judge": false,
+  "judge_tokens_in": 3882,
+  "judge_tokens_out": 88,
+  "judge_latency_ms": 2018,
+  "judge_model": "k3.2-flash",
+  "judge_protocol": "cube-4c37310-kimi",
+  "system": "codex_deepseek_flash_raw"
+}

@@ -1,0 +1,13 @@
+{
+  "question_id": 7,
+  "verdict": "fail",
+  "analytical_verdict": "pass",
+  "reason": "The candidate returns 10 products at the same maximum unit price, and the question specifies no tie-breaker, so tied substitutions at the cutoff are acceptable analytically.",
+  "skipped_judge": false,
+  "judge_tokens_in": 5565,
+  "judge_tokens_out": 441,
+  "judge_latency_ms": 4649,
+  "judge_model": "k3.2-flash",
+  "judge_protocol": "analytical-v10",
+  "system": "codex_deepseek_flash_semantic"
+}

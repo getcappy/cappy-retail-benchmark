@@ -1,0 +1,13 @@
+{
+  "question_id": 88,
+  "verdict": "fail",
+  "analytical_verdict": "pass",
+  "reason": "The top 19 customers match and the 20th-place customer is an exact spend tie, so the cutoff substitution and differing tie order are acceptable analytically.",
+  "skipped_judge": false,
+  "judge_tokens_in": 6025,
+  "judge_tokens_out": 2580,
+  "judge_latency_ms": 19907,
+  "judge_model": "k3.2-flash",
+  "judge_protocol": "analytical-v10",
+  "system": "codex_deepseek_flash_semantic"
+}

@@ -1,0 +1,13 @@
+{
+  "question_id": 73,
+  "verdict": "fail",
+  "analytical_verdict": "fail",
+  "reason": "The candidate filters to one global inventory date rather than each store-product's latest date, producing different products and substantially smaller gap values.",
+  "skipped_judge": false,
+  "judge_tokens_in": 4616,
+  "judge_tokens_out": 118,
+  "judge_latency_ms": 2288,
+  "judge_model": "k3.2-flash",
+  "judge_protocol": "cube-4c37310-kimi",
+  "system": "codex_deepseek_flash_raw"
+}

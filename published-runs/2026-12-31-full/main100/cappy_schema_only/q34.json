@@ -1,0 +1,1088 @@
+{
+  "question_id": 34,
+  "model": "deepseek-flash",
+  "context": "cappy_schema_only",
+  "delivery": {
+    "outputs": [
+      {
+        "type": "table",
+        "result_id": "query_d39c64880408ba32",
+        "config": {
+          "query_id": "query_d39c64880408ba32",
+          "chart_type": "table",
+          "title": "2009 inventory turnover ratio by product (all 2,504 products, highest first)"
+        }
+      },
+      {
+        "type": "text",
+        "text": "**Inventory turnover ratio by product, 2009 — computed and displayed above (all 2,504 products, highest first).**\n\n**Method (assumed, as no metric definition exists in the project):**\n- COGS = `SUM(FactSales.TotalCost)` for DateKey in 2009\n- Average inventory = mean of the 52 weekly `FactInventory` snapshots in 2009 of `SUM(OnHandQuantity × UnitCost)` per product (summed across stores, then averaged over snapshots)\n- Turnover = COGS ÷ Average inventory value; days on hand = 365 ÷ turnover\n\n**Headline numbers:**\n- Fastest turning products are Tailspin Toys titles: ProductKey 1803 \"MGS Combat Flight Simulator 2009 E159\" at <citation-number id=\"query_d39c64880408ba32\" column=\"inventory_turnover_ratio\">81.15</citation-number>, 1786 \"MGS Zoo Tycoon 2008 E142\" at <citation-number id=\"query_d39c64880408ba32\" column=\"inventory_turnover_ratio\">78.52</citation-number>, 1777 \"MGS Flight Simulator X 2008 E133\" at <citation-number id=\"query_d39c64880408ba32\" column=\"inventory_turnover_ratio\">75.92</citation-number>.\n- Median product turnover is <citation-number id=\"query_a9f3b2fbaece4bda\" column=\"median_ratio\">20.01</citation-number>x (interquartile range <citation-number id=\"query_a9f3b2fbaece4bda\" column=\"p25\">18.2</citation-number>–<citation-number id=\"query_a9f3b2fbaece4bda\" column=\"p75\">24.84</citation-number>x); the slowest is <citation-number id=\"query_a3d3b0647ab4df8f\" column=\"min_ratio\">8.67</citation-number>x.\n- Company-wide (ratio of totals, not average of ratios): 2009 COGS <citation-number id=\"query_a3d3b0647ab4df8f\" column=\"total_cogs\">1624640793.35</citation-number> against average inventory value <citation-number id=\"query_a3d3b0647ab4df8f\" column=\"total_avg_inv\">83532277.28</citation-number> → <citation-number id=\"query_a3d3b0647ab4df8f\" column=\"aggregate_ratio\">19.45</citation-number>x turnover (~19 days on hand).\n- Band split: 69 products below 15x, 1,834 between 15–25x, 601 above 25x.\n\nNote: the turnover levels are high because inventory snapshots cover only part of the store/product grid (~25–43K rows per snapshot vs. 306 stores × 2,516 products), so on-hand value is thin relative to sales cost. If you prefer a different average-inventory convention (e.g., opening vs. closing balance, or monthly rather than weekly snapshots), tell me and I'll recompute.\n\nHappy to slice this by brand, subcategory, or store if that would help."
+      }
+    ],
+    "linked_data": {
+      "query_d39c64880408ba32": {
+        "sql": "WITH cogs AS (\n  SELECT ProductKey, SUM(TotalCost) AS cogs_2009\n  FROM internal.retail.FactSales\n  WHERE DateKey BETWEEN '2009-01-01' AND '2009-12-31'\n  GROUP BY ProductKey\n),\ninv_snap AS (\n  SELECT DateKey, ProductKey, SUM(OnHandQuantity * UnitCost) AS inv_value\n  FROM internal.retail.FactInventory\n  WHERE DateKey BETWEEN '2009-01-01' AND '2009-12-31'\n  GROUP BY DateKey, ProductKey\n),\ninv AS (\n  SELECT ProductKey, AVG(inv_value) AS avg_inv_value, COUNT(*) AS snapshots\n  FROM inv_snap\n  GROUP BY ProductKey\n)\nSELECT p.ProductKey,\n       p.ProductName,\n       p.BrandName,\n       ROUND(c.cogs_2009, 2) AS cogs_2009,\n       ROUND(i.avg_inv_value, 2) AS avg_inventory_value_2009,\n       i.snapshots,\n       ROUND(c.cogs_2009 / NULLIF(i.avg_inv_value, 0), 2) AS inventory_turnover_ratio,\n       ROUND(365 / (c.cogs_2009 / NULLIF(i.avg_inv_value, 0)), 1) AS days_inventory_outstanding\nFROM cogs c\nJOIN inv i ON c.ProductKey = i.ProductKey\nJOIN internal.retail.DimProduct p ON p.ProductKey = c.ProductKey\nWHERE i.avg_inv_value > 0\nORDER BY inventory_turnover_ratio DESC, p.ProductKey",
+        "rows": [
+          [
+            1803,
+            "MGS Combat Flight Simulator 2009 E159",
+            "Tailspin Toys",
+            184759.68,
+            2276.64,
+            41,
+            81.15,
+            4.5
+          ],
+          [
+            1786,
+            "MGS Zoo Tycoon 2008 E142",
+            "Tailspin Toys",
+            273824.64,
+            3487.43,
+            51,
+            78.52,
+            4.6
+          ],
+          [
+            1777,
+            "MGS Flight Simulator X 2008 E133",
+            "Tailspin Toys",
+            280225.28,
+            3691.06,
+            49,
+            75.92,
+            4.8
+          ],
+          [
+            1817,
+            "MGS MechCommander 2009 E173",
+            "Tailspin Toys",
+            196796.46,
+            2614.26,
+            49,
+            75.28,
+            4.8
+          ],
+          [
+            1808,
+            "MGS Classic Flight Collection2009 E164",
+            "Tailspin Toys",
+            187956.44,
+            2514.07,
+            49,
+            74.76,
+            4.9
+          ],
+          [
+            1735,
+            "MGS Flight Simulator 2004: A Century of Flight E111",
+            "Tailspin Toys",
+            195293.28,
+            2623.44,
+            49,
+            74.44,
+            4.9
+          ],
+          [
+            1738,
+            "MGS Impossible Creatures E114",
+            "Tailspin Toys",
+            163306.08,
+            2201.02,
+            45,
+            74.2,
+            4.9
+          ],
+          [
+            1772,
+            "MGS Flight Simulator X Acceleration Expansion Pack 2009 E128",
+            "Tailspin Toys",
+            223591.66,
+            3034.83,
+            50,
+            73.68,
+            5
+          ],
+          [
+            1757,
+            "MGS MechCommander 2 E123",
+            "Tailspin Toys",
+            356934,
+            4902,
+            50,
+            72.81,
+            5
+          ],
+          [
+            1764,
+            "MGS Age of Empires II: The Age of Kings E126",
+            "Tailspin Toys",
+            316049.56,
+            4351.96,
+            48,
+            72.62,
+            5
+          ],
+          [
+            1742,
+            "MGS Age of Mythology E118",
+            "Tailspin Toys",
+            175644,
+            2429.28,
+            51,
+            72.3,
+            5
+          ],
+          [
+            1710,
+            "MGS Age of Empires III: The Asian Dynasties M180",
+            "Tailspin Toys",
+            190371.75,
+            2635.09,
+            48,
+            72.24,
+            5.1
+          ],
+          [
+            1727,
+            "MGS Rise of Nations: Gold Edition M300",
+            "Tailspin Toys",
+            334853,
+            4639.64,
+            50,
+            72.17,
+            5.1
+          ],
+          [
+            1713,
+            "MGS Zoo Tycoon 2: Extinct Animals M210",
+            "Tailspin Toys",
+            214430.25,
+            3010.22,
+            50,
+            71.23,
+            5.1
+          ],
+          [
+            1813,
+            "MGS Racing Madness 2009 E169",
+            "Tailspin Toys",
+            222859.84,
+            3150.16,
+            49,
+            70.75,
+            5.2
+          ],
+          [
+            1800,
+            "MGS MechCollection2009 E156",
+            "Tailspin Toys",
+            197872.92,
+            2816.77,
+            47,
+            70.25,
+            5.2
+          ],
+          [
+            1741,
+            "MGS MechWarrior 4: Mercenaries E117",
+            "Tailspin Toys",
+            182526.96,
+            2601.69,
+            47,
+            70.16,
+            5.2
+          ],
+          [
+            1744,
+            "MGS Zoo Tycoon Marine Mania E120",
+            "Tailspin Toys",
+            176300.88,
+            2515.28,
+            50,
+            70.09,
+            5.2
+          ],
+          [
+            1737,
+            "MGS Freelancer E113",
+            "Tailspin Toys",
+            163991.52,
+            2340.46,
+            49,
+            70.07,
+            5.2
+          ],
+          [
+            1799,
+            "MGS RalliSport Challenge2009 E155",
+            "Tailspin Toys",
+            173652.96,
+            2478.58,
+            51,
+            70.06,
+            5.2
+          ],
+          [
+            1712,
+            "MGS Flight Simulator X Acceleration Expansion Pack M200",
+            "Tailspin Toys",
+            197241,
+            2821.88,
+            50,
+            69.9,
+            5.2
+          ],
+          [
+            1826,
+            "MGS Age of Empires, 2009 E182",
+            "Tailspin Toys",
+            182704.62,
+            2618.38,
+            52,
+            69.78,
+            5.2
+          ],
+          [
+            1804,
+            "MGS Zoo Tycoon Marine Mania 2009 E160",
+            "Tailspin Toys",
+            216825.14,
+            3107.55,
+            49,
+            69.77,
+            5.2
+          ],
+          [
+            1796,
+            "MGS Rise of Nations2009 E152",
+            "Tailspin Toys",
+            270142.08,
+            3882.91,
+            50,
+            69.57,
+            5.2
+          ],
+          [
+            1771,
+            "MGS Age of Empires III: The Asian Dynasties 2009 E127",
+            "Tailspin Toys",
+            208133.3,
+            2999.9,
+            48,
+            69.38,
+            5.3
+          ],
+          [
+            1762,
+            "MGS Age of Empires II: The Conquerors Expansion E125",
+            "Tailspin Toys",
+            185248,
+            2671.69,
+            51,
+            69.34,
+            5.3
+          ],
+          [
+            1807,
+            "MGS Dungeon Siege 2009 E163",
+            "Tailspin Toys",
+            193534.46,
+            2800.99,
+            49,
+            69.09,
+            5.3
+          ],
+          [
+            1736,
+            "MGS Rise of Nations E112",
+            "Tailspin Toys",
+            185811.36,
+            2689.89,
+            49,
+            69.08,
+            5.3
+          ],
+          [
+            1739,
+            "MGS RalliSport Challenge E115",
+            "Tailspin Toys",
+            179870.88,
+            2609.37,
+            48,
+            68.93,
+            5.3
+          ],
+          [
+            1782,
+            "MGS Zoo Tycoon 2: End Range Species Expansion Pack 2008 E138",
+            "Tailspin Toys",
+            291886.72,
+            4254.67,
+            50,
+            68.6,
+            5.3
+          ],
+          [
+            1726,
+            "MGS Zoo Tycoon 2 E108",
+            "Tailspin Toys",
+            355847.2,
+            5190.15,
+            48,
+            68.56,
+            5.3
+          ],
+          [
+            1790,
+            "MGS Dungeon Siege: Legends of Aranna 2009 E146",
+            "Tailspin Toys",
+            284039.36,
+            4148.9,
+            51,
+            68.46,
+            5.3
+          ],
+          [
+            1809,
+            "MGS Bicycle Board Games2009 E165",
+            "Tailspin Toys",
+            211671.18,
+            3094.14,
+            48,
+            68.41,
+            5.3
+          ],
+          [
+            1814,
+            "MGS Zoo Tycoon2009 E170",
+            "Tailspin Toys",
+            192458,
+            2815.17,
+            48,
+            68.36,
+            5.3
+          ],
+          [
+            1823,
+            "MGS Flight Simulator 2009 E179",
+            "Tailspin Toys",
+            206158.4,
+            3019.35,
+            49,
+            68.28,
+            5.3
+          ],
+          [
+            1774,
+            "MGS Halo 2 for Windows Vista 2009 E130",
+            "Tailspin Toys",
+            255455.68,
+            3751,
+            49,
+            68.1,
+            5.4
+          ],
+          [
+            1756,
+            "MGS Age of Empires II Gold Edition E122",
+            "Tailspin Toys",
+            443075.1,
+            6536.9,
+            51,
+            67.78,
+            5.4
+          ],
+          [
+            1825,
+            "MGS Age of Empires Expansion: The Rise of Rome 2009 E181",
+            "Tailspin Toys",
+            193175.64,
+            2851.59,
+            49,
+            67.74,
+            5.4
+          ],
+          [
+            1768,
+            "MGS Empires Collector's 2008 M440",
+            "Tailspin Toys",
+            99298.36,
+            1467.29,
+            49,
+            67.67,
+            5.4
+          ],
+          [
+            1709,
+            "MGS Gears of War M170",
+            "Tailspin Toys",
+            195015.75,
+            2886.06,
+            51,
+            67.57,
+            5.4
+          ],
+          [
+            1793,
+            "MGS Halo: Combat Evolved2009 E149",
+            "Tailspin Toys",
+            267818.56,
+            3977.36,
+            49,
+            67.34,
+            5.4
+          ],
+          [
+            1743,
+            "MGS Combat Flight Simulator 3 E119",
+            "Tailspin Toys",
+            194065.2,
+            2889.22,
+            49,
+            67.17,
+            5.4
+          ],
+          [
+            1733,
+            "MGS Halo: Combat Evolved E109",
+            "Tailspin Toys",
+            149549.4,
+            2227.39,
+            51,
+            67.14,
+            5.4
+          ],
+          [
+            1731,
+            "MGS King& Myths: The Age Collection M340",
+            "Tailspin Toys",
+            210315.84,
+            3148.74,
+            50,
+            66.79,
+            5.5
+          ],
+          [
+            1781,
+            "MGS Rise of Nations: Rise of Legends 2008 E137",
+            "Tailspin Toys",
+            254315.84,
+            3807.55,
+            47,
+            66.79,
+            5.5
+          ],
+          [
+            1820,
+            "MGS Return of Arcade Anniversary Edition 2009 E176",
+            "Tailspin Toys",
+            211344.98,
+            3169.92,
+            48,
+            66.67,
+            5.5
+          ],
+          [
+            1724,
+            "MGS Fable: The Lost Chapters E107",
+            "Tailspin Toys",
+            369437,
+            5543.94,
+            49,
+            66.64,
+            5.5
+          ],
+          [
+            1811,
+            "MGS Bicycle Casino Games2009 E167",
+            "Tailspin Toys",
+            200384.66,
+            3008.86,
+            48,
+            66.6,
+            5.5
+          ],
+          [
+            1810,
+            "MGS Bicycle Card Games2009 E166",
+            "Tailspin Toys",
+            209322.54,
+            3157.68,
+            48,
+            66.29,
+            5.5
+          ],
+          [
+            1784,
+            "MGS Fable: The Lost Chapters2008 E140",
+            "Tailspin Toys",
+            249888,
+            3771.56,
+            50,
+            66.26,
+            5.5
+          ],
+          [
+            1795,
+            "MGS Flight Simulator 2009: A Century of Flight E151",
+            "Tailspin Toys",
+            286625.92,
+            4326.57,
+            50,
+            66.25,
+            5.5
+          ],
+          [
+            1766,
+            "MGS Age of Empires 2008new M420",
+            "Tailspin Toys",
+            158291.25,
+            2389.49,
+            47,
+            66.24,
+            5.5
+          ],
+          [
+            1787,
+            "MGS Rise of Nations: Gold Edition 2009 E143",
+            "Tailspin Toys",
+            251729.28,
+            3806.63,
+            50,
+            66.13,
+            5.5
+          ],
+          [
+            1773,
+            "MGS Zoo Tycoon 2: Extinct Animals 2008 E129",
+            "Tailspin Toys",
+            292500.48,
+            4428.7,
+            51,
+            66.05,
+            5.5
+          ],
+          [
+            1734,
+            "MGS Zoo Tycoon Complete Collection E110",
+            "Tailspin Toys",
+            180584.88,
+            2737.81,
+            47,
+            65.96,
+            5.5
+          ],
+          [
+            1824,
+            "MGS Age of Empires II: The Age of Kings 2009 E180",
+            "Tailspin Toys",
+            224295.12,
+            3404.46,
+            49,
+            65.88,
+            5.5
+          ],
+          [
+            1801,
+            "MGS MechWarrior4: Mercenaries2009 E157",
+            "Tailspin Toys",
+            187173.56,
+            2843.38,
+            51,
+            65.83,
+            5.5
+          ],
+          [
+            1794,
+            "MGS Zoo Tycoon Complete Collection2009 E150",
+            "Tailspin Toys",
+            289344,
+            4409.5,
+            49,
+            65.62,
+            5.6
+          ],
+          [
+            1822,
+            "MGS Age of Empires II: The Conquerors Expansion 2009 E178",
+            "Tailspin Toys",
+            197546.72,
+            3019.05,
+            48,
+            65.43,
+            5.6
+          ],
+          [
+            1721,
+            "MGS Rise of Nations: Rise of Legends M290",
+            "Tailspin Toys",
+            199530.75,
+            3056.66,
+            50,
+            65.28,
+            5.6
+          ],
+          [
+            1788,
+            "MGS Age of Mythology: Gold Edition 2009 E144",
+            "Tailspin Toys",
+            252693.76,
+            3872.08,
+            48,
+            65.26,
+            5.6
+          ],
+          [
+            1740,
+            "MGS MechCollection E116",
+            "Tailspin Toys",
+            187582.08,
+            2877.27,
+            49,
+            65.19,
+            5.6
+          ],
+          [
+            1819,
+            "MGS MechWarrior 4: Vengeance 2009 E175",
+            "Tailspin Toys",
+            210790.44,
+            3249.24,
+            46,
+            64.87,
+            5.6
+          ],
+          [
+            1806,
+            "MGS Zoo Tycoon Dinosaur Digs2009 E162",
+            "Tailspin Toys",
+            184303,
+            2849.68,
+            50,
+            64.67,
+            5.6
+          ],
+          [
+            1711,
+            "MGS Age of Empires III: The Asian Dynasties M190",
+            "Tailspin Toys",
+            210205.5,
+            3255.96,
+            50,
+            64.56,
+            5.7
+          ],
+          [
+            1821,
+            "MGS Combat Flight Simulator 2009 E177",
+            "Tailspin Toys",
+            220217.62,
+            3412.7,
+            50,
+            64.53,
+            5.7
+          ],
+          [
+            1792,
+            "MGS Age of Mythology: The Titans Expansion 2009 E148",
+            "Tailspin Toys",
+            288116.48,
+            4519.47,
+            50,
+            63.75,
+            5.7
+          ],
+          [
+            1776,
+            "MGS Age of Empires III: The War Chiefs 2007 E132",
+            "Tailspin Toys",
+            263566.08,
+            4146.83,
+            50,
+            63.56,
+            5.7
+          ],
+          [
+            1780,
+            "MGS Zoo Tycoon 2: African Adventure 2008 E136",
+            "Tailspin Toys",
+            273298.56,
+            4336.82,
+            46,
+            63.02,
+            5.8
+          ],
+          [
+            1783,
+            "MGS Age of Empires III 2008 E139",
+            "Tailspin Toys",
+            263653.76,
+            4184.48,
+            49,
+            63.01,
+            5.8
+          ],
+          [
+            1763,
+            "MGS Flight Simulator 2000 M410",
+            "Tailspin Toys",
+            278109.81,
+            4418.5,
+            49,
+            62.94,
+            5.8
+          ],
+          [
+            1754,
+            "MGS Zoo Tycoon M380",
+            "Tailspin Toys",
+            246562.32,
+            3922.86,
+            51,
+            62.85,
+            5.8
+          ],
+          [
+            1770,
+            "MGS Age of Empires III: The Asian Dynasties 2008 E126",
+            "Tailspin Toys",
+            229865.12,
+            3657.31,
+            51,
+            62.85,
+            5.8
+          ],
+          [
+            1728,
+            "MGS Age of Mythology: Gold Edition M310",
+            "Tailspin Toys",
+            235981,
+            3761.02,
+            50,
+            62.74,
+            5.8
+          ],
+          [
+            1723,
+            "MGS Age of Empires III: The Asian Dynasties E106",
+            "Tailspin Toys",
+            338603,
+            5407.49,
+            47,
+            62.62,
+            5.8
+          ],
+          [
+            1718,
+            "MGS Zoo Tycoon 2: Zookeeper Collection M260",
+            "Tailspin Toys",
+            183986.25,
+            2939.27,
+            50,
+            62.6,
+            5.8
+          ],
+          [
+            1714,
+            "MGS Halo 2 for Windows Vista M220",
+            "Tailspin Toys",
+            196209,
+            3136.13,
+            45,
+            62.56,
+            5.8
+          ],
+          [
+            1785,
+            "MGS Dungeon 2007 E141",
+            "Tailspin Toys",
+            271194.24,
+            4339.72,
+            50,
+            62.49,
+            5.8
+          ],
+          [
+            1816,
+            "MGS Age of Empires II Gold Edition2009 E172",
+            "Tailspin Toys",
+            219989.28,
+            3524.96,
+            49,
+            62.41,
+            5.8
+          ],
+          [
+            1725,
+            "MGS Dungeon Siege II E105",
+            "Tailspin Toys",
+            352249.9,
+            5660.47,
+            49,
+            62.23,
+            5.9
+          ],
+          [
+            1802,
+            "MGS Age of Mythology 2009 E158",
+            "Tailspin Toys",
+            195752.62,
+            3147.83,
+            51,
+            62.19,
+            5.9
+          ],
+          [
+            1797,
+            "MGS Freelancer 2009 E153",
+            "Tailspin Toys",
+            251773.12,
+            4050.98,
+            52,
+            62.15,
+            5.9
+          ],
+          [
+            1752,
+            "MGS Flight Simulator 2002 M360",
+            "Tailspin Toys",
+            256631.1,
+            4142.12,
+            50,
+            61.96,
+            5.9
+          ],
+          [
+            1791,
+            "MGS Kings & Myths: The Age Collection2009 E147",
+            "Tailspin Toys",
+            273780.8,
+            4422.58,
+            50,
+            61.91,
+            5.9
+          ],
+          [
+            1759,
+            "MGS MechWarrior 4: Vengeance X800",
+            "Tailspin Toys",
+            135003.75,
+            2191.38,
+            49,
+            61.61,
+            5.9
+          ],
+          [
+            1789,
+            "MGS Rise of Nations: Thrones and Patriots2009 E145",
+            "Tailspin Toys",
+            246687.68,
+            4069.5,
+            46,
+            60.62,
+            6
+          ],
+          [
+            1707,
+            "MGS Dal of Honor Airborne M150",
+            "Tailspin Toys",
+            179793.75,
+            2978.42,
+            48,
+            60.37,
+            6
+          ],
+          [
+            1760,
+            "MGS Return of Arcade Anniversary Edition M390",
+            "Tailspin Toys",
+            260815.2,
+            4330.64,
+            49,
+            60.23,
+            6.1
+          ],
+          [
+            1755,
+            "MGS MechWarrior 4: Knight E121",
+            "Tailspin Toys",
+            396616.74,
+            6587.02,
+            47,
+            60.21,
+            6.1
+          ],
+          [
+            1767,
+            "MGS Dal of Honor Airborne 2008 M430",
+            "Tailspin Toys",
+            91509.64,
+            1519.95,
+            49,
+            60.21,
+            6.1
+          ],
+          [
+            1805,
+            "MGS MechWarrior 4 Mach Paks2009 E161",
+            "Tailspin Toys",
+            197090.04,
+            3277.98,
+            49,
+            60.13,
+            6.1
+          ],
+          [
+            1729,
+            "MGS Rise of Nations: Thrones and Patriots M320",
+            "Tailspin Toys",
+            224393.04,
+            3736.02,
+            49,
+            60.06,
+            6.1
+          ],
+          [
+            1730,
+            "MGS Dungeon Siege: Legends of Aranna M330",
+            "Tailspin Toys",
+            209890.72,
+            3495.66,
+            51,
+            60.04,
+            6.1
+          ],
+          [
+            1779,
+            "MGS Zoo Tycoon2: Marine Mania Expansion Pack 2008 E135",
+            "Tailspin Toys",
+            248967.36,
+            4160.77,
+            49,
+            59.84,
+            6.1
+          ],
+          [
+            1818,
+            "MGS Train Simulator 2009 E174",
+            "Tailspin Toys",
+            188021.68,
+            3148.18,
+            46,
+            59.72,
+            6.1
+          ],
+          [
+            1753,
+            "MGS Racing Madness 2 M370",
+            "Tailspin Toys",
+            226261.04,
+            3793.13,
+            49,
+            59.65,
+            6.1
+          ],
+          [
+            1765,
+            "MGS Age of Empires Expansion: The Rise of Rome X900",
+            "Tailspin Toys",
+            736622.07,
+            12428.31,
+            48,
+            59.27,
+            6.2
+          ],
+          [
+            1769,
+            "MGS Gears of War 2008 M450",
+            "Tailspin Toys",
+            95654.24,
+            1622.27,
+            51,
+            58.96,
+            6.2
+          ],
+          [
+            1716,
+            "MGS Age of Empires III: The War Chiefs M240",
+            "Tailspin Toys",
+            197628,
+            3359.92,
+            49,
+            58.82,
+            6.2
+          ],
+          [
+            1758,
+            "MGS Train Simulator E124",
+            "Tailspin Toys",
+            282903.06,
+            4814.78,
+            49,
+            58.76,
+            6.2
+          ]
+        ],
+        "columns": [
+          "ProductKey",
+          "ProductName",
+          "BrandName",
+          "cogs_2009",
+          "avg_inventory_value_2009",
+          "snapshots",
+          "inventory_turnover_ratio",
+          "days_inventory_outstanding"
+        ],
+        "row_count": 2504
+      },
+      "query_a9f3b2fbaece4bda": {
+        "sql": "WITH cogs AS (\n  SELECT ProductKey, SUM(TotalCost) AS cogs_2009\n  FROM internal.retail.FactSales\n  WHERE DateKey BETWEEN '2009-01-01' AND '2009-12-31'\n  GROUP BY ProductKey\n),\ninv_snap AS (\n  SELECT DateKey, ProductKey, SUM(OnHandQuantity * UnitCost) AS inv_value\n  FROM internal.retail.FactInventory\n  WHERE DateKey BETWEEN '2009-01-01' AND '2009-12-31'\n  GROUP BY DateKey, ProductKey\n),\ninv AS (\n  SELECT ProductKey, AVG(inv_value) AS avg_inv_value\n  FROM inv_snap GROUP BY ProductKey\n),\nr AS (\n  SELECT c.ProductKey, c.cogs_2009, i.avg_inv_value,\n         c.cogs_2009 / NULLIF(i.avg_inv_value,0) AS turnover\n  FROM cogs c JOIN inv i ON c.ProductKey = i.ProductKey\n  WHERE i.avg_inv_value > 0\n)\nSELECT ROUND(PERCENTILE(turnover, 0.5), 2) AS median_ratio,\n       ROUND(PERCENTILE(turnover, 0.25), 2) AS p25,\n       ROUND(PERCENTILE(turnover, 0.75), 2) AS p75,\n       SUM(CASE WHEN turnover < 15 THEN 1 ELSE 0 END) AS under_15x,\n       SUM(CASE WHEN turnover BETWEEN 15 AND 25 THEN 1 ELSE 0 END) AS between_15_25x,\n       SUM(CASE WHEN turnover > 25 THEN 1 ELSE 0 END) AS over_25x\nFROM r",
+        "rows": [
+          [
+            20.01,
+            18.2,
+            24.84,
+            69,
+            1834,
+            601
+          ]
+        ],
+        "columns": [
+          "median_ratio",
+          "p25",
+          "p75",
+          "under_15x",
+          "between_15_25x",
+          "over_25x"
+        ],
+        "row_count": 1
+      },
+      "query_a3d3b0647ab4df8f": {
+        "sql": "WITH cogs AS (\n  SELECT ProductKey, SUM(TotalCost) AS cogs_2009, SUM(SalesQuantity - ReturnQuantity) AS net_units\n  FROM internal.retail.FactSales\n  WHERE DateKey BETWEEN '2009-01-01' AND '2009-12-31'\n  GROUP BY ProductKey\n),\ninv_snap AS (\n  SELECT DateKey, ProductKey, SUM(OnHandQuantity * UnitCost) AS inv_value, SUM(OnHandQuantity) AS on_hand\n  FROM internal.retail.FactInventory\n  WHERE DateKey BETWEEN '2009-01-01' AND '2009-12-31'\n  GROUP BY DateKey, ProductKey\n),\ninv AS (\n  SELECT ProductKey, AVG(inv_value) AS avg_inv_value, AVG(on_hand) AS avg_on_hand, COUNT(*) AS snapshots\n  FROM inv_snap\n  GROUP BY ProductKey\n),\nr AS (\n  SELECT c.ProductKey, c.cogs_2009, c.net_units, i.avg_inv_value, i.avg_on_hand, i.snapshots,\n         c.cogs_2009 / NULLIF(i.avg_inv_value, 0) AS turnover\n  FROM cogs c JOIN inv i ON c.ProductKey = i.ProductKey\n)\nSELECT COUNT(*) AS products_with_ratio,\n       MIN(turnover) AS min_ratio, MAX(turnover) AS max_ratio,\n       AVG(turnover) AS avg_ratio,\n       SUM(cogs_2009) AS total_cogs, SUM(avg_inv_value) AS total_avg_inv,\n       SUM(cogs_2009)/SUM(avg_inv_value) AS aggregate_ratio,\n       AVG(avg_on_hand) AS avg_on_hand_units\nFROM r WHERE turnover IS NOT NULL",
+        "rows": [
+          [
+            2504,
+            8.671766105728377,
+            81.15463917525771,
+            22.995883071549734,
+            1624640793.35,
+            83532277.27720067,
+            19.449257775633875,
+            327.12435388486625
+          ]
+        ],
+        "columns": [
+          "products_with_ratio",
+          "min_ratio",
+          "max_ratio",
+          "avg_ratio",
+          "total_cogs",
+          "total_avg_inv",
+          "aggregate_ratio",
+          "avg_on_hand_units"
+        ],
+        "row_count": 1
+      }
+    }
+  }
+}

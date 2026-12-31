@@ -1,0 +1,31 @@
+{
+  "question_id": 81,
+  "model": "deepseek-flash",
+  "sql": "WITH first_purchase AS (\n    SELECT\n        CustomerKey,\n        toYear(MIN(DateKey)) AS cohort_year\n    FROM retail.FactOnlineSales\n    GROUP BY CustomerKey\n),\ncustomer_clv AS (\n    SELECT\n        s.CustomerKey AS CustomerKey,\n        fp.cohort_year AS cohort_year,\n        sum(s.SalesAmount) AS lifetime_value\n    FROM retail.FactOnlineSales AS s\n    INNER JOIN first_purchase AS fp ON s.CustomerKey = fp.CustomerKey\n    GROUP BY s.CustomerKey, fp.cohort_year\n)\nSELECT\n    cohort_year,\n    count() AS customer_count,\n    avg(lifetime_value) AS avg_customer_lifetime_value,\n    sum(lifetime_value) AS total_lifetime_value\nFROM customer_clv\nGROUP BY cohort_year\nORDER BY cohort_year ASC",
+  "tokens_in": 5944,
+  "tokens_out": 751,
+  "latency_ms_gen": 3850,
+  "latency_ms_exec": 62,
+  "variant": "semantic",
+  "rows": [
+    [
+      2007,
+      18868,
+      144060.93374646385,
+      2718141697.92828
+    ],
+    [
+      2009,
+      1,
+      60931.880000000085,
+      60931.880000000085
+    ]
+  ],
+  "columns": [
+    "cohort_year",
+    "customer_count",
+    "avg_customer_lifetime_value",
+    "total_lifetime_value"
+  ],
+  "row_count": 2
+}

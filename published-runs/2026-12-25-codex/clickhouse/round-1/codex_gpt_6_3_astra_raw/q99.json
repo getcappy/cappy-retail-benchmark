@@ -1,0 +1,76 @@
+{
+  "question_id": 99,
+  "model": "gpt-6.3-astra",
+  "sql": "WITH daily_sales AS\n(\n    SELECT\n        c.ProductCategoryName AS category,\n        s.DateKey AS sales_date,\n        sum(s.SalesAmount) AS daily_sales_amount\n    FROM retail.FactSales AS s\n    INNER JOIN retail.DimProduct AS p ON s.ProductKey = p.ProductKey\n    INNER JOIN retail.DimProductSubcategory AS sc ON p.ProductSubcategoryKey = sc.ProductSubcategoryKey\n    INNER JOIN retail.DimProductCategory AS c ON sc.ProductCategoryKey = c.ProductCategoryKey\n    GROUP BY c.ProductCategoryName, s.DateKey\n)\nSELECT\n    category,\n    avgIf(daily_sales_amount, toDayOfWeek(sales_date) >= 6) AS avg_weekend_sales,\n    avgIf(daily_sales_amount, toDayOfWeek(sales_date) <= 5) AS avg_weekday_sales,\n    avg_weekend_sales - avg_weekday_sales AS sales_difference,\n    round(100 * (avg_weekend_sales - avg_weekday_sales) / nullIf(avg_weekday_sales, 0), 2) AS weekend_uplift_pct\nFROM daily_sales\nGROUP BY category\nORDER BY weekend_uplift_pct DESC;",
+  "tokens_in": 13092,
+  "tokens_out": 251,
+  "latency_ms_gen": 11179,
+  "latency_ms_exec": 46,
+  "variant": "raw",
+  "rows": [
+    [
+      "Audio",
+      140382.2774673077,
+      137519.25222079083,
+      2863.0252465168596,
+      2.08
+    ],
+    [
+      "Cameras and camcorders",
+      2339538.3414205126,
+      2320258.1745751277,
+      19280.166845384985,
+      0.83
+    ],
+    [
+      "Cell phones",
+      811189.4620227567,
+      805178.370850638,
+      6011.091172118671,
+      0.75
+    ],
+    [
+      "Games and Toys",
+      29718.43206730769,
+      29553.801311989795,
+      164.63075531789582,
+      0.56
+    ],
+    [
+      "Home Appliances",
+      3584275.1867439044,
+      3577095.5726108355,
+      7179.614133068826,
+      0.2
+    ],
+    [
+      "TV and Video",
+      1240549.6608535254,
+      1241160.230328954,
+      -610.5694754286669,
+      -0.05
+    ],
+    [
+      "Computers",
+      2390431.750280449,
+      2392378.144014669,
+      -1946.3937342199497,
+      -0.08
+    ],
+    [
+      "Music, Movies and Audio Books",
+      149159.35709166666,
+      152126.25837818877,
+      -2966.901286522101,
+      -1.95
+    ]
+  ],
+  "columns": [
+    "category",
+    "avg_weekend_sales",
+    "avg_weekday_sales",
+    "sales_difference",
+    "weekend_uplift_pct"
+  ],
+  "row_count": 8
+}

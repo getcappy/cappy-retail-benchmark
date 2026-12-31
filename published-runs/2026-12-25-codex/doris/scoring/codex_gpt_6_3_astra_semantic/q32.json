@@ -1,0 +1,13 @@
+{
+  "question_id": 32,
+  "verdict": "pass",
+  "analytical_verdict": "pass",
+  "reason": "The candidate computes the exact requested total lifetime value for customers purchasing in all three years, matching the reference total within floating-point precision.",
+  "skipped_judge": false,
+  "judge_tokens_in": 5131,
+  "judge_tokens_out": 193,
+  "judge_latency_ms": 2932,
+  "judge_model": "k3.2-flash",
+  "judge_protocol": "analytical-v10",
+  "system": "codex_gpt_6_3_astra_semantic"
+}

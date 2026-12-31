@@ -1,0 +1,470 @@
+{
+  "question_id": 110,
+  "reference": {
+    "sql": "WITH latest AS (SELECT StoreKey, ProductKey, MAX(DateKey) AS max_date FROM internal.retail.FactInventory GROUP BY StoreKey, ProductKey), current_inventory AS (SELECT i.OnHandQuantity, p.UnitPrice AS UnitPrice, p.UnitCost AS UnitCost, c.ProductCategoryName AS category FROM internal.retail.FactInventory AS i JOIN latest AS l ON i.StoreKey = l.StoreKey AND i.ProductKey = l.ProductKey AND i.DateKey = l.max_date JOIN internal.retail.DimProduct AS p ON i.ProductKey = p.ProductKey JOIN internal.retail.DimProductSubcategory AS s ON p.ProductSubcategoryKey = s.ProductSubcategoryKey JOIN internal.retail.DimProductCategory AS c ON s.ProductCategoryKey = c.ProductCategoryKey) SELECT category, SUM(OnHandQuantity) AS on_hand_units, ROUND(SUM(OnHandQuantity * UnitPrice), 2) AS retail_value, ROUND(SUM(OnHandQuantity * UnitCost), 2) AS cost_value, ROUND((SUM(OnHandQuantity * UnitPrice) - SUM(OnHandQuantity * UnitCost)) * 100.0 / NULLIF(SUM(OnHandQuantity * UnitPrice), 0), 4) AS potential_catalog_margin_pct FROM current_inventory GROUP BY category ORDER BY CASE WHEN category IS NULL THEN 1 ELSE 0 END, category",
+    "columns": [
+      "category",
+      "on_hand_units",
+      "retail_value",
+      "cost_value",
+      "potential_catalog_margin_pct"
+    ],
+    "row_count": 8,
+    "rows": [
+      [
+        "Audio",
+        410705,
+        48542403.29,
+        20595564.16,
+        57.572
+      ],
+      [
+        "Cameras and camcorders",
+        1568399,
+        610650593.0,
+        243973075.56,
+        60.047
+      ],
+      [
+        "Cell phones",
+        2829249,
+        209465971.9,
+        92137413.57,
+        56.0132
+      ],
+      [
+        "Computers",
+        2525866,
+        755040113.05,
+        317650100.76,
+        57.9294
+      ],
+      [
+        "Games and Toys",
+        689531,
+        7458244.45,
+        3415410.11,
+        54.2062
+      ],
+      [
+        "Home Appliances",
+        2626719,
+        995135871.13,
+        431126114.66,
+        56.6767
+      ],
+      [
+        "Music, Movies and Audio Books",
+        359635,
+        38624577.45,
+        15126455.66,
+        60.8372
+      ],
+      [
+        "TV and Video",
+        887557,
+        377279008.42,
+        167272326.97,
+        55.6635
+      ]
+    ]
+  },
+  "arms": {
+    "icl-schema": {
+      "verdict": "fail",
+      "analytical_verdict": "fail",
+      "reason": "The candidate filters inventory to a single global date instead of using each store-product's latest snapshot, producing substantially different units, values, and margins.",
+      "skipped_judge": false,
+      "outputs": [
+        {
+          "type": "table",
+          "result_id": "query_6ef7aced7a94399f",
+          "config": {
+            "query_id": "query_6ef7aced7a94399f",
+            "chart_type": "table",
+            "title": "Current on-hand stock by product category (snapshot 2009-12-26)",
+            "conditional_formats": {
+              "margin_pct": {
+                "type": "color-scale",
+                "color": "#2E7D32"
+              },
+              "retail_value": {
+                "type": "color-scale",
+                "color": "#1565C0"
+              }
+            }
+          }
+        },
+        {
+          "type": "text",
+          "text": "**Current stock by product category** — snapshot of the latest inventory date in FactInventory (2009-12-26), summed across all 306 stores. Retail and cost values apply the catalog `DimProduct.UnitPrice` / `UnitCost` to on-hand units; margin % = (retail − cost) / retail.\n\nAll eight categories are mapped (no uncategorized products), covering 2,495 products and 834,948 on-hand units.\n\nKey points:\n- **Home Appliances** holds the largest retail value at <citation-number id=\"query_6ef7aced7a94399f\" column=\"retail_value\">55,362,413.67</citation-number>, closely followed by **Computers** at <citation-number id=\"query_6ef7aced7a94399f\" column=\"retail_value\">54,631,251.75</citation-number>.\n- **Cell phones** has by far the most units (<citation-number id=\"query_6ef7aced7a94399f\" column=\"on_hand_units\">225,553</citation-number>) but a low unit price, so its retail value is modest.\n- Catalog margins are tight and clustered between <citation-number id=\"query_6ef7aced7a94399f\" column=\"margin_pct\">52.27</citation-number>% (Games and Toys) and <citation-number id=\"query_6ef7aced7a94399f\" column=\"margin_pct\">59.41</citation-number>% (Cameras and camcorders); the portfolio-wide blended margin is 57.13% (retail 183,134,750.87 vs. cost 78,511,490.99).\n\nLet me know if you'd like this broken out by store or subcategory next."
+        }
+      ],
+      "results": {
+        "query_6ef7aced7a94399f": {
+          "sql": "SELECT\n  COALESCE(cat.ProductCategoryName, 'Unmapped') AS category_name,\n  SUM(f.OnHandQuantity) AS on_hand_units,\n  SUM(f.OnHandQuantity * p.UnitPrice) AS retail_value,\n  SUM(f.OnHandQuantity * p.UnitCost) AS cost_value,\n  ROUND(100.0 * (SUM(f.OnHandQuantity * p.UnitPrice) - SUM(f.OnHandQuantity * p.UnitCost)) / NULLIF(SUM(f.OnHandQuantity * p.UnitPrice), 0), 2) AS margin_pct,\n  COUNT(DISTINCT p.ProductKey) AS products_with_stock\nFROM internal.retail.FactInventory f\nJOIN internal.retail.DimProduct p ON f.ProductKey = p.ProductKey\nLEFT JOIN internal.retail.DimProductSubcategory sub ON p.ProductSubcategoryKey = sub.ProductSubcategoryKey\nLEFT JOIN internal.retail.DimProductCategory cat ON sub.ProductCategoryKey = cat.ProductCategoryKey\nWHERE f.DateKey = '2009-12-26'\nGROUP BY COALESCE(cat.ProductCategoryName, 'Unmapped')\nORDER BY category_name",
+          "columns": [
+            "category_name",
+            "on_hand_units",
+            "retail_value",
+            "cost_value",
+            "margin_pct",
+            "products_with_stock"
+          ],
+          "row_count": 8,
+          "rows": [
+            [
+              "Audio",
+              30001,
+              3574086.6200000066,
+              1555040.0299999993,
+              56.49,
+              115
+            ],
+            [
+              "Cameras and camcorders",
+              91768,
+              31425035.58000005,
+              12756748.100000026,
+              59.41,
+              371
+            ],
+            [
+              "Cell phones",
+              225553,
+              12326844.439999988,
+              5483410.90999999,
+              55.52,
+              285
+            ],
+            [
+              "Computers",
+              181062,
+              54631251.750000045,
+              23363688.909999944,
+              57.23,
+              594
+            ],
+            [
+              "Games and Toys",
+              70242,
+              1276900.174,
+              609427.27,
+              52.27,
+              157
+            ],
+            [
+              "Home Appliances",
+              165075,
+              55362413.66999967,
+              24015304.74,
+              56.62,
+              661
+            ],
+            [
+              "Music, Movies and Audio Books",
+              18618,
+              1686125.9399999958,
+              694537.5100000008,
+              58.81,
+              90
+            ],
+            [
+              "TV and Video",
+              52629,
+              22852092.700000018,
+              10033333.520000007,
+              56.09,
+              222
+            ]
+          ]
+        }
+      }
+    },
+    "icl-semantic": {
+      "verdict": "pass",
+      "analytical_verdict": "pass",
+      "reason": "All categories, units, values, and ordering match, with margin percentages differing only by acceptable rounding to two decimals.",
+      "skipped_judge": false,
+      "outputs": [
+        {
+          "type": "text",
+          "text": "I'll start by reading the relevant playbooks for inventory analysis."
+        },
+        {
+          "type": "table",
+          "result_id": "query_4f40ab07ecc87936",
+          "config": {
+            "query_id": "query_4f40ab07ecc87936",
+            "chart_type": "table",
+            "title": "Current inventory by product category (latest snapshot per store-product)"
+          }
+        },
+        {
+          "type": "text",
+          "text": "## Current inventory by product category\n\nTable shown above. Key figures:\n\n- **Total on-hand: <citation-number id=\"query_9a165dda8e0da265\" column=\"total_on_hand\">11,897,661</citation-number> units** across 306 stores / 2,516 products in the latest snapshot for each store-product pair (most recent snapshot date 2009-12-26).\n- Highest retail value: Home Appliances at <citation-number id=\"query_1fedcb575cea3958\" column=\"retail_value_at_catalog_price\">995,135,871</citation-number>, then Computers at <citation-number id=\"query_1fedcb575cea3958\" column=\"retail_value_at_catalog_price\">755,040,113</citation-number>.\n- Largest unit holdings: Cell phones (<citation-number id=\"query_1fedcb575cea3958\" column=\"on_hand_units\">2,829,249</citation-number>) and Home Appliances (<citation-number id=\"query_1fedcb575cea3958\" column=\"on_hand_units\">2,626,719</citation-number>).\n- Highest potential catalog margin: Music, Movies and Audio Books at <citation-number id=\"query_1fedcb575cea3958\" column=\"potential_catalog_margin_pct\">60.84</citation-number>%; lowest Games and Toys at <citation-number id=\"query_1fedcb575cea3958\" column=\"potential_catalog_margin_pct\">54.21</citation-number>%.\n\n**How it was computed (assumptions):**\n- Per the Current Inventory playbook, the snapshot is the `MAX(DateKey)` row per (StoreKey, ProductKey) pair — `OnHandQuantity` is never summed across dates. Verified: 600,241 pairs, one row each, single currency (USD), no duplicate snapshot rows.\n- Retail and cost values use the **catalog** list price and cost (`DimProduct.UnitPrice`, `DimProduct.UnitCost`), not the `UnitCost` stored on the inventory fact, scaled by on-hand units.\n- Margin % is value-weighted per the catalog-margin definition: (retail value − cost value) / retail value. Overall this gives 57.55% across all categories.\n- All 2,517 products map to one of the 8 categories, with no missing price or cost, so no rows are excluded.\n\nWant me to break this down to subcategory level, or flag store-product pairs below safety stock?"
+        }
+      ],
+      "results": {
+        "query_4f40ab07ecc87936": {
+          "sql": "WITH latest AS (\n  SELECT StoreKey, ProductKey, MAX(DateKey) AS max_date\n  FROM internal.retail.FactInventory\n  GROUP BY StoreKey, ProductKey\n), snap AS (\n  SELECT i.ProductKey, i.OnHandQuantity\n  FROM internal.retail.FactInventory i\n  JOIN latest l ON i.StoreKey = l.StoreKey\n               AND i.ProductKey = l.ProductKey\n               AND i.DateKey = l.max_date\n)\nSELECT c.ProductCategoryName AS product_category,\n       SUM(s.OnHandQuantity) AS on_hand_units,\n       ROUND(SUM(s.OnHandQuantity * p.UnitPrice), 2) AS retail_value_at_catalog_price,\n       ROUND(SUM(s.OnHandQuantity * p.UnitCost), 2) AS cost_value_at_catalog_cost,\n       ROUND((SUM(s.OnHandQuantity * p.UnitPrice) - SUM(s.OnHandQuantity * p.UnitCost)) * 100.0\n         / NULLIF(SUM(s.OnHandQuantity * p.UnitPrice), 0), 2) AS potential_catalog_margin_pct\nFROM snap s\nJOIN internal.retail.DimProduct p ON s.ProductKey = p.ProductKey\nJOIN internal.retail.DimProductSubcategory sc ON p.ProductSubcategoryKey = sc.ProductSubcategoryKey\nJOIN internal.retail.DimProductCategory c ON sc.ProductCategoryKey = c.ProductCategoryKey\nGROUP BY c.ProductCategoryName\nORDER BY c.ProductCategoryName",
+          "columns": [
+            "product_category",
+            "on_hand_units",
+            "retail_value_at_catalog_price",
+            "cost_value_at_catalog_cost",
+            "potential_catalog_margin_pct"
+          ],
+          "row_count": 8,
+          "rows": [
+            [
+              "Audio",
+              410705,
+              48542403.29,
+              20595564.16,
+              57.57
+            ],
+            [
+              "Cameras and camcorders",
+              1568399,
+              610650593,
+              243973075.56,
+              60.05
+            ],
+            [
+              "Cell phones",
+              2829249,
+              209465971.9,
+              92137413.57,
+              56.01
+            ],
+            [
+              "Computers",
+              2525866,
+              755040113.05,
+              317650100.76,
+              57.93
+            ],
+            [
+              "Games and Toys",
+              689531,
+              7458244.45,
+              3415410.11,
+              54.21
+            ],
+            [
+              "Home Appliances",
+              2626719,
+              995135871.13,
+              431126114.66,
+              56.68
+            ],
+            [
+              "Music, Movies and Audio Books",
+              359635,
+              38624577.45,
+              15126455.66,
+              60.84
+            ],
+            [
+              "TV and Video",
+              887557,
+              377279008.42,
+              167272326.97,
+              55.66
+            ]
+          ]
+        },
+        "query_9a165dda8e0da265": {
+          "sql": "WITH latest AS (\n  SELECT StoreKey, ProductKey, MAX(DateKey) AS max_date\n  FROM internal.retail.FactInventory\n  GROUP BY StoreKey, ProductKey\n), snap AS (\n  SELECT i.StoreKey, i.ProductKey, i.OnHandQuantity, i.CurrencyKey\n  FROM internal.retail.FactInventory i\n  JOIN latest l ON i.StoreKey = l.StoreKey AND i.ProductKey = l.ProductKey AND i.DateKey = l.max_date\n)\nSELECT COUNT(*) AS snapshot_rows,\n       COUNT(DISTINCT CONCAT(CAST(StoreKey AS VARCHAR), '-', CAST(ProductKey AS VARCHAR))) AS distinct_pairs,\n       SUM(OnHandQuantity) AS total_on_hand,\n       COUNT(DISTINCT CurrencyKey) AS n_currencies\nFROM snap",
+          "columns": [
+            "snapshot_rows",
+            "distinct_pairs",
+            "total_on_hand",
+            "n_currencies"
+          ],
+          "row_count": 1,
+          "rows": [
+            [
+              600241,
+              600241,
+              11897661,
+              1
+            ]
+          ]
+        },
+        "query_1fedcb575cea3958": {
+          "sql": "WITH latest AS (\n  SELECT StoreKey, ProductKey, MAX(DateKey) AS max_date\n  FROM internal.retail.FactInventory\n  GROUP BY StoreKey, ProductKey\n), snap AS (\n  SELECT i.ProductKey, i.OnHandQuantity\n  FROM internal.retail.FactInventory i\n  JOIN latest l ON i.StoreKey = l.StoreKey\n               AND i.ProductKey = l.ProductKey\n               AND i.DateKey = l.max_date\n)\nSELECT c.ProductCategoryName AS product_category,\n       SUM(s.OnHandQuantity) AS on_hand_units,\n       SUM(s.OnHandQuantity * p.UnitPrice) AS retail_value_at_catalog_price,\n       SUM(s.OnHandQuantity * p.UnitCost) AS cost_value_at_catalog_cost,\n       (SUM(s.OnHandQuantity * p.UnitPrice) - SUM(s.OnHandQuantity * p.UnitCost)) * 100.0\n         / NULLIF(SUM(s.OnHandQuantity * p.UnitPrice), 0) AS potential_catalog_margin_pct\nFROM snap s\nJOIN internal.retail.DimProduct p ON s.ProductKey = p.ProductKey\nJOIN internal.retail.DimProductSubcategory sc ON p.ProductSubcategoryKey = sc.ProductSubcategoryKey\nJOIN internal.retail.DimProductCategory c ON sc.ProductCategoryKey = c.ProductCategoryKey\nGROUP BY c.ProductCategoryName\nORDER BY c.ProductCategoryName",
+          "columns": [
+            "product_category",
+            "on_hand_units",
+            "retail_value_at_catalog_price",
+            "cost_value_at_catalog_cost",
+            "potential_catalog_margin_pct"
+          ],
+          "row_count": 8,
+          "rows": [
+            [
+              "Audio",
+              410705,
+              48542403.2900005,
+              20595564.159999948,
+              57.572013818601896
+            ],
+            [
+              "Cameras and camcorders",
+              1568399,
+              610650593.0000114,
+              243973075.5599954,
+              60.04702552381034
+            ],
+            [
+              "Cell phones",
+              2829249,
+              209465971.89999563,
+              92137413.56999986,
+              56.01318307968962
+            ],
+            [
+              "Computers",
+              2525866,
+              755040113.0500133,
+              317650100.7600028,
+              57.929374178963414
+            ],
+            [
+              "Games and Toys",
+              689531,
+              7458244.448000055,
+              3415410.1100000036,
+              54.2062460702015
+            ],
+            [
+              "Home Appliances",
+              2626719,
+              995135871.1300896,
+              431126114.6600134,
+              56.6766582164885
+            ],
+            [
+              "Music, Movies and Audio Books",
+              359635,
+              38624577.45000039,
+              15126455.659999704,
+              60.837226816057886
+            ],
+            [
+              "TV and Video",
+              887557,
+              377279008.42000437,
+              167272326.9700023,
+              55.66349485742206
+            ]
+          ]
+        }
+      }
+    },
+    "icl-pairs": {
+      "verdict": "pass",
+      "analytical_verdict": "pass",
+      "reason": "The candidate matches all eight categories and values, with margin percentages differing only by rounding well within the allowed 1% relative drift.",
+      "skipped_judge": false,
+      "outputs": [
+        {
+          "type": "table",
+          "result_id": "query_732fa29df388afdc",
+          "config": {
+            "query_id": "query_732fa29df388afdc",
+            "chart_type": "table",
+            "title": "Current stock by product category (latest snapshot, 2009-12-26)",
+            "conditional_formats": {
+              "retail_value_at_catalog_price": {
+                "type": "color-scale",
+                "color": "#2e7d32"
+              },
+              "potential_margin_pct": {
+                "type": "color-scale",
+                "color": "#1565c0"
+              }
+            }
+          }
+        },
+        {
+          "type": "text",
+          "text": "Here is the current stock position, using the latest inventory snapshot per store×product (as of 2009-12-26, 600,241 store-product combinations, 11,897,661 units in total).\n\n**How it's calculated:** on-hand units from the most recent `FactInventory` record for each store/product, valued at the catalog `UnitPrice` and `UnitCost` on `DimProduct`; potential margin percentage = (retail value − cost value) / retail value.\n\nKey points:\n- **Home Appliances** carries the most capital: 995.1M in catalog retail value across 2.63M units, while **Cameras and camcorders** has the second highest value (610.7M) on only 1.57M units.\n- **Music, Movies and Audio Books** has the richest margin at 60.84%, followed by **Cameras and camcorders** at 60.05% — the latter combining high margin with the second-largest capital base.\n- **Games and Toys** is the thinnest margin category at 54.21%, and **Audio** holds the smallest stock footprint (410,705 units, 48.5M retail value).\n- Every category sits in a narrow 54–61% band, so the mix of stock matters more for total margin dollars than per-category margin quality.\n\nLet me know if you'd like this broken down further or exported."
+        }
+      ],
+      "results": {
+        "query_732fa29df388afdc": {
+          "sql": "WITH latest AS (\n  SELECT StoreKey, ProductKey, MAX(DateKey) AS max_date\n  FROM internal.retail.FactInventory\n  GROUP BY StoreKey, ProductKey\n), stock AS (\n  SELECT i.ProductKey, SUM(i.OnHandQuantity) AS on_hand_units\n  FROM internal.retail.FactInventory AS i\n  JOIN latest AS l\n    ON i.StoreKey = l.StoreKey AND i.ProductKey = l.ProductKey AND i.DateKey = l.max_date\n  GROUP BY i.ProductKey\n)\nSELECT pc.ProductCategoryName AS category,\n       SUM(s.on_hand_units) AS on_hand_units,\n       ROUND(SUM(s.on_hand_units * p.UnitPrice), 2) AS retail_value_at_catalog_price,\n       ROUND(SUM(s.on_hand_units * p.UnitCost), 2) AS cost_value_at_catalog_cost,\n       ROUND((SUM(s.on_hand_units * p.UnitPrice) - SUM(s.on_hand_units * p.UnitCost)) * 100.0\n             / NULLIF(SUM(s.on_hand_units * p.UnitPrice), 0), 2) AS potential_margin_pct\nFROM stock AS s\nJOIN internal.retail.DimProduct AS p ON s.ProductKey = p.ProductKey\nJOIN internal.retail.DimProductSubcategory AS ps ON CAST(p.ProductSubcategoryKey AS INT) = ps.ProductSubcategoryKey\nJOIN internal.retail.DimProductCategory AS pc ON ps.ProductCategoryKey = pc.ProductCategoryKey\nGROUP BY pc.ProductCategoryName\nORDER BY category",
+          "columns": [
+            "category",
+            "on_hand_units",
+            "retail_value_at_catalog_price",
+            "cost_value_at_catalog_cost",
+            "potential_margin_pct"
+          ],
+          "row_count": 8,
+          "rows": [
+            [
+              "Audio",
+              410705,
+              48542403.29,
+              20595564.16,
+              57.57
+            ],
+            [
+              "Cameras and camcorders",
+              1568399,
+              610650593,
+              243973075.56,
+              60.05
+            ],
+            [
+              "Cell phones",
+              2829249,
+              209465971.9,
+              92137413.57,
+              56.01
+            ],
+            [
+              "Computers",
+              2525866,
+              755040113.05,
+              317650100.76,
+              57.93
+            ],
+            [
+              "Games and Toys",
+              689531,
+              7458244.45,
+              3415410.11,
+              54.21
+            ],
+            [
+              "Home Appliances",
+              2626719,
+              995135871.13,
+              431126114.66,
+              56.68
+            ],
+            [
+              "Music, Movies and Audio Books",
+              359635,
+              38624577.45,
+              15126455.66,
+              60.84
+            ],
+            [
+              "TV and Video",
+              887557,
+              377279008.42,
+              167272326.97,
+              55.66
+            ]
+          ]
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,13 @@
+{
+  "question_id": 97,
+  "verdict": "fail",
+  "analytical_verdict": "fail",
+  "reason": "The candidate uses FactSales instead of FactOnlineSales and ranks by absolute H2-minus-H1 growth with a different filter and limit, producing different products and values that do not aggregate to the reference.",
+  "skipped_judge": false,
+  "judge_tokens_in": 5117,
+  "judge_tokens_out": 128,
+  "judge_latency_ms": 2311,
+  "judge_model": "k3.2-flash",
+  "judge_protocol": "cube-4c37310-kimi",
+  "system": "codex_deepseek_flash_raw"
+}

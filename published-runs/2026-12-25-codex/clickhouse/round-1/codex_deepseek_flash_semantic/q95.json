@@ -1,0 +1,76 @@
+{
+  "question_id": 95,
+  "model": "deepseek-flash",
+  "sql": "WITH category_sales AS (\n    SELECT\n        cat.ProductCategoryName AS ProductCategory,\n        sumIf(f.SalesAmount, f.PromotionKey <> 1) AS PromotedRevenue,\n        sumIf(f.SalesAmount, f.PromotionKey = 1) AS FullPriceRevenue\n    FROM retail.FactOnlineSales AS f\n    INNER JOIN retail.DimProduct AS p\n        ON f.ProductKey = p.ProductKey\n    INNER JOIN retail.DimProductSubcategory AS sc\n        ON p.ProductSubcategoryKey = sc.ProductSubcategoryKey\n    INNER JOIN retail.DimProductCategory AS cat\n        ON sc.ProductCategoryKey = cat.ProductCategoryKey\n    GROUP BY cat.ProductCategoryName\n)\nSELECT\n    ProductCategory,\n    PromotedRevenue,\n    FullPriceRevenue,\n    PromotedRevenue - FullPriceRevenue AS IncrementalRevenue,\n    round(\n        (PromotedRevenue - FullPriceRevenue) * 100.0 / nullIf(FullPriceRevenue, 0),\n        2\n    ) AS IncrementalRevenuePctVsFullPrice\nFROM category_sales\nORDER BY IncrementalRevenue DESC",
+  "tokens_in": 5937,
+  "tokens_out": 1416,
+  "latency_ms_gen": 7162,
+  "latency_ms_exec": 80,
+  "variant": "semantic",
+  "rows": [
+    [
+      "Home Appliances",
+      537421310.2828392,
+      296490468.25995976,
+      240930842.02287942,
+      81.26
+    ],
+    [
+      "Cameras and camcorders",
+      397299705.2725309,
+      201035283.40998578,
+      196264421.86254513,
+      97.63
+    ],
+    [
+      "Computers",
+      316131740.3800321,
+      166435059.7999745,
+      149696680.58005762,
+      89.94
+    ],
+    [
+      "TV and Video",
+      274775186.6492306,
+      137529013.16988763,
+      137246173.47934297,
+      99.79
+    ],
+    [
+      "Cell phones",
+      107974717.04556438,
+      57738494.95006584,
+      50236222.09549855,
+      87.01
+    ],
+    [
+      "Audio",
+      23801094.081699174,
+      13055625.379998798,
+      10745468.701700376,
+      82.31
+    ],
+    [
+      "Music, Movies and Audio Books",
+      19896830.90340051,
+      10448935.399999198,
+      9447895.503401313,
+      90.42
+    ],
+    [
+      "Games and Toys",
+      4050585.4434999945,
+      1996721.300000071,
+      2053864.1434999234,
+      102.86
+    ]
+  ],
+  "columns": [
+    "ProductCategory",
+    "PromotedRevenue",
+    "FullPriceRevenue",
+    "IncrementalRevenue",
+    "IncrementalRevenuePctVsFullPrice"
+  ],
+  "row_count": 8
+}

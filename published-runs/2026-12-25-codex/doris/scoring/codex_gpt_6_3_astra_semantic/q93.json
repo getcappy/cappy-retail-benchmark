@@ -1,0 +1,13 @@
+{
+  "question_id": 93,
+  "verdict": "fail",
+  "analytical_verdict": "pass",
+  "reason": "The candidate provides the matching discount–units correlation (-0.0041) and a complete 27-promotion breakdown supporting the same conclusion, despite its different output shape and omission of the secondary revenue correlation.",
+  "skipped_judge": false,
+  "judge_tokens_in": 6686,
+  "judge_tokens_out": 1329,
+  "judge_latency_ms": 9014,
+  "judge_model": "k3.2-flash",
+  "judge_protocol": "analytical-v10",
+  "system": "codex_gpt_6_3_astra_semantic"
+}

@@ -1,0 +1,19 @@
+{
+  "question_id": 2,
+  "model": "deepseek-flash",
+  "sql": "SELECT SUM(SalesAmount) AS TotalOnlineSalesAmount FROM internal.retail.`FactOnlineSales`",
+  "tokens_in": 64998,
+  "tokens_out": 43,
+  "latency_ms_gen": 4640,
+  "latency_ms_exec": 50,
+  "variant": "raw",
+  "rows": [
+    [
+      2718202629.8127913
+    ]
+  ],
+  "columns": [
+    "TotalOnlineSalesAmount"
+  ],
+  "row_count": 1
+}

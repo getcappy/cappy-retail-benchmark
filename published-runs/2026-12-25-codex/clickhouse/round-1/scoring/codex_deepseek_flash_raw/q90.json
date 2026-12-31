@@ -1,0 +1,13 @@
+{
+  "question_id": 90,
+  "verdict": "fail",
+  "analytical_verdict": "fail",
+  "reason": "The candidate uses FactSales with a SalesAmount filter instead of the reference's unfiltered FactOnlineSales, producing substantially different margins rather than a valid breakdown of the expected results.",
+  "skipped_judge": false,
+  "judge_tokens_in": 4880,
+  "judge_tokens_out": 146,
+  "judge_latency_ms": 2515,
+  "judge_model": "k3.2-flash",
+  "judge_protocol": "cube-4c37310-kimi",
+  "system": "codex_deepseek_flash_raw"
+}

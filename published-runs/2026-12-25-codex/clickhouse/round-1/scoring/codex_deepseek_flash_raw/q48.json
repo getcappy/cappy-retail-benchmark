@@ -1,0 +1,13 @@
+{
+  "question_id": 48,
+  "verdict": "fail",
+  "analytical_verdict": "fail",
+  "reason": "The candidate computes a daily store-level correlation coefficient rather than the reference's high- versus low-downtime average sales and store counts, so its results cannot be reconciled with the expected rows.",
+  "skipped_judge": false,
+  "judge_tokens_in": 4122,
+  "judge_tokens_out": 188,
+  "judge_latency_ms": 3459,
+  "judge_model": "k3.2-flash",
+  "judge_protocol": "cube-4c37310-kimi",
+  "system": "codex_deepseek_flash_raw"
+}

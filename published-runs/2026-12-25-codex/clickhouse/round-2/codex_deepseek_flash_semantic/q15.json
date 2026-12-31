@@ -1,0 +1,133 @@
+{
+  "question_id": 15,
+  "model": "deepseek-flash",
+  "sql": "SELECT g.RegionCountryName AS Country, SUM(f.SalesAmount) AS TotalOnlineSales\nFROM retail.FactOnlineSales f\nJOIN retail.DimCustomer c ON f.CustomerKey = c.CustomerKey\nJOIN retail.DimGeography g ON c.GeographyKey = g.GeographyKey\nGROUP BY g.RegionCountryName\nORDER BY TotalOnlineSales DESC",
+  "tokens_in": 5925,
+  "tokens_out": 109,
+  "latency_ms_gen": 1353,
+  "latency_ms_exec": 58,
+  "variant": "semantic",
+  "rows": [
+    [
+      "United States",
+      953619327.9221685
+    ],
+    [
+      "Australia",
+      597895913.4901665
+    ],
+    [
+      "United Kingdom",
+      344840923.737284
+    ],
+    [
+      "Germany",
+      245542232.756311
+    ],
+    [
+      "France",
+      120282308.43228722
+    ],
+    [
+      "Canada",
+      78198327.8755117
+    ],
+    [
+      "Japan",
+      65383370.291998535
+    ],
+    [
+      "China",
+      46976106.777509674
+    ],
+    [
+      "India",
+      29501320.348007455
+    ],
+    [
+      "Russia",
+      23635814.67199964
+    ],
+    [
+      "South Korea",
+      21359978.45060421
+    ],
+    [
+      "Spain",
+      13624008.936005348
+    ],
+    [
+      "Switzerland",
+      13504432.460201742
+    ],
+    [
+      "Greece",
+      13096318.104699232
+    ],
+    [
+      "Portugal",
+      13020482.359004376
+    ],
+    [
+      "Italy",
+      12933040.402001778
+    ],
+    [
+      "Ireland",
+      12886836.4620068
+    ],
+    [
+      "the Netherlands",
+      11803685.799100298
+    ],
+    [
+      "Poland",
+      11575240.711999014
+    ],
+    [
+      "Singapore",
+      11235199.70200447
+    ],
+    [
+      "Pakistan",
+      9423419.859002754
+    ],
+    [
+      "Taiwan",
+      8921717.02809796
+    ],
+    [
+      "Turkmenistan",
+      8808346.209197948
+    ],
+    [
+      "Kyrgyzstan",
+      8787155.089998713
+    ],
+    [
+      "Thailand",
+      8554068.06389823
+    ],
+    [
+      "Bhutan",
+      8522927.499996422
+    ],
+    [
+      "Syria",
+      8432194.825601466
+    ],
+    [
+      "Iran",
+      8356473.265997167
+    ],
+    [
+      "Armenia",
+      7481458.2739980435
+    ]
+  ],
+  "columns": [
+    "Country",
+    "TotalOnlineSales"
+  ],
+  "row_count": 29
+}

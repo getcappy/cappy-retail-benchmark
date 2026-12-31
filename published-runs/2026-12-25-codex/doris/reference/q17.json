@@ -1,0 +1,24 @@
+{
+  "question_id": 17,
+  "exec_ms": 107,
+  "error": null,
+  "sql": "SELECT d.IsWorkDay, SUM(s.SalesAmount) AS sales, ROUND(SUM(s.SalesAmount) * 100.0 / (SELECT SUM(SalesAmount) FROM internal.retail.FactOnlineSales), 2) AS percentage FROM internal.retail.FactOnlineSales AS s JOIN internal.retail.DimDate AS d ON s.DateKey = d.DateKey GROUP BY d.IsWorkDay",
+  "rows": [
+    [
+      "WorkDay",
+      1944262271.8125281,
+      71.53
+    ],
+    [
+      "WeekEnd",
+      773940357.9957108,
+      28.47
+    ]
+  ],
+  "columns": [
+    "IsWorkDay",
+    "sales",
+    "percentage"
+  ],
+  "row_count": 2
+}

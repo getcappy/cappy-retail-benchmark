@@ -1,0 +1,423 @@
+{
+  "question_id": 42,
+  "model": "deepseek-flash",
+  "context": "cappy_schema_only",
+  "delivery": {
+    "outputs": [
+      {
+        "type": "chart",
+        "result_id": "query_e28a319472000c0c",
+        "config": {
+          "query_id": "query_e28a319472000c0c",
+          "chart_type": "line",
+          "x_axis_key": "quarter",
+          "x_axis_type": "category",
+          "x_axis_label": "Quarter",
+          "series": [
+            {
+              "data_key": "sales_amt",
+              "label": "Sales amount",
+              "value_format": {
+                "d3_format": ",.0f",
+                "compact": "financial",
+                "prefix": "$"
+              }
+            }
+          ],
+          "y_axis_label": "Sales amount (USD)",
+          "title": "Cameras & camcorders quarterly sales, 2007–2009"
+        }
+      },
+      {
+        "type": "table",
+        "result_id": "query_c9b377b24fb6df5e",
+        "config": {
+          "query_id": "query_c9b377b24fb6df5e",
+          "chart_type": "table",
+          "title": "Cameras & camcorders subcategory performance, 2007–2009",
+          "conditional_formats": {
+            "sales_2009": {
+              "type": "color-scale",
+              "color": "#2f7ed8"
+            },
+            "gross_margin_pct": {
+              "type": "color-scale",
+              "color": "#3ba33b"
+            }
+          }
+        }
+      },
+      {
+        "type": "table",
+        "result_id": "query_0c958b8e9d719018",
+        "config": {
+          "query_id": "query_0c958b8e9d719018",
+          "chart_type": "table",
+          "title": "Cameras & camcorders sales by channel, 2007–2009"
+        }
+      },
+      {
+        "type": "text",
+        "text": "I treated \"Cameras\" as the **Cameras and camcorders** product category — the only camera category in `DimProductCategory`. All figures come from `FactSales` (which covers all four channels: Store, Online, Catalog, Reseller) and cover the full data window, Jan 2007 – Dec 2009.\n\n## Headline\n\nThe category is **large but shrinking fast** — #3 by revenue <citation-number id=\"query_5005b9b57d9478f8\" column=\"sales_total_3yr\">2,562,023,774</citation-number> over three years, behind Home Appliances and Computers, and it dropped from <citation-number id=\"query_08d1dc2a5f63ca6f\" column=\"cam_share_pct\">24.2</citation-number>% of company sales in 2007 to <citation-number id=\"query_08d1dc2a5f63ca6f\" column=\"cam_share_pct\">17.1</citation-number>% in 2009. Revenue fell <citation-number id=\"query_2aa885d50165e7e7\" column=\"sales_yoy_pct\">-25.8</citation-number>% in 2008 and <citation-number id=\"query_2aa885d50165e7e7\" column=\"sales_yoy_pct\">-21.6</citation-number>% in 2009, roughly twice the pace of the total business (-9.9%, -9.0%). Margin is still healthy at <citation-number id=\"query_2aa885d50165e7e7\" column=\"margin_pct\">58.9</citation-number>% in 2009, and the whole gap is **price, not volume**: units were essentially flat <citation-number id=\"query_2aa885d50165e7e7\" column=\"units_yoy_pct\">-0.9</citation-number>% in 2009 while average unit price dropped from $410.55 to $324.85.\n\n**Cameras & camcorders annual performance**\n\n| Metric | 2007 | 2008 | 2009 |\n|---|---|---|---|\n| Sales | $1.10B | $817.9M | $641.4M |\n| Units | 2,584,479 | 1,992,198 | 1,974,512 |\n| Gross margin | 60.5% | 60.2% | 58.9% |\n| Share of company sales | 24.2% | 19.9% | 17.1% |\n\n## What's driving it\n\n- **Camcorders carry the category** ($1.34B, 52% of category revenue) but halved from $565.9M in 2007 to $312.1M in 2009. Digital SLR Cameras ($810.0M, best margin at 61.8%) and Digital Cameras ($365.1M) are shrinking at a similar ~40% pace. **Accessories are the only growth line**: $11.5M → $27.2M, <citation-number id=\"query_f495ecccd7e83ff4\" column=\"value_2007_2009\">109.7</citation-number>% YoY in 2009 — but too small to offset the drop. Film Cameras records no sales at all.\n- **Store channel is the problem child**: $703.0M (2007) → $330.5M (2009), with its share of category sales dropping from <citation-number id=\"query_f495ecccd7e83ff4\" column=\"value_2007_2009\">63.8</citation-number>% to <citation-number id=\"query_f495ecccd7e83ff4\" column=\"value_2007_2009\">51.5</citation-number>%. Online is nearly flat ($174.4M → $162.6M) and now takes <citation-number id=\"query_f495ecccd7e83ff4\" column=\"value_2007_2009\">25.4</citation-number>% of the category. Reseller and Catalog are also declining.\n- **The trend is bottoming out within 2009**: quarterly sales went 142.8M → 161.8M → 169.0M → 167.8M, and the old Q4 peak ($340.6M in 2007) is gone — consistent with the price deflation in the segment.\n- Top sellers are all Fabrikam camcorders (e.g. \"Fabrikam Independent Filmmaker 1\" 25mm X400 Blue\" at $5.18M in 2009), each running ~66.6% margin — worth protecting even as the subcategory shrinks.\n\nWant me to break this down by brand, store, or compare it against a specific competitor category? Let me know which angle you'd like next."
+      }
+    ],
+    "linked_data": {
+      "query_e28a319472000c0c": {
+        "sql": "SELECT CONCAT(YEAR(f.DateKey), '-Q', QUARTER(f.DateKey)) AS quarter,\n       SUM(f.SalesAmount) AS sales_amt,\n       SUM(f.SalesQuantity) AS units,\n       (SUM(f.SalesAmount) - SUM(f.TotalCost)) / SUM(f.SalesAmount) * 100 AS gross_margin_pct\nFROM internal.retail.FactSales f\nJOIN internal.retail.DimProduct p ON f.ProductKey = p.ProductKey\nJOIN internal.retail.DimProductSubcategory s ON p.ProductSubcategoryKey = s.ProductSubcategoryKey\nJOIN internal.retail.DimProductCategory c ON s.ProductCategoryKey = c.ProductCategoryKey\nWHERE c.ProductCategoryName = 'Cameras and camcorders'\nGROUP BY CONCAT(YEAR(f.DateKey), '-Q', QUARTER(f.DateKey))\nORDER BY quarter",
+        "rows": [
+          [
+            "2007-Q1",
+            176663829.21589884,
+            486122,
+            61.23770257107064
+          ],
+          [
+            "2007-Q2",
+            286426919.23148346,
+            707959,
+            60.23145058235896
+          ],
+          [
+            "2007-Q3",
+            298985773.8449975,
+            647861,
+            60.540125978984705
+          ],
+          [
+            "2007-Q4",
+            340617395.185989,
+            742537,
+            60.2668635651736
+          ],
+          [
+            "2008-Q1",
+            184675127.54739892,
+            446175,
+            60.15837346525312
+          ],
+          [
+            "2008-Q2",
+            209243229.98920614,
+            498833,
+            60.51288231678604
+          ],
+          [
+            "2008-Q3",
+            212218241.5440004,
+            517401,
+            60.2618514617598
+          ],
+          [
+            "2008-Q4",
+            211767233.09250036,
+            529789,
+            59.7926345182931
+          ],
+          [
+            "2009-Q1",
+            142792873.22689807,
+            436643,
+            58.79440383799419
+          ],
+          [
+            "2009-Q2",
+            161847324.93370035,
+            488630,
+            59.458637226858954
+          ],
+          [
+            "2009-Q3",
+            168992917.59499976,
+            522153,
+            58.869039573257496
+          ],
+          [
+            "2009-Q4",
+            167792908.65349925,
+            527086,
+            58.447055623798384
+          ]
+        ],
+        "columns": [
+          "quarter",
+          "sales_amt",
+          "units",
+          "gross_margin_pct"
+        ],
+        "row_count": 12
+      },
+      "query_c9b377b24fb6df5e": {
+        "sql": "SELECT s.ProductSubcategoryName,\n       SUM(CASE WHEN YEAR(f.DateKey) = 2007 THEN f.SalesAmount ELSE 0 END) AS sales_2007,\n       SUM(CASE WHEN YEAR(f.DateKey) = 2008 THEN f.SalesAmount ELSE 0 END) AS sales_2008,\n       SUM(CASE WHEN YEAR(f.DateKey) = 2009 THEN f.SalesAmount ELSE 0 END) AS sales_2009,\n       SUM(f.SalesAmount) AS sales_total,\n       SUM(CASE WHEN YEAR(f.DateKey) = 2009 THEN f.SalesQuantity ELSE 0 END) AS units_2009,\n       (SUM(f.SalesAmount) - SUM(f.TotalCost)) / SUM(f.SalesAmount) * 100 AS gross_margin_pct,\n       SUM(f.ReturnAmount) AS return_amt\nFROM internal.retail.FactSales f\nJOIN internal.retail.DimProduct p ON f.ProductKey = p.ProductKey\nJOIN internal.retail.DimProductSubcategory s ON p.ProductSubcategoryKey = s.ProductSubcategoryKey\nJOIN internal.retail.DimProductCategory c ON s.ProductCategoryKey = c.ProductCategoryKey\nWHERE c.ProductCategoryName = 'Cameras and camcorders'\nGROUP BY s.ProductSubcategoryName\nORDER BY sales_total DESC",
+        "rows": [
+          [
+            "Camcorders",
+            565899768.08,
+            457309394.4599998,
+            312093607.38,
+            1335302769.9199996,
+            503034,
+            59.82583647211798,
+            16254228
+          ],
+          [
+            "Digital SLR Cameras",
+            361246218.8259999,
+            239304614.73799995,
+            209443904.82200006,
+            809994738.3859993,
+            511054,
+            61.82412484726021,
+            9759947.700000007
+          ],
+          [
+            "Digital Cameras",
+            164036668.47900003,
+            108331099.53700005,
+            92714721.91,
+            365082489.92599976,
+            487078,
+            57.625223803158235,
+            4409482.49999999
+          ],
+          [
+            "Cameras & Camcorders Accessories",
+            11511262.093400003,
+            12958723.438100003,
+            27173790.29710001,
+            51643775.828600004,
+            473346,
+            52.17937220166748,
+            617928.4000000007
+          ]
+        ],
+        "columns": [
+          "ProductSubcategoryName",
+          "sales_2007",
+          "sales_2008",
+          "sales_2009",
+          "sales_total",
+          "units_2009",
+          "gross_margin_pct",
+          "return_amt"
+        ],
+        "row_count": 4
+      },
+      "query_0c958b8e9d719018": {
+        "sql": "SELECT ch.ChannelName,\n       SUM(CASE WHEN YEAR(f.DateKey) = 2007 THEN f.SalesAmount ELSE 0 END) AS sales_2007,\n       SUM(CASE WHEN YEAR(f.DateKey) = 2008 THEN f.SalesAmount ELSE 0 END) AS sales_2008,\n       SUM(CASE WHEN YEAR(f.DateKey) = 2009 THEN f.SalesAmount ELSE 0 END) AS sales_2009,\n       SUM(f.SalesAmount) AS sales_total\nFROM internal.retail.FactSales f\nJOIN internal.retail.DimProduct p ON f.ProductKey = p.ProductKey\nJOIN internal.retail.DimProductSubcategory s ON p.ProductSubcategoryKey = s.ProductSubcategoryKey\nJOIN internal.retail.DimProductCategory c ON s.ProductCategoryKey = c.ProductCategoryKey\nLEFT JOIN internal.retail.DimChannel ch ON f.channelKey = ch.ChannelKey\nWHERE c.ProductCategoryName = 'Cameras and camcorders'\nGROUP BY ch.ChannelName\nORDER BY sales_total DESC",
+        "rows": [
+          [
+            "Store",
+            703023123.5287005,
+            461870517.12299997,
+            330462575.2549996,
+            1495356215.9066966
+          ],
+          [
+            "Online",
+            174417301.7557,
+            176441139.65949965,
+            162637503.79299992,
+            513495945.2082001
+          ],
+          [
+            "Reseller",
+            129579625.40599987,
+            114812303.31809993,
+            93661021.42859995,
+            338052950.15269923
+          ],
+          [
+            "Catalog",
+            95673866.78799987,
+            64779872.07249993,
+            54664923.932500064,
+            215118662.79299957
+          ]
+        ],
+        "columns": [
+          "ChannelName",
+          "sales_2007",
+          "sales_2008",
+          "sales_2009",
+          "sales_total"
+        ],
+        "row_count": 4
+      },
+      "query_5005b9b57d9478f8": {
+        "sql": "SELECT c.ProductCategoryName AS category,\n       ROUND(SUM(CASE WHEN YEAR(f.DateKey) = 2007 THEN f.SalesAmount ELSE 0 END), 0) AS sales_2007,\n       ROUND(SUM(CASE WHEN YEAR(f.DateKey) = 2008 THEN f.SalesAmount ELSE 0 END), 0) AS sales_2008,\n       ROUND(SUM(CASE WHEN YEAR(f.DateKey) = 2009 THEN f.SalesAmount ELSE 0 END), 0) AS sales_2009,\n       ROUND(SUM(f.SalesAmount), 0) AS sales_total_3yr\nFROM internal.retail.FactSales f\nJOIN internal.retail.DimProduct p ON f.ProductKey = p.ProductKey\nJOIN internal.retail.DimProductSubcategory s ON p.ProductSubcategoryKey = s.ProductSubcategoryKey\nJOIN internal.retail.DimProductCategory c ON s.ProductCategoryKey = c.ProductCategoryKey\nGROUP BY c.ProductCategoryName\nORDER BY sales_total_3yr DESC",
+        "rows": [
+          [
+            "Home Appliances",
+            1375117997,
+            1426891288,
+            1120727502,
+            3922736787
+          ],
+          [
+            "Computers",
+            1146469997,
+            990173505,
+            1072783640,
+            3209427141
+          ],
+          [
+            "Cameras and camcorders",
+            1102693917,
+            817903832,
+            641426024,
+            2562023774
+          ],
+          [
+            "TV and Video",
+            426671354,
+            473265850,
+            460183911,
+            1360121115
+          ],
+          [
+            "Cell phones",
+            363847591,
+            254833662,
+            273552011,
+            892233264
+          ],
+          [
+            "Music, Movies and Audio Books",
+            74975761,
+            53303972,
+            37524973,
+            165804706
+          ],
+          [
+            "Audio",
+            29734672,
+            52932396,
+            68947296,
+            151614364
+          ],
+          [
+            "Games and Toys",
+            42429666,
+            41929029,
+            65337762,
+            149696457
+          ]
+        ],
+        "columns": [
+          "category",
+          "sales_2007",
+          "sales_2008",
+          "sales_2009",
+          "sales_total_3yr"
+        ],
+        "row_count": 8
+      },
+      "query_08d1dc2a5f63ca6f": {
+        "sql": "SELECT YEAR(f.DateKey) AS yr,\n       SUM(CASE WHEN c.ProductCategoryName = 'Cameras and camcorders' THEN f.SalesAmount ELSE 0 END) AS cam_sales,\n       SUM(f.SalesAmount) AS total_sales,\n       SUM(CASE WHEN c.ProductCategoryName = 'Cameras and camcorders' THEN f.SalesAmount ELSE 0 END) / SUM(f.SalesAmount) * 100 AS cam_share_pct,\n       SUM(CASE WHEN c.ProductCategoryName = 'Cameras and camcorders' THEN f.SalesQuantity ELSE 0 END) AS cam_units\nFROM internal.retail.FactSales f\nJOIN internal.retail.DimProduct p ON f.ProductKey = p.ProductKey\nJOIN internal.retail.DimProductSubcategory s ON p.ProductSubcategoryKey = s.ProductSubcategoryKey\nJOIN internal.retail.DimProductCategory c ON s.ProductCategoryKey = c.ProductCategoryKey\nGROUP BY YEAR(f.DateKey)\nORDER BY yr",
+        "rows": [
+          [
+            2007,
+            1102693917.4783995,
+            4561940955.021204,
+            24.171595563171294,
+            2584479
+          ],
+          [
+            2008,
+            817903832.1731017,
+            4111233534.68409,
+            19.89436565140175,
+            1992198
+          ],
+          [
+            2009,
+            641426024.4090999,
+            3740483119.1822963,
+            17.14821331821226,
+            1974512
+          ]
+        ],
+        "columns": [
+          "yr",
+          "cam_sales",
+          "total_sales",
+          "cam_share_pct",
+          "cam_units"
+        ],
+        "row_count": 3
+      },
+      "query_2aa885d50165e7e7": {
+        "sql": "WITH cam AS (\n  SELECT YEAR(f.DateKey) AS yr, SUM(f.SalesAmount) AS sales, SUM(f.SalesQuantity) AS units,\n         (SUM(f.SalesAmount) - SUM(f.TotalCost)) / SUM(f.SalesAmount) * 100 AS margin_pct\n  FROM internal.retail.FactSales f\n  JOIN internal.retail.DimProduct p ON f.ProductKey = p.ProductKey\n  JOIN internal.retail.DimProductSubcategory s ON p.ProductSubcategoryKey = s.ProductSubcategoryKey\n  JOIN internal.retail.DimProductCategory c ON s.ProductCategoryKey = c.ProductCategoryKey\n  WHERE c.ProductCategoryName = 'Cameras and camcorders'\n  GROUP BY YEAR(f.DateKey)\n)\nSELECT yr, sales, units, margin_pct,\n       (sales / LAG(sales) OVER (ORDER BY yr) - 1) * 100 AS sales_yoy_pct,\n       (units / LAG(units) OVER (ORDER BY yr) - 1) * 100 AS units_yoy_pct,\n       sales / units AS avg_price\nFROM cam\nORDER BY yr",
+        "rows": [
+          [
+            2007,
+            1102693917.4785578,
+            2584479,
+            60.48729688322173,
+            null,
+            null,
+            426.6600415319907
+          ],
+          [
+            2008,
+            817903832.173051,
+            1992198,
+            60.18122085884262,
+            -25.82675761526948,
+            -22.916843201279637,
+            410.55348523241713
+          ],
+          [
+            2009,
+            641426024.4091161,
+            1974512,
+            58.89080582083616,
+            -21.576840799860186,
+            -0.8877631641031614,
+            324.8529380470294
+          ]
+        ],
+        "columns": [
+          "yr",
+          "sales",
+          "units",
+          "margin_pct",
+          "sales_yoy_pct",
+          "units_yoy_pct",
+          "avg_price"
+        ],
+        "row_count": 3
+      },
+      "query_f495ecccd7e83ff4": {
+        "sql": "WITH base AS (\n  SELECT YEAR(f.DateKey) AS yr, ch.ChannelName AS channel, s.ProductSubcategoryName AS subcat, f.SalesAmount AS amt\n  FROM internal.retail.FactSales f\n  JOIN internal.retail.DimProduct p ON f.ProductKey = p.ProductKey\n  JOIN internal.retail.DimProductSubcategory s ON p.ProductSubcategoryKey = s.ProductSubcategoryKey\n  JOIN internal.retail.DimProductCategory c ON s.ProductCategoryKey = c.ProductCategoryKey\n  LEFT JOIN internal.retail.DimChannel ch ON f.channelKey = ch.ChannelKey\n  WHERE c.ProductCategoryName = 'Cameras and camcorders'\n),\nch_share AS (\n  SELECT yr, ROUND(SUM(CASE WHEN channel = 'Online' THEN amt ELSE 0 END) / SUM(amt) * 100, 1) AS online_share_pct,\n         ROUND(SUM(CASE WHEN channel = 'Store' THEN amt ELSE 0 END) / SUM(amt) * 100, 1) AS store_share_pct\n  FROM base GROUP BY yr\n),\nsub AS (\n  SELECT ROUND(SUM(CASE WHEN yr = 2009 AND subcat = 'Cameras & Camcorders Accessories' THEN amt ELSE 0 END)\n             / SUM(CASE WHEN yr = 2008 AND subcat = 'Cameras & Camcorders Accessories' THEN amt ELSE 0 END) * 100 - 100, 1) AS accessories_yoy_pct\n  FROM base\n)\nSELECT 'Online share of category sales (%)' AS metric, CAST(online_share_pct AS VARCHAR) AS value_2007_2009 FROM ch_share WHERE yr = 2009\nUNION ALL SELECT 'Online share 2007 (%)', CAST(online_share_pct AS VARCHAR) FROM ch_share WHERE yr = 2007\nUNION ALL SELECT 'Store share 2009 (%)', CAST(store_share_pct AS VARCHAR) FROM ch_share WHERE yr = 2009\nUNION ALL SELECT 'Store share 2007 (%)', CAST(store_share_pct AS VARCHAR) FROM ch_share WHERE yr = 2007\nUNION ALL SELECT 'Accessories YoY 2009 (%)', CAST(accessories_yoy_pct AS VARCHAR) FROM sub",
+        "rows": [
+          [
+            "Accessories YoY 2009 (%)",
+            "109.7"
+          ],
+          [
+            "Online share 2007 (%)",
+            "15.8"
+          ],
+          [
+            "Store share 2009 (%)",
+            "51.5"
+          ],
+          [
+            "Store share 2007 (%)",
+            "63.8"
+          ],
+          [
+            "Online share of category sales (%)",
+            "25.4"
+          ]
+        ],
+        "columns": [
+          "metric",
+          "value_2007_2009"
+        ],
+        "row_count": 5
+      }
+    }
+  }
+}

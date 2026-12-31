@@ -1,0 +1,29 @@
+{
+  "question_id": 84,
+  "model": "deepseek-flash",
+  "sql": "WITH product_revenue AS (\n  SELECT\n    ProductKey,\n    SUM(SalesAmount) AS revenue\n  FROM internal.retail.FactOnlineSales\n  WHERE DateKey >= '2009-01-01'\n    AND DateKey <= '2009-12-31'\n  GROUP BY ProductKey\n  HAVING SUM(SalesAmount) > 0\n),\nranked AS (\n  SELECT\n    ProductKey,\n    revenue,\n    SUM(revenue) OVER (\n      ORDER BY revenue DESC, ProductKey\n      ROWS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW\n    ) AS cumulative_revenue,\n    SUM(revenue) OVER () AS total_revenue\n  FROM product_revenue\n),\nclassified AS (\n  SELECT\n    ProductKey,\n    CASE\n      WHEN cumulative_revenue - revenue < 0.80 * total_revenue THEN 'A'\n      WHEN cumulative_revenue - revenue < 0.95 * total_revenue THEN 'B'\n      ELSE 'C'\n    END AS abc_class\n  FROM ranked\n)\nSELECT\n  abc_class,\n  COUNT(*) AS product_count\nFROM classified\nGROUP BY abc_class\nORDER BY\n  CASE abc_class\n    WHEN 'A' THEN 1\n    WHEN 'B' THEN 2\n    ELSE 3\n  END;",
+  "tokens_in": 67612,
+  "tokens_out": 1668,
+  "latency_ms_gen": 10759,
+  "latency_ms_exec": 53,
+  "variant": "semantic",
+  "rows": [
+    [
+      "A",
+      1132
+    ],
+    [
+      "B",
+      666
+    ],
+    [
+      "C",
+      706
+    ]
+  ],
+  "columns": [
+    "abc_class",
+    "product_count"
+  ],
+  "row_count": 3
+}

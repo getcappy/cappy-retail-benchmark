@@ -1,0 +1,13 @@
+{
+  "question_id": 81,
+  "verdict": "pass",
+  "analytical_verdict": "pass",
+  "reason": "Candidate returns the same cohorts, customer counts, and average lifetime values (within rounding tolerance); omitting the unrequested total_ltv column does not affect the answer.",
+  "skipped_judge": false,
+  "judge_tokens_in": 5373,
+  "judge_tokens_out": 285,
+  "judge_latency_ms": 2814,
+  "judge_model": "k3.2-flash",
+  "judge_protocol": "analytical-v10",
+  "system": "codex_gpt_6_3_astra_semantic"
+}

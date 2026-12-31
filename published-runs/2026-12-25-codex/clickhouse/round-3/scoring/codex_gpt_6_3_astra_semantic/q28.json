@@ -1,0 +1,13 @@
+{
+  "question_id": 28,
+  "verdict": "fail",
+  "analytical_verdict": "fail",
+  "reason": "The candidate’s Online average (4255.41) differs substantially from the reference Online average (215.26) because it uses FactSales rather than FactOnlineSales.",
+  "skipped_judge": false,
+  "judge_tokens_in": 3968,
+  "judge_tokens_out": 175,
+  "judge_latency_ms": 2394,
+  "judge_model": "k3.2-flash",
+  "judge_protocol": "cube-4c37310-kimi",
+  "system": "codex_gpt_6_3_astra_semantic"
+}

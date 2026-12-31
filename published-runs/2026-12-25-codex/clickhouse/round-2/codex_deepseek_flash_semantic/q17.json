@@ -1,0 +1,21 @@
+{
+  "question_id": 17,
+  "model": "deepseek-flash",
+  "sql": "SELECT\n    sumIf(f.SalesAmount, d.IsWorkDay = 'WeekEnd') * 100.0 / nullIf(sum(f.SalesAmount), 0) AS weekend_pct,\n    sumIf(f.SalesAmount, d.IsWorkDay = 'WorkDay') * 100.0 / nullIf(sum(f.SalesAmount), 0) AS weekday_pct\nFROM retail.FactOnlineSales f\nJOIN retail.DimDate d ON f.DateKey = d.DateKey",
+  "tokens_in": 5927,
+  "tokens_out": 362,
+  "latency_ms_gen": 2256,
+  "latency_ms_exec": 34,
+  "variant": "semantic",
+  "rows": [
+    [
+      28.472504202172516,
+      71.52749579782785
+    ]
+  ],
+  "columns": [
+    "weekend_pct",
+    "weekday_pct"
+  ],
+  "row_count": 1
+}

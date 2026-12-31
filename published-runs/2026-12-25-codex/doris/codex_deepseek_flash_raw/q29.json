@@ -1,0 +1,19 @@
+{
+  "question_id": 29,
+  "model": "deepseek-flash",
+  "sql": "WITH daily_sales AS (\n  SELECT\n    d.DateKey,\n    CASE\n      WHEN LOWER(TRIM(d.IsHoliday)) IN ('1', 'true', 'yes', 'y', 'holiday') THEN 1\n      WHEN LOWER(TRIM(d.IsHoliday)) IN ('0', 'false', 'no', 'n', 'regular') THEN 0\n    END AS is_holiday,\n    SUM(f.SalesAmount) AS daily_sales\n  FROM internal.retail.FactSales AS f\n  INNER JOIN internal.retail.DimDate AS d\n    ON f.DateKey = d.DateKey\n  GROUP BY\n    d.DateKey,\n    CASE\n      WHEN LOWER(TRIM(d.IsHoliday)) IN ('1', 'true', 'yes', 'y', 'holiday') THEN 1\n      WHEN LOWER(TRIM(d.IsHoliday)) IN ('0', 'false', 'no', 'n', 'regular') THEN 0\n    END\n),\naverage_sales AS (\n  SELECT\n    AVG(CASE WHEN is_holiday = 1 THEN daily_sales END) AS holiday_avg_daily_sales,\n    AVG(CASE WHEN is_holiday = 0 THEN daily_sales END) AS regular_avg_daily_sales\n  FROM daily_sales\n  WHERE is_holiday IS NOT NULL\n)\nSELECT\n  ROUND(\n    100.0 * (holiday_avg_daily_sales - regular_avg_daily_sales)\n      / NULLIF(regular_avg_daily_sales, 0),\n    2\n  ) AS percentage_difference\nFROM average_sales;",
+  "tokens_in": 65001,
+  "tokens_out": 2448,
+  "latency_ms_gen": 13419,
+  "latency_ms_exec": 47,
+  "variant": "raw",
+  "rows": [
+    [
+      0.17
+    ]
+  ],
+  "columns": [
+    "percentage_difference"
+  ],
+  "row_count": 1
+}

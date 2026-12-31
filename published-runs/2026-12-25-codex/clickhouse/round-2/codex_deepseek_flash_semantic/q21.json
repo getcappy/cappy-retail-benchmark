@@ -1,0 +1,11 @@
+{
+  "question_id": 21,
+  "model": "deepseek-flash",
+  "sql": "WITH latest AS (\n  SELECT StoreKey, ProductKey, MAX(DateKey) AS max_date\n  FROM retail.FactInventory\n  GROUP BY StoreKey, ProductKey\n)\nSELECT\n  s.StoreKey,\n  st.StoreName,\n  i.ProductKey,\n  p.ProductName,\n  i.DateKey AS SnapshotDate,\n  i.OnHandQuantity,\n  i.OnOrderQuantity,\n  i.SafetyStockQuantity\nFROM retail.FactInventory i\nJOIN latest l\n  ON i.StoreKey = l.StoreKey\n AND i.ProductKey = l.ProductKey\n AND i.DateKey = l.max_date\nLEFT JOIN retail.DimStore st ON st.StoreKey = i.StoreKey\nLEFT JOIN retail.DimProduct p ON p.ProductKey = i.ProductKey\nORDER BY s.StoreKey, i.ProductKey",
+  "tokens_in": 5929,
+  "tokens_out": 225,
+  "latency_ms_gen": 2310,
+  "latency_ms_exec": 3,
+  "variant": "semantic",
+  "sql_error": "ClickHouse 47 (UNKNOWN_IDENTIFIER)"
+}

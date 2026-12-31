@@ -1,0 +1,518 @@
+{
+  "question_id": 14,
+  "model": "deepseek-flash",
+  "sql": "SELECT\n  c.CustomerKey,\n  CONCAT(c.FirstName, ' ', c.LastName) AS CustomerName,\n  SUM(f.SalesAmount) AS TotalSpent\nFROM internal.retail.FactOnlineSales f\nJOIN internal.retail.DimCustomer c\n  ON f.CustomerKey = c.CustomerKey\nGROUP BY c.CustomerKey, c.FirstName, c.LastName\nHAVING SUM(f.SalesAmount) > 10000\nORDER BY TotalSpent DESC;",
+  "tokens_in": 65426,
+  "tokens_out": 442,
+  "latency_ms_gen": 5320,
+  "latency_ms_exec": 157,
+  "variant": "raw",
+  "rows": [
+    [
+      19053,
+      "Not Provided Not Provided",
+      19130453.27650259
+    ],
+    [
+      19040,
+      "Not Provided Not Provided",
+      18599373.170502823
+    ],
+    [
+      19041,
+      "Not Provided Not Provided",
+      18387863.327302996
+    ],
+    [
+      19051,
+      "Not Provided Not Provided",
+      18268990.10800168
+    ],
+    [
+      19043,
+      "Not Provided Not Provided",
+      18195922.765500456
+    ],
+    [
+      19042,
+      "Not Provided Not Provided",
+      18106519.63040092
+    ],
+    [
+      19052,
+      "Not Provided Not Provided",
+      17962159.957002874
+    ],
+    [
+      19050,
+      "Not Provided Not Provided",
+      17957139.497600105
+    ],
+    [
+      19055,
+      "Not Provided Not Provided",
+      17745174.91140126
+    ],
+    [
+      19048,
+      "Not Provided Not Provided",
+      17729960.247799747
+    ],
+    [
+      19039,
+      "Not Provided Not Provided",
+      17675165.36630231
+    ],
+    [
+      19054,
+      "Not Provided Not Provided",
+      17614406.713502582
+    ],
+    [
+      19049,
+      "Not Provided Not Provided",
+      16571387.41199955
+    ],
+    [
+      19038,
+      "Not Provided Not Provided",
+      16531015.96379976
+    ],
+    [
+      19037,
+      "Not Provided Not Provided",
+      16277265.130799828
+    ],
+    [
+      19045,
+      "Not Provided Not Provided",
+      16249825.00080052
+    ],
+    [
+      19056,
+      "Not Provided Not Provided",
+      16089048.937800163
+    ],
+    [
+      19044,
+      "Not Provided Not Provided",
+      15822528.044700809
+    ],
+    [
+      19057,
+      "Not Provided Not Provided",
+      15681626.498900205
+    ],
+    [
+      19058,
+      "Not Provided Not Provided",
+      15051374.33900163
+    ],
+    [
+      19069,
+      "Not Provided Not Provided",
+      14927983.826001998
+    ],
+    [
+      19059,
+      "Not Provided Not Provided",
+      14924784.648899823
+    ],
+    [
+      19088,
+      "Not Provided Not Provided",
+      14901636.074502122
+    ],
+    [
+      19087,
+      "Not Provided Not Provided",
+      14663536.710502144
+    ],
+    [
+      19046,
+      "Not Provided Not Provided",
+      14634231.370001249
+    ],
+    [
+      19086,
+      "Not Provided Not Provided",
+      14391701.943001667
+    ],
+    [
+      19047,
+      "Not Provided Not Provided",
+      14029609.677300606
+    ],
+    [
+      19085,
+      "Not Provided Not Provided",
+      13966925.147001483
+    ],
+    [
+      19060,
+      "Not Provided Not Provided",
+      13908333.365601216
+    ],
+    [
+      19068,
+      "Not Provided Not Provided",
+      13828580.982001856
+    ],
+    [
+      19071,
+      "Not Provided Not Provided",
+      13624008.936002592
+    ],
+    [
+      19106,
+      "Not Provided Not Provided",
+      13586963.356001742
+    ],
+    [
+      19063,
+      "Not Provided Not Provided",
+      13504432.460199416
+    ],
+    [
+      19089,
+      "Not Provided Not Provided",
+      13370932.649000086
+    ],
+    [
+      19105,
+      "Not Provided Not Provided",
+      13315140.470001377
+    ],
+    [
+      19072,
+      "Not Provided Not Provided",
+      13290724.598999621
+    ],
+    [
+      19107,
+      "Not Provided Not Provided",
+      13289240.325001955
+    ],
+    [
+      19090,
+      "Not Provided Not Provided",
+      13172947.882499937
+    ],
+    [
+      19062,
+      "Not Provided Not Provided",
+      13096318.104700148
+    ],
+    [
+      19066,
+      "Not Provided Not Provided",
+      13091845.24229971
+    ],
+    [
+      19103,
+      "Not Provided Not Provided",
+      13077176.261501504
+    ],
+    [
+      19070,
+      "Not Provided Not Provided",
+      13020482.359001046
+    ],
+    [
+      19073,
+      "Not Provided Not Provided",
+      12933040.402000375
+    ],
+    [
+      19067,
+      "Not Provided Not Provided",
+      12886836.462002084
+    ],
+    [
+      19104,
+      "Not Provided Not Provided",
+      12886183.503501346
+    ],
+    [
+      19083,
+      "Not Provided Not Provided",
+      12847156.586000094
+    ],
+    [
+      19102,
+      "Not Provided Not Provided",
+      12805399.1445015
+    ],
+    [
+      19091,
+      "Not Provided Not Provided",
+      12509055.15849973
+    ],
+    [
+      19110,
+      "Not Provided Not Provided",
+      12476223.64449985
+    ],
+    [
+      19082,
+      "Not Provided Not Provided",
+      12433714.57100024
+    ],
+    [
+      19084,
+      "Not Provided Not Provided",
+      12423999.29700003
+    ],
+    [
+      19111,
+      "Not Provided Not Provided",
+      12340123.721499674
+    ],
+    [
+      19108,
+      "Not Provided Not Provided",
+      12328626.196499543
+    ],
+    [
+      19099,
+      "Not Provided Not Provided",
+      12237245.422500115
+    ],
+    [
+      19074,
+      "Not Provided Not Provided",
+      12129502.27200071
+    ],
+    [
+      19079,
+      "Not Provided Not Provided",
+      12109075.555999938
+    ],
+    [
+      19101,
+      "Not Provided Not Provided",
+      12018062.923000686
+    ],
+    [
+      19064,
+      "Not Provided Not Provided",
+      11980324.634999182
+    ],
+    [
+      19094,
+      "Not Provided Not Provided",
+      11970730.185000665
+    ],
+    [
+      19109,
+      "Not Provided Not Provided",
+      11807407.531999739
+    ],
+    [
+      19061,
+      "Not Provided Not Provided",
+      11803685.79910093
+    ],
+    [
+      19097,
+      "Not Provided Not Provided",
+      11782906.088000413
+    ],
+    [
+      19100,
+      "Not Provided Not Provided",
+      11648408.687499946
+    ],
+    [
+      19076,
+      "Not Provided Not Provided",
+      11622717.68000045
+    ],
+    [
+      19078,
+      "Not Provided Not Provided",
+      11575240.712000672
+    ],
+    [
+      19136,
+      "Not Provided Not Provided",
+      11558446.593501657
+    ],
+    [
+      19065,
+      "Not Provided Not Provided",
+      11558278.511099186
+    ],
+    [
+      19093,
+      "Not Provided Not Provided",
+      11554420.301499823
+    ],
+    [
+      19077,
+      "Not Provided Not Provided",
+      11506312.400000392
+    ],
+    [
+      19092,
+      "Not Provided Not Provided",
+      11460470.602499539
+    ],
+    [
+      19075,
+      "Not Provided Not Provided",
+      11426123.068000674
+    ],
+    [
+      19095,
+      "Not Provided Not Provided",
+      11300868.229000555
+    ],
+    [
+      19138,
+      "Not Provided Not Provided",
+      11235199.702001704
+    ],
+    [
+      19137,
+      "Not Provided Not Provided",
+      11113033.272002118
+    ],
+    [
+      19080,
+      "Not Provided Not Provided",
+      11090788.029500278
+    ],
+    [
+      19081,
+      "Not Provided Not Provided",
+      11043227.227000132
+    ],
+    [
+      19133,
+      "Not Provided Not Provided",
+      10933021.15500151
+    ],
+    [
+      19096,
+      "Not Provided Not Provided",
+      10791700.12250031
+    ],
+    [
+      19135,
+      "Not Provided Not Provided",
+      10752734.975502424
+    ],
+    [
+      19098,
+      "Not Provided Not Provided",
+      10546154.261999687
+    ],
+    [
+      19134,
+      "Not Provided Not Provided",
+      10456884.023000538
+    ],
+    [
+      19132,
+      "Not Provided Not Provided",
+      10169541.871501327
+    ],
+    [
+      19130,
+      "Not Provided Not Provided",
+      9865556.668000849
+    ],
+    [
+      19122,
+      "Not Provided Not Provided",
+      9801531.857099924
+    ],
+    [
+      19112,
+      "Not Provided Not Provided",
+      9778284.980999641
+    ],
+    [
+      19120,
+      "Not Provided Not Provided",
+      9510723.960500712
+    ],
+    [
+      19127,
+      "Not Provided Not Provided",
+      9423419.859000368
+    ],
+    [
+      19128,
+      "Not Provided Not Provided",
+      9321375.309500163
+    ],
+    [
+      19131,
+      "Not Provided Not Provided",
+      9246923.883500528
+    ],
+    [
+      19129,
+      "Not Provided Not Provided",
+      9113799.839500375
+    ],
+    [
+      19126,
+      "Not Provided Not Provided",
+      8954249.653499965
+    ],
+    [
+      19139,
+      "Not Provided Not Provided",
+      8921717.028100787
+    ],
+    [
+      19125,
+      "Not Provided Not Provided",
+      8857397.704000313
+    ],
+    [
+      19118,
+      "Not Provided Not Provided",
+      8808346.209199833
+    ],
+    [
+      19121,
+      "Not Provided Not Provided",
+      8787155.090000428
+    ],
+    [
+      19123,
+      "Not Provided Not Provided",
+      8724998.823699433
+    ],
+    [
+      19116,
+      "Not Provided Not Provided",
+      8594314.916100051
+    ],
+    [
+      19119,
+      "Not Provided Not Provided",
+      8554068.063900175
+    ],
+    [
+      19143,
+      "Not Provided Not Provided",
+      8540702.187499614
+    ],
+    [
+      19141,
+      "Not Provided Not Provided",
+      8522927.4999996
+    ]
+  ],
+  "columns": [
+    "CustomerKey",
+    "CustomerName",
+    "TotalSpent"
+  ],
+  "row_count": 18869
+}

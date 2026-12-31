@@ -1,0 +1,75 @@
+{
+  "question_id": 79,
+  "exec_ms": 68,
+  "error": null,
+  "sql": "WITH actuals AS (\n  SELECT StoreKey, sum(SalesAmount) AS actual_sales\n  FROM internal.retail.FactSales\n  WHERE YEAR(DateKey) = 2009\n  GROUP BY StoreKey\n),\nquotas AS (\n  SELECT StoreKey, sum(SalesAmountQuota) AS quota\n  FROM internal.retail.FactSalesQuota\n  WHERE YEAR(DateKey) = 2009 AND ScenarioKey = 2\n  GROUP BY StoreKey\n)\nSELECT s.StoreName,\n       a.actual_sales AS actual_sales,\n       q.quota AS quota,\n       a.actual_sales * 100.0 / nullif(q.quota, 0) AS attainment_pct\nFROM actuals a\nJOIN quotas q ON a.StoreKey = q.StoreKey\nJOIN internal.retail.DimStore s ON a.StoreKey = s.StoreKey\nWHERE q.quota > 0\nORDER BY attainment_pct DESC, a.StoreKey\nLIMIT 10",
+  "rows": [
+    [
+      "Contoso New Delhi Store",
+      13707108.436000079,
+      11231756.369300004,
+      122.03886894721121
+    ],
+    [
+      "Contoso Asia Online Store",
+      339364204.36530596,
+      278078785.3216008,
+      122.03886893882536
+    ],
+    [
+      "Contoso Asia Reseller",
+      191594222.9926037,
+      156994426.98950037,
+      122.03886893731412
+    ],
+    [
+      "Contoso Moscow  No.2 Store",
+      13260170.949400052,
+      10865530.847199997,
+      122.03886893218056
+    ],
+    [
+      "Contoso Singapore Store",
+      13167637.068000073,
+      10789707.560999986,
+      122.03886892722883
+    ],
+    [
+      "Contoso Shanghai No.1 Store",
+      13428894.192500047,
+      11003784.541100012,
+      122.038868921343
+    ],
+    [
+      "Contoso Tokyo No.2 Store",
+      13166377.976000076,
+      10788675.847600017,
+      122.03886892133282
+    ],
+    [
+      "Contoso Tehran No.2 Store",
+      13746525.88650007,
+      11264055.467200028,
+      122.0388689182931
+    ],
+    [
+      "Contoso Seoul Store",
+      12449907.392500034,
+      10201591.921400016,
+      122.0388689179352
+    ],
+    [
+      "Contoso Canberra Store",
+      13657731.14950006,
+      11191296.077200012,
+      122.03886891461042
+    ]
+  ],
+  "columns": [
+    "StoreName",
+    "actual_sales",
+    "quota",
+    "attainment_pct"
+  ],
+  "row_count": 10
+}

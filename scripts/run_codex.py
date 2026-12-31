@@ -26,8 +26,8 @@ from benchmarks.text_to_sql.config import REPO_ROOT
 from benchmarks.text_to_sql.paths import ensure, question_path, run_dir
 from benchmarks.text_to_sql.runners.codex import run_codex
 
-BENCHMARK_JSON = REPO_ROOT / "text_to_sql_benchmark.json"
-SCHEMA_FIXTURE = REPO_ROOT / "fixtures" / "retail_schema.sql"
+BENCHMARK_JSON = REPO_ROOT / "fixtures/text_to_sql_benchmark.json"
+SCHEMA_FIXTURE = REPO_ROOT / "fixtures" / "retail_schema_clickhouse.sql"
 SEMANTIC_FIXTURE = REPO_ROOT / "fixtures" / "semantic_layer.md"
 
 
@@ -49,7 +49,7 @@ def main(argv: list[str] | None = None) -> int:
 
     console = Console()
     if not SCHEMA_FIXTURE.exists():
-        console.print("[red]fixtures/retail_schema.sql missing.[/red]")
+        console.print("[red]fixtures/retail_schema_clickhouse.sql missing.[/red]")
         return 1
     schema_text = SCHEMA_FIXTURE.read_text(encoding="utf-8")
     semantic_md = None

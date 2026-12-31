@@ -1,0 +1,2695 @@
+{
+  "question_id": 35,
+  "reference": {
+    "sql": "SELECT e.FirstName, e.LastName, e.Title, m.FirstName AS manager_first, m.LastName AS manager_last FROM internal.retail.DimEmployee AS e LEFT JOIN internal.retail.DimEmployee AS m ON e.ParentEmployeeKey = m.EmployeeKey",
+    "columns": [
+      "FirstName",
+      "LastName",
+      "Title",
+      "manager_first",
+      "manager_last"
+    ],
+    "row_count": 293,
+    "rows": [
+      [
+        "Kim",
+        "Abercrombie",
+        "Sales Region Manager",
+        "Pieter",
+        "Uittenbogaard"
+      ],
+      [
+        "Sagiv",
+        "Hadaya",
+        "Sales Region Manager",
+        "Pieter",
+        "Uittenbogaard"
+      ],
+      [
+        "Luka",
+        "Abrus",
+        "Sales Region Manager",
+        "Pieter",
+        "Uittenbogaard"
+      ],
+      [
+        "Kirk",
+        "Nason",
+        "Sales Region Manager",
+        "Pieter",
+        "Uittenbogaard"
+      ],
+      [
+        "Humberto",
+        "Acevedo",
+        "Sales Region Manager",
+        "Pieter",
+        "Uittenbogaard"
+      ],
+      [
+        "Yoichiro",
+        "Okada",
+        "Sales State Manager",
+        "Kim",
+        "Abercrombie"
+      ],
+      [
+        "Pilar",
+        "Ackerman",
+        "Sales State Manager",
+        "Sagiv",
+        "Hadaya"
+      ],
+      [
+        "Aaron",
+        "Painter",
+        "Sales State Manager",
+        "Luka",
+        "Abrus"
+      ],
+      [
+        "Terry",
+        "Adams",
+        "Sales State Manager",
+        "Kirk",
+        "Nason"
+      ],
+      [
+        "David",
+        "Probst",
+        "Sales State Manager",
+        "Humberto",
+        "Acevedo"
+      ],
+      [
+        "Manoj",
+        "Agarwal",
+        "Sales State Manager",
+        "Kim",
+        "Abercrombie"
+      ],
+      [
+        "Michael",
+        "Raheem",
+        "Sales State Manager",
+        "Sagiv",
+        "Hadaya"
+      ],
+      [
+        "David",
+        "Ahs",
+        "Sales State Manager",
+        "Luka",
+        "Abrus"
+      ],
+      [
+        "Miguel",
+        "Saenz",
+        "Sales Store Manager",
+        "Aaron",
+        "Painter"
+      ],
+      [
+        "Kim",
+        "Akers",
+        "Sales Store Manager",
+        "Terry",
+        "Adams"
+      ],
+      [
+        "Kate",
+        "Taneyhill",
+        "Sales State Manager",
+        "Kim",
+        "Abercrombie"
+      ],
+      [
+        "David",
+        "Alexander",
+        "Sales State Manager",
+        "Sagiv",
+        "Hadaya"
+      ],
+      [
+        "Pieter",
+        "Uittenbogaard",
+        "Sales Group Manager",
+        "Kim",
+        "Abercrombie"
+      ],
+      [
+        "Michelle",
+        "Alexander",
+        "Sales State Manager",
+        "Kirk",
+        "Nason"
+      ],
+      [
+        "Rene",
+        "Valdes",
+        "Sales State Manager",
+        "Humberto",
+        "Acevedo"
+      ],
+      [
+        "Michael",
+        "Allen",
+        "Sales State Manager",
+        "Kim",
+        "Abercrombie"
+      ],
+      [
+        "Rohinton",
+        "Wadia",
+        "Sales State Manager",
+        "Sagiv",
+        "Hadaya"
+      ],
+      [
+        "Luis",
+        "Alverca",
+        "Sales State Manager",
+        "Luka",
+        "Abrus"
+      ],
+      [
+        "Ming-Yang",
+        "Xie",
+        "Sales Store Manager",
+        "Terry",
+        "Adams"
+      ],
+      [
+        "Antonio",
+        "Alwan",
+        "Sales Store Manager",
+        "David",
+        "Probst"
+      ],
+      [
+        "David",
+        "Yalovsky",
+        "Sales State Manager",
+        "Kim",
+        "Abercrombie"
+      ],
+      [
+        "Oleg",
+        "Anashkin",
+        "Sales State Manager",
+        "Sagiv",
+        "Hadaya"
+      ],
+      [
+        "Marko",
+        "Zajc",
+        "Sales State Manager",
+        "Luka",
+        "Abrus"
+      ],
+      [
+        "Christen",
+        "Anderson",
+        "Sales State Manager",
+        "Kirk",
+        "Nason"
+      ],
+      [
+        "Mike",
+        "Nash",
+        "Sales State Manager",
+        "Humberto",
+        "Acevedo"
+      ],
+      [
+        "Diogo",
+        "Andrade",
+        "Sales State Manager",
+        "Kim",
+        "Abercrombie"
+      ],
+      [
+        "Aneta",
+        "Olecka",
+        "Sales State Manager",
+        "Sagiv",
+        "Hadaya"
+      ],
+      [
+        "Ben",
+        "Andrews",
+        "Sales State Manager",
+        "Luka",
+        "Abrus"
+      ],
+      [
+        "Jae",
+        "Pak",
+        "Sales Store Manager",
+        "Pilar",
+        "Ackerman"
+      ],
+      [
+        "Roy",
+        "Antebi",
+        "Sales Store Manager",
+        "David",
+        "Probst"
+      ],
+      [
+        "Prithvi",
+        "Raj",
+        "Sales Store Manager",
+        "Yoichiro",
+        "Okada"
+      ],
+      [
+        "Luca",
+        "Argentiero",
+        "Sales Store Manager",
+        "Yoichiro",
+        "Okada"
+      ],
+      [
+        "Suriya",
+        "Sajjateerakool",
+        "Sales Store Manager",
+        "Yoichiro",
+        "Okada"
+      ],
+      [
+        "Zainal",
+        "Arifin",
+        "Sales Store Manager",
+        "Yoichiro",
+        "Okada"
+      ],
+      [
+        "Amy",
+        "Strande",
+        "Sales Store Manager",
+        "Yoichiro",
+        "Okada"
+      ],
+      [
+        "Ties",
+        "Arts",
+        "Sales Store Manager",
+        "Yoichiro",
+        "Okada"
+      ],
+      [
+        "Daniel",
+        "Taylor",
+        "Sales Store Manager",
+        "Yoichiro",
+        "Okada"
+      ],
+      [
+        "Ronen",
+        "Ashkenazi",
+        "Sales Store Manager",
+        "Yoichiro",
+        "Okada"
+      ],
+      [
+        "Hans-Walter",
+        "Untch",
+        "Sales Store Manager",
+        "Yoichiro",
+        "Okada"
+      ],
+      [
+        "Chris",
+        "Ashton",
+        "Sales Store Manager",
+        "Yoichiro",
+        "Okada"
+      ],
+      [
+        "Michael",
+        "Vanderhyde",
+        "Sales Store Manager",
+        "Yoichiro",
+        "Okada"
+      ],
+      [
+        "Vivian",
+        "Atlas",
+        "Sales Store Manager",
+        "Yoichiro",
+        "Okada"
+      ],
+      [
+        "Robin",
+        "Wakefield",
+        "Sales Store Manager",
+        "Yoichiro",
+        "Okada"
+      ],
+      [
+        "Anahita",
+        "Bahrami",
+        "Sales Store Manager",
+        "Yoichiro",
+        "Okada"
+      ],
+      [
+        "Pieter",
+        "Wycoff",
+        "Sales Store Manager",
+        "Yoichiro",
+        "Okada"
+      ],
+      [
+        "Dev",
+        "Balasubramanian",
+        "Sales Store Manager",
+        "Yoichiro",
+        "Okada"
+      ],
+      [
+        "Steven",
+        "Wright",
+        "Sales Store Manager",
+        "Yoichiro",
+        "Okada"
+      ],
+      [
+        "Eiji",
+        "Yasuda",
+        "Sales Store Manager",
+        "Yoichiro",
+        "Okada"
+      ],
+      [
+        "Ed",
+        "Banti",
+        "Sales Store Manager",
+        "Yoichiro",
+        "Okada"
+      ],
+      [
+        "Mrina",
+        "Natarajan",
+        "Sales Store Manager",
+        "Yoichiro",
+        "Okada"
+      ],
+      [
+        "Dave",
+        "Barnett",
+        "Sales Store Manager",
+        "Yoichiro",
+        "Okada"
+      ],
+      [
+        "Manuel",
+        "Oliveira",
+        "Sales Store Manager",
+        "Yoichiro",
+        "Okada"
+      ],
+      [
+        "Adam",
+        "Barr",
+        "Sales Store Manager",
+        "Yoichiro",
+        "Okada"
+      ],
+      [
+        "Rok",
+        "Palcic",
+        "Sales Store Manager",
+        "Pilar",
+        "Ackerman"
+      ],
+      [
+        "Shai",
+        "Bassli",
+        "Sales Store Manager",
+        "Pilar",
+        "Ackerman"
+      ],
+      [
+        "Yossi",
+        "Ran",
+        "Sales Store Manager",
+        "Pilar",
+        "Ackerman"
+      ],
+      [
+        "Shaun",
+        "Beasley",
+        "Sales Store Manager",
+        "Pilar",
+        "Ackerman"
+      ],
+      [
+        "Karolina",
+        "Salas-Szlejter",
+        "Sales Store Manager",
+        "Pilar",
+        "Ackerman"
+      ],
+      [
+        "Anna",
+        "Bedecs",
+        "Sales Store Manager",
+        "Pilar",
+        "Ackerman"
+      ],
+      [
+        "Oliver",
+        "Szimmetat",
+        "Sales Store Manager",
+        "Pilar",
+        "Ackerman"
+      ],
+      [
+        "Ann",
+        "Beebe",
+        "Sales Store Manager",
+        "Pilar",
+        "Ackerman"
+      ],
+      [
+        "Jeff",
+        "Teper",
+        "Sales Store Manager",
+        "Pilar",
+        "Ackerman"
+      ],
+      [
+        "Allie",
+        "Bellew",
+        "Sales Store Manager",
+        "Pilar",
+        "Ackerman"
+      ],
+      [
+        "Siri",
+        "Velauthapillai",
+        "Sales Store Manager",
+        "Pilar",
+        "Ackerman"
+      ],
+      [
+        "Nuno",
+        "Bento",
+        "Sales Store Manager",
+        "Pilar",
+        "Ackerman"
+      ],
+      [
+        "Anne",
+        "Wallace",
+        "Sales Store Manager",
+        "Pilar",
+        "Ackerman"
+      ],
+      [
+        "Matt",
+        "Berg",
+        "Sales Store Manager",
+        "Pilar",
+        "Ackerman"
+      ],
+      [
+        "John",
+        "Yokim",
+        "Sales Store Manager",
+        "Pilar",
+        "Ackerman"
+      ],
+      [
+        "Antonio",
+        "Bermejo",
+        "Sales Store Manager",
+        "Pilar",
+        "Ackerman"
+      ],
+      [
+        "Robert",
+        "Zare",
+        "Sales Store Manager",
+        "Pilar",
+        "Ackerman"
+      ],
+      [
+        "Michael",
+        "Berroth",
+        "Sales Store Manager",
+        "Aaron",
+        "Painter"
+      ],
+      [
+        "Jimmy",
+        "Bischoff",
+        "Sales Store Manager",
+        "Aaron",
+        "Painter"
+      ],
+      [
+        "Michael",
+        "Neipper",
+        "Sales Store Manager",
+        "Aaron",
+        "Painter"
+      ],
+      [
+        "Ari",
+        "Bixhorn",
+        "Sales Store Manager",
+        "Aaron",
+        "Painter"
+      ],
+      [
+        "Paulo",
+        "Neves",
+        "Sales Store Manager",
+        "Aaron",
+        "Painter"
+      ],
+      [
+        "Rex",
+        "Bloesser",
+        "Sales Store Manager",
+        "Aaron",
+        "Painter"
+      ],
+      [
+        "Aaron",
+        "Nicholls",
+        "Sales Store Manager",
+        "Aaron",
+        "Painter"
+      ],
+      [
+        "Tomasz",
+        "Bochenek",
+        "Sales Store Manager",
+        "Aaron",
+        "Painter"
+      ],
+      [
+        "Toby",
+        "Nixon",
+        "Sales Store Manager",
+        "Aaron",
+        "Painter"
+      ],
+      [
+        "Corinna",
+        "Bolender",
+        "Sales Store Manager",
+        "Aaron",
+        "Painter"
+      ],
+      [
+        "Fabricio",
+        "Noriega",
+        "Sales Store Manager",
+        "Aaron",
+        "Painter"
+      ],
+      [
+        "Raffaella",
+        "Bonaldi",
+        "Sales Store Manager",
+        "Aaron",
+        "Painter"
+      ],
+      [
+        "Jerry",
+        "Orman",
+        "Sales Store Manager",
+        "Aaron",
+        "Painter"
+      ],
+      [
+        "Laurent",
+        "Bonnet",
+        "Sales Store Manager",
+        "Aaron",
+        "Painter"
+      ],
+      [
+        "Danni",
+        "Ortman",
+        "Sales Store Manager",
+        "Aaron",
+        "Painter"
+      ],
+      [
+        "Thomas",
+        "Bouchard",
+        "Sales Store Manager",
+        "Aaron",
+        "Painter"
+      ],
+      [
+        "Scott",
+        "Oveson",
+        "Sales Store Manager",
+        "Aaron",
+        "Painter"
+      ],
+      [
+        "Marc",
+        "Boyer",
+        "Sales Store Manager",
+        "Aaron",
+        "Painter"
+      ],
+      [
+        "Tude",
+        "Palma",
+        "Sales Store Manager",
+        "Aaron",
+        "Painter"
+      ],
+      [
+        "Peter",
+        "Bankov",
+        "Sales Store Manager",
+        "Aaron",
+        "Painter"
+      ],
+      [
+        "Dan",
+        "Park",
+        "Sales Store Manager",
+        "Aaron",
+        "Painter"
+      ],
+      [
+        "Bryan",
+        "Bredehoeft",
+        "Sales Store Manager",
+        "Aaron",
+        "Painter"
+      ],
+      [
+        "Rajesh",
+        "Patel",
+        "Sales Store Manager",
+        "Aaron",
+        "Painter"
+      ],
+      [
+        "Alan",
+        "Brewer",
+        "Sales Store Manager",
+        "Aaron",
+        "Painter"
+      ],
+      [
+        "Dorena",
+        "Paschke",
+        "Sales Store Manager",
+        "Aaron",
+        "Painter"
+      ]
+    ]
+  },
+  "arms": {
+    "cappy-raw": {
+      "verdict": "fail",
+      "analytical_verdict": "pass",
+      "reason": "The complete 293-row self-join correctly maps every employee to the same manager, with the manager’s first and last names combined into one full-name column.",
+      "skipped_judge": false,
+      "outputs": [
+        {
+          "type": "table",
+          "result_id": "query_deb849c01db6a5e7",
+          "config": {
+            "query_id": "query_deb849c01db6a5e7",
+            "chart_type": "table",
+            "title": "Employees and their managers (all 293 employees)"
+          }
+        },
+        {
+          "type": "text",
+          "text": "All 293 employees in `DimEmployee` have a resolvable manager — none has a missing or unmatched `ParentEmployeeKey`.\n\nThe mapping comes from a self-join on `ParentEmployeeKey` → `EmployeeKey`:\n\n```sql\nSELECT e.EmployeeKey, e.FirstName, e.LastName, e.Title, e.DepartmentName,\n       CONCAT(m.FirstName,' ',m.LastName) AS manager_name\nFROM `internal`.`retail`.`DimEmployee` e\nLEFT JOIN `internal`.`retail`.`DimEmployee` m\n  ON CAST(m.EmployeeKey AS DOUBLE) = e.ParentEmployeeKey\nORDER BY e.EmployeeKey;\n```\n\nOne data caveat worth knowing: the hierarchy contains a loop. Employee 18 (Pieter Uittenbogaard, Sales Group Manager) is recorded as reporting to employee 1 (Kim Abercrombie), while Kim Abercrombie is recorded as reporting to Pieter Uittenbogaard — so those two rows are mutually inconsistent as a reporting tree, and any recursive roll-up from the top would not terminate. Treat one of the two `ParentEmployeeKey` values as a data error.\n\nAnything else you'd like me to dig into — for example the management chain levels or headcount per manager?"
+        }
+      ],
+      "results": {
+        "query_deb849c01db6a5e7": {
+          "sql": "SELECT e.EmployeeKey, e.FirstName, e.LastName, e.Title, e.DepartmentName, e.ParentEmployeeKey, CONCAT(IFNULL(m.FirstName,''), ' ', IFNULL(m.LastName,'')) AS manager_name, m.EmployeeKey AS manager_key\nFROM `internal`.`retail`.`DimEmployee` e\nLEFT JOIN `internal`.`retail`.`DimEmployee` m\n  ON CAST(m.EmployeeKey AS DOUBLE) = e.ParentEmployeeKey\nORDER BY e.EmployeeKey",
+          "columns": [
+            "EmployeeKey",
+            "FirstName",
+            "LastName",
+            "Title",
+            "DepartmentName",
+            "ParentEmployeeKey",
+            "manager_name",
+            "manager_key"
+          ],
+          "row_count": 293,
+          "rows": [
+            [
+              1,
+              "Kim",
+              "Abercrombie",
+              "Sales Region Manager",
+              "Production",
+              18,
+              "Pieter Uittenbogaard",
+              18
+            ],
+            [
+              2,
+              "Sagiv",
+              "Hadaya",
+              "Sales Region Manager",
+              "Marketing",
+              18,
+              "Pieter Uittenbogaard",
+              18
+            ],
+            [
+              3,
+              "Luka",
+              "Abrus",
+              "Sales Region Manager",
+              "Engineering",
+              18,
+              "Pieter Uittenbogaard",
+              18
+            ],
+            [
+              4,
+              "Kirk",
+              "Nason",
+              "Sales Region Manager",
+              "Tool Design",
+              18,
+              "Pieter Uittenbogaard",
+              18
+            ],
+            [
+              5,
+              "Humberto",
+              "Acevedo",
+              "Sales Region Manager",
+              "Tool Design",
+              18,
+              "Pieter Uittenbogaard",
+              18
+            ],
+            [
+              6,
+              "Yoichiro",
+              "Okada",
+              "Sales State Manager",
+              "Tool Design",
+              1,
+              "Kim Abercrombie",
+              1
+            ],
+            [
+              7,
+              "Pilar",
+              "Ackerman",
+              "Sales State Manager",
+              "Marketing",
+              2,
+              "Sagiv Hadaya",
+              2
+            ],
+            [
+              8,
+              "Aaron",
+              "Painter",
+              "Sales State Manager",
+              "Marketing",
+              3,
+              "Luka Abrus",
+              3
+            ],
+            [
+              9,
+              "Terry",
+              "Adams",
+              "Sales State Manager",
+              "Production",
+              4,
+              "Kirk Nason",
+              4
+            ],
+            [
+              10,
+              "David",
+              "Probst",
+              "Sales State Manager",
+              "Production",
+              5,
+              "Humberto Acevedo",
+              5
+            ],
+            [
+              11,
+              "Manoj",
+              "Agarwal",
+              "Sales State Manager",
+              "Engineering",
+              1,
+              "Kim Abercrombie",
+              1
+            ],
+            [
+              12,
+              "Michael",
+              "Raheem",
+              "Sales State Manager",
+              "Production",
+              2,
+              "Sagiv Hadaya",
+              2
+            ],
+            [
+              13,
+              "David",
+              "Ahs",
+              "Sales State Manager",
+              "Engineering",
+              3,
+              "Luka Abrus",
+              3
+            ],
+            [
+              14,
+              "Miguel",
+              "Saenz",
+              "Sales Store Manager",
+              "Engineering",
+              8,
+              "Aaron Painter",
+              8
+            ],
+            [
+              15,
+              "Kim",
+              "Akers",
+              "Sales Store Manager",
+              "Production",
+              9,
+              "Terry Adams",
+              9
+            ],
+            [
+              16,
+              "Kate",
+              "Taneyhill",
+              "Sales State Manager",
+              "Production",
+              1,
+              "Kim Abercrombie",
+              1
+            ],
+            [
+              17,
+              "David",
+              "Alexander",
+              "Sales State Manager",
+              "Production",
+              2,
+              "Sagiv Hadaya",
+              2
+            ],
+            [
+              18,
+              "Pieter",
+              "Uittenbogaard",
+              "Sales Group Manager",
+              "'Human Resources Contral",
+              1,
+              "Kim Abercrombie",
+              1
+            ],
+            [
+              19,
+              "Michelle",
+              "Alexander",
+              "Sales State Manager",
+              "Production",
+              4,
+              "Kirk Nason",
+              4
+            ],
+            [
+              20,
+              "Rene",
+              "Valdes",
+              "Sales State Manager",
+              "Production",
+              5,
+              "Humberto Acevedo",
+              5
+            ],
+            [
+              21,
+              "Michael",
+              "Allen",
+              "Sales State Manager",
+              "Production",
+              1,
+              "Kim Abercrombie",
+              1
+            ],
+            [
+              22,
+              "Rohinton",
+              "Wadia",
+              "Sales State Manager",
+              "Production",
+              2,
+              "Sagiv Hadaya",
+              2
+            ],
+            [
+              23,
+              "Luis",
+              "Alverca",
+              "Sales State Manager",
+              "Production Control",
+              3,
+              "Luka Abrus",
+              3
+            ],
+            [
+              24,
+              "Ming-Yang",
+              "Xie",
+              "Sales Store Manager",
+              "Production",
+              9,
+              "Terry Adams",
+              9
+            ],
+            [
+              25,
+              "Antonio",
+              "Alwan",
+              "Sales Store Manager",
+              "Production",
+              10,
+              "David Probst",
+              10
+            ],
+            [
+              26,
+              "David",
+              "Yalovsky",
+              "Sales State Manager",
+              "Production",
+              1,
+              "Kim Abercrombie",
+              1
+            ],
+            [
+              27,
+              "Oleg",
+              "Anashkin",
+              "Sales State Manager",
+              "Production",
+              2,
+              "Sagiv Hadaya",
+              2
+            ],
+            [
+              28,
+              "Marko",
+              "Zajc",
+              "Sales State Manager",
+              "Production",
+              3,
+              "Luka Abrus",
+              3
+            ],
+            [
+              29,
+              "Christen",
+              "Anderson",
+              "Sales State Manager",
+              "Production",
+              4,
+              "Kirk Nason",
+              4
+            ],
+            [
+              30,
+              "Mike",
+              "Nash",
+              "Sales State Manager",
+              "Information Services",
+              5,
+              "Humberto Acevedo",
+              5
+            ],
+            [
+              31,
+              "Diogo",
+              "Andrade",
+              "Sales State Manager",
+              "Production",
+              1,
+              "Kim Abercrombie",
+              1
+            ],
+            [
+              32,
+              "Aneta",
+              "Olecka",
+              "Sales State Manager",
+              "Human Resources",
+              2,
+              "Sagiv Hadaya",
+              2
+            ],
+            [
+              33,
+              "Ben",
+              "Andrews",
+              "Sales State Manager",
+              "Production",
+              3,
+              "Luka Abrus",
+              3
+            ],
+            [
+              34,
+              "Jae",
+              "Pak",
+              "Sales Store Manager",
+              "Production",
+              7,
+              "Pilar Ackerman",
+              7
+            ],
+            [
+              35,
+              "Roy",
+              "Antebi",
+              "Sales Store Manager",
+              "Production",
+              10,
+              "David Probst",
+              10
+            ],
+            [
+              36,
+              "Prithvi",
+              "Raj",
+              "Sales Store Manager",
+              "Shipping and Receiving",
+              6,
+              "Yoichiro Okada",
+              6
+            ],
+            [
+              37,
+              "Luca",
+              "Argentiero",
+              "Sales Store Manager",
+              "Shipping and Receiving",
+              6,
+              "Yoichiro Okada",
+              6
+            ],
+            [
+              38,
+              "Suriya",
+              "Sajjateerakool",
+              "Sales Store Manager",
+              "Production",
+              6,
+              "Yoichiro Okada",
+              6
+            ],
+            [
+              39,
+              "Zainal",
+              "Arifin",
+              "Sales Store Manager",
+              "Production",
+              6,
+              "Yoichiro Okada",
+              6
+            ],
+            [
+              40,
+              "Amy",
+              "Strande",
+              "Sales Store Manager",
+              "Production",
+              6,
+              "Yoichiro Okada",
+              6
+            ],
+            [
+              41,
+              "Ties",
+              "Arts",
+              "Sales Store Manager",
+              "Production",
+              6,
+              "Yoichiro Okada",
+              6
+            ],
+            [
+              42,
+              "Daniel",
+              "Taylor",
+              "Sales Store Manager",
+              "Production",
+              6,
+              "Yoichiro Okada",
+              6
+            ],
+            [
+              43,
+              "Ronen",
+              "Ashkenazi",
+              "Sales Store Manager",
+              "Quality Assurance",
+              6,
+              "Yoichiro Okada",
+              6
+            ],
+            [
+              44,
+              "Hans-Walter",
+              "Untch",
+              "Sales Store Manager",
+              "Information Services",
+              6,
+              "Yoichiro Okada",
+              6
+            ],
+            [
+              45,
+              "Chris",
+              "Ashton",
+              "Sales Store Manager",
+              "Production",
+              6,
+              "Yoichiro Okada",
+              6
+            ],
+            [
+              46,
+              "Michael",
+              "Vanderhyde",
+              "Sales Store Manager",
+              "Production Control",
+              6,
+              "Yoichiro Okada",
+              6
+            ],
+            [
+              47,
+              "Vivian",
+              "Atlas",
+              "Sales Store Manager",
+              "Production",
+              6,
+              "Yoichiro Okada",
+              6
+            ],
+            [
+              48,
+              "Robin",
+              "Wakefield",
+              "Sales Store Manager",
+              "Marketing",
+              6,
+              "Yoichiro Okada",
+              6
+            ],
+            [
+              49,
+              "Anahita",
+              "Bahrami",
+              "Sales Store Manager",
+              "Human Resources",
+              6,
+              "Yoichiro Okada",
+              6
+            ],
+            [
+              50,
+              "Pieter",
+              "Wycoff",
+              "Sales Store Manager",
+              "Production",
+              6,
+              "Yoichiro Okada",
+              6
+            ],
+            [
+              51,
+              "Dev",
+              "Balasubramanian",
+              "Sales Store Manager",
+              "Facilities and Maintenance",
+              6,
+              "Yoichiro Okada",
+              6
+            ],
+            [
+              52,
+              "Steven",
+              "Wright",
+              "Sales Store Manager",
+              "Production",
+              6,
+              "Yoichiro Okada",
+              6
+            ],
+            [
+              54,
+              "Eiji",
+              "Yasuda",
+              "Sales Store Manager",
+              "Production",
+              6,
+              "Yoichiro Okada",
+              6
+            ],
+            [
+              55,
+              "Ed",
+              "Banti",
+              "Sales Store Manager",
+              "Production",
+              6,
+              "Yoichiro Okada",
+              6
+            ],
+            [
+              56,
+              "Mrina",
+              "Natarajan",
+              "Sales Store Manager",
+              "Document Control",
+              6,
+              "Yoichiro Okada",
+              6
+            ],
+            [
+              57,
+              "Dave",
+              "Barnett",
+              "Sales Store Manager",
+              "Production",
+              6,
+              "Yoichiro Okada",
+              6
+            ],
+            [
+              58,
+              "Manuel",
+              "Oliveira",
+              "Sales Store Manager",
+              "Production",
+              6,
+              "Yoichiro Okada",
+              6
+            ],
+            [
+              59,
+              "Adam",
+              "Barr",
+              "Sales Store Manager",
+              "Production",
+              6,
+              "Yoichiro Okada",
+              6
+            ],
+            [
+              60,
+              "Rok",
+              "Palcic",
+              "Sales Store Manager",
+              "Production",
+              7,
+              "Pilar Ackerman",
+              7
+            ],
+            [
+              61,
+              "Shai",
+              "Bassli",
+              "Sales Store Manager",
+              "Finance",
+              7,
+              "Pilar Ackerman",
+              7
+            ],
+            [
+              62,
+              "Yossi",
+              "Ran",
+              "Sales Store Manager",
+              "Production",
+              7,
+              "Pilar Ackerman",
+              7
+            ],
+            [
+              63,
+              "Shaun",
+              "Beasley",
+              "Sales Store Manager",
+              "Production",
+              7,
+              "Pilar Ackerman",
+              7
+            ],
+            [
+              64,
+              "Karolina",
+              "Salas-Szlejter",
+              "Sales Store Manager",
+              "Production",
+              7,
+              "Pilar Ackerman",
+              7
+            ],
+            [
+              65,
+              "Anna",
+              "Bedecs",
+              "Sales Store Manager",
+              "Production",
+              7,
+              "Pilar Ackerman",
+              7
+            ],
+            [
+              66,
+              "Oliver",
+              "Szimmetat",
+              "Sales Store Manager",
+              "Production",
+              7,
+              "Pilar Ackerman",
+              7
+            ],
+            [
+              67,
+              "Ann",
+              "Beebe",
+              "Sales Store Manager",
+              "Production",
+              7,
+              "Pilar Ackerman",
+              7
+            ],
+            [
+              68,
+              "Jeff",
+              "Teper",
+              "Sales Store Manager",
+              "Information Services",
+              7,
+              "Pilar Ackerman",
+              7
+            ],
+            [
+              69,
+              "Allie",
+              "Bellew",
+              "Sales Store Manager",
+              "Production",
+              7,
+              "Pilar Ackerman",
+              7
+            ],
+            [
+              70,
+              "Siri",
+              "Velauthapillai",
+              "Sales Store Manager",
+              "Production",
+              7,
+              "Pilar Ackerman",
+              7
+            ],
+            [
+              71,
+              "Nuno",
+              "Bento",
+              "Sales Store Manager",
+              "Production",
+              7,
+              "Pilar Ackerman",
+              7
+            ],
+            [
+              72,
+              "Anne",
+              "Wallace",
+              "Sales Store Manager",
+              "Human Resources",
+              7,
+              "Pilar Ackerman",
+              7
+            ],
+            [
+              73,
+              "Matt",
+              "Berg",
+              "Sales Store Manager",
+              "Finance",
+              7,
+              "Pilar Ackerman",
+              7
+            ],
+            [
+              74,
+              "John",
+              "Yokim",
+              "Sales Store Manager",
+              "Shipping and Receiving",
+              7,
+              "Pilar Ackerman",
+              7
+            ],
+            [
+              75,
+              "Antonio",
+              "Bermejo",
+              "Sales Store Manager",
+              "Production",
+              7,
+              "Pilar Ackerman",
+              7
+            ],
+            [
+              76,
+              "Robert",
+              "Zare",
+              "Sales Store Manager",
+              "Production",
+              7,
+              "Pilar Ackerman",
+              7
+            ],
+            [
+              77,
+              "Michael",
+              "Berroth",
+              "Sales Store Manager",
+              "Production",
+              8,
+              "Aaron Painter",
+              8
+            ],
+            [
+              79,
+              "Jimmy",
+              "Bischoff",
+              "Sales Store Manager",
+              "Quality Assurance",
+              8,
+              "Aaron Painter",
+              8
+            ],
+            [
+              80,
+              "Michael",
+              "Neipper",
+              "Sales Store Manager",
+              "Production",
+              8,
+              "Aaron Painter",
+              8
+            ],
+            [
+              81,
+              "Ari",
+              "Bixhorn",
+              "Sales Store Manager",
+              "Research and Development",
+              8,
+              "Aaron Painter",
+              8
+            ],
+            [
+              82,
+              "Paulo",
+              "Neves",
+              "Sales Store Manager",
+              "Production",
+              8,
+              "Aaron Painter",
+              8
+            ],
+            [
+              83,
+              "Rex",
+              "Bloesser",
+              "Sales Store Manager",
+              "Production",
+              8,
+              "Aaron Painter",
+              8
+            ],
+            [
+              84,
+              "Aaron",
+              "Nicholls",
+              "Sales Store Manager",
+              "Human Resources",
+              8,
+              "Aaron Painter",
+              8
+            ],
+            [
+              85,
+              "Tomasz",
+              "Bochenek",
+              "Sales Store Manager",
+              "Production",
+              8,
+              "Aaron Painter",
+              8
+            ],
+            [
+              86,
+              "Toby",
+              "Nixon",
+              "Sales Store Manager",
+              "Production",
+              8,
+              "Aaron Painter",
+              8
+            ],
+            [
+              87,
+              "Corinna",
+              "Bolender",
+              "Sales Store Manager",
+              "Shipping and Receiving",
+              8,
+              "Aaron Painter",
+              8
+            ],
+            [
+              88,
+              "Fabricio",
+              "Noriega",
+              "Sales Store Manager",
+              "Production",
+              8,
+              "Aaron Painter",
+              8
+            ],
+            [
+              89,
+              "Raffaella",
+              "Bonaldi",
+              "Sales Store Manager",
+              "Production",
+              8,
+              "Aaron Painter",
+              8
+            ],
+            [
+              90,
+              "Jerry",
+              "Orman",
+              "Sales Store Manager",
+              "Production",
+              8,
+              "Aaron Painter",
+              8
+            ],
+            [
+              91,
+              "Laurent",
+              "Bonnet",
+              "Sales Store Manager",
+              "Production",
+              8,
+              "Aaron Painter",
+              8
+            ],
+            [
+              92,
+              "Danni",
+              "Ortman",
+              "Sales Store Manager",
+              "Document Control",
+              8,
+              "Aaron Painter",
+              8
+            ],
+            [
+              93,
+              "Thomas",
+              "Bouchard",
+              "Sales Store Manager",
+              "Production",
+              8,
+              "Aaron Painter",
+              8
+            ],
+            [
+              94,
+              "Scott",
+              "Oveson",
+              "Sales Store Manager",
+              "Production",
+              8,
+              "Aaron Painter",
+              8
+            ],
+            [
+              95,
+              "Marc",
+              "Boyer",
+              "Sales Store Manager",
+              "Production",
+              8,
+              "Aaron Painter",
+              8
+            ],
+            [
+              96,
+              "Tude",
+              "Palma",
+              "Sales Store Manager",
+              "Finance",
+              8,
+              "Aaron Painter",
+              8
+            ],
+            [
+              97,
+              "Peter",
+              "Bankov",
+              "Sales Store Manager",
+              "Production",
+              8,
+              "Aaron Painter",
+              8
+            ],
+            [
+              98,
+              "Dan",
+              "Park",
+              "Sales Store Manager",
+              "Production Control",
+              8,
+              "Aaron Painter",
+              8
+            ],
+            [
+              99,
+              "Bryan",
+              "Bredehoeft",
+              "Sales Store Manager",
+              "Production Control",
+              8,
+              "Aaron Painter",
+              8
+            ],
+            [
+              100,
+              "Rajesh",
+              "Patel",
+              "Sales Store Manager",
+              "Production",
+              8,
+              "Aaron Painter",
+              8
+            ],
+            [
+              101,
+              "Alan",
+              "Brewer",
+              "Sales Store Manager",
+              "Production",
+              8,
+              "Aaron Painter",
+              8
+            ],
+            [
+              102,
+              "Dorena",
+              "Paschke",
+              "Sales Store Manager",
+              "Production",
+              8,
+              "Aaron Painter",
+              8
+            ]
+          ]
+        }
+      }
+    },
+    "cappy-sem": {
+      "verdict": "pass",
+      "analytical_verdict": "pass",
+      "reason": "The complete 293-row table matches all reference employee, title, and manager values after the verified name concatenation, with only extra columns and ordering differences.",
+      "skipped_judge": false,
+      "outputs": [
+        {
+          "type": "table",
+          "result_id": "query_87769b692542c3a7",
+          "config": {
+            "query_id": "query_87769b692542c3a7",
+            "chart_type": "table",
+            "title": "Employees and their managers (DimEmployee, all 293 rows)"
+          }
+        },
+        {
+          "type": "text",
+          "text": "All 293 employees in `DimEmployee` have a resolved manager — the self-join on `ParentEmployeeKey → EmployeeKey` matches every row, with no orphans or missing managers. The table above lists each employee alongside their manager's key, name and title, sorted by manager then employee.\n\nAssistant: The hierarchy rolls up through Sales Store Manager → Sales State Manager → Sales Region Manager → Sales Group Manager (e.g. Pieter Uittenbogaard manages the region managers, and the chain reaches 293 people with no self-referencing roots).\n\nA few things you may want to click on next:\n- Show only the direct reports of one manager (e.g. Aaron Painter's 33 store managers)\n- How many direct reports each manager has, ranked\n- Full org path per employee (employee → manager → manager's manager)"
+        }
+      ],
+      "results": {
+        "query_87769b692542c3a7": {
+          "sql": "SELECT e.EmployeeKey,\n       CONCAT(e.FirstName, ' ', e.LastName) AS employee_name,\n       e.Title AS employee_title,\n       e.DepartmentName,\n       e.ParentEmployeeKey AS manager_key,\n       CONCAT(m.FirstName, ' ', m.LastName) AS manager_name,\n       m.Title AS manager_title\nFROM `internal`.`retail`.`DimEmployee` e\nLEFT JOIN `internal`.`retail`.`DimEmployee` m\n       ON e.ParentEmployeeKey = m.EmployeeKey\nORDER BY manager_name, employee_name",
+          "columns": [
+            "EmployeeKey",
+            "employee_name",
+            "employee_title",
+            "DepartmentName",
+            "manager_key",
+            "manager_name",
+            "manager_title"
+          ],
+          "row_count": 293,
+          "rows": [
+            [
+              84,
+              "Aaron Nicholls",
+              "Sales Store Manager",
+              "Human Resources",
+              8,
+              "Aaron Painter",
+              "Sales State Manager"
+            ],
+            [
+              101,
+              "Alan Brewer",
+              "Sales Store Manager",
+              "Production",
+              8,
+              "Aaron Painter",
+              "Sales State Manager"
+            ],
+            [
+              105,
+              "Allison Brown",
+              "Sales Store Manager",
+              "Information Services",
+              8,
+              "Aaron Painter",
+              "Sales State Manager"
+            ],
+            [
+              81,
+              "Ari Bixhorn",
+              "Sales Store Manager",
+              "Research and Development",
+              8,
+              "Aaron Painter",
+              "Sales State Manager"
+            ],
+            [
+              99,
+              "Bryan Bredehoeft",
+              "Sales Store Manager",
+              "Production Control",
+              8,
+              "Aaron Painter",
+              "Sales State Manager"
+            ],
+            [
+              87,
+              "Corinna Bolender",
+              "Sales Store Manager",
+              "Shipping and Receiving",
+              8,
+              "Aaron Painter",
+              "Sales State Manager"
+            ],
+            [
+              98,
+              "Dan Park",
+              "Sales Store Manager",
+              "Production Control",
+              8,
+              "Aaron Painter",
+              "Sales State Manager"
+            ],
+            [
+              109,
+              "Daniel Brunner",
+              "Sales Store Manager",
+              "Marketing",
+              8,
+              "Aaron Painter",
+              "Sales State Manager"
+            ],
+            [
+              92,
+              "Danni Ortman",
+              "Sales Store Manager",
+              "Document Control",
+              8,
+              "Aaron Painter",
+              "Sales State Manager"
+            ],
+            [
+              102,
+              "Dorena Paschke",
+              "Sales Store Manager",
+              "Production",
+              8,
+              "Aaron Painter",
+              "Sales State Manager"
+            ],
+            [
+              88,
+              "Fabricio Noriega",
+              "Sales Store Manager",
+              "Production",
+              8,
+              "Aaron Painter",
+              "Sales State Manager"
+            ],
+            [
+              90,
+              "Jerry Orman",
+              "Sales Store Manager",
+              "Production",
+              8,
+              "Aaron Painter",
+              "Sales State Manager"
+            ],
+            [
+              79,
+              "Jimmy Bischoff",
+              "Sales Store Manager",
+              "Quality Assurance",
+              8,
+              "Aaron Painter",
+              "Sales State Manager"
+            ],
+            [
+              91,
+              "Laurent Bonnet",
+              "Sales Store Manager",
+              "Production",
+              8,
+              "Aaron Painter",
+              "Sales State Manager"
+            ],
+            [
+              104,
+              "Leonids Paturskis",
+              "Sales Store Manager",
+              "Production",
+              8,
+              "Aaron Painter",
+              "Sales State Manager"
+            ],
+            [
+              108,
+              "Lori Penor",
+              "Sales Store Manager",
+              "Production",
+              8,
+              "Aaron Painter",
+              "Sales State Manager"
+            ],
+            [
+              95,
+              "Marc Boyer",
+              "Sales Store Manager",
+              "Production",
+              8,
+              "Aaron Painter",
+              "Sales State Manager"
+            ],
+            [
+              77,
+              "Michael Berroth",
+              "Sales Store Manager",
+              "Production",
+              8,
+              "Aaron Painter",
+              "Sales State Manager"
+            ],
+            [
+              80,
+              "Michael Neipper",
+              "Sales Store Manager",
+              "Production",
+              8,
+              "Aaron Painter",
+              "Sales State Manager"
+            ],
+            [
+              14,
+              "Miguel Saenz",
+              "Sales Store Manager",
+              "Engineering",
+              8,
+              "Aaron Painter",
+              "Sales State Manager"
+            ],
+            [
+              103,
+              "Nick Brigandi",
+              "Sales Store Manager",
+              "Production",
+              8,
+              "Aaron Painter",
+              "Sales State Manager"
+            ],
+            [
+              82,
+              "Paulo Neves",
+              "Sales Store Manager",
+              "Production",
+              8,
+              "Aaron Painter",
+              "Sales State Manager"
+            ],
+            [
+              97,
+              "Peter Bankov",
+              "Sales Store Manager",
+              "Production",
+              8,
+              "Aaron Painter",
+              "Sales State Manager"
+            ],
+            [
+              89,
+              "Raffaella Bonaldi",
+              "Sales Store Manager",
+              "Production",
+              8,
+              "Aaron Painter",
+              "Sales State Manager"
+            ],
+            [
+              100,
+              "Rajesh Patel",
+              "Sales Store Manager",
+              "Production",
+              8,
+              "Aaron Painter",
+              "Sales State Manager"
+            ],
+            [
+              83,
+              "Rex Bloesser",
+              "Sales Store Manager",
+              "Production",
+              8,
+              "Aaron Painter",
+              "Sales State Manager"
+            ],
+            [
+              107,
+              "Robert Brown",
+              "Sales Store Manager",
+              "Production",
+              8,
+              "Aaron Painter",
+              "Sales State Manager"
+            ],
+            [
+              94,
+              "Scott Oveson",
+              "Sales Store Manager",
+              "Production",
+              8,
+              "Aaron Painter",
+              "Sales State Manager"
+            ],
+            [
+              93,
+              "Thomas Bouchard",
+              "Sales Store Manager",
+              "Production",
+              8,
+              "Aaron Painter",
+              "Sales State Manager"
+            ],
+            [
+              86,
+              "Toby Nixon",
+              "Sales Store Manager",
+              "Production",
+              8,
+              "Aaron Painter",
+              "Sales State Manager"
+            ],
+            [
+              85,
+              "Tomasz Bochenek",
+              "Sales Store Manager",
+              "Production",
+              8,
+              "Aaron Painter",
+              "Sales State Manager"
+            ],
+            [
+              96,
+              "Tude Palma",
+              "Sales Store Manager",
+              "Finance",
+              8,
+              "Aaron Painter",
+              "Sales State Manager"
+            ],
+            [
+              106,
+              "Yael Peled",
+              "Sales Store Manager",
+              "Finance",
+              8,
+              "Aaron Painter",
+              "Sales State Manager"
+            ],
+            [
+              202,
+              "Alex Simmons",
+              "Sales Store Manager",
+              "Purchasing",
+              10,
+              "David Probst",
+              "Sales State Manager"
+            ],
+            [
+              200,
+              "Alexandre Silva",
+              "Sales Store Manager",
+              "Production",
+              10,
+              "David Probst",
+              "Sales State Manager"
+            ],
+            [
+              217,
+              "Andrea Dunker",
+              "Sales Store Manager",
+              "Production",
+              10,
+              "David Probst",
+              "Sales State Manager"
+            ],
+            [
+              233,
+              "Anil Elson",
+              "Sales Store Manager",
+              "Production",
+              10,
+              "David Probst",
+              "Sales State Manager"
+            ],
+            [
+              25,
+              "Antonio Alwan",
+              "Sales Store Manager",
+              "Production",
+              10,
+              "David Probst",
+              "Sales State Manager"
+            ],
+            [
+              206,
+              "Ashima Singhal",
+              "Sales Store Manager",
+              "Production",
+              10,
+              "David Probst",
+              "Sales State Manager"
+            ],
+            [
+              219,
+              "Bart Duncan",
+              "Sales Store Manager",
+              "Production",
+              10,
+              "David Probst",
+              "Sales State Manager"
+            ],
+            [
+              212,
+              "Ben Smith",
+              "Sales Store Manager",
+              "Production",
+              10,
+              "David Probst",
+              "Sales State Manager"
+            ],
+            [
+              215,
+              "Bernard Duerr",
+              "Sales Store Manager",
+              "Production",
+              10,
+              "David Probst",
+              "Sales State Manager"
+            ],
+            [
+              226,
+              "Bernard Tham",
+              "Sales Store Manager",
+              "Production",
+              10,
+              "David Probst",
+              "Sales State Manager"
+            ],
+            [
+              209,
+              "Blaine Dockter",
+              "Sales Store Manager",
+              "Production",
+              10,
+              "David Probst",
+              "Sales State Manager"
+            ],
+            [
+              208,
+              "Bonnie Skelly",
+              "Sales Store Manager",
+              "Production",
+              10,
+              "David Probst",
+              "Sales State Manager"
+            ],
+            [
+              224,
+              "Brad Sutton",
+              "Sales Store Manager",
+              "Production",
+              10,
+              "David Probst",
+              "Sales State Manager"
+            ],
+            [
+              214,
+              "Brian Smith",
+              "Sales Store Manager",
+              "Production",
+              10,
+              "David Probst",
+              "Sales State Manager"
+            ],
+            [
+              205,
+              "Cari Dick",
+              "Sales Store Manager",
+              "Finance",
+              10,
+              "David Probst",
+              "Sales State Manager"
+            ],
+            [
+              211,
+              "Chris Downs",
+              "Sales Store Manager",
+              "Production",
+              10,
+              "David Probst",
+              "Sales State Manager"
+            ],
+            [
+              207,
+              "Cliff Didcock",
+              "Sales Store Manager",
+              "Marketing",
+              10,
+              "David Probst",
+              "Sales State Manager"
+            ],
+            [
+              234,
+              "Danielle Tiedt",
+              "Sales Store Manager",
+              "Production",
+              10,
+              "David Probst",
+              "Sales State Manager"
+            ],
+            [
+              204,
+              "David Simpson",
+              "Sales Store Manager",
+              "Quality Assurance",
+              10,
+              "David Probst",
+              "Sales State Manager"
+            ],
+            [
+              237,
+              "Ebru Ersan",
+              "Sales Store Manager",
+              "Purchasing",
+              10,
+              "David Probst",
+              "Sales State Manager"
+            ],
+            [
+              210,
+              "Egil Skjold",
+              "Sales Store Manager",
+              "Production Control",
+              10,
+              "David Probst",
+              "Sales State Manager"
+            ],
+            [
+              230,
+              "Iben Thorell",
+              "Sales Store Manager",
+              "Production",
+              10,
+              "David Probst",
+              "Sales State Manager"
+            ],
+            [
+              213,
+              "Jan Dryml",
+              "Sales Store Manager",
+              "Production",
+              10,
+              "David Probst",
+              "Sales State Manager"
+            ],
+            [
+              220,
+              "Jeff Stammler",
+              "Sales Store Manager",
+              "Finance",
+              10,
+              "David Probst",
+              "Sales State Manager"
+            ],
+            [
+              198,
+              "Jill Shrader",
+              "Sales Store Manager",
+              "Production",
+              10,
+              "David Probst",
+              "Sales State Manager"
+            ],
+            [
+              227,
+              "Josh Edwards",
+              "Sales Store Manager",
+              "Purchasing",
+              10,
+              "David Probst",
+              "Sales State Manager"
+            ],
+            [
+              232,
+              "Justin Thorp",
+              "Sales Store Manager",
+              "Production",
+              10,
+              "David Probst",
+              "Sales State Manager"
+            ],
+            [
+              216,
+              "Lorrin Smith-Bates",
+              "Sales Store Manager",
+              "Document Control",
+              10,
+              "David Probst",
+              "Sales State Manager"
+            ],
+            [
+              197,
+              "Luca Dellamore",
+              "Sales Store Manager",
+              "Production",
+              10,
+              "David Probst",
+              "Sales State Manager"
+            ],
+            [
+              222,
+              "Mark Steele",
+              "Sales Store Manager",
+              "Facilities and Maintenance",
+              10,
+              "David Probst",
+              "Sales State Manager"
+            ],
+            [
+              218,
+              "Martin Spona",
+              "Sales Store Manager",
+              "Production",
+              10,
+              "David Probst",
+              "Sales State Manager"
+            ],
+            [
+              203,
+              "Michael DeVoe",
+              "Sales Store Manager",
+              "Production",
+              10,
+              "David Probst",
+              "Sales State Manager"
+            ],
+            [
+              235,
+              "Michael Entin",
+              "Sales Store Manager",
+              "Purchasing",
+              10,
+              "David Probst",
+              "Sales State Manager"
+            ],
+            [
+              199,
+              "Molly Dempsey",
+              "Sales Store Manager",
+              "Shipping and Receiving",
+              10,
+              "David Probst",
+              "Sales State Manager"
+            ],
+            [
+              236,
+              "Olinda Turner",
+              "Sales Store Manager",
+              "Production",
+              10,
+              "David Probst",
+              "Sales State Manager"
+            ],
+            [
+              231,
+              "Patrick Elliott",
+              "Sales Store Manager",
+              "Production",
+              10,
+              "David Probst",
+              "Sales State Manager"
+            ],
+            [
+              201,
+              "Prashanth Desai",
+              "Sales Store Manager",
+              "Production",
+              10,
+              "David Probst",
+              "Sales State Manager"
+            ],
+            [
+              35,
+              "Roy Antebi",
+              "Sales Store Manager",
+              "Production",
+              10,
+              "David Probst",
+              "Sales State Manager"
+            ],
+            [
+              228,
+              "Sandhya Thodla",
+              "Sales Store Manager",
+              "Production",
+              10,
+              "David Probst",
+              "Sales State Manager"
+            ],
+            [
+              221,
+              "Shelley Dyck",
+              "Sales Store Manager",
+              "Research and Development",
+              10,
+              "David Probst",
+              "Sales State Manager"
+            ],
+            [
+              225,
+              "Terry Earls",
+              "Sales Store Manager",
+              "Production",
+              10,
+              "David Probst",
+              "Sales State Manager"
+            ],
+            [
+              238,
+              "Tjeerd Veninga",
+              "Sales Store Manager",
+              "Production",
+              10,
+              "David Probst",
+              "Sales State Manager"
+            ],
+            [
+              229,
+              "Vladimir Egorov",
+              "Sales Store Manager",
+              "Facilities and Maintenance",
+              10,
+              "David Probst",
+              "Sales State Manager"
+            ],
+            [
+              223,
+              "Witold Dyszkiewicz",
+              "Sales Store Manager",
+              "Production",
+              10,
+              "David Probst",
+              "Sales State Manager"
+            ],
+            [
+              10,
+              "David Probst",
+              "Sales State Manager",
+              "Production",
+              5,
+              "Humberto Acevedo",
+              "Sales Region Manager"
+            ],
+            [
+              30,
+              "Mike Nash",
+              "Sales State Manager",
+              "Information Services",
+              5,
+              "Humberto Acevedo",
+              "Sales Region Manager"
+            ],
+            [
+              20,
+              "Rene Valdes",
+              "Sales State Manager",
+              "Production",
+              5,
+              "Humberto Acevedo",
+              "Sales Region Manager"
+            ],
+            [
+              26,
+              "David Yalovsky",
+              "Sales State Manager",
+              "Production",
+              1,
+              "Kim Abercrombie",
+              "Sales Region Manager"
+            ],
+            [
+              31,
+              "Diogo Andrade",
+              "Sales State Manager",
+              "Production",
+              1,
+              "Kim Abercrombie",
+              "Sales Region Manager"
+            ],
+            [
+              16,
+              "Kate Taneyhill",
+              "Sales State Manager",
+              "Production",
+              1,
+              "Kim Abercrombie",
+              "Sales Region Manager"
+            ],
+            [
+              11,
+              "Manoj Agarwal",
+              "Sales State Manager",
+              "Engineering",
+              1,
+              "Kim Abercrombie",
+              "Sales Region Manager"
+            ],
+            [
+              21,
+              "Michael Allen",
+              "Sales State Manager",
+              "Production",
+              1,
+              "Kim Abercrombie",
+              "Sales Region Manager"
+            ],
+            [
+              18,
+              "Pieter Uittenbogaard",
+              "Sales Group Manager",
+              "'Human Resources Contral",
+              1,
+              "Kim Abercrombie",
+              "Sales Region Manager"
+            ],
+            [
+              6,
+              "Yoichiro Okada",
+              "Sales State Manager",
+              "Tool Design",
+              1,
+              "Kim Abercrombie",
+              "Sales Region Manager"
+            ],
+            [
+              29,
+              "Christen Anderson",
+              "Sales State Manager",
+              "Production",
+              4,
+              "Kirk Nason",
+              "Sales Region Manager"
+            ],
+            [
+              19,
+              "Michelle Alexander",
+              "Sales State Manager",
+              "Production",
+              4,
+              "Kirk Nason",
+              "Sales Region Manager"
+            ],
+            [
+              9,
+              "Terry Adams",
+              "Sales State Manager",
+              "Production",
+              4,
+              "Kirk Nason",
+              "Sales Region Manager"
+            ],
+            [
+              8,
+              "Aaron Painter",
+              "Sales State Manager",
+              "Marketing",
+              3,
+              "Luka Abrus",
+              "Sales Region Manager"
+            ],
+            [
+              33,
+              "Ben Andrews",
+              "Sales State Manager",
+              "Production",
+              3,
+              "Luka Abrus",
+              "Sales Region Manager"
+            ],
+            [
+              13,
+              "David Ahs",
+              "Sales State Manager",
+              "Engineering",
+              3,
+              "Luka Abrus",
+              "Sales Region Manager"
+            ],
+            [
+              23,
+              "Luis Alverca",
+              "Sales State Manager",
+              "Production Control",
+              3,
+              "Luka Abrus",
+              "Sales Region Manager"
+            ],
+            [
+              28,
+              "Marko Zajc",
+              "Sales State Manager",
+              "Production",
+              3,
+              "Luka Abrus",
+              "Sales Region Manager"
+            ],
+            [
+              5,
+              "Humberto Acevedo",
+              "Sales Region Manager",
+              "Tool Design",
+              18,
+              "Pieter Uittenbogaard",
+              "Sales Group Manager"
+            ],
+            [
+              1,
+              "Kim Abercrombie",
+              "Sales Region Manager",
+              "Production",
+              18,
+              "Pieter Uittenbogaard",
+              "Sales Group Manager"
+            ],
+            [
+              4,
+              "Kirk Nason",
+              "Sales Region Manager",
+              "Tool Design",
+              18,
+              "Pieter Uittenbogaard",
+              "Sales Group Manager"
+            ],
+            [
+              3,
+              "Luka Abrus",
+              "Sales Region Manager",
+              "Engineering",
+              18,
+              "Pieter Uittenbogaard",
+              "Sales Group Manager"
+            ],
+            [
+              2,
+              "Sagiv Hadaya",
+              "Sales Region Manager",
+              "Marketing",
+              18,
+              "Pieter Uittenbogaard",
+              "Sales Group Manager"
+            ]
+          ]
+        }
+      }
+    }
+  }
+}

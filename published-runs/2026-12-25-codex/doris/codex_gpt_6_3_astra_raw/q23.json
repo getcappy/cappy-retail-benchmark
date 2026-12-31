@@ -1,0 +1,78 @@
+{
+  "question_id": 23,
+  "model": "gpt-6.3-astra",
+  "sql": "SELECT\n    MONTH(`DateKey`) AS `Month`,\n    SUM(`SalesAmount`) AS `MonthlySales`,\n    SUM(SUM(`SalesAmount`)) OVER (\n        ORDER BY MONTH(`DateKey`)\n        ROWS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW\n    ) AS `CumulativeSales`\nFROM internal.retail.`FactSales`\nWHERE YEAR(`DateKey`) = 2009\nGROUP BY MONTH(`DateKey`)\nORDER BY `Month`;",
+  "tokens_in": 18781,
+  "tokens_out": 100,
+  "latency_ms_gen": 7137,
+  "latency_ms_exec": 37,
+  "variant": "raw",
+  "rows": [
+    [
+      1,
+      269770345.06119287,
+      269770345.06119287
+    ],
+    [
+      2,
+      266002676.16239262,
+      535773021.2235855
+    ],
+    [
+      3,
+      270769957.91469777,
+      806542979.1382833
+    ],
+    [
+      4,
+      309157751.2147198,
+      1115700730.353003
+    ],
+    [
+      5,
+      341560286.14582837,
+      1457261016.4988313
+    ],
+    [
+      6,
+      331299978.9772282,
+      1788560995.4760594
+    ],
+    [
+      7,
+      333374435.15859133,
+      2121935430.6346507
+    ],
+    [
+      8,
+      325030342.9582171,
+      2446965773.592868
+    ],
+    [
+      9,
+      313780340.43241537,
+      2760746114.0252833
+    ],
+    [
+      10,
+      326836387.9252283,
+      3087582501.9505115
+    ],
+    [
+      11,
+      322166203.7722005,
+      3409748705.722712
+    ],
+    [
+      12,
+      330734413.4596989,
+      3740483119.182411
+    ]
+  ],
+  "columns": [
+    "Month",
+    "MonthlySales",
+    "CumulativeSales"
+  ],
+  "row_count": 12
+}

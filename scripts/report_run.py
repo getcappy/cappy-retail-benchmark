@@ -14,13 +14,13 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 import argparse
 import json
 import math
-from itertools import combinations
 from math import comb
 
 from benchmarks.text_to_sql.benchmark_data import load_benchmark
 from benchmarks.text_to_sql.config import REPO_ROOT
+from benchmarks.text_to_sql.projects import PROFILES, canonical_profile, profile_order
 
-BENCHMARK_JSON = REPO_ROOT / "text_to_sql_benchmark.json"
+BENCHMARK_JSON = REPO_ROOT / "fixtures/text_to_sql_benchmark.json"
 LEVELS = ("simple", "medium", "complex", "advanced", "expert")
 
 
@@ -33,7 +33,18 @@ def discover_systems(runs_root: Path, run_id: str) -> list[str]:
     for d in sorted(base.iterdir()):
         if d.is_dir() and any(d.glob("*.json")):
             out.append(d.name)
-    return out
+    return sorted(out, key=profile_order)
+
+
+def report_labels(runs_root: Path, run_id: str, systems: list[str]) -> dict[str, str]:
+    labels = {s: label_for(s) for s in systems}
+    manifest = runs_root / run_id / "experiment.json"
+    if "cappy" in labels and manifest.is_file():
+        profile = json.loads(manifest.read_text(encoding="utf-8")).get("context")
+        profile = canonical_profile(profile)
+        if profile in PROFILES:
+            labels["cappy"] = profile
+    return labels
 
 
 def label_for(system: str) -> str:
@@ -53,7 +64,7 @@ def load_scores(runs_root: Path, run_id: str, system: str, key: str = "analytica
     d = runs_root / run_id / "scoring" / system
     return {
         int(f.stem[1:]): json.loads(f.read_text(encoding="utf-8")).get(key)
-        for f in d.glob("*.json")
+        for f in d.glob("q*.json") if f.stem[1:].isdigit()
     }
 
 
@@ -63,8 +74,13 @@ def load_meta(runs_root: Path, run_id: str, system: str, key: str) -> dict[int, 
         return {}
     return {
         int(f.stem[1:]): json.loads(f.read_text(encoding="utf-8")).get(key)
-        for f in d.glob("*.json")
+        for f in d.glob("q*.json") if f.stem[1:].isdigit()
     }
+
+
+def mean_label(values, suffix=""):
+    samples = [value for value in values if value is not None]
+    return f"{int(sum(samples) / len(samples))}{suffix}" if samples else "N/A"
 
 
 def wilson_ci(p: float, n: int, z: float = 1.96) -> tuple[float, float]:
@@ -99,12 +115,11 @@ def sig_marker(p: float) -> str:
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser()
     parser.add_argument("--run-id", required=True)
-    parser.add_argument("--runs-root", default="runs",
-                        help="Root directory containing per-run dirs (default 'runs/'; "
-                             "use 'published-runs' to inspect the paper's reference run).")
+    parser.add_argument("--runs-root", default="runs", help="Directory containing local runs")
     parser.add_argument("--metric", default="analytical_verdict",
                         choices=("analytical_verdict", "verdict"),
                         help="Which judge verdict to report on (default analytical).")
+    parser.add_argument("--benchmark", type=Path, default=BENCHMARK_JSON)
     args = parser.parse_args(argv)
 
     runs_root = Path(args.runs_root)
@@ -116,7 +131,7 @@ def main(argv: list[str] | None = None) -> int:
         print(f"No scoring data under {runs_root}/{args.run_id}/scoring/")
         return 1
 
-    questions = load_benchmark(BENCHMARK_JSON)
+    questions = load_benchmark(args.benchmark)
     data = {s: load_scores(runs_root, args.run_id, s, args.metric) for s in systems}
     all_ids = sorted(
         set.intersection(
@@ -127,29 +142,27 @@ def main(argv: list[str] | None = None) -> int:
     print(f"\nRun {args.run_id}  —  metric: {args.metric}  —  n={n}\n")
 
     # Headline table
-    label_w = max(len(label_for(s)) for s in systems)
+    labels = report_labels(runs_root, args.run_id, systems)
+    label_w = max(map(len, labels.values()))
     print(f"{'System':<{label_w}}  {'Acc':>7}  {'95% CI':<18}  {'mean lat':>9}  {'tok in':>9}  {'tok out':>9}")
     print("-" * (label_w + 60))
     for s in systems:
         passes = sum(1 for q in all_ids if data[s].get(q) == "pass")
         p = passes / n if n > 0 else 0.0
         lo, hi = wilson_ci(p, n)
-        lats = [v for v in load_meta(runs_root, args.run_id, s, "latency_ms_gen").values() if v]
-        mean_lat = int(sum(lats) / len(lats)) if lats else 0
-        tin = [v for v in load_meta(runs_root, args.run_id, s, "tokens_in").values() if v]
-        tout = [v for v in load_meta(runs_root, args.run_id, s, "tokens_out").values() if v]
-        mean_tin = sum(tin) // len(tin) if tin else 0
-        mean_tout = sum(tout) // len(tout) if tout else 0
+        mean_lat = mean_label(load_meta(runs_root, args.run_id, s, "latency_ms_gen").values(), "ms")
+        mean_tin = mean_label(load_meta(runs_root, args.run_id, s, "tokens_in").values())
+        mean_tout = mean_label(load_meta(runs_root, args.run_id, s, "tokens_out").values())
         print(
-            f"{label_for(s):<{label_w}}  {p * 100:>6.1f}%  "
-            f"[{lo * 100:>4.1f}%, {hi * 100:>4.1f}%]  {mean_lat:>7}ms  "
+            f"{labels[s]:<{label_w}}  {p * 100:>6.1f}%  "
+            f"[{lo * 100:>4.1f}%, {hi * 100:>4.1f}%]  {mean_lat:>9}  "
             f"{mean_tin:>9}  {mean_tout:>9}"
         )
 
     # By tier
     print(f"\nBy difficulty tier ({args.metric}):\n")
     header = f"{'Tier':<10} {'N':>4}  " + "  ".join(
-        f"{label_for(s):>{label_w}}" for s in systems
+        f"{labels[s]:>{label_w}}" for s in systems
     )
     print(header)
     for tier in LEVELS:
@@ -167,10 +180,10 @@ def main(argv: list[str] | None = None) -> int:
     cell_w = max(label_w, 16)
     print(f"{'':<{label_w}}  ", end="")
     for s in systems:
-        print(f"{label_for(s)[:cell_w]:<{cell_w}}", end="")
+        print(f"{labels[s][:cell_w]:<{cell_w}}", end="")
     print()
     for s1 in systems:
-        print(f"{label_for(s1):<{label_w}}  ", end="")
+        print(f"{labels[s1]:<{label_w}}  ", end="")
         for s2 in systems:
             if s1 == s2:
                 print(f"{'  -':<{cell_w}}", end="")

@@ -1,0 +1,15 @@
+{
+  "question_id": 2,
+  "exec_ms": 39,
+  "error": null,
+  "sql": "SELECT SUM(SalesAmount) FROM internal.retail.FactOnlineSales",
+  "rows": [
+    [
+      2718202629.7953362
+    ]
+  ],
+  "columns": [
+    "SUM(SalesAmount)"
+  ],
+  "row_count": 1
+}

@@ -1,0 +1,49 @@
+{
+  "question_id": 11,
+  "model": "gpt-6.3-astra",
+  "sql": "SELECT\n    c.ProductCategoryName,\n    SUM(s.SalesAmount) AS TotalSalesAmount\nFROM internal.retail.`FactSales` s\nJOIN internal.retail.`DimProduct` p\n    ON s.ProductKey = p.ProductKey\nJOIN internal.retail.`DimProductSubcategory` sc\n    ON p.ProductSubcategoryKey = sc.ProductSubcategoryKey\nJOIN internal.retail.`DimProductCategory` c\n    ON sc.ProductCategoryKey = c.ProductCategoryKey\nGROUP BY c.ProductCategoryName\nORDER BY TotalSalesAmount DESC;",
+  "tokens_in": 18782,
+  "tokens_out": 117,
+  "latency_ms_gen": 7827,
+  "latency_ms_exec": 39,
+  "variant": "raw",
+  "rows": [
+    [
+      "Home Appliances",
+      3922736787.191143
+    ],
+    [
+      "Computers",
+      3209427141.4171934
+    ],
+    [
+      "Cameras and camcorders",
+      2562023774.0605984
+    ],
+    [
+      "TV and Video",
+      1360121114.764205
+    ],
+    [
+      "Cell phones",
+      892233264.2984045
+    ],
+    [
+      "Music, Movies and Audio Books",
+      165804705.98108253
+    ],
+    [
+      "Audio",
+      151614364.3109013
+    ],
+    [
+      "Games and Toys",
+      149696456.86420155
+    ]
+  ],
+  "columns": [
+    "ProductCategoryName",
+    "TotalSalesAmount"
+  ],
+  "row_count": 8
+}

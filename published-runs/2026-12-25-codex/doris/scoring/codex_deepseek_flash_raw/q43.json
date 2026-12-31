@@ -1,0 +1,13 @@
+{
+  "question_id": 43,
+  "verdict": "fail",
+  "analytical_verdict": "fail",
+  "reason": "The candidate uses FactSales store territories and returns 78 subregional rows with values that do not aggregate to the reference's FactOnlineSales continent-level margins.",
+  "skipped_judge": false,
+  "judge_tokens_in": 6291,
+  "judge_tokens_out": 270,
+  "judge_latency_ms": 3860,
+  "judge_model": "k3.2-flash",
+  "judge_protocol": "analytical-v10",
+  "system": "codex_deepseek_flash_raw"
+}

@@ -1,0 +1,18 @@
+{
+  "question_id": 31,
+  "model": "gpt-6.3-astra",
+  "sql": "SELECT\n    pc.ProductCategoryName,\n    SUM(CASE WHEN s.ScenarioName = 'Actual' THEN f.Amount ELSE 0 END) AS ActualRevenue,\n    SUM(CASE WHEN s.ScenarioName = 'Budget' THEN f.Amount ELSE 0 END) AS BudgetRevenue,\n    SUM(CASE WHEN s.ScenarioName = 'Actual' THEN f.Amount ELSE 0 END)\n        - SUM(CASE WHEN s.ScenarioName = 'Budget' THEN f.Amount ELSE 0 END) AS RevenueVariance\nFROM internal.retail.FactStrategyPlan f\nJOIN internal.retail.DimProductCategory pc\n    ON f.ProductCategoryKey = pc.ProductCategoryKey\nJOIN internal.retail.DimScenario s\n    ON f.ScenarioKey = s.ScenarioKey\nJOIN internal.retail.DimAccount a\n    ON f.AccountKey = a.AccountKey\nWHERE YEAR(f.DateKey) = 2009\n    AND a.AccountName = 'Sales Revenue'\n    AND s.ScenarioName IN ('Actual', 'Budget')\nGROUP BY pc.ProductCategoryKey, pc.ProductCategoryName\nORDER BY pc.ProductCategoryName;",
+  "tokens_in": 19141,
+  "tokens_out": 264,
+  "latency_ms_gen": 11221,
+  "latency_ms_exec": 19,
+  "variant": "raw",
+  "rows": [],
+  "columns": [
+    "ProductCategoryName",
+    "ActualRevenue",
+    "BudgetRevenue",
+    "RevenueVariance"
+  ],
+  "row_count": 0
+}

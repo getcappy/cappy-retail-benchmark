@@ -1,0 +1,13 @@
+{
+  "question_id": 71,
+  "verdict": "pass",
+  "analytical_verdict": "pass",
+  "reason": "The candidate returns the same eight category winners and matching sales amounts within rounding; only the unrequested display order and numeric formatting differ.",
+  "skipped_judge": false,
+  "judge_tokens_in": 5705,
+  "judge_tokens_out": 671,
+  "judge_latency_ms": 6679,
+  "judge_model": "k3.2-flash",
+  "judge_protocol": "analytical-v10",
+  "system": "codex_deepseek_flash_raw"
+}

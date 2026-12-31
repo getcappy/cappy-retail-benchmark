@@ -1,0 +1,91 @@
+{
+  "question_id": 72,
+  "model": "gpt-6.3-astra",
+  "sql": "WITH quarterly_sales AS (\n    SELECT\n        YEAR(DateKey) AS sales_year,\n        QUARTER(DateKey) AS sales_quarter,\n        SUM(SalesAmount) AS quarterly_sales_amount\n    FROM internal.retail.FactOnlineSales\n    WHERE DateKey >= '2007-01-01'\n      AND DateKey < '2010-01-01'\n    GROUP BY YEAR(DateKey), QUARTER(DateKey)\n)\nSELECT\n    sales_year,\n    sales_quarter,\n    quarterly_sales_amount,\n    SUM(quarterly_sales_amount) OVER (\n        ORDER BY sales_year, sales_quarter\n        ROWS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW\n    ) AS cumulative_sales_amount\nFROM quarterly_sales\nORDER BY sales_year, sales_quarter;",
+  "tokens_in": 21527,
+  "tokens_out": 165,
+  "latency_ms_gen": 16226,
+  "latency_ms_exec": 100,
+  "variant": "semantic",
+  "rows": [
+    [
+      2007,
+      1,
+      245958338.86465302,
+      245958338.86465302
+    ],
+    [
+      2007,
+      2,
+      273913970.89747167,
+      519872309.76212466
+    ],
+    [
+      2007,
+      3,
+      260994081.97676137,
+      780866391.738886
+    ],
+    [
+      2007,
+      4,
+      229937003.30147347,
+      1010803395.0403595
+    ],
+    [
+      2008,
+      1,
+      177970951.07296246,
+      1188774346.113322
+    ],
+    [
+      2008,
+      2,
+      229982830.92540875,
+      1418757177.0387309
+    ],
+    [
+      2008,
+      3,
+      231094485.09006226,
+      1649851662.1287932
+    ],
+    [
+      2008,
+      4,
+      210622936.33597475,
+      1860474598.464768
+    ],
+    [
+      2009,
+      1,
+      178152181.58826265,
+      2038626780.0530305
+    ],
+    [
+      2009,
+      2,
+      233793837.51248518,
+      2272420617.5655155
+    ],
+    [
+      2009,
+      3,
+      235064027.54699555,
+      2507484645.112511
+    ],
+    [
+      2009,
+      4,
+      210717984.6992136,
+      2718202629.8117247
+    ]
+  ],
+  "columns": [
+    "sales_year",
+    "sales_quarter",
+    "quarterly_sales_amount",
+    "cumulative_sales_amount"
+  ],
+  "row_count": 12
+}

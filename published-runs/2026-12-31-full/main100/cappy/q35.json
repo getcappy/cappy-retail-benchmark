@@ -1,0 +1,939 @@
+{
+  "question_id": 35,
+  "model": "deepseek-flash",
+  "context": "cappy",
+  "delivery": {
+    "outputs": [
+      {
+        "type": "table",
+        "result_id": "query_87769b692542c3a7",
+        "config": {
+          "query_id": "query_87769b692542c3a7",
+          "chart_type": "table",
+          "title": "Employees and their managers (DimEmployee, all 293 rows)"
+        }
+      },
+      {
+        "type": "text",
+        "text": "All 293 employees in `DimEmployee` have a resolved manager — the self-join on `ParentEmployeeKey → EmployeeKey` matches every row, with no orphans or missing managers. The table above lists each employee alongside their manager's key, name and title, sorted by manager then employee.\n\nAssistant: The hierarchy rolls up through Sales Store Manager → Sales State Manager → Sales Region Manager → Sales Group Manager (e.g. Pieter Uittenbogaard manages the region managers, and the chain reaches 293 people with no self-referencing roots).\n\nA few things you may want to click on next:\n- Show only the direct reports of one manager (e.g. Aaron Painter's 33 store managers)\n- How many direct reports each manager has, ranked\n- Full org path per employee (employee → manager → manager's manager)"
+      }
+    ],
+    "linked_data": {
+      "query_87769b692542c3a7": {
+        "sql": "SELECT e.EmployeeKey,\n       CONCAT(e.FirstName, ' ', e.LastName) AS employee_name,\n       e.Title AS employee_title,\n       e.DepartmentName,\n       e.ParentEmployeeKey AS manager_key,\n       CONCAT(m.FirstName, ' ', m.LastName) AS manager_name,\n       m.Title AS manager_title\nFROM `internal`.`retail`.`DimEmployee` e\nLEFT JOIN `internal`.`retail`.`DimEmployee` m\n       ON e.ParentEmployeeKey = m.EmployeeKey\nORDER BY manager_name, employee_name",
+        "rows": [
+          [
+            84,
+            "Aaron Nicholls",
+            "Sales Store Manager",
+            "Human Resources",
+            8,
+            "Aaron Painter",
+            "Sales State Manager"
+          ],
+          [
+            101,
+            "Alan Brewer",
+            "Sales Store Manager",
+            "Production",
+            8,
+            "Aaron Painter",
+            "Sales State Manager"
+          ],
+          [
+            105,
+            "Allison Brown",
+            "Sales Store Manager",
+            "Information Services",
+            8,
+            "Aaron Painter",
+            "Sales State Manager"
+          ],
+          [
+            81,
+            "Ari Bixhorn",
+            "Sales Store Manager",
+            "Research and Development",
+            8,
+            "Aaron Painter",
+            "Sales State Manager"
+          ],
+          [
+            99,
+            "Bryan Bredehoeft",
+            "Sales Store Manager",
+            "Production Control",
+            8,
+            "Aaron Painter",
+            "Sales State Manager"
+          ],
+          [
+            87,
+            "Corinna Bolender",
+            "Sales Store Manager",
+            "Shipping and Receiving",
+            8,
+            "Aaron Painter",
+            "Sales State Manager"
+          ],
+          [
+            98,
+            "Dan Park",
+            "Sales Store Manager",
+            "Production Control",
+            8,
+            "Aaron Painter",
+            "Sales State Manager"
+          ],
+          [
+            109,
+            "Daniel Brunner",
+            "Sales Store Manager",
+            "Marketing",
+            8,
+            "Aaron Painter",
+            "Sales State Manager"
+          ],
+          [
+            92,
+            "Danni Ortman",
+            "Sales Store Manager",
+            "Document Control",
+            8,
+            "Aaron Painter",
+            "Sales State Manager"
+          ],
+          [
+            102,
+            "Dorena Paschke",
+            "Sales Store Manager",
+            "Production",
+            8,
+            "Aaron Painter",
+            "Sales State Manager"
+          ],
+          [
+            88,
+            "Fabricio Noriega",
+            "Sales Store Manager",
+            "Production",
+            8,
+            "Aaron Painter",
+            "Sales State Manager"
+          ],
+          [
+            90,
+            "Jerry Orman",
+            "Sales Store Manager",
+            "Production",
+            8,
+            "Aaron Painter",
+            "Sales State Manager"
+          ],
+          [
+            79,
+            "Jimmy Bischoff",
+            "Sales Store Manager",
+            "Quality Assurance",
+            8,
+            "Aaron Painter",
+            "Sales State Manager"
+          ],
+          [
+            91,
+            "Laurent Bonnet",
+            "Sales Store Manager",
+            "Production",
+            8,
+            "Aaron Painter",
+            "Sales State Manager"
+          ],
+          [
+            104,
+            "Leonids Paturskis",
+            "Sales Store Manager",
+            "Production",
+            8,
+            "Aaron Painter",
+            "Sales State Manager"
+          ],
+          [
+            108,
+            "Lori Penor",
+            "Sales Store Manager",
+            "Production",
+            8,
+            "Aaron Painter",
+            "Sales State Manager"
+          ],
+          [
+            95,
+            "Marc Boyer",
+            "Sales Store Manager",
+            "Production",
+            8,
+            "Aaron Painter",
+            "Sales State Manager"
+          ],
+          [
+            77,
+            "Michael Berroth",
+            "Sales Store Manager",
+            "Production",
+            8,
+            "Aaron Painter",
+            "Sales State Manager"
+          ],
+          [
+            80,
+            "Michael Neipper",
+            "Sales Store Manager",
+            "Production",
+            8,
+            "Aaron Painter",
+            "Sales State Manager"
+          ],
+          [
+            14,
+            "Miguel Saenz",
+            "Sales Store Manager",
+            "Engineering",
+            8,
+            "Aaron Painter",
+            "Sales State Manager"
+          ],
+          [
+            103,
+            "Nick Brigandi",
+            "Sales Store Manager",
+            "Production",
+            8,
+            "Aaron Painter",
+            "Sales State Manager"
+          ],
+          [
+            82,
+            "Paulo Neves",
+            "Sales Store Manager",
+            "Production",
+            8,
+            "Aaron Painter",
+            "Sales State Manager"
+          ],
+          [
+            97,
+            "Peter Bankov",
+            "Sales Store Manager",
+            "Production",
+            8,
+            "Aaron Painter",
+            "Sales State Manager"
+          ],
+          [
+            89,
+            "Raffaella Bonaldi",
+            "Sales Store Manager",
+            "Production",
+            8,
+            "Aaron Painter",
+            "Sales State Manager"
+          ],
+          [
+            100,
+            "Rajesh Patel",
+            "Sales Store Manager",
+            "Production",
+            8,
+            "Aaron Painter",
+            "Sales State Manager"
+          ],
+          [
+            83,
+            "Rex Bloesser",
+            "Sales Store Manager",
+            "Production",
+            8,
+            "Aaron Painter",
+            "Sales State Manager"
+          ],
+          [
+            107,
+            "Robert Brown",
+            "Sales Store Manager",
+            "Production",
+            8,
+            "Aaron Painter",
+            "Sales State Manager"
+          ],
+          [
+            94,
+            "Scott Oveson",
+            "Sales Store Manager",
+            "Production",
+            8,
+            "Aaron Painter",
+            "Sales State Manager"
+          ],
+          [
+            93,
+            "Thomas Bouchard",
+            "Sales Store Manager",
+            "Production",
+            8,
+            "Aaron Painter",
+            "Sales State Manager"
+          ],
+          [
+            86,
+            "Toby Nixon",
+            "Sales Store Manager",
+            "Production",
+            8,
+            "Aaron Painter",
+            "Sales State Manager"
+          ],
+          [
+            85,
+            "Tomasz Bochenek",
+            "Sales Store Manager",
+            "Production",
+            8,
+            "Aaron Painter",
+            "Sales State Manager"
+          ],
+          [
+            96,
+            "Tude Palma",
+            "Sales Store Manager",
+            "Finance",
+            8,
+            "Aaron Painter",
+            "Sales State Manager"
+          ],
+          [
+            106,
+            "Yael Peled",
+            "Sales Store Manager",
+            "Finance",
+            8,
+            "Aaron Painter",
+            "Sales State Manager"
+          ],
+          [
+            202,
+            "Alex Simmons",
+            "Sales Store Manager",
+            "Purchasing",
+            10,
+            "David Probst",
+            "Sales State Manager"
+          ],
+          [
+            200,
+            "Alexandre Silva",
+            "Sales Store Manager",
+            "Production",
+            10,
+            "David Probst",
+            "Sales State Manager"
+          ],
+          [
+            217,
+            "Andrea Dunker",
+            "Sales Store Manager",
+            "Production",
+            10,
+            "David Probst",
+            "Sales State Manager"
+          ],
+          [
+            233,
+            "Anil Elson",
+            "Sales Store Manager",
+            "Production",
+            10,
+            "David Probst",
+            "Sales State Manager"
+          ],
+          [
+            25,
+            "Antonio Alwan",
+            "Sales Store Manager",
+            "Production",
+            10,
+            "David Probst",
+            "Sales State Manager"
+          ],
+          [
+            206,
+            "Ashima Singhal",
+            "Sales Store Manager",
+            "Production",
+            10,
+            "David Probst",
+            "Sales State Manager"
+          ],
+          [
+            219,
+            "Bart Duncan",
+            "Sales Store Manager",
+            "Production",
+            10,
+            "David Probst",
+            "Sales State Manager"
+          ],
+          [
+            212,
+            "Ben Smith",
+            "Sales Store Manager",
+            "Production",
+            10,
+            "David Probst",
+            "Sales State Manager"
+          ],
+          [
+            215,
+            "Bernard Duerr",
+            "Sales Store Manager",
+            "Production",
+            10,
+            "David Probst",
+            "Sales State Manager"
+          ],
+          [
+            226,
+            "Bernard Tham",
+            "Sales Store Manager",
+            "Production",
+            10,
+            "David Probst",
+            "Sales State Manager"
+          ],
+          [
+            209,
+            "Blaine Dockter",
+            "Sales Store Manager",
+            "Production",
+            10,
+            "David Probst",
+            "Sales State Manager"
+          ],
+          [
+            208,
+            "Bonnie Skelly",
+            "Sales Store Manager",
+            "Production",
+            10,
+            "David Probst",
+            "Sales State Manager"
+          ],
+          [
+            224,
+            "Brad Sutton",
+            "Sales Store Manager",
+            "Production",
+            10,
+            "David Probst",
+            "Sales State Manager"
+          ],
+          [
+            214,
+            "Brian Smith",
+            "Sales Store Manager",
+            "Production",
+            10,
+            "David Probst",
+            "Sales State Manager"
+          ],
+          [
+            205,
+            "Cari Dick",
+            "Sales Store Manager",
+            "Finance",
+            10,
+            "David Probst",
+            "Sales State Manager"
+          ],
+          [
+            211,
+            "Chris Downs",
+            "Sales Store Manager",
+            "Production",
+            10,
+            "David Probst",
+            "Sales State Manager"
+          ],
+          [
+            207,
+            "Cliff Didcock",
+            "Sales Store Manager",
+            "Marketing",
+            10,
+            "David Probst",
+            "Sales State Manager"
+          ],
+          [
+            234,
+            "Danielle Tiedt",
+            "Sales Store Manager",
+            "Production",
+            10,
+            "David Probst",
+            "Sales State Manager"
+          ],
+          [
+            204,
+            "David Simpson",
+            "Sales Store Manager",
+            "Quality Assurance",
+            10,
+            "David Probst",
+            "Sales State Manager"
+          ],
+          [
+            237,
+            "Ebru Ersan",
+            "Sales Store Manager",
+            "Purchasing",
+            10,
+            "David Probst",
+            "Sales State Manager"
+          ],
+          [
+            210,
+            "Egil Skjold",
+            "Sales Store Manager",
+            "Production Control",
+            10,
+            "David Probst",
+            "Sales State Manager"
+          ],
+          [
+            230,
+            "Iben Thorell",
+            "Sales Store Manager",
+            "Production",
+            10,
+            "David Probst",
+            "Sales State Manager"
+          ],
+          [
+            213,
+            "Jan Dryml",
+            "Sales Store Manager",
+            "Production",
+            10,
+            "David Probst",
+            "Sales State Manager"
+          ],
+          [
+            220,
+            "Jeff Stammler",
+            "Sales Store Manager",
+            "Finance",
+            10,
+            "David Probst",
+            "Sales State Manager"
+          ],
+          [
+            198,
+            "Jill Shrader",
+            "Sales Store Manager",
+            "Production",
+            10,
+            "David Probst",
+            "Sales State Manager"
+          ],
+          [
+            227,
+            "Josh Edwards",
+            "Sales Store Manager",
+            "Purchasing",
+            10,
+            "David Probst",
+            "Sales State Manager"
+          ],
+          [
+            232,
+            "Justin Thorp",
+            "Sales Store Manager",
+            "Production",
+            10,
+            "David Probst",
+            "Sales State Manager"
+          ],
+          [
+            216,
+            "Lorrin Smith-Bates",
+            "Sales Store Manager",
+            "Document Control",
+            10,
+            "David Probst",
+            "Sales State Manager"
+          ],
+          [
+            197,
+            "Luca Dellamore",
+            "Sales Store Manager",
+            "Production",
+            10,
+            "David Probst",
+            "Sales State Manager"
+          ],
+          [
+            222,
+            "Mark Steele",
+            "Sales Store Manager",
+            "Facilities and Maintenance",
+            10,
+            "David Probst",
+            "Sales State Manager"
+          ],
+          [
+            218,
+            "Martin Spona",
+            "Sales Store Manager",
+            "Production",
+            10,
+            "David Probst",
+            "Sales State Manager"
+          ],
+          [
+            203,
+            "Michael DeVoe",
+            "Sales Store Manager",
+            "Production",
+            10,
+            "David Probst",
+            "Sales State Manager"
+          ],
+          [
+            235,
+            "Michael Entin",
+            "Sales Store Manager",
+            "Purchasing",
+            10,
+            "David Probst",
+            "Sales State Manager"
+          ],
+          [
+            199,
+            "Molly Dempsey",
+            "Sales Store Manager",
+            "Shipping and Receiving",
+            10,
+            "David Probst",
+            "Sales State Manager"
+          ],
+          [
+            236,
+            "Olinda Turner",
+            "Sales Store Manager",
+            "Production",
+            10,
+            "David Probst",
+            "Sales State Manager"
+          ],
+          [
+            231,
+            "Patrick Elliott",
+            "Sales Store Manager",
+            "Production",
+            10,
+            "David Probst",
+            "Sales State Manager"
+          ],
+          [
+            201,
+            "Prashanth Desai",
+            "Sales Store Manager",
+            "Production",
+            10,
+            "David Probst",
+            "Sales State Manager"
+          ],
+          [
+            35,
+            "Roy Antebi",
+            "Sales Store Manager",
+            "Production",
+            10,
+            "David Probst",
+            "Sales State Manager"
+          ],
+          [
+            228,
+            "Sandhya Thodla",
+            "Sales Store Manager",
+            "Production",
+            10,
+            "David Probst",
+            "Sales State Manager"
+          ],
+          [
+            221,
+            "Shelley Dyck",
+            "Sales Store Manager",
+            "Research and Development",
+            10,
+            "David Probst",
+            "Sales State Manager"
+          ],
+          [
+            225,
+            "Terry Earls",
+            "Sales Store Manager",
+            "Production",
+            10,
+            "David Probst",
+            "Sales State Manager"
+          ],
+          [
+            238,
+            "Tjeerd Veninga",
+            "Sales Store Manager",
+            "Production",
+            10,
+            "David Probst",
+            "Sales State Manager"
+          ],
+          [
+            229,
+            "Vladimir Egorov",
+            "Sales Store Manager",
+            "Facilities and Maintenance",
+            10,
+            "David Probst",
+            "Sales State Manager"
+          ],
+          [
+            223,
+            "Witold Dyszkiewicz",
+            "Sales Store Manager",
+            "Production",
+            10,
+            "David Probst",
+            "Sales State Manager"
+          ],
+          [
+            10,
+            "David Probst",
+            "Sales State Manager",
+            "Production",
+            5,
+            "Humberto Acevedo",
+            "Sales Region Manager"
+          ],
+          [
+            30,
+            "Mike Nash",
+            "Sales State Manager",
+            "Information Services",
+            5,
+            "Humberto Acevedo",
+            "Sales Region Manager"
+          ],
+          [
+            20,
+            "Rene Valdes",
+            "Sales State Manager",
+            "Production",
+            5,
+            "Humberto Acevedo",
+            "Sales Region Manager"
+          ],
+          [
+            26,
+            "David Yalovsky",
+            "Sales State Manager",
+            "Production",
+            1,
+            "Kim Abercrombie",
+            "Sales Region Manager"
+          ],
+          [
+            31,
+            "Diogo Andrade",
+            "Sales State Manager",
+            "Production",
+            1,
+            "Kim Abercrombie",
+            "Sales Region Manager"
+          ],
+          [
+            16,
+            "Kate Taneyhill",
+            "Sales State Manager",
+            "Production",
+            1,
+            "Kim Abercrombie",
+            "Sales Region Manager"
+          ],
+          [
+            11,
+            "Manoj Agarwal",
+            "Sales State Manager",
+            "Engineering",
+            1,
+            "Kim Abercrombie",
+            "Sales Region Manager"
+          ],
+          [
+            21,
+            "Michael Allen",
+            "Sales State Manager",
+            "Production",
+            1,
+            "Kim Abercrombie",
+            "Sales Region Manager"
+          ],
+          [
+            18,
+            "Pieter Uittenbogaard",
+            "Sales Group Manager",
+            "'Human Resources Contral",
+            1,
+            "Kim Abercrombie",
+            "Sales Region Manager"
+          ],
+          [
+            6,
+            "Yoichiro Okada",
+            "Sales State Manager",
+            "Tool Design",
+            1,
+            "Kim Abercrombie",
+            "Sales Region Manager"
+          ],
+          [
+            29,
+            "Christen Anderson",
+            "Sales State Manager",
+            "Production",
+            4,
+            "Kirk Nason",
+            "Sales Region Manager"
+          ],
+          [
+            19,
+            "Michelle Alexander",
+            "Sales State Manager",
+            "Production",
+            4,
+            "Kirk Nason",
+            "Sales Region Manager"
+          ],
+          [
+            9,
+            "Terry Adams",
+            "Sales State Manager",
+            "Production",
+            4,
+            "Kirk Nason",
+            "Sales Region Manager"
+          ],
+          [
+            8,
+            "Aaron Painter",
+            "Sales State Manager",
+            "Marketing",
+            3,
+            "Luka Abrus",
+            "Sales Region Manager"
+          ],
+          [
+            33,
+            "Ben Andrews",
+            "Sales State Manager",
+            "Production",
+            3,
+            "Luka Abrus",
+            "Sales Region Manager"
+          ],
+          [
+            13,
+            "David Ahs",
+            "Sales State Manager",
+            "Engineering",
+            3,
+            "Luka Abrus",
+            "Sales Region Manager"
+          ],
+          [
+            23,
+            "Luis Alverca",
+            "Sales State Manager",
+            "Production Control",
+            3,
+            "Luka Abrus",
+            "Sales Region Manager"
+          ],
+          [
+            28,
+            "Marko Zajc",
+            "Sales State Manager",
+            "Production",
+            3,
+            "Luka Abrus",
+            "Sales Region Manager"
+          ],
+          [
+            5,
+            "Humberto Acevedo",
+            "Sales Region Manager",
+            "Tool Design",
+            18,
+            "Pieter Uittenbogaard",
+            "Sales Group Manager"
+          ],
+          [
+            1,
+            "Kim Abercrombie",
+            "Sales Region Manager",
+            "Production",
+            18,
+            "Pieter Uittenbogaard",
+            "Sales Group Manager"
+          ],
+          [
+            4,
+            "Kirk Nason",
+            "Sales Region Manager",
+            "Tool Design",
+            18,
+            "Pieter Uittenbogaard",
+            "Sales Group Manager"
+          ],
+          [
+            3,
+            "Luka Abrus",
+            "Sales Region Manager",
+            "Engineering",
+            18,
+            "Pieter Uittenbogaard",
+            "Sales Group Manager"
+          ],
+          [
+            2,
+            "Sagiv Hadaya",
+            "Sales Region Manager",
+            "Marketing",
+            18,
+            "Pieter Uittenbogaard",
+            "Sales Group Manager"
+          ]
+        ],
+        "columns": [
+          "EmployeeKey",
+          "employee_name",
+          "employee_title",
+          "DepartmentName",
+          "manager_key",
+          "manager_name",
+          "manager_title"
+        ],
+        "row_count": 293
+      }
+    }
+  }
+}

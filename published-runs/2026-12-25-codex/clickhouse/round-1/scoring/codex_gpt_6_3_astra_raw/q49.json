@@ -1,0 +1,13 @@
+{
+  "question_id": 49,
+  "verdict": "fail",
+  "analytical_verdict": "fail",
+  "reason": "The candidate returns 100 sales rows from FactSales, while the reference returns no rows from filtered FactStrategyPlan data; it answers a different question.",
+  "skipped_judge": false,
+  "judge_tokens_in": 4593,
+  "judge_tokens_out": 129,
+  "judge_latency_ms": 2434,
+  "judge_model": "k3.2-flash",
+  "judge_protocol": "cube-4c37310-kimi",
+  "system": "codex_gpt_6_3_astra_raw"
+}

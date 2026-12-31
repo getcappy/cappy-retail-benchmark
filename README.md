@@ -1,190 +1,99 @@
-# semantic-layer-benchmark
+# Cappy Retail Benchmark
 
-A reproducible text-to-SQL benchmark that quantifies the value of giving an LLM
-a small hand-authored semantic-layer markdown alongside the raw schema DDL.
+[简体中文](README_CN.md) · [Reproduction guide](RUN.md) · [Methodology](METHODOLOGY.md) · [Cappy answers](evidence/) · [Published runs](published-runs/)
 
-## Question
+Cappy Retail Benchmark extends [Cube's Semantic Layer Benchmark](https://github.com/cubedevinc/semantic-layer-benchmark) from evaluating a single generated SQL query to evaluating the final answer delivered by a data analysis agent. It uses Microsoft's Contoso retail data to compare how accurately Cappy Agent answers the same questions with different business contexts.
 
-> *Does adding a 4 KB hand-authored "semantic layer" markdown — describing
-> business conventions, calculated metrics, default fact tables, and
-> snapshot-data caveats — measurably improve text-to-SQL accuracy compared to
-> giving the model only the raw DDL?*
+## Questions
 
-## TL;DR
+1. How accurately does Cappy Agent answer retail questions when given business context in natural language?
+2. Can Cappy Agent learn business conventions from previous questions and SQL examples and apply them to new questions without a separate business glossary?
 
-Yes — across three top-tier frontier models (Claude Opus 4.7, Claude Sonnet 4.6,
-OpenAI GPT-5.4) the semantic layer adds **+17 to +23 percentage points** of
-analytical accuracy on a 100-question Contoso retail benchmark, with paired
-McNemar exact p < 0.002 in every case.
+## Dataset and questions
 
-With the semantic layer, all three models converge to ~ 68 % accuracy and are
-statistically indistinguishable. Without it, all three sit at ~ 46–51 % and are
-also statistically indistinguishable. **Whether the model has the semantic
-layer matters more than which model it is.**
+The benchmark uses Apache Doris. The [loader](scripts/setup_doris.py) starts with [Kaggle Contoso v8](https://www.kaggle.com/datasets/bhanuthakurr/cleaned-contoso-dataset/versions/8), restores 284 missing products from [ContosoRetailDW](https://huggingface.co/datasets/jocapc/ContosoRetailDW/blob/426e359ebcb0b6b90583fec93706bd718bbb6687/DimProduct.zip), and checks that every row in both sales tables joins to a product. The resulting database has 25 tables, 34,326,475 rows and 2,517 products.
 
-> **The 68 % figure is a floor, not a ceiling.** The semantic layer in this
-> repo was hand-authored once to demonstrate the *presence* of the effect,
-> not iterated to maximize it. Adding named measures for percentile / corr /
-> threshold-rank metrics, worked examples for ambiguous business terms, and a
-> handful of anti-patterns from observed failures will push the +Sem cluster
-> meaningfully higher. We left those gains on the table to keep the
-> comparison fair. Swap in your own MD and rerun — see "Adding a new model"
-> below; the same workflow applies to swapping the MD.
+| Suite | IDs | Source and purpose |
+|---|---|---|
+| [Main100](fixtures/doris_main100.json) | q1–q100 | Cube's 100 questions, 20 at each of five difficulty levels, with [corrections to the wording and reference SQL](QUESTION_CHANGES.md). Compares accuracy with and without business rules. |
+| [ICL20](fixtures/doris_icl20.json) | q101–q120 | 20 new questions that apply existing conventions and metrics to new tasks. Measures in-context learning (ICL). |
 
-See [`REPORT.md`](./REPORT.md) for the full study.
+## Experimental design
 
-## Architecture
+Each condition runs in a separate [Cappy Agent](https://getcappy.ai/) project with the same database, answer model and tools. Cappy 26.6.1 includes general analysis rules and Doris SQL guidance. Each project's [`agent.md`](contexts/README.md) includes the same five benchmark instructions for clarification, delivery and answer checks. The table shows the documents and number of questions in each condition.
 
-For each model under test there are two configurations:
+| Context | Documents available to the agent | Main100 | ICL20 |
+|---|---|---:|---:|
+| Schema | [25 table descriptions](contexts/tables/) with columns, types, grain, keys and relationships | 100 | 20 |
+| Schema + business rules | Table descriptions, [playbooks](contexts/cappy/playbooks/) and [metrics](contexts/cappy/metrics/) | 100 | 20 |
+| Schema + SQL examples | Table descriptions and [100 Main100 questions with their reference SQL](contexts/cappy_question_sql_pairs/agent.md) | - | 20 |
 
-| Config | Prompt = |
+Only ICL20 uses the example project because it contains Main100's reference SQL. Each Main100 question runs under two conditions and each ICL20 question under three. A full run yields **100 × 2 + 20 × 3 = 260 answers**.
+
+### Execution and scoring
+
+1. **Agent answer.** Each question starts a fresh chat with account memory disabled. Cappy Agent can read the project's documents, issue read-only queries and deliver text, tables, charts or files. It has no access to the current question's reference SQL or reference result.
+2. **Reference result.** The benchmark independently executes the reference SQL on Doris and saves the result outside the agent's project for scoring.
+3. **Grading.** The [scorer](benchmarks/text_to_sql/scorer.py) compares complete results where possible. It gives the judge the question, reference SQL, result evidence and the answer visible to the user.
+
+Each pass rate uses the number of questions in that condition as its denominator.
+
+| Metric | Pass criteria |
 |---|---|
-| **raw** | system prompt + `SHOW CREATE TABLE` DDL for `retail.*` + the question |
-| **+Sem** | same as raw, but with `fixtures/semantic_layer.md` prepended |
+| Strict | Rows match. Different column names, a different column order or extra columns are acceptable when the requested fields have the same meaning and values. |
+| Analytical | Includes all Strict passes and accepts equivalent representations. For example, 0.125 and 12.5% express the same growth rate. |
 
-A single execution pipeline:
+## Verify the published results
 
-1. Reference SQL (from the benchmark JSON) is run against ClickHouse to produce
-   the ground-truth rows.
-2. Each model under test is given the prompt above and produces SQL.
-3. The candidate SQL is executed against ClickHouse.
-4. A judge (Claude Sonnet 4.6, different from any model under test) compares
-   candidate rows vs reference rows and emits two verdicts:
-   - **strict** — row-level match
-   - **analytical** — OLAP-aware (accepts grouped breakdowns that aggregate to
-     the reference scalar, decimal-vs-percentage unit equivalents, etc.)
-5. Aggregate accuracy + 95 % Wilson CI + paired McNemar exact tests across
-   models.
+Run `python3 scripts/reference_results.py` to recount all five conditions offline. The [260 published answers](evidence/) used a Cappy 26.6.1 candidate backend. See the [run report](REPORT.md).
 
 ## Quickstart
 
+The launcher uses **Cappy 26.6.1** and **Apache Doris 4.1.5**. See the [runtime details](METHODOLOGY.md#runtime).
+
 ### Prerequisites
 
-- Python 3.11
-- [`uv`](https://docs.astral.sh/uv/)
-- `claude` CLI (Anthropic Claude Code, ≥ 2.x), authenticated
-- `codex` CLI (OpenAI Codex), authenticated — only if you want GPT-5.4 results
-- ClickHouse instance with the Contoso retail dataset
-
-### Setup
-
-```bash
-cp .env.example .env
-# edit .env with your CLICKHOUSE_* values
-uv sync
-uv run --env-file .env python scripts/ping_clickhouse.py   # expect "ClickHouse OK"
-uv run --env-file .env python scripts/fetch_schema.py      # writes fixtures/retail_schema.sql
-```
+- Bash and Docker Compose v2 or later with Linux containers on ARM64 or x86-64.
+- About 10 GiB of Docker memory and 15 GB of free disk space. The first run downloads images, Cappy, dependencies and data.
+- A DeepSeek API key. The default judge also requires a Kimi API key.
 
 ### Run a full benchmark
 
-```bash
-RUN_ID=$(date -u +%Y%m%d-%H%M%S)
+Set the required variables in a local `.env` file at the repository root or export them in your shell. Both configurations use DeepSeek Flash to answer questions. Choose one command. **Each invocation generates and grades a new batch using paid model APIs.**
 
-# 1. Reference (executes the benchmark's expected SQL once)
-uv run --env-file .env python scripts/run_reference.py --run-id "$RUN_ID"
+| Judge | Required variables | Command |
+|---|---|---|
+| Kimi K3.2 Flash (reference configuration) | `DEEPSEEK_API_KEY`, `KIMI_API_KEY` | `bash run.sh --full` |
+| DeepSeek Flash | `DEEPSEEK_API_KEY` only | `bash run.sh --full --judge-model deepseek-flash` |
 
-# 2. The systems under test (parallelizable — each writes its own dir)
-uv run --env-file .env python scripts/run_claude.py --run-id "$RUN_ID" --model claude-opus-4-7
-uv run --env-file .env python scripts/run_claude.py --run-id "$RUN_ID" --model claude-opus-4-7 --semantic
-uv run --env-file .env python scripts/run_claude.py --run-id "$RUN_ID" --model claude-sonnet-4-6
-uv run --env-file .env python scripts/run_claude.py --run-id "$RUN_ID" --model claude-sonnet-4-6 --semantic
-uv run --env-file .env python scripts/run_codex.py  --run-id "$RUN_ID" --model gpt-5.4
-uv run --env-file .env python scripts/run_codex.py  --run-id "$RUN_ID" --model gpt-5.4 --semantic
+The second configuration uses the same model for answering and grading. Report the judge alongside the scores and keep results from different judges separate.
 
-# 3. Score every (system, question) pair with the judge
-uv run --env-file .env python scripts/score_run.py --run-id "$RUN_ID"
+The [launcher](run.sh) starts two containers, Doris and Cappy. The [benchmark script](scripts/compose_benchmark.py) loads the data, creates the projects, collects answers, grades them and writes the report. It runs the five conditions sequentially with four workers per condition. Temporary containers are removed on exit. Downloads and run outputs are retained. See the [reproduction guide](RUN.md) for manual setup, caching and troubleshooting.
 
-# 4. Print the report — auto-discovers all systems with scoring data
-uv run --env-file .env python scripts/report_run.py --run-id "$RUN_ID"
-```
+### Output layout
 
-Runs are resumable — each per-question JSON file is written atomically and
-skipped on re-run. A full 6-system run takes ~ 25–35 min wall-clock when
-launched in parallel.
+Each invocation writes its report and records under `runs/compose/<batch>/`.
 
-### Adding a new model
-
-```bash
-uv run --env-file .env python scripts/run_claude.py --run-id "$RUN_ID" --model NEW_MODEL_ID
-uv run --env-file .env python scripts/run_claude.py --run-id "$RUN_ID" --model NEW_MODEL_ID --semantic
-uv run --env-file .env python scripts/score_run.py --run-id "$RUN_ID"
-uv run --env-file .env python scripts/report_run.py --run-id "$RUN_ID"
-```
-
-The reporter auto-discovers any `runs/<RUN_ID>/scoring/<system>/` directory
-that has verdict files in it, so new models appear in the headline table and
-the McNemar matrix without code changes.
-
-## Reasoning effort
-
-All systems are run at **medium** reasoning effort by default:
-
-- Claude (`claude -p`): `--effort medium`
-- Codex (`codex exec`): `-c model_reasoning_effort="medium"`
-
-This is set on each runner so accuracy / latency / token comparisons are not
-confounded by some models thinking more than others.
-
-## Output layout
-
-```
-runs/<RUN_ID>/
-├── reference/q001.json … q100.json
-├── claude_claude_opus_4_7_raw/q001.json …
-├── claude_claude_opus_4_7_semantic/q001.json …
-├── claude_claude_sonnet_4_6_raw/q001.json …
-├── claude_claude_sonnet_4_6_semantic/q001.json …
-├── codex_gpt_5_4_raw/q001.json …
-├── codex_gpt_5_4_semantic/q001.json …
-└── scoring/
-    ├── claude_claude_opus_4_7_raw/q001.json …    # {verdict, analytical_verdict, reason, judge_tokens, ...}
-    ├── claude_claude_opus_4_7_semantic/q001.json …
-    └── …
-```
-
-Each per-question JSON contains the generated SQL, the executed rows, latency,
-input/output token counts, and any error.
-
-## Benchmark questions
-
-100 hand-authored natural-language analyst questions across 5 difficulty tiers
-(20 per tier: simple → medium → complex → advanced → expert). Each has a
-reference SQL that executes against the Contoso `retail.*` schema in
-ClickHouse. See [`text_to_sql_benchmark.json`](./text_to_sql_benchmark.json).
-
-| Tier | What it tests |
+| Path | Contents |
 |---|---|
-| simple | Single table, COUNT/SUM, basic filter |
-| medium | 2–3 table joins, GROUP BY, HAVING, date functions |
-| complex | Window functions, MAX(date) per group, snapshot semantics |
-| advanced | Multiple CTEs, scenario pivots, cohort/LTV filters, MAPE |
-| expert | Ambiguous business terms, recursive CTEs, business-context inference |
+| `report.md` | Answer model, judge, pass rates, elapsed times and failures |
+| `scores.csv` | Question ID, question, condition, both verdicts, rationale and judge model |
+| `<suite>-<profile>/` | Run settings, reference results, candidate answers and scores |
 
-## Semantic layer
+## Reference results
 
-`fixtures/semantic_layer.md` (~ 9 KB / ~ 2.2 K tokens) is a hand-authored
-analyst guide covering:
+On December 31, 2026, DeepSeek Flash answered the questions and Kimi K3.2 Flash graded them. Each entry shows passes divided by scored questions.
 
-- Which fact table to default to (online vs all-channel sales)
-- Snapshot-data caveat for FactInventory (use MAX(DateKey) per (product, store))
-- String-boolean enum values (`IsWorkDay = 'WorkDay'/'WeekEnd'`, etc.)
-- Implicit defaults (`PromotionKey = 1` = "No Discount")
-- Calculated metric formulas (margin %, return rate, same-store growth,
-  inventory turnover, recency segments)
-- Join paths and customer-vs-store geography conventions
-- Time anchoring (dataset latest date is 2009-12-31)
-- 13 explicit agent-steering rules
+| Suite | Context | Strict | Analytical |
+|---|---|---:|---:|
+| Main100 | Schema | 54/100 | 70/100 |
+| Main100 | Schema + business rules | 67/100 | 92/100 |
+| ICL20 | Schema | 14/20 | 14/20 |
+| ICL20 | Schema + business rules | 17/20 | 20/20 |
+| ICL20 | Schema + SQL examples | 20/20 | 20/20 |
 
-Swap this file to test your own semantic-layer authoring against this
-benchmark.
-
-## Methodology and statistics
-
-See [`REPORT.md`](./REPORT.md) for full methodology, the 6-way result table,
-within-model McNemar tests, the cross-model McNemar matrix, cost / latency
-comparison, and limitations.
+Main100 and ICL20 use the same retail database. The ICL20 example project contains verified questions and reference SQL from Main100. See the [methodology and limitations](METHODOLOGY.md) and [per-question evidence](evidence/).
 
 ## License
 
-MIT.
+The code follows the upstream [MIT license](LICENSE). The datasets remain subject to the terms of their respective sources.

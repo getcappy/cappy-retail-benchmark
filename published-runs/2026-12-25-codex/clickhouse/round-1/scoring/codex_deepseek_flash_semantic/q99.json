@@ -1,0 +1,13 @@
+{
+  "question_id": 99,
+  "verdict": "pass",
+  "analytical_verdict": "pass",
+  "reason": "All category averages and percentage lifts match; the extra absolute-difference column and different row ordering are permitted.",
+  "skipped_judge": false,
+  "judge_tokens_in": 4977,
+  "judge_tokens_out": 140,
+  "judge_latency_ms": 2136,
+  "judge_model": "k3.2-flash",
+  "judge_protocol": "cube-4c37310-kimi",
+  "system": "codex_deepseek_flash_semantic"
+}

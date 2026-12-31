@@ -1,0 +1,86 @@
+{
+  "question_id": 116,
+  "exec_ms": 19,
+  "error": null,
+  "sql": "WITH machine_total AS (SELECT COUNT() AS machines FROM internal.retail.DimMachine), events AS (SELECT COALESCE(o.OutageSubType, 'Unspecified') AS outage_subtype, i.MachineKey, i.ITSLAkey, i.DownTime FROM internal.retail.FactITSLA AS i JOIN internal.retail.DimOutage AS o ON i.OutageKey = o.OutageKey WHERE NOT i.DownTime IS NULL), summarized AS (SELECT e.outage_subtype, COUNT(DISTINCT e.MachineKey) AS affected_machines, COUNT() AS outage_events, MAX(machine_total.machines) AS machine_total FROM events AS e CROSS JOIN machine_total GROUP BY e.outage_subtype), ranked AS (SELECT *, ROW_NUMBER() OVER (ORDER BY affected_machines DESC, CASE WHEN outage_subtype IS NULL THEN 1 ELSE 0 END, outage_subtype) AS rn FROM summarized) SELECT outage_subtype, affected_machines, ROUND(affected_machines * 100.0 / machine_total, 4) AS affected_machine_pct, outage_events, ROUND(outage_events / affected_machines, 4) AS avg_events_per_affected_machine FROM ranked WHERE rn <= 10 ORDER BY affected_machine_pct DESC, CASE WHEN outage_subtype IS NULL THEN 1 ELSE 0 END, outage_subtype",
+  "rows": [
+    [
+      "Upgrade",
+      210,
+      "2.6868",
+      224,
+      1.0667
+    ],
+    [
+      "Other",
+      197,
+      "2.5205",
+      203,
+      1.0305
+    ],
+    [
+      "Install/Update Software",
+      156,
+      "1.9959",
+      159,
+      1.0192
+    ],
+    [
+      "Memory",
+      144,
+      "1.8424",
+      148,
+      1.0278
+    ],
+    [
+      "Vulnerability",
+      135,
+      "1.7272",
+      142,
+      1.0519
+    ],
+    [
+      "Power Supply",
+      106,
+      "1.3562",
+      108,
+      1.0189
+    ],
+    [
+      "NIC",
+      82,
+      "1.0491",
+      86,
+      1.0488
+    ],
+    [
+      "Decommission",
+      78,
+      "0.9980",
+      78,
+      1.0
+    ],
+    [
+      "General",
+      71,
+      "0.9084",
+      72,
+      1.0141
+    ],
+    [
+      "Add Account",
+      68,
+      "0.8700",
+      71,
+      1.0441
+    ]
+  ],
+  "columns": [
+    "outage_subtype",
+    "affected_machines",
+    "affected_machine_pct",
+    "outage_events",
+    "avg_events_per_affected_machine"
+  ],
+  "row_count": 10
+}

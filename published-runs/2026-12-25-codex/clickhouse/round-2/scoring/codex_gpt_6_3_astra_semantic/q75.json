@@ -1,0 +1,13 @@
+{
+  "question_id": 75,
+  "verdict": "fail",
+  "analytical_verdict": "pass",
+  "reason": "The candidate returns all 100 qualifying customers rather than the reference's arbitrary top 25, with matching values and ordering for the expected rows and a correct >50% growth filter.",
+  "skipped_judge": false,
+  "judge_tokens_in": 4895,
+  "judge_tokens_out": 371,
+  "judge_latency_ms": 4199,
+  "judge_model": "k3.2-flash",
+  "judge_protocol": "cube-4c37310-kimi",
+  "system": "codex_gpt_6_3_astra_semantic"
+}

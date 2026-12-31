@@ -1,0 +1,13 @@
+{
+  "question_id": 31,
+  "verdict": "fail",
+  "analytical_verdict": "fail",
+  "reason": "Candidate budget values are all zero and several actual revenues differ substantially, so it does not answer the expected strategy-plan comparison.",
+  "skipped_judge": false,
+  "judge_tokens_in": 4807,
+  "judge_tokens_out": 138,
+  "judge_latency_ms": 2155,
+  "judge_model": "k3.2-flash",
+  "judge_protocol": "cube-4c37310-kimi",
+  "system": "codex_deepseek_flash_raw"
+}

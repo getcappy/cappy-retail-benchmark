@@ -1,0 +1,13 @@
+{
+  "question_id": 101,
+  "verdict": "fail",
+  "analytical_verdict": "fail",
+  "reason": "The candidate filters all inventory to one date and omits above-safety-stock pairs, producing shortfall counts and values far below the reference's latest-per-store-product results.",
+  "skipped_judge": false,
+  "judge_tokens_in": 6179,
+  "judge_tokens_out": 197,
+  "judge_latency_ms": 2701,
+  "judge_model": "k3.2-flash",
+  "judge_protocol": "analytical-v10",
+  "system": "cappy_schema_only"
+}

@@ -1,0 +1,13 @@
+{
+  "question_id": 10,
+  "verdict": "pass",
+  "analytical_verdict": "pass",
+  "reason": "Both queries return a complete scalar result of 294 open stores.",
+  "skipped_judge": false,
+  "judge_tokens_in": 5025,
+  "judge_tokens_out": 124,
+  "judge_latency_ms": 2276,
+  "judge_model": "k3.2-flash",
+  "judge_protocol": "analytical-v10",
+  "system": "codex_gpt_6_3_astra_raw"
+}

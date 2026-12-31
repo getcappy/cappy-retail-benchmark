@@ -1,0 +1,21 @@
+{
+  "question_id": 46,
+  "model": "deepseek-flash",
+  "sql": "SELECT c.Education AS EducationLevel, SUM(s.SalesAmount) - SUM(s.TotalCost) AS GrossMargin\nFROM internal.retail.FactOnlineSales s\nJOIN internal.retail.DimCustomer c ON s.CustomerKey = c.CustomerKey\nWHERE c.Education IS NOT NULL\nGROUP BY c.Education\nORDER BY GrossMargin DESC\nLIMIT 1",
+  "tokens_in": 67576,
+  "tokens_out": 438,
+  "latency_ms_gen": 4385,
+  "latency_ms_exec": 164,
+  "variant": "semantic",
+  "rows": [
+    [
+      "Partial College",
+      326940024.242181
+    ]
+  ],
+  "columns": [
+    "EducationLevel",
+    "GrossMargin"
+  ],
+  "row_count": 1
+}

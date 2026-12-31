@@ -1,0 +1,13 @@
+{
+  "question_id": 94,
+  "verdict": "fail",
+  "analytical_verdict": "fail",
+  "reason": "The candidate queries FactOnlineSales and returns only two online-store rows, rather than the reference's FactSales physical-store declines, so it answers a different scope and question.",
+  "skipped_judge": false,
+  "judge_tokens_in": 6264,
+  "judge_tokens_out": 178,
+  "judge_latency_ms": 2161,
+  "judge_model": "k3.2-flash",
+  "judge_protocol": "analytical-v10",
+  "system": "codex_gpt_6_3_astra_semantic"
+}

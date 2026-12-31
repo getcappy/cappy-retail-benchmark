@@ -1,0 +1,81 @@
+{
+  "question_id": 120,
+  "model": "deepseek-flash",
+  "context": "cappy_semantic",
+  "delivery": {
+    "outputs": [
+      {
+        "type": "table",
+        "result_id": "query_974a0b43fdc65434",
+        "config": {
+          "query_id": "query_974a0b43fdc65434",
+          "chart_type": "table",
+          "title": "2009 年新进入门店（2008 年无全渠道销售）及其 2009 年营收占比"
+        }
+      },
+      {
+        "type": "table",
+        "result_id": "query_974a0b43fdc65434",
+        "config": {
+          "query_id": "query_974a0b43fdc65434",
+          "chart_type": "table",
+          "title": "Entering stores: all-channel sales in 2009 but none in 2008"
+        }
+      },
+      {
+        "type": "text",
+        "text": "Five stores are in scope. These 5 stores had all-channel sales (FactSales, all channels) in 2009 but no all-channel sales in 2008. Together they generated 21,317,020 in 2009 revenue. All 5 opened in 2009 (OpenDate July–September 2009), so they are genuinely new stores.\n\n- #1 **Contoso Thimphu No.1 Store** (Asia): 6,622,523.10 revenue, 31.1% of entering-store revenue\n- The table above lists all 5, sorted by 2009 revenue descending, then store key.\n\nNotes on interpretation:\n- \"All-channel sales\" → `FactSales` (the only fact with multi-channel coverage). No store in the dataset carries all 4 channels (Store/Online/Catalog/Reseller) in any year, so the scope is \"has any all-channel sales record in the year\", not \"sells through every channel\".\n- The 5 stores also have small 2007 records but none in 2008; I filtered strictly on \"no 2008 sales\" as asked, so the 2008 gap is the defining condition."
+      }
+    ],
+    "linked_data": {
+      "query_974a0b43fdc65434": {
+        "sql": "WITH s09 AS (\n  SELECT f.StoreKey, SUM(f.SalesAmount) AS revenue_2009\n  FROM internal.retail.FactSales f JOIN internal.retail.DimDate d ON f.DateKey = d.DateKey\n  WHERE d.CalendarYear = 2009\n  GROUP BY f.StoreKey\n),\ns08 AS (\n  SELECT DISTINCT f.StoreKey\n  FROM internal.retail.FactSales f JOIN internal.retail.DimDate d ON f.DateKey = d.DateKey\n  WHERE d.CalendarYear = 2008\n)\nSELECT st.StoreKey, st.StoreName, g.ContinentName, s09.revenue_2009,\n       100.0 * s09.revenue_2009 / SUM(s09.revenue_2009) OVER () AS pct_of_entrants\nFROM s09\nLEFT JOIN s08 ON s08.StoreKey = s09.StoreKey\nJOIN internal.retail.DimStore st ON st.StoreKey = s09.StoreKey\nLEFT JOIN internal.retail.DimGeography g ON g.GeographyKey = st.GeographyKey\nWHERE s08.StoreKey IS NULL\nORDER BY s09.revenue_2009 DESC, st.StoreKey ASC",
+        "rows": [
+          [
+            258,
+            "Contoso Thimphu No.1 Store",
+            "Asia",
+            6622523.097499989,
+            31.059548364164623
+          ],
+          [
+            280,
+            "Contoso Guangzhou Store",
+            "Asia",
+            6168400.620999995,
+            28.929719775506268
+          ],
+          [
+            273,
+            "Contoso Kyoto Store",
+            "Asia",
+            4431766.162999995,
+            20.784926447493884
+          ],
+          [
+            65,
+            "Contoso Racine No.2 Store",
+            "North America",
+            2485142.3120000004,
+            11.65528556035301
+          ],
+          [
+            223,
+            "Contoso Venezia Store",
+            "Europe",
+            1614187.7529999993,
+            7.570519852482219
+          ]
+        ],
+        "columns": [
+          "StoreKey",
+          "StoreName",
+          "ContinentName",
+          "revenue_2009",
+          "pct_of_entrants"
+        ],
+        "row_count": 5
+      }
+    }
+  }
+}

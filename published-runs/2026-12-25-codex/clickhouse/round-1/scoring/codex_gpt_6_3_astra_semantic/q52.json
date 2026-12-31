@@ -1,0 +1,13 @@
+{
+  "question_id": 52,
+  "verdict": "pass",
+  "analytical_verdict": "pass",
+  "reason": "The candidate returns the exact maximum unit price from DimProduct, matching the reference.",
+  "skipped_judge": false,
+  "judge_tokens_in": 3844,
+  "judge_tokens_out": 66,
+  "judge_latency_ms": 2218,
+  "judge_model": "k3.2-flash",
+  "judge_protocol": "cube-4c37310-kimi",
+  "system": "codex_gpt_6_3_astra_semantic"
+}

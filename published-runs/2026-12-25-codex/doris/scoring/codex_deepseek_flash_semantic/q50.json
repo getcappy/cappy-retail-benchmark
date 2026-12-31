@@ -1,0 +1,13 @@
+{
+  "question_id": 50,
+  "verdict": "pass",
+  "analytical_verdict": "pass",
+  "reason": "The candidate computes the same 2009–2008 same-store growth (-9.5366%, which rounds to the reference -9.54%) for stores present in both years.",
+  "skipped_judge": false,
+  "judge_tokens_in": 5489,
+  "judge_tokens_out": 321,
+  "judge_latency_ms": 3487,
+  "judge_model": "k3.2-flash",
+  "judge_protocol": "analytical-v10",
+  "system": "codex_deepseek_flash_semantic"
+}

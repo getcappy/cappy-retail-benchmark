@@ -1,0 +1,41 @@
+{
+  "question_id": 45,
+  "model": "gpt-6.3-astra",
+  "sql": "SELECT\n    s.StoreKey,\n    s.StoreName,\n    MAX(s.SellingAreaSize) AS square_feet,\n    SUM(f.SalesAmount) AS total_sales,\n    SUM(f.SalesAmount) / NULLIF(MAX(s.SellingAreaSize), 0) AS sales_per_square_foot\nFROM internal.retail.FactOnlineSales f\nJOIN internal.retail.DimStore s ON f.StoreKey = s.StoreKey\nWHERE s.SellingAreaSize > 0\nGROUP BY s.StoreKey, s.StoreName\nORDER BY sales_per_square_foot DESC;",
+  "tokens_in": 21167,
+  "tokens_out": 154,
+  "latency_ms_gen": 18428,
+  "latency_ms_exec": 164,
+  "variant": "semantic",
+  "rows": [
+    [
+      199,
+      "Contoso North America Online Store",
+      500.0,
+      1031261452.8008046,
+      2062522.9056016093
+    ],
+    [
+      306,
+      "Contoso Europe Online Store",
+      1000.0,
+      837356228.1915203,
+      837356.2281915203
+    ],
+    [
+      307,
+      "Contoso Asia Online Store",
+      93800.0,
+      849584948.8430749,
+      9057.408836280116
+    ]
+  ],
+  "columns": [
+    "StoreKey",
+    "StoreName",
+    "square_feet",
+    "total_sales",
+    "sales_per_square_foot"
+  ],
+  "row_count": 3
+}

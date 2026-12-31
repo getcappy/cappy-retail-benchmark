@@ -1,0 +1,76 @@
+{
+  "question_id": 95,
+  "model": "gpt-6.3-astra",
+  "sql": "SELECT\n    c.ProductCategoryName,\n    sumIf(s.SalesAmount, s.PromotionKey != 1) AS promotional_revenue,\n    sumIf(s.SalesAmount, s.PromotionKey = 1) AS full_price_revenue,\n    promotional_revenue - full_price_revenue AS incremental_revenue,\n    (promotional_revenue - full_price_revenue) * 100.0\n        / nullIf(full_price_revenue, 0) AS revenue_lift_pct\nFROM retail.FactOnlineSales AS s\nINNER JOIN retail.DimProduct AS p\n    ON s.ProductKey = p.ProductKey\nINNER JOIN retail.DimProductSubcategory AS sc\n    ON p.ProductSubcategoryKey = sc.ProductSubcategoryKey\nINNER JOIN retail.DimProductCategory AS c\n    ON sc.ProductCategoryKey = c.ProductCategoryKey\nGROUP BY c.ProductCategoryKey, c.ProductCategoryName\nORDER BY incremental_revenue DESC;",
+  "tokens_in": 15543,
+  "tokens_out": 208,
+  "latency_ms_gen": 11791,
+  "latency_ms_exec": 86,
+  "variant": "semantic",
+  "rows": [
+    [
+      "Home Appliances",
+      537421310.2828159,
+      296490468.25995016,
+      240930842.02286577,
+      81.26090644223608
+    ],
+    [
+      "Cameras and camcorders",
+      397299705.2725307,
+      201035283.40998635,
+      196264421.86254433,
+      97.62685362165385
+    ],
+    [
+      "Computers",
+      316131740.3800637,
+      166435059.79997313,
+      149696680.58009058,
+      89.94299684213215
+    ],
+    [
+      "TV and Video",
+      274775186.6491585,
+      137529013.16989192,
+      137246173.47926655,
+      99.7943418016997
+    ],
+    [
+      "Cell phones",
+      107974717.04556209,
+      57738494.950061575,
+      50236222.095500514,
+      87.00646274023973
+    ],
+    [
+      "Audio",
+      23801094.08169962,
+      13055625.379998315,
+      10745468.701701306,
+      82.30527752553124
+    ],
+    [
+      "Music, Movies and Audio Books",
+      19896830.903400984,
+      10448935.399999179,
+      9447895.503401805,
+      90.41969484664004
+    ],
+    [
+      "Games and Toys",
+      4050585.443499953,
+      1996721.3000000585,
+      2053864.1434998945,
+      102.86183372210405
+    ]
+  ],
+  "columns": [
+    "ProductCategoryName",
+    "promotional_revenue",
+    "full_price_revenue",
+    "incremental_revenue",
+    "revenue_lift_pct"
+  ],
+  "row_count": 8
+}

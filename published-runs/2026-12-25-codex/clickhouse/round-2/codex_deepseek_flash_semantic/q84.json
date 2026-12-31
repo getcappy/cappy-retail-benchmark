@@ -1,0 +1,29 @@
+{
+  "question_id": 84,
+  "model": "deepseek-flash",
+  "sql": "WITH product_revenue AS (\n    SELECT\n        ProductKey,\n        sum(SalesAmount) AS Revenue\n    FROM retail.FactOnlineSales\n    WHERE toYear(DateKey) = 2009\n    GROUP BY ProductKey\n    HAVING Revenue > 0\n),\nranked AS (\n    SELECT\n        ProductKey,\n        Revenue,\n        sum(Revenue) OVER (ORDER BY Revenue DESC, ProductKey ASC) AS cum_revenue_incl,\n        sum(Revenue) OVER () AS total_revenue\n    FROM product_revenue\n),\nclassified AS (\n    SELECT\n        ProductKey,\n        multiIf(\n            (cum_revenue_incl - Revenue) / nullIf(total_revenue, 0) < 0.80, 'A',\n            (cum_revenue_incl - Revenue) / nullIf(total_revenue, 0) < 0.95, 'B',\n            'C'\n        ) AS abc_class\n    FROM ranked\n)\nSELECT\n    abc_class,\n    count() AS product_count\nFROM classified\nGROUP BY abc_class\nORDER BY abc_class ASC",
+  "tokens_in": 5967,
+  "tokens_out": 854,
+  "latency_ms_gen": 3759,
+  "latency_ms_exec": 21,
+  "variant": "semantic",
+  "rows": [
+    [
+      "A",
+      1132
+    ],
+    [
+      "B",
+      666
+    ],
+    [
+      "C",
+      706
+    ]
+  ],
+  "columns": [
+    "abc_class",
+    "product_count"
+  ],
+  "row_count": 3
+}

@@ -1,0 +1,19 @@
+{
+  "question_id": 31,
+  "model": "deepseek-flash",
+  "sql": "SELECT\n  c.ProductCategoryName,\n  SUM(CASE WHEN p.ScenarioKey = 1 THEN p.Amount ELSE 0 END) AS ActualSalesRevenue,\n  SUM(CASE WHEN p.ScenarioKey = 2 THEN p.Amount ELSE 0 END) AS BudgetSalesRevenue,\n  SUM(CASE WHEN p.ScenarioKey = 1 THEN p.Amount ELSE 0 END)\n    - SUM(CASE WHEN p.ScenarioKey = 2 THEN p.Amount ELSE 0 END) AS RevenueVariance,\n  (\n    SUM(CASE WHEN p.ScenarioKey = 1 THEN p.Amount ELSE 0 END)\n    - SUM(CASE WHEN p.ScenarioKey = 2 THEN p.Amount ELSE 0 END)\n  ) * 100.0 / NULLIF(SUM(CASE WHEN p.ScenarioKey = 2 THEN p.Amount ELSE 0 END), 0) AS RevenueVariancePct\nFROM internal.retail.FactStrategyPlan p\nJOIN internal.retail.DimProductCategory c\n  ON p.ProductCategoryKey = c.ProductCategoryKey\nWHERE p.AccountKey = 50\n  AND p.ScenarioKey IN (1, 2)\n  AND YEAR(p.DateKey) = 2009\nGROUP BY c.ProductCategoryName\nORDER BY c.ProductCategoryName;",
+  "tokens_in": 68004,
+  "tokens_out": 519,
+  "latency_ms_gen": 6122,
+  "latency_ms_exec": 16,
+  "variant": "semantic",
+  "rows": [],
+  "columns": [
+    "ProductCategoryName",
+    "ActualSalesRevenue",
+    "BudgetSalesRevenue",
+    "RevenueVariance",
+    "RevenueVariancePct"
+  ],
+  "row_count": 0
+}

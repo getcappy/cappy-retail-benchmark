@@ -1,0 +1,63 @@
+{
+  "question_id": 102,
+  "exec_ms": 432,
+  "error": null,
+  "sql": "WITH latest AS (SELECT StoreKey, ProductKey, MAX(DateKey) AS max_date FROM internal.retail.FactInventory GROUP BY StoreKey, ProductKey), current_inventory AS (SELECT i.OnHandQuantity, p.UnitCost AS UnitCost, c.ProductCategoryName AS category, DATEDIFF((SELECT MAX(DateKey) FROM internal.retail.FactInventory), i.DateKey) AS snapshot_age FROM internal.retail.FactInventory AS i JOIN latest AS l ON i.StoreKey = l.StoreKey AND i.ProductKey = l.ProductKey AND i.DateKey = l.max_date JOIN internal.retail.DimProduct AS p ON i.ProductKey = p.ProductKey JOIN internal.retail.DimProductSubcategory AS s ON p.ProductSubcategoryKey = s.ProductSubcategoryKey JOIN internal.retail.DimProductCategory AS c ON s.ProductCategoryKey = c.ProductCategoryKey) SELECT category, ROUND(SUM(snapshot_age * OnHandQuantity * UnitCost) / NULLIF(SUM(OnHandQuantity * UnitCost), 0), 4) AS value_weighted_avg_snapshot_age_days, ROUND(SUM(CASE WHEN snapshot_age > 90 THEN OnHandQuantity * UnitCost ELSE 0 END), 2) AS over_90_days_inventory_value, ROUND(SUM(CASE WHEN snapshot_age > 90 THEN OnHandQuantity * UnitCost ELSE 0 END) * 100.0 / NULLIF(SUM(OnHandQuantity * UnitCost), 0), 4) AS over_90_days_value_pct FROM current_inventory GROUP BY category ORDER BY over_90_days_value_pct DESC, CASE WHEN category IS NULL THEN 1 ELSE 0 END, category",
+  "rows": [
+    [
+      "Music, Movies and Audio Books",
+      361.0528,
+      12070655.75,
+      79.7983
+    ],
+    [
+      "Cameras and camcorders",
+      353.3687,
+      191868498.9,
+      78.6433
+    ],
+    [
+      "Home Appliances",
+      328.619,
+      332935028.2,
+      77.2245
+    ],
+    [
+      "TV and Video",
+      311.513,
+      126061129.46,
+      75.3628
+    ],
+    [
+      "Cell phones",
+      321.5687,
+      69163874.34,
+      75.066
+    ],
+    [
+      "Computers",
+      283.1267,
+      224529716.76,
+      70.6846
+    ],
+    [
+      "Audio",
+      254.0842,
+      14436216.07,
+      70.0938
+    ],
+    [
+      "Games and Toys",
+      199.5176,
+      1599294.43,
+      46.8258
+    ]
+  ],
+  "columns": [
+    "category",
+    "value_weighted_avg_snapshot_age_days",
+    "over_90_days_inventory_value",
+    "over_90_days_value_pct"
+  ],
+  "row_count": 8
+}

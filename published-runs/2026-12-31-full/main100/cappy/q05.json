@@ -1,0 +1,66 @@
+{
+  "question_id": 5,
+  "model": "deepseek-flash",
+  "context": "cappy",
+  "delivery": {
+    "outputs": [
+      {
+        "type": "table",
+        "result_id": "query_f3451e7783db0157",
+        "config": {
+          "query_id": "query_f3451e7783db0157",
+          "chart_type": "table",
+          "title": "Products per product category"
+        }
+      },
+      {
+        "type": "text",
+        "text": "There are 2,517 products in total, spread across all 8 categories (no uncategorized products):\n\n| Category | Products |\n|---|---|\n| Home Appliances | 661 |\n| Computers | 606 |\n| Cameras and camcorders | 372 |\n| Cell phones | 285 |\n| TV and Video | 222 |\n| Games and Toys | 166 |\n| Audio | 115 |\n| Music, Movies and Audio Books | 90 |\n\nHome Appliances and Computers together account for just over half the catalog (~50%). Category was resolved through the product hierarchy: `DimProduct.ProductSubcategoryKey` → `DimProductSubcategory.ProductCategoryKey` → `DimProductCategory`.\n\nLet me know if you'd like the same breakdown by subcategory or weighted by sales."
+      }
+    ],
+    "linked_data": {
+      "query_f3451e7783db0157": {
+        "sql": "SELECT c.ProductCategoryName,\n       COUNT(DISTINCT p.ProductKey) AS product_count\nFROM `internal`.`retail`.`DimProductCategory` c\nLEFT JOIN `internal`.`retail`.`DimProductSubcategory` s\n       ON s.ProductCategoryKey = c.ProductCategoryKey\nLEFT JOIN `internal`.`retail`.`DimProduct` p\n       ON p.ProductSubcategoryKey = s.ProductSubcategoryKey\nGROUP BY c.ProductCategoryName\nORDER BY product_count DESC",
+        "rows": [
+          [
+            "Home Appliances",
+            661
+          ],
+          [
+            "Computers",
+            606
+          ],
+          [
+            "Cameras and camcorders",
+            372
+          ],
+          [
+            "Cell phones",
+            285
+          ],
+          [
+            "TV and Video",
+            222
+          ],
+          [
+            "Games and Toys",
+            166
+          ],
+          [
+            "Audio",
+            115
+          ],
+          [
+            "Music, Movies and Audio Books",
+            90
+          ]
+        ],
+        "columns": [
+          "ProductCategoryName",
+          "product_count"
+        ],
+        "row_count": 8
+      }
+    }
+  }
+}

@@ -1,0 +1,33 @@
+{
+  "question_id": 108,
+  "exec_ms": 176,
+  "error": null,
+  "sql": "SELECT store_geo.ContinentName AS store_continent, ROUND(SUM(f.SalesAmount), 2) AS total_revenue, ROUND(SUM(CASE WHEN customer_geo.ContinentName <> store_geo.ContinentName THEN f.SalesAmount ELSE 0 END), 2) AS cross_continent_revenue, ROUND(SUM(CASE WHEN customer_geo.ContinentName <> store_geo.ContinentName THEN f.SalesAmount ELSE 0 END) * 100.0 / NULLIF(SUM(f.SalesAmount), 0), 4) AS cross_continent_pct FROM internal.retail.FactOnlineSales AS f JOIN internal.retail.DimStore AS s ON f.StoreKey = s.StoreKey JOIN internal.retail.DimGeography AS store_geo ON s.GeographyKey = store_geo.GeographyKey JOIN internal.retail.DimCustomer AS c ON f.CustomerKey = c.CustomerKey JOIN internal.retail.DimGeography AS customer_geo ON c.GeographyKey = customer_geo.GeographyKey WHERE f.DateKey BETWEEN '2009-01-01' AND '2009-12-31' GROUP BY store_continent ORDER BY CASE WHEN store_continent IS NULL THEN 1 ELSE 0 END, store_continent",
+  "rows": [
+    [
+      "Asia",
+      301493699.67,
+      60.35,
+      0.0
+    ],
+    [
+      "Europe",
+      248148102.51,
+      316.8,
+      0.0001
+    ],
+    [
+      "North America",
+      308086229.17,
+      59601.88,
+      0.0193
+    ]
+  ],
+  "columns": [
+    "store_continent",
+    "total_revenue",
+    "cross_continent_revenue",
+    "cross_continent_pct"
+  ],
+  "row_count": 3
+}

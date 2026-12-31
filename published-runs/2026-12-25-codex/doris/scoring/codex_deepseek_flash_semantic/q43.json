@@ -1,0 +1,13 @@
+{
+  "question_id": 43,
+  "verdict": "fail",
+  "analytical_verdict": "pass",
+  "reason": "The candidate provides a country-level breakdown whose gross margins aggregate exactly to each reference continent total, making it an acceptable finer-grained answer despite not matching the reference rows.",
+  "skipped_judge": false,
+  "judge_tokens_in": 5573,
+  "judge_tokens_out": 1189,
+  "judge_latency_ms": 9140,
+  "judge_model": "k3.2-flash",
+  "judge_protocol": "analytical-v10",
+  "system": "codex_deepseek_flash_semantic"
+}

@@ -1,0 +1,11 @@
+{
+  "question_id": 93,
+  "model": "gpt-6.3-astra",
+  "sql": "WITH promotion_sales AS\n(\n    SELECT\n        p.PromotionKey,\n        p.PromotionName,\n        p.DiscountPercent,\n        sum(s.SalesQuantity) AS total_units_sold,\n        uniqExact(s.DateKey) AS active_days,\n        uniqExact(s.StoreKey, s.ProductKey, s.channelKey, s.DateKey) AS selling_opportunities,\n        sum(s.SalesQuantity) / uniqExact(s.StoreKey, s.ProductKey, s.channelKey, s.DateKey) AS avg_units_per_store_product_channel_day\n    FROM retail.FactSales AS s\n    INNER JOIN retail.DimPromotion AS p\n        ON s.PromotionKey = p.PromotionKey\n    WHERE p.DiscountPercent IS NOT NULL\n    GROUP BY\n        p.PromotionKey,\n        p.PromotionName,\n        p.DiscountPercent\n)\nSELECT\n    PromotionKey,\n    PromotionName,\n    DiscountPercent,\n    total_units_sold,\n    active_days,\n    selling_opportunities,\n    round(avg_units_per_store_product_channel_day, 4) AS avg_units_sold,\n    round(corr(DiscountPercent, total_units_sold) OVER (), 4) AS discount_total_units_correlation,\n    round(corr(DiscountPercent, avg_units_per_store_product_channel_day) OVER (), 4) AS discount_avg_units_correlation\nFROM promotion_sales\nORDER BY DiscountPercent ASC, total_units_sold DESC;",
+  "tokens_in": 13092,
+  "tokens_out": 318,
+  "latency_ms_gen": 12929,
+  "latency_ms_exec": 6,
+  "variant": "raw",
+  "sql_error": "ClickHouse 47 (UNKNOWN_IDENTIFIER)"
+}

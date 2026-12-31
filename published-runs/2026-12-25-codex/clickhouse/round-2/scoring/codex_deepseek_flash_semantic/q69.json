@@ -1,0 +1,13 @@
+{
+  "question_id": 69,
+  "verdict": "fail",
+  "analytical_verdict": "fail",
+  "reason": "Candidate omits discounted revenue and reports total discount instead, so its measures do not match the reference.",
+  "skipped_judge": false,
+  "judge_tokens_in": 4084,
+  "judge_tokens_out": 485,
+  "judge_latency_ms": 4398,
+  "judge_model": "k3.2-flash",
+  "judge_protocol": "cube-4c37310-kimi",
+  "system": "codex_deepseek_flash_semantic"
+}

@@ -1,0 +1,13 @@
+{
+  "question_id": 26,
+  "verdict": "fail",
+  "analytical_verdict": "fail",
+  "reason": "The candidate correctly reports quarters 1 and 2 but omits quarters 3 and 4, which should explicitly show zero new customers.",
+  "skipped_judge": false,
+  "judge_tokens_in": 5273,
+  "judge_tokens_out": 2112,
+  "judge_latency_ms": 17145,
+  "judge_model": "k3.2-flash",
+  "judge_protocol": "analytical-v10",
+  "system": "codex_gpt_6_3_astra_raw"
+}

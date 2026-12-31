@@ -1,0 +1,13 @@
+{
+  "question_id": 7,
+  "verdict": "pass",
+  "analytical_verdict": "pass",
+  "reason": "Candidate returns the same top 10 products and unit prices, with only an extra ProductKey column.",
+  "skipped_judge": false,
+  "judge_tokens_in": 4318,
+  "judge_tokens_out": 81,
+  "judge_latency_ms": 1566,
+  "judge_model": "k3.2-flash",
+  "judge_protocol": "cube-4c37310-kimi",
+  "system": "codex_deepseek_flash_semantic"
+}

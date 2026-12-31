@@ -1,0 +1,13 @@
+{
+  "question_id": 62,
+  "verdict": "pass",
+  "analytical_verdict": "pass",
+  "reason": "Candidate matches the expected brand rows and measures within negligible floating-point drift; the extra non-null brand filter does not change the result.",
+  "skipped_judge": false,
+  "judge_tokens_in": 4358,
+  "judge_tokens_out": 146,
+  "judge_latency_ms": 2230,
+  "judge_model": "k3.2-flash",
+  "judge_protocol": "cube-4c37310-kimi",
+  "system": "codex_deepseek_flash_semantic"
+}

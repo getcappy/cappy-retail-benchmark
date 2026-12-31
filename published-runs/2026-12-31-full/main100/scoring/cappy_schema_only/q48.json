@@ -1,0 +1,13 @@
+{
+  "question_id": 48,
+  "verdict": "fail",
+  "analytical_verdict": "pass",
+  "reason": "Although it does not reproduce the reference downtime-group rows, the candidate delivers a complete, data-supported correlation analysis that directly answers the open-ended question while clearly distinguishing store-size effects from within-store associations.",
+  "skipped_judge": false,
+  "judge_tokens_in": 8913,
+  "judge_tokens_out": 552,
+  "judge_latency_ms": 3678,
+  "judge_model": "k3.2-flash",
+  "judge_protocol": "analytical-v10",
+  "system": "cappy_schema_only"
+}

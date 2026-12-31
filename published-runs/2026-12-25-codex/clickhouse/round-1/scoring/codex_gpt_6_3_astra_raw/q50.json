@@ -1,0 +1,13 @@
+{
+  "question_id": 50,
+  "verdict": "pass",
+  "analytical_verdict": "pass",
+  "reason": "The candidate computes the same sales totals and -9.54% same-store sales growth, with only the two sales columns in reversed order.",
+  "skipped_judge": false,
+  "judge_tokens_in": 4275,
+  "judge_tokens_out": 212,
+  "judge_latency_ms": 2438,
+  "judge_model": "k3.2-flash",
+  "judge_protocol": "cube-4c37310-kimi",
+  "system": "codex_gpt_6_3_astra_raw"
+}

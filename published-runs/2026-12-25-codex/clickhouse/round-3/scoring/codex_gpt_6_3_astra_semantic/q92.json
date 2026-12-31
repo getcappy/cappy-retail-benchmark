@@ -1,0 +1,13 @@
+{
+  "question_id": 92,
+  "verdict": "fail",
+  "analytical_verdict": "pass",
+  "reason": "The candidate’s first 10 rows match the reference, with only one extra group (likely the excluded null-brand bucket) beyond the reference’s top 10, which is acceptable analytically.",
+  "skipped_judge": false,
+  "judge_tokens_in": 4837,
+  "judge_tokens_out": 819,
+  "judge_latency_ms": 6545,
+  "judge_model": "k3.2-flash",
+  "judge_protocol": "cube-4c37310-kimi",
+  "system": "codex_gpt_6_3_astra_semantic"
+}

@@ -1,0 +1,19 @@
+{
+  "question_id": 51,
+  "model": "deepseek-flash",
+  "sql": "SELECT COUNT(*) AS TotalStores FROM internal.retail.DimStore;",
+  "tokens_in": 67569,
+  "tokens_out": 64,
+  "latency_ms_gen": 3836,
+  "latency_ms_exec": 7,
+  "variant": "semantic",
+  "rows": [
+    [
+      306
+    ]
+  ],
+  "columns": [
+    "TotalStores"
+  ],
+  "row_count": 1
+}

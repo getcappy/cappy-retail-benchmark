@@ -1,0 +1,13 @@
+{
+  "question_id": 20,
+  "verdict": "fail",
+  "analytical_verdict": "fail",
+  "reason": "The candidate uses per-store latest dates and sums inventory across stores, producing different products and values rather than the reference's global latest-date inventory rows.",
+  "skipped_judge": false,
+  "judge_tokens_in": 4574,
+  "judge_tokens_out": 177,
+  "judge_latency_ms": 2335,
+  "judge_model": "k3.2-flash",
+  "judge_protocol": "cube-4c37310-kimi",
+  "system": "codex_deepseek_flash_semantic"
+}

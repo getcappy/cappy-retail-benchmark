@@ -1,0 +1,29 @@
+{
+  "question_id": 38,
+  "model": "gpt-6.3-astra",
+  "sql": "WITH\n    actuals AS\n    (\n        SELECT sum(SalesAmount) AS actual_sales\n        FROM retail.FactSales\n        WHERE DateKey >= '2009-10-01'\n          AND DateKey < '2010-01-01'\n    ),\n    forecasts AS\n    (\n        SELECT\n            s.ScenarioName AS forecast_scenario,\n            sum(q.SalesAmountQuota) AS forecast_sales\n        FROM retail.FactSalesQuota AS q\n        INNER JOIN retail.DimScenario AS s\n            ON q.ScenarioKey = s.ScenarioKey\n        WHERE q.DateKey >= '2009-10-01'\n          AND q.DateKey < '2010-01-01'\n          AND s.ScenarioName ILIKE '%forecast%'\n        GROUP BY s.ScenarioName\n    )\nSELECT\n    f.forecast_scenario,\n    round(f.forecast_sales, 2) AS forecast_sales,\n    round(a.actual_sales, 2) AS actual_sales,\n    round(a.actual_sales - f.forecast_sales, 2) AS sales_variance,\n    round(100.0 * (a.actual_sales - f.forecast_sales) / nullIf(f.forecast_sales, 0), 2) AS variance_pct,\n    round(100.0 * (1 - abs(a.actual_sales - f.forecast_sales) / nullIf(a.actual_sales, 0)), 2) AS forecast_accuracy_pct\nFROM forecasts AS f\nCROSS JOIN actuals AS a\nORDER BY f.forecast_scenario;",
+  "tokens_in": 13090,
+  "tokens_out": 344,
+  "latency_ms_gen": 13435,
+  "latency_ms_exec": 12,
+  "variant": "raw",
+  "rows": [
+    [
+      "Forecast",
+      866462167.28,
+      979737005.16,
+      113274837.88,
+      13.07,
+      88.44
+    ]
+  ],
+  "columns": [
+    "forecast_scenario",
+    "forecast_sales",
+    "actual_sales",
+    "sales_variance",
+    "variance_pct",
+    "forecast_accuracy_pct"
+  ],
+  "row_count": 1
+}

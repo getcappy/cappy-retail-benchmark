@@ -1,0 +1,13 @@
+{
+  "question_id": 61,
+  "verdict": "pass",
+  "analytical_verdict": "pass",
+  "reason": "The delivered table contains all 32 expected subcategories with matching online sales amounts (within floating-point tolerance) and satisfies the $1 million filter.",
+  "skipped_judge": false,
+  "judge_tokens_in": 7096,
+  "judge_tokens_out": 180,
+  "judge_latency_ms": 2619,
+  "judge_model": "k3.2-flash",
+  "judge_protocol": "analytical-v10",
+  "system": "cappy_schema_only"
+}

@@ -1,0 +1,19 @@
+{
+  "question_id": 58,
+  "model": "gpt-6.3-astra",
+  "sql": "SELECT max(SalesAmount) AS largest_online_sale_amount\nFROM retail.FactOnlineSales;",
+  "tokens_in": 15533,
+  "tokens_out": 23,
+  "latency_ms_gen": 6779,
+  "latency_ms_exec": 9,
+  "variant": "semantic",
+  "rows": [
+    [
+      3199.99
+    ]
+  ],
+  "columns": [
+    "largest_online_sale_amount"
+  ],
+  "row_count": 1
+}

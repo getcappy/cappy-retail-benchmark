@@ -1,0 +1,13 @@
+{
+  "question_id": 110,
+  "verdict": "pass",
+  "analytical_verdict": "pass",
+  "reason": "The candidate matches all eight categories and values, with margin percentages differing only by rounding well within the allowed 1% relative drift.",
+  "skipped_judge": false,
+  "judge_tokens_in": 6533,
+  "judge_tokens_out": 415,
+  "judge_latency_ms": 3705,
+  "judge_model": "k3.2-flash",
+  "judge_protocol": "analytical-v10",
+  "system": "cappy_question_sql_pairs"
+}

@@ -1,0 +1,21 @@
+{
+  "question_id": 25,
+  "model": "deepseek-flash",
+  "sql": "SELECT d.NorthAmericaSeason AS season,\n       sum(f.SalesAmount) / uniqExact(d.DateKey) AS avg_daily_sales\nFROM retail.DimDate AS d\nLEFT JOIN retail.FactSales AS f ON f.DateKey = d.DateKey\nGROUP BY d.NorthAmericaSeason\nORDER BY avg_daily_sales DESC\nLIMIT 1",
+  "tokens_in": 3406,
+  "tokens_out": 1842,
+  "latency_ms_gen": 9284,
+  "latency_ms_exec": 20,
+  "variant": "raw",
+  "rows": [
+    [
+      "Holiday",
+      5420049.778706311
+    ]
+  ],
+  "columns": [
+    "season",
+    "avg_daily_sales"
+  ],
+  "row_count": 1
+}

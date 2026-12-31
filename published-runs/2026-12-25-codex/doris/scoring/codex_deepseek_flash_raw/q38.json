@@ -1,0 +1,13 @@
+{
+  "question_id": 38,
+  "verdict": "fail",
+  "analytical_verdict": "fail",
+  "reason": "The candidate uses sales quotas and fact sales rather than the reference's strategy-plan scenarios and returns a single aggregate with incompatible values and variance definitions instead of category-level forecast errors.",
+  "skipped_judge": false,
+  "judge_tokens_in": 5719,
+  "judge_tokens_out": 173,
+  "judge_latency_ms": 3000,
+  "judge_model": "k3.2-flash",
+  "judge_protocol": "analytical-v10",
+  "system": "codex_deepseek_flash_raw"
+}

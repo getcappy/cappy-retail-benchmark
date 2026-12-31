@@ -1,0 +1,78 @@
+{
+  "question_id": 77,
+  "model": "deepseek-flash",
+  "sql": "SELECT\n    DATE_FORMAT(d.DateKey, '%Y-%m') AS sales_month,\n    SUM(f.SalesAmount) AS monthly_sales,\n    ROUND(\n        (SUM(f.SalesAmount) - LAG(SUM(f.SalesAmount)) OVER (ORDER BY DATE_FORMAT(d.DateKey, '%Y-%m')))\n        * 100.0\n        / NULLIF(LAG(SUM(f.SalesAmount)) OVER (ORDER BY DATE_FORMAT(d.DateKey, '%Y-%m')), 0),\n        2\n    ) AS mom_growth_rate_percent\nFROM internal.retail.FactOnlineSales f\nJOIN internal.retail.DimDate d ON f.DateKey = d.DateKey\nWHERE d.CalendarYear = 2009\nGROUP BY DATE_FORMAT(d.DateKey, '%Y-%m')\nORDER BY sales_month;",
+  "tokens_in": 67583,
+  "tokens_out": 249,
+  "latency_ms_gen": 3883,
+  "latency_ms_exec": 87,
+  "variant": "semantic",
+  "rows": [
+    [
+      "2009-01",
+      57453262.781182475,
+      null
+    ],
+    [
+      "2009-02",
+      59891424.71159544,
+      4.24
+    ],
+    [
+      "2009-03",
+      60807494.09500664,
+      1.53
+    ],
+    [
+      "2009-04",
+      69888328.73789625,
+      14.93
+    ],
+    [
+      "2009-05",
+      82082708.71239753,
+      17.45
+    ],
+    [
+      "2009-06",
+      81822800.06200099,
+      -0.32
+    ],
+    [
+      "2009-07",
+      82779485.6864054,
+      1.17
+    ],
+    [
+      "2009-08",
+      77599793.89821213,
+      -6.26
+    ],
+    [
+      "2009-09",
+      74684747.96301223,
+      -3.76
+    ],
+    [
+      "2009-10",
+      75213262.40719375,
+      0.71
+    ],
+    [
+      "2009-11",
+      67175159.95189047,
+      -10.69
+    ],
+    [
+      "2009-12",
+      68329562.3390924,
+      1.72
+    ]
+  ],
+  "columns": [
+    "sales_month",
+    "monthly_sales",
+    "mom_growth_rate_percent"
+  ],
+  "row_count": 12
+}

@@ -1,0 +1,13 @@
+{
+  "question_id": 42,
+  "verdict": "fail",
+  "analytical_verdict": "fail",
+  "reason": "The candidate returns no rows because it filters for 'Cameras' rather than 'Cameras and camcorders', and uses store sales instead of the expected online sales trend.",
+  "skipped_judge": false,
+  "judge_tokens_in": 4321,
+  "judge_tokens_out": 135,
+  "judge_latency_ms": 2099,
+  "judge_model": "k3.2-flash",
+  "judge_protocol": "cube-4c37310-kimi",
+  "system": "codex_deepseek_flash_raw"
+}

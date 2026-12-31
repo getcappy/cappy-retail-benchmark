@@ -1,0 +1,425 @@
+{
+  "question_id": 23,
+  "reference": {
+    "sql": "SELECT MONTH(DateKey) AS month, SUM(SalesAmount) AS monthly_sales, SUM(SUM(SalesAmount)) OVER (ORDER BY CASE WHEN MONTH(DateKey) IS NULL THEN 1 ELSE 0 END, MONTH(DateKey)) AS cumulative_sales FROM internal.retail.FactOnlineSales WHERE YEAR(DateKey) = 2009 GROUP BY month ORDER BY CASE WHEN month IS NULL THEN 1 ELSE 0 END, month",
+    "columns": [
+      "month",
+      "monthly_sales",
+      "cumulative_sales"
+    ],
+    "row_count": 12,
+    "rows": [
+      [
+        1,
+        57453262.781154424,
+        57453262.781154424
+      ],
+      [
+        2,
+        59891424.71164506,
+        117344687.49279949
+      ],
+      [
+        3,
+        60807494.09501168,
+        178152181.58781117
+      ],
+      [
+        4,
+        69888328.73796664,
+        248040510.32577783
+      ],
+      [
+        5,
+        82082708.71228632,
+        330123219.0380641
+      ],
+      [
+        6,
+        81822800.06191623,
+        411946019.09998035
+      ],
+      [
+        7,
+        82779485.68629484,
+        494725504.7862752
+      ],
+      [
+        8,
+        77599793.89808954,
+        572325298.6843648
+      ],
+      [
+        9,
+        74684747.9629281,
+        647010046.6472929
+      ],
+      [
+        10,
+        75213262.40722078,
+        722223309.0545137
+      ],
+      [
+        11,
+        67175159.95182696,
+        789398469.0063406
+      ],
+      [
+        12,
+        68329562.33902736,
+        857728031.345368
+      ]
+    ]
+  },
+  "arms": {
+    "cappy-raw": {
+      "verdict": "fail",
+      "analytical_verdict": "fail",
+      "reason": "The candidate uses FactSales store sales instead of the reference's FactOnlineSales, producing completely different monthly and cumulative values.",
+      "skipped_judge": false,
+      "outputs": [
+        {
+          "type": "table",
+          "result_id": "query_ce980b6223ec9b16",
+          "config": {
+            "query_id": "query_ce980b6223ec9b16",
+            "chart_type": "table",
+            "title": "2009 年逐月销售额与累计销售额",
+            "conditional_formats": {
+              "cumulative_sales": {
+                "type": "color-scale",
+                "color": "#2E7D32"
+              }
+            }
+          }
+        },
+        {
+          "type": "chart",
+          "result_id": "query_ce980b6223ec9b16",
+          "config": {
+            "query_id": "query_ce980b6223ec9b16",
+            "chart_type": "mixed",
+            "x_axis_key": "month_label",
+            "x_axis_type": "category",
+            "x_axis_label": "月份",
+            "series": [
+              {
+                "data_key": "monthly_sales",
+                "label": "月销售额",
+                "value_format": {
+                  "d3_format": ",.2s",
+                  "compact": "financial",
+                  "prefix": "$"
+                },
+                "series_type": "bar",
+                "y_axis": "left"
+              },
+              {
+                "data_key": "cumulative_sales",
+                "label": "累计销售额",
+                "value_format": {
+                  "d3_format": ",.2s",
+                  "compact": "financial",
+                  "prefix": "$"
+                },
+                "series_type": "line",
+                "y_axis": "right"
+              }
+            ],
+            "y_axis_label": "月销售额",
+            "y_axis_right_label": "累计销售额",
+            "title": "2009 年月度销售额与累计销售额趋势"
+          }
+        },
+        {
+          "type": "table",
+          "result_id": "query_ce980b6223ec9b16",
+          "config": {
+            "query_id": "query_ce980b6223ec9b16",
+            "chart_type": "table",
+            "title": "2009 monthly and cumulative sales",
+            "conditional_formats": {
+              "cumulative_sales": {
+                "type": "color-scale",
+                "color": "#2E7D32"
+              }
+            }
+          }
+        },
+        {
+          "type": "chart",
+          "result_id": "query_ce980b6223ec9b16",
+          "config": {
+            "query_id": "query_ce980b6223ec9b16",
+            "chart_type": "mixed",
+            "x_axis_key": "month_label",
+            "x_axis_type": "category",
+            "x_axis_label": "Month",
+            "series": [
+              {
+                "data_key": "monthly_sales",
+                "label": "Monthly sales",
+                "value_format": {
+                  "d3_format": ",.2s",
+                  "compact": "financial",
+                  "prefix": "$"
+                },
+                "series_type": "bar",
+                "y_axis": "left"
+              },
+              {
+                "data_key": "cumulative_sales",
+                "label": "Cumulative sales",
+                "value_format": {
+                  "d3_format": ",.2s",
+                  "compact": "financial",
+                  "prefix": "$"
+                },
+                "series_type": "line",
+                "y_axis": "right"
+              }
+            ],
+            "y_axis_label": "Monthly sales",
+            "y_axis_right_label": "Cumulative sales",
+            "title": "2009 monthly sales vs. cumulative sales"
+          }
+        },
+        {
+          "type": "text",
+          "text": "Cumulative sales for 2009 (FactSales `SalesAmount`, store channel, all currencies as stored) reached <citation-number id=\"query_ce980b6223ec9b16\" column=\"cumulative_sales\">3,740,483,119</citation-number> by the end of December.\n\n**Assumption:** \"sales\" = `FactSales.SalesAmount` (the daily aggregated store-sales fact table); the online channel (`FactOnlineSales`) is not included. Tell me if you want online included or a different measure.\n\nHighlights:\n- January opened at <citation-number id=\"query_ce980b6223ec9b16\" column=\"monthly_sales\">269,770,345</citation-number> and May was the strongest month at <citation-number id=\"query_ce980b6223ec9b16\" column=\"monthly_sales\">341,560,286</citation-number>.\n- Cumulative sales crossed $1B in April (<citation-number id=\"query_ce980b6223ec9b16\" column=\"cumulative_sales\">1,115,700,730</citation-number>) and $2B in July (<citation-number id=\"query_ce980b6223ec9b16\" column=\"cumulative_sales\">2,121,935,431</citation-number>).\n- December's <citation-number id=\"query_ce980b6223ec9b16\" column=\"monthly_sales\">330,734,413</citation-number> brought the full-year total to <citation-number id=\"query_ce980b6223ec9b16\" column=\"cumulative_sales\">3,740,483,119</citation-number>.\n\nLet me know if you'd like the same view split by channel, store, or product category."
+        }
+      ],
+      "results": {
+        "query_ce980b6223ec9b16": {
+          "sql": "SELECT d.MonthNumber AS month_number,\n       MIN(d.CalendarMonthLabel) AS month_label,\n       SUM(f.SalesAmount) AS monthly_sales,\n       SUM(SUM(f.SalesAmount)) OVER (ORDER BY d.MonthNumber) AS cumulative_sales\nFROM internal.retail.FactSales f\nJOIN internal.retail.DimDate d ON f.DateKey = d.DateKey\nWHERE d.CalendarYear = 2009\nGROUP BY d.MonthNumber\nORDER BY d.MonthNumber",
+          "columns": [
+            "month_number",
+            "month_label",
+            "monthly_sales",
+            "cumulative_sales"
+          ],
+          "row_count": 12,
+          "rows": [
+            [
+              1,
+              "January",
+              269770345.0612003,
+              269770345.0612003
+            ],
+            [
+              2,
+              "February",
+              266002676.16240013,
+              535773021.22360045
+            ],
+            [
+              3,
+              "March",
+              270769957.91470015,
+              806542979.1383007
+            ],
+            [
+              4,
+              "April",
+              309157751.2147007,
+              1115700730.3530014
+            ],
+            [
+              5,
+              "May",
+              341560286.1458016,
+              1457261016.498803
+            ],
+            [
+              6,
+              "June",
+              331299978.97720164,
+              1788560995.4760046
+            ],
+            [
+              7,
+              "July",
+              333374435.1586,
+              2121935430.6346045
+            ],
+            [
+              8,
+              "August",
+              325030342.9582008,
+              2446965773.5928054
+            ],
+            [
+              9,
+              "September",
+              313780340.4324005,
+              2760746114.025206
+            ],
+            [
+              10,
+              "October",
+              326836387.9252018,
+              3087582501.950408
+            ],
+            [
+              11,
+              "November",
+              322166203.77220017,
+              3409748705.722608
+            ],
+            [
+              12,
+              "December",
+              330734413.4597002,
+              3740483119.182308
+            ]
+          ]
+        }
+      }
+    },
+    "cappy-sem": {
+      "verdict": "pass",
+      "analytical_verdict": "pass",
+      "reason": "The candidate delivers all 12 monthly and cumulative totals in the correct order with only negligible floating-point differences, plus an extra month label.",
+      "skipped_judge": false,
+      "outputs": [
+        {
+          "type": "chart",
+          "result_id": "query_ff184b91aebf183b",
+          "config": {
+            "query_id": "query_ff184b91aebf183b",
+            "chart_type": "mixed",
+            "x_axis_key": "month_label",
+            "x_axis_type": "category",
+            "x_axis_label": "Month (2009)",
+            "series": [
+              {
+                "data_key": "monthly_sales",
+                "label": "Monthly sales",
+                "value_format": {
+                  "d3_format": ",.0f",
+                  "compact": "financial",
+                  "prefix": "$"
+                },
+                "series_type": "bar",
+                "y_axis": "left"
+              },
+              {
+                "data_key": "cumulative_sales",
+                "label": "Cumulative sales",
+                "value_format": {
+                  "d3_format": ",.0f",
+                  "compact": "financial",
+                  "prefix": "$"
+                },
+                "series_type": "line",
+                "y_axis": "right"
+              }
+            ],
+            "y_axis_label": "Monthly sales",
+            "y_axis_right_label": "Cumulative sales",
+            "title": "2009 monthly and cumulative online sales"
+          }
+        },
+        {
+          "type": "table",
+          "result_id": "query_ff184b91aebf183b",
+          "config": {
+            "query_id": "query_ff184b91aebf183b",
+            "chart_type": "table",
+            "title": "2009 monthly sales and running cumulative total"
+          }
+        },
+        {
+          "type": "text",
+          "text": "Cumulative 2009 online sales reached <citation-number id=\"query_ff184b91aebf183b\" column=\"cumulative_sales\">857728031</citation-number> by year end, starting from <citation-number id=\"query_ff184b91aebf183b\" column=\"monthly_sales\">57453263</citation-number> in January.\n\nSales climbed through the spring and peaked in July at <citation-number id=\"query_ff184b91aebf183b\" column=\"monthly_sales\">82779486</citation-number>, then softened in Q4 — December came in at <citation-number id=\"query_ff184b91aebf183b\" column=\"monthly_sales\">68329562</citation-number>, below October and November. The cumulative curve flattens accordingly in the final months.\n\nAssumptions: \"sales\" is unqualified → `FactOnlineSales` per project convention; sales amount is gross of returns, all in USD (CurrencyKey = 1); period is calendar year 2009.\n\nLet me know if you'd like the same view on all channels (`FactSales`) or net of returns."
+        }
+      ],
+      "results": {
+        "query_ff184b91aebf183b": {
+          "sql": "WITH monthly AS (\n  SELECT\n    d.MonthNumber AS month_number,\n    d.CalendarMonthLabel AS month_label,\n    SUM(f.SalesAmount) AS monthly_sales\n  FROM `internal`.`retail`.`FactOnlineSales` f\n  JOIN `internal`.`retail`.`DimDate` d ON f.DateKey = d.DateKey\n  WHERE d.CalendarYear = 2009\n  GROUP BY d.MonthNumber, d.CalendarMonthLabel\n)\nSELECT\n  month_number,\n  month_label,\n  monthly_sales,\n  SUM(monthly_sales) OVER (ORDER BY month_number) AS cumulative_sales\nFROM monthly\nORDER BY month_number",
+          "columns": [
+            "month_number",
+            "month_label",
+            "monthly_sales",
+            "cumulative_sales"
+          ],
+          "row_count": 12,
+          "rows": [
+            [
+              1,
+              "January",
+              57453262.781152084,
+              57453262.781152084
+            ],
+            [
+              2,
+              "February",
+              59891424.71164506,
+              117344687.49279714
+            ],
+            [
+              3,
+              "March",
+              60807494.09501168,
+              178152181.58780882
+            ],
+            [
+              4,
+              "April",
+              69888328.73795743,
+              248040510.32576627
+            ],
+            [
+              5,
+              "May",
+              82082708.71228632,
+              330123219.03805256
+            ],
+            [
+              6,
+              "June",
+              81822800.06191623,
+              411946019.0999688
+            ],
+            [
+              7,
+              "July",
+              82779485.68629484,
+              494725504.78626364
+            ],
+            [
+              8,
+              "August",
+              77599793.89808954,
+              572325298.6843532
+            ],
+            [
+              9,
+              "September",
+              74684747.9629281,
+              647010046.6472813
+            ],
+            [
+              10,
+              "October",
+              75213262.40722078,
+              722223309.054502
+            ],
+            [
+              11,
+              "November",
+              67175159.95182696,
+              789398469.0063289
+            ],
+            [
+              12,
+              "December",
+              68329562.33902736,
+              857728031.3453563
+            ]
+          ]
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,31 @@
+{
+  "question_id": 96,
+  "model": "deepseek-flash",
+  "sql": "WITH cohort AS (\n    SELECT\n        CustomerKey,\n        toYear(MIN(DateKey)) AS cohort_year\n    FROM retail.FactOnlineSales\n    GROUP BY CustomerKey\n),\ncust_years AS (\n    SELECT DISTINCT\n        CustomerKey,\n        toYear(DateKey) AS purchase_year\n    FROM retail.FactOnlineSales\n)\nSELECT\n    c.cohort_year,\n    countDistinct(c.CustomerKey) AS cohort_customers,\n    countDistinct(if(cy.purchase_year > c.cohort_year, c.CustomerKey, NULL)) AS returning_customers,\n    round(\n        countDistinct(if(cy.purchase_year > c.cohort_year, c.CustomerKey, NULL)) * 100.0\n        / nullIf(countDistinct(c.CustomerKey), 0),\n        2\n    ) AS return_rate_pct\nFROM cohort AS c\nLEFT JOIN cust_years AS cy\n    ON c.CustomerKey = cy.CustomerKey\nGROUP BY c.cohort_year\nORDER BY c.cohort_year",
+  "tokens_in": 5935,
+  "tokens_out": 889,
+  "latency_ms_gen": 4703,
+  "latency_ms_exec": 37,
+  "variant": "semantic",
+  "rows": [
+    [
+      2007,
+      18868,
+      18861,
+      99.96
+    ],
+    [
+      2009,
+      1,
+      0,
+      0.0
+    ]
+  ],
+  "columns": [
+    "cohort_year",
+    "cohort_customers",
+    "returning_customers",
+    "return_rate_pct"
+  ],
+  "row_count": 2
+}

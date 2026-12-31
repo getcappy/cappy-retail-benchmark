@@ -1,0 +1,13 @@
+{
+  "question_id": 65,
+  "verdict": "fail",
+  "analytical_verdict": "pass",
+  "reason": "The candidate uses the same store-level sales filter but delivers a 303-row per-store breakdown rather than the 260 distinct manager rows; its manager keys and names cover the same 260 qualifying managers, making it an acceptable analytical breakdown.",
+  "skipped_judge": false,
+  "judge_tokens_in": 9642,
+  "judge_tokens_out": 1026,
+  "judge_latency_ms": 8367,
+  "judge_model": "k3.2-flash",
+  "judge_protocol": "analytical-v10",
+  "system": "cappy"
+}

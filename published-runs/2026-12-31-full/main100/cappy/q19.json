@@ -1,0 +1,59 @@
+{
+  "question_id": 19,
+  "model": "deepseek-flash",
+  "context": "cappy",
+  "delivery": {
+    "outputs": [
+      {
+        "type": "chart",
+        "result_id": "query_be863ea936fd800f",
+        "config": {
+          "query_id": "query_be863ea936fd800f",
+          "chart_type": "kpi_card",
+          "x_axis_key": "gender",
+          "series": [
+            {
+              "data_key": "avg_order_value",
+              "label": "Average order value",
+              "value_format": {
+                "d3_format": ",.2f",
+                "prefix": "$"
+              }
+            }
+          ],
+          "title": "Average order value by customer gender"
+        }
+      },
+      {
+        "type": "text",
+        "text": "Female customers have a higher average order value: **$1,681.60** versus **$1,565.31** for male customers.\n\n<table>\n<caption>Average order value by customer gender (online sales, all years)</caption>\n<thead><tr><th>Gender</th><th>Sales amount</th><th>Orders</th><th>Average order value</th></tr></thead>\n<tbody>\n<tr><td>F</td><td>$1,384,676,545.91</td><td>823,430</td><td>$1,681.60</td></tr>\n<tr><td>M</td><td>$1,333,526,083.94</td><td>851,925</td><td>$1,565.31</td></tr>\n</tbody>\n</table>\n\nNotes: Average order value is `sum(SalesAmount) / COUNT(DISTINCT SalesOrderNumber)` on `FactOnlineSales` (the default fact for unqualified sales questions), joined to `DimCustomer.Gender`. Both genders are present in every order; no customer has a null gender.\n\nLet me know if you'd like to split this by year, product category, or customer geography."
+      }
+    ],
+    "linked_data": {
+      "query_be863ea936fd800f": {
+        "sql": "SELECT IFNULL(c.Gender, 'Unknown') AS gender,\n       SUM(f.SalesAmount) AS sales_amount,\n       COUNT(DISTINCT f.SalesOrderNumber) AS orders,\n       SUM(f.SalesAmount) / NULLIF(COUNT(DISTINCT f.SalesOrderNumber), 0) AS avg_order_value\nFROM internal.retail.FactOnlineSales f\nJOIN internal.retail.DimCustomer c ON f.CustomerKey = c.CustomerKey\nGROUP BY IFNULL(c.Gender, 'Unknown')\nORDER BY avg_order_value DESC",
+        "rows": [
+          [
+            "F",
+            1384676545.910907,
+            823430,
+            1681.5959412590105
+          ],
+          [
+            "M",
+            1333526083.9387295,
+            851925,
+            1565.3092513293184
+          ]
+        ],
+        "columns": [
+          "gender",
+          "sales_amount",
+          "orders",
+          "avg_order_value"
+        ],
+        "row_count": 2
+      }
+    }
+  }
+}

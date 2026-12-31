@@ -1,0 +1,129 @@
+{
+  "question_id": 102,
+  "model": "deepseek-flash",
+  "context": "cappy_question_sql_pairs",
+  "delivery": {
+    "outputs": [
+      {
+        "type": "table",
+        "result_id": "query_8fd9fa95c2420dfc",
+        "config": {
+          "query_id": "query_8fd9fa95c2420dfc",
+          "chart_type": "table",
+          "title": "Inventory snapshot age and stale (>90 days) value by product category",
+          "conditional_formats": {
+            "over90_pct": {
+              "type": "color-scale",
+              "color": "#d9534f",
+              "min": 0,
+              "max": 100
+            },
+            "weighted_avg_age_days": {
+              "type": "color-scale",
+              "color": "#f0ad4e",
+              "min": 150,
+              "max": 400
+            }
+          }
+        }
+      },
+      {
+        "type": "text",
+        "text": "**Category-level inventory freshness — latest snapshot per store-product pair** (600,241 pairs across 306 stores; age measured against the data end of 2009-12-26)\n\n- Snapshot age is weighted by catalog-cost inventory value (OnHandQuantity × UnitCost). FactInventory.UnitCost and DimProduct.UnitCost match on every latest-snapshot row, so the cost basis is unambiguous.\n- \"Over-90-day value\" = on-hand value of pairs whose latest snapshot is more than 90 days old."
+      },
+      {
+        "type": "table",
+        "result_id": "query_8fd9fa95c2420dfc",
+        "config": {
+          "query_id": "query_8fd9fa95c2420dfc",
+          "chart_type": "table",
+          "title": "Category inventory snapshot freshness"
+        }
+      },
+      {
+        "type": "text",
+        "text": "**Music, Movies and Audio Books** has the stalest inventory profile: its value-weighted average snapshot age is <citation-number id=\"query_8fd9fa95c2420dfc\" column=\"weighted_avg_age_days\">361.1</citation-number> days and <citation-number id=\"query_8fd9fa95c2420dfc\" column=\"over90_pct\">79.8</citation-number>% of its <citation-number id=\"query_8fd9fa95c2420dfc\" column=\"total_inv_value\">15126455.66</citation-number> in value sits on snapshots older than 90 days — but it is a tiny pool.\n\nThe biggest stale-dollar exposure is **Home Appliances**, with <citation-number id=\"query_8fd9fa95c2420dfc\" column=\"over90_value\">332935028.2</citation-number> of over-90-day value (<citation-number id=\"query_8fd9fa95c2420dfc\" column=\"over90_pct\">77.22</citation-number>%), followed by **Computers** at <citation-number id=\"query_8fd9fa95c2420dfc\" column=\"over90_value\">224529716.76</citation-number>. **Games and Toys** is by far the freshest category at <citation-number id=\"query_8fd9fa95c2420dfc\" column=\"over90_pct\">46.83</citation-number>% over-90-day and an average age of <citation-number id=\"query_8fd9fa95c2420dfc\" column=\"weighted_avg_age_days\">199.5</citation-number> days.\n\nOne caveat worth noting: because the latest snapshot is taken per store-product pair independently, a high average age means many pairs simply haven't been re-snapshotted recently rather than that stock is necessarily old — the `Aging` / `DaysInStock` fields would measure the latter.\n\nLet me know if you'd like this broken down by store or subcategory next — the suggestions below are a good place to start."
+      }
+    ],
+    "linked_data": {
+      "query_8fd9fa95c2420dfc": {
+        "sql": "WITH ref AS (SELECT MAX(DateKey) AS data_end FROM internal.retail.FactInventory),\nlatest AS (SELECT StoreKey, ProductKey, MAX(DateKey) AS snap_date FROM internal.retail.FactInventory GROUP BY StoreKey, ProductKey),\nsnap AS (\n  SELECT i.StoreKey, i.ProductKey,\n         l.snap_date,\n         DATEDIFF(r.data_end, l.snap_date) AS age_days,\n         i.OnHandQuantity * p.UnitCost AS inv_value\n  FROM internal.retail.FactInventory AS i\n  JOIN latest AS l ON i.StoreKey = l.StoreKey AND i.ProductKey = l.ProductKey AND i.DateKey = l.snap_date\n  JOIN ref AS r ON 1 = 1\n  JOIN internal.retail.DimProduct AS p ON p.ProductKey = i.ProductKey\n)\nSELECT pc.ProductCategoryName AS category,\n       COUNT() AS store_product_pairs,\n       ROUND(SUM(s.inv_value), 2) AS total_inv_value,\n       ROUND(SUM(s.age_days * s.inv_value) / NULLIF(SUM(s.inv_value), 0), 1) AS weighted_avg_age_days,\n       ROUND(SUM(CASE WHEN s.age_days > 90 THEN s.inv_value ELSE 0 END), 2) AS over90_value,\n       ROUND(SUM(CASE WHEN s.age_days > 90 THEN s.inv_value ELSE 0 END) * 100.0 / NULLIF(SUM(s.inv_value), 0), 2) AS over90_pct\nFROM snap AS s\nJOIN internal.retail.DimProduct AS dp ON dp.ProductKey = s.ProductKey\nJOIN internal.retail.DimProductSubcategory AS ps ON ps.ProductSubcategoryKey = dp.ProductSubcategoryKey\nJOIN internal.retail.DimProductCategory AS pc ON pc.ProductCategoryKey = ps.ProductCategoryKey\nGROUP BY pc.ProductCategoryName\nORDER BY over90_pct DESC, category",
+        "rows": [
+          [
+            "Music, Movies and Audio Books",
+            23151,
+            15126455.66,
+            361.1,
+            12070655.75,
+            79.8
+          ],
+          [
+            "Cameras and camcorders",
+            97007,
+            243973075.56,
+            353.4,
+            191868498.9,
+            78.64
+          ],
+          [
+            "Home Appliances",
+            168902,
+            431126114.66,
+            328.6,
+            332935028.2,
+            77.22
+          ],
+          [
+            "TV and Video",
+            54740,
+            167272326.97,
+            311.5,
+            126061129.46,
+            75.36
+          ],
+          [
+            "Cell phones",
+            70624,
+            92137413.57,
+            321.6,
+            69163874.34,
+            75.07
+          ],
+          [
+            "Computers",
+            149413,
+            317650100.76,
+            283.1,
+            224529716.76,
+            70.68
+          ],
+          [
+            "Audio",
+            24095,
+            20595564.16,
+            254.1,
+            14436216.07,
+            70.09
+          ],
+          [
+            "Games and Toys",
+            12309,
+            3415410.11,
+            199.5,
+            1599294.43,
+            46.83
+          ]
+        ],
+        "columns": [
+          "category",
+          "store_product_pairs",
+          "total_inv_value",
+          "weighted_avg_age_days",
+          "over90_value",
+          "over90_pct"
+        ],
+        "row_count": 8
+      }
+    }
+  }
+}

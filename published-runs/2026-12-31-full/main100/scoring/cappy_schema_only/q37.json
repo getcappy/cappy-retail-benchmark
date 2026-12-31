@@ -1,0 +1,13 @@
+{
+  "question_id": 37,
+  "verdict": "pass",
+  "analytical_verdict": "pass",
+  "reason": "The candidate computes the same per-store sales totals and percentile ranks for all 306 stores, with only extra descriptive columns and coarser display rounding.",
+  "skipped_judge": false,
+  "judge_tokens_in": 10483,
+  "judge_tokens_out": 1789,
+  "judge_latency_ms": 9710,
+  "judge_model": "k3.2-flash",
+  "judge_protocol": "analytical-v10",
+  "system": "cappy_schema_only"
+}

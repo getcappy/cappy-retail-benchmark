@@ -1,0 +1,13 @@
+{
+  "question_id": 62,
+  "verdict": "pass",
+  "analytical_verdict": "pass",
+  "reason": "Candidate returns the same 11 brands with matching units and revenue values within negligible floating-point differences; row order is not required.",
+  "skipped_judge": false,
+  "judge_tokens_in": 5586,
+  "judge_tokens_out": 137,
+  "judge_latency_ms": 2332,
+  "judge_model": "k3.2-flash",
+  "judge_protocol": "analytical-v10",
+  "system": "codex_deepseek_flash_semantic"
+}

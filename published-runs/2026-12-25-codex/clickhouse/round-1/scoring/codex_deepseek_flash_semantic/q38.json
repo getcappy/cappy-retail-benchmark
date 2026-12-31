@@ -1,0 +1,13 @@
+{
+  "question_id": 38,
+  "verdict": "fail",
+  "analytical_verdict": "fail",
+  "reason": "The candidate filters on AccountKey = 50 instead of 4, returns zero totals, and omits the category-level comparison.",
+  "skipped_judge": false,
+  "judge_tokens_in": 4498,
+  "judge_tokens_out": 104,
+  "judge_latency_ms": 1764,
+  "judge_model": "k3.2-flash",
+  "judge_protocol": "cube-4c37310-kimi",
+  "system": "codex_deepseek_flash_semantic"
+}

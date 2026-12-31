@@ -1,0 +1,13 @@
+{
+  "question_id": 85,
+  "verdict": "fail",
+  "analytical_verdict": "fail",
+  "reason": "The candidate omits the ScenarioKey = 2 filter on sales quotas, inflating quota amounts and producing entirely different top and bottom stores and attainment values.",
+  "skipped_judge": false,
+  "judge_tokens_in": 5294,
+  "judge_tokens_out": 124,
+  "judge_latency_ms": 2138,
+  "judge_model": "k3.2-flash",
+  "judge_protocol": "cube-4c37310-kimi",
+  "system": "codex_deepseek_flash_raw"
+}

@@ -1,0 +1,13 @@
+{
+  "question_id": 93,
+  "verdict": "fail",
+  "analytical_verdict": "pass",
+  "reason": "The candidate provides a complete, supported discount-level breakdown and correlation analysis across a broader valid scope that addresses whether larger discounts actually increase unit sales, despite differing row values from the reference.",
+  "skipped_judge": false,
+  "judge_tokens_in": 6379,
+  "judge_tokens_out": 1157,
+  "judge_latency_ms": 9992,
+  "judge_model": "k3.2-flash",
+  "judge_protocol": "analytical-v10",
+  "system": "codex_deepseek_flash_raw"
+}

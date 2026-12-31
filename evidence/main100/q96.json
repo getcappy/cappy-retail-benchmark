@@ -1,0 +1,146 @@
+{
+  "question_id": 96,
+  "reference": {
+    "sql": "WITH first_year AS (SELECT CustomerKey, YEAR(MIN(DateKey)) AS first_year FROM internal.retail.FactOnlineSales GROUP BY CustomerKey), years_active AS (SELECT CustomerKey, COUNT(DISTINCT YEAR(DateKey)) AS years_with_activity FROM internal.retail.FactOnlineSales GROUP BY CustomerKey) SELECT fy.first_year AS cohort_year, COUNT() AS cohort_size, COUNT(CASE WHEN ya.years_with_activity > 1 THEN 1 ELSE NULL END) AS returning_customers, COUNT(CASE WHEN ya.years_with_activity > 1 THEN 1 ELSE NULL END) * 100.0 / COUNT() AS retention_pct FROM first_year AS fy JOIN years_active AS ya ON ya.CustomerKey = fy.CustomerKey GROUP BY fy.first_year ORDER BY CASE WHEN cohort_year IS NULL THEN 1 ELSE 0 END, cohort_year",
+    "columns": [
+      "cohort_year",
+      "cohort_size",
+      "returning_customers",
+      "retention_pct"
+    ],
+    "row_count": 2,
+    "rows": [
+      [
+        2007,
+        18868,
+        18861,
+        "99.96290"
+      ],
+      [
+        2009,
+        1,
+        0,
+        "0.00000"
+      ]
+    ]
+  },
+  "arms": {
+    "cappy-raw": {
+      "verdict": "pass",
+      "analytical_verdict": "pass",
+      "reason": "Both verdicts pass because the candidate delivers the same cohorts, sizes, and returning-customer counts, with retention rates matching within ordinary display rounding and only harmless extra columns.",
+      "skipped_judge": false,
+      "outputs": [
+        {
+          "type": "table",
+          "result_id": "query_6f6e806f729b717e",
+          "config": {
+            "query_id": "query_6f6e806f729b717e",
+            "chart_type": "table",
+            "title": "Yearly customer cohorts — share buying again in a later year (online sales, 2007–2009)",
+            "conditional_formats": {
+              "returning_pct": {
+                "type": "color-scale",
+                "color": "#2E7D32",
+                "min": 0,
+                "max": 100
+              }
+            }
+          }
+        },
+        {
+          "type": "text",
+          "text": "**Answer: essentially all of them — <citation-number id=\"query_6f6e806f729b717e\" column=\"returning_pct\">99.96</citation-number>% of the 2007 cohort bought again in a later year.** But the data really only supports one cohort, so read this with the caveats below.\n\nAssumption: \"bought again\" means any online purchase (a sales row) in a year after the customer's first purchase year. Cohort = calendar year of the customer's first online purchase.\n\n| Cohort | Customers | Bought again in a later year | Rate |\n|---|---|---|---|\n| 2007 | 18,868 | 18,861 | 99.96% |\n| 2009 | 1 | 0 | 0.00% |\n\nOnly 7 customers of the 2007 cohort never purchased again. Within that cohort, <citation-number id=\"query_6f6e806f729b717e\" column=\"next_year_pct\">99.23</citation-number>% were still buying the next year (18,723 in 2008) and <citation-number id=\"query_6f6e806f729b717e\" column=\"year_plus2_pct\">94.39</citation-number>% in year+2 (17,809 in 2009).\n\nThree things to keep in mind:\n\n1. **FactOnlineSales only spans 2007-01-01 → 2009-12-31.** With three years of history and 18,868 of the 18,869 purchasing customers having their first purchase in 2007, the \"yearly cohorts\" collapse to a single meaningful cohort. There is no 2008 cohort at all.\n2. **The 2009 cohort (1 customer) has no later year in the data**, so its 0% is a construction artifact, not churn.\n3. **Only online sales carry a CustomerKey.** Store sales (`FactSales`) are pre-aggregated to DateKey × StoreKey × ProductKey × ChannelKey, so store repeat purchases cannot be attributed to a customer. This is therefore an online-channel retention rate, and any customer who \"came back\" to a store would be counted as lapsed.\n\nFor a richer retention curve you'd need customer-level store transactions — happy to extend the analysis to monthly/quarterly cohorts instead, where 2007–2009 gives enough waves. Let me know if you'd like me to run that."
+        }
+      ],
+      "results": {
+        "query_6f6e806f729b717e": {
+          "sql": "WITH first_year AS (\n  SELECT `CustomerKey`, MIN(YEAR(`DateKey`)) AS cohort_year\n  FROM `internal`.`retail`.`FactOnlineSales`\n  GROUP BY `CustomerKey`\n),\nactivity AS (\n  SELECT DISTINCT `CustomerKey`, YEAR(`DateKey`) AS yr\n  FROM `internal`.`retail`.`FactOnlineSales`\n)\nSELECT f.cohort_year,\n       COUNT(DISTINCT f.`CustomerKey`) AS cohort_customers,\n       COUNT(DISTINCT CASE WHEN a.yr > f.cohort_year THEN f.`CustomerKey` END) AS returning_any_later_year,\n       ROUND(100.0 * COUNT(DISTINCT CASE WHEN a.yr > f.cohort_year THEN f.`CustomerKey` END)\n             / COUNT(DISTINCT f.`CustomerKey`), 2) AS returning_pct,\n       COUNT(DISTINCT CASE WHEN a.yr = f.cohort_year + 1 THEN f.`CustomerKey` END) AS active_next_year,\n       ROUND(100.0 * COUNT(DISTINCT CASE WHEN a.yr = f.cohort_year + 1 THEN f.`CustomerKey` END)\n             / COUNT(DISTINCT f.`CustomerKey`), 2) AS next_year_pct,\n       COUNT(DISTINCT CASE WHEN a.yr > f.cohort_year + 1 THEN f.`CustomerKey` END) AS active_year_plus2_or_later,\n       ROUND(100.0 * COUNT(DISTINCT CASE WHEN a.yr > f.cohort_year + 1 THEN f.`CustomerKey` END)\n             / COUNT(DISTINCT f.`CustomerKey`), 2) AS year_plus2_pct\nFROM first_year f\nJOIN activity a ON a.`CustomerKey` = f.`CustomerKey`\nGROUP BY f.cohort_year\nORDER BY f.cohort_year",
+          "columns": [
+            "cohort_year",
+            "cohort_customers",
+            "returning_any_later_year",
+            "returning_pct",
+            "active_next_year",
+            "next_year_pct",
+            "active_year_plus2_or_later",
+            "year_plus2_pct"
+          ],
+          "row_count": 2,
+          "rows": [
+            [
+              2007,
+              18868,
+              18861,
+              "99.96",
+              18723,
+              "99.23",
+              17809,
+              "94.39"
+            ],
+            [
+              2009,
+              1,
+              0,
+              "0.00",
+              0,
+              "0.00",
+              0,
+              "0.00"
+            ]
+          ]
+        }
+      }
+    },
+    "cappy-sem": {
+      "verdict": "pass",
+      "analytical_verdict": "pass",
+      "reason": "The candidate matches all cohort sizes and returning-customer counts, with only ordinary display rounding of the percentage and an extra ignored breakdown column.",
+      "skipped_judge": false,
+      "outputs": [
+        {
+          "type": "table",
+          "result_id": "query_bd47310086c667f6",
+          "config": {
+            "query_id": "query_bd47310086c667f6",
+            "chart_type": "table",
+            "title": "Repeat-purchase rate by first-purchase-year cohort"
+          }
+        },
+        {
+          "type": "text",
+          "text": "**There is effectively only one cohort to speak of.** Every customer in `FactOnlineSales` made their first purchase in **2007** (online sales span 2007-01-01 → 2009-12-31, and 2008/2009 added no new customers). Of that 2007 cohort, **18,861 of 18,868 customers (99.96%) came back and bought again in a later year** — only 7 bought in 2007 and never returned. A single lone customer appears with a 2009 first purchase, so that cohort has no later year to return in.\n\nCohort-by-cohort view (displayed above):\n\n<table><caption>Repeat-purchase rate by first-purchase-year cohort</caption><thead><tr><th>Cohort year</th><th>Cohort size</th><th>Returned in a later year</th><th>Returned rate</th><th>Bought in 3 distinct years</th></tr></thead><tbody><tr><td>2007</td><td>18,868</td><td>18,861</td><td>100.0%</td><td>93.7%</td></tr><tr><td>2009</td><td>1</td><td>0</td><td>0.0%</td><td>0.0%</td></tr></tbody></table>\n\nYear-by-year retention of the 2007 cohort (supplementary):\n\n<table><caption>2007 cohort retention by later year</caption><thead><tr><th>Later year</th><th>Cohort buyers</th><th>% of 2007 cohort</th></tr></thead><tbody><tr><td>2008</td><td>18,723</td><td>99.2%</td></tr><tr><td>2009</td><td>17,809</td><td>94.4%</td></tr></tbody></table>\n\nHow it was calculated: cohort = `MIN(YEAR(DateKey))` per `CustomerKey`, \"came back\" = customer active in ≥2 distinct calendar years (`FactOnlineSales`, the project default fact for unqualified sales/customer questions; `FactSales` has no customer key so it cannot support cohort analysis).\n\nTwo caveats worth flagging: the 18,869 customers all start in the dataset's first year, so there is no genuine multi-cohort comparison here; and the last cohort (2009) has zero observation window after acquisition, so its 0% is a data-window artifact, not churn.\n\nLet me know which follow-up you'd like to explore next — the options below cover the natural next steps."
+        }
+      ],
+      "results": {
+        "query_bd47310086c667f6": {
+          "sql": "WITH cust AS (\n  SELECT CustomerKey,\n         MIN(YEAR(DateKey)) AS first_year,\n         MAX(YEAR(DateKey)) AS last_year,\n         COUNT(DISTINCT YEAR(DateKey)) AS active_years\n  FROM internal.retail.FactOnlineSales\n  WHERE CustomerKey IS NOT NULL AND CustomerKey > 0\n  GROUP BY CustomerKey\n)\nSELECT first_year AS cohort_year,\n       COUNT(*) AS cohort_size,\n       SUM(CASE WHEN active_years >= 2 THEN 1 ELSE 0 END) AS returned_customers,\n       ROUND(100.0 * SUM(CASE WHEN active_years >= 2 THEN 1 ELSE 0 END) / COUNT(*), 1) AS returned_rate_pct,\n       ROUND(100.0 * SUM(CASE WHEN active_years >= 3 THEN 1 ELSE 0 END) / COUNT(*), 1) AS three_year_rate_pct\nFROM cust\nGROUP BY first_year\nORDER BY first_year",
+          "columns": [
+            "cohort_year",
+            "cohort_size",
+            "returned_customers",
+            "returned_rate_pct",
+            "three_year_rate_pct"
+          ],
+          "row_count": 2,
+          "rows": [
+            [
+              2007,
+              18868,
+              18861,
+              "100.0",
+              "93.7"
+            ],
+            [
+              2009,
+              1,
+              0,
+              "0.0",
+              "0.0"
+            ]
+          ]
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,13 @@
+{
+  "question_id": 27,
+  "verdict": "fail",
+  "analytical_verdict": "pass",
+  "reason": "The candidate returns 10 products in descending margin order, includes all higher-margin items, and substitutes only an exactly tied product at the cutoff, which is allowed because the question specifies no tie-breaker.",
+  "skipped_judge": false,
+  "judge_tokens_in": 5653,
+  "judge_tokens_out": 997,
+  "judge_latency_ms": 8615,
+  "judge_model": "k3.2-flash",
+  "judge_protocol": "analytical-v10",
+  "system": "codex_deepseek_flash_semantic"
+}

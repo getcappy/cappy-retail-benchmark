@@ -1,0 +1,157 @@
+{
+  "question_id": 8,
+  "model": "deepseek-flash",
+  "sql": "SELECT EmployeeKey, FirstName, LastName, Title, DepartmentName, Status\nFROM retail.DimEmployee\nWHERE IsSalesPerson = 'Yes'\nORDER BY EmployeeKey",
+  "tokens_in": 5923,
+  "tokens_out": 54,
+  "latency_ms_gen": 1317,
+  "latency_ms_exec": 3,
+  "variant": "semantic",
+  "rows": [
+    [
+      272,
+      "Dean",
+      "Halstead",
+      "Sales Store Manager",
+      "Sales",
+      "Current"
+    ],
+    [
+      281,
+      "Inbar",
+      "Gazit",
+      "Sales Store Manager",
+      "Sales",
+      "Current"
+    ],
+    [
+      282,
+      "Seth",
+      "Grossman",
+      "Sales Store Manager",
+      "Sales",
+      "Current"
+    ],
+    [
+      283,
+      "Christa",
+      "Geller",
+      "Sales Store Manager",
+      "Sales",
+      "Current"
+    ],
+    [
+      284,
+      "Carlos",
+      "Grilo",
+      "Sales Store Manager",
+      "Sales",
+      "Current"
+    ],
+    [
+      285,
+      "Tom",
+      "Getzinger",
+      "Sales Store Manager",
+      "Sales",
+      "Current"
+    ],
+    [
+      286,
+      "Kirk",
+      "Gregersen",
+      "Sales Store Manager",
+      "Sales",
+      "Current"
+    ],
+    [
+      287,
+      "Leo",
+      "Giakoumakis",
+      "Sales Store Manager",
+      "Sales",
+      "Current"
+    ],
+    [
+      288,
+      "Nikolay",
+      "Grachev",
+      "Sales Store Manager",
+      "Sales",
+      "Current"
+    ],
+    [
+      289,
+      "Enrique",
+      "Gil",
+      "Sales Store Manager",
+      "Sales",
+      "Current"
+    ],
+    [
+      290,
+      "Mojca",
+      "Gostincar",
+      "Sales Store Manager",
+      "Sales",
+      "Current"
+    ],
+    [
+      291,
+      "Eric",
+      "Gilmore",
+      "Sales Store Manager",
+      "Sales",
+      "Current"
+    ],
+    [
+      292,
+      "Nuria",
+      "Gonzalez",
+      "Sales Store Manager",
+      "Sales",
+      "Current"
+    ],
+    [
+      293,
+      "Stuart",
+      "Glasson",
+      "Sales Store Manager",
+      "Sales",
+      "Current"
+    ],
+    [
+      294,
+      "Daniel",
+      "Goldschmidt",
+      "Sales Store Manager",
+      "Sales",
+      "Current"
+    ],
+    [
+      295,
+      "Gerhard",
+      "Goeschl",
+      "Sales Store Manager",
+      "Sales",
+      "Current"
+    ],
+    [
+      296,
+      "Jossef",
+      "Goldberg",
+      "Sales Store Manager",
+      "Sales",
+      "Current"
+    ]
+  ],
+  "columns": [
+    "EmployeeKey",
+    "FirstName",
+    "LastName",
+    "Title",
+    "DepartmentName",
+    "Status"
+  ],
+  "row_count": 17
+}

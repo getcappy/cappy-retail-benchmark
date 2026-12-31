@@ -1,0 +1,13 @@
+{
+  "question_id": 93,
+  "verdict": "fail",
+  "analytical_verdict": "pass",
+  "reason": "The candidate omits the correlation scalars, but its 27 promotion-level rows provide the same discount, unit, and revenue inputs from which both correlations and the promotion count can be aggregated directly.",
+  "skipped_judge": false,
+  "judge_tokens_in": 4593,
+  "judge_tokens_out": 2483,
+  "judge_latency_ms": 20386,
+  "judge_model": "k3.2-flash",
+  "judge_protocol": "cube-4c37310-kimi",
+  "system": "codex_deepseek_flash_semantic"
+}

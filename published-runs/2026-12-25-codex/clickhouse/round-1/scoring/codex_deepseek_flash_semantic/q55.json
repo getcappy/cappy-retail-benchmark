@@ -1,0 +1,13 @@
+{
+  "question_id": 55,
+  "verdict": "pass",
+  "analytical_verdict": "pass",
+  "reason": "Candidate returns the exact expected female customer count of 9344, using distinct CustomerKey which yields the same result.",
+  "skipped_judge": false,
+  "judge_tokens_in": 3847,
+  "judge_tokens_out": 80,
+  "judge_latency_ms": 1765,
+  "judge_model": "k3.2-flash",
+  "judge_protocol": "cube-4c37310-kimi",
+  "system": "codex_deepseek_flash_semantic"
+}

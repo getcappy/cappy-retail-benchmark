@@ -1,0 +1,49 @@
+{
+  "question_id": 11,
+  "model": "deepseek-flash",
+  "sql": "SELECT\n  pc.ProductCategoryName,\n  SUM(f.SalesAmount) AS TotalSalesAmount\nFROM internal.retail.FactSales AS f\nJOIN internal.retail.DimProduct AS p\n  ON f.ProductKey = p.ProductKey\nJOIN internal.retail.DimProductSubcategory AS ps\n  ON p.ProductSubcategoryKey = ps.ProductSubcategoryKey\nJOIN internal.retail.DimProductCategory AS pc\n  ON ps.ProductCategoryKey = pc.ProductCategoryKey\nGROUP BY pc.ProductCategoryName;",
+  "tokens_in": 65422,
+  "tokens_out": 218,
+  "latency_ms_gen": 5265,
+  "latency_ms_exec": 43,
+  "variant": "raw",
+  "rows": [
+    [
+      "Home Appliances",
+      3922736787.191145
+    ],
+    [
+      "Cameras and camcorders",
+      2562023774.0605993
+    ],
+    [
+      "Audio",
+      151614364.31090114
+    ],
+    [
+      "Games and Toys",
+      149696456.86420172
+    ],
+    [
+      "Music, Movies and Audio Books",
+      165804705.98108226
+    ],
+    [
+      "TV and Video",
+      1360121114.764206
+    ],
+    [
+      "Computers",
+      3209427141.417192
+    ],
+    [
+      "Cell phones",
+      892233264.2984042
+    ]
+  ],
+  "columns": [
+    "ProductCategoryName",
+    "TotalSalesAmount"
+  ],
+  "row_count": 8
+}

@@ -1,0 +1,19 @@
+{
+  "question_id": 51,
+  "model": "deepseek-flash",
+  "sql": "SELECT count() FROM retail.DimStore",
+  "tokens_in": 3402,
+  "tokens_out": 9,
+  "latency_ms_gen": 1286,
+  "latency_ms_exec": 3,
+  "variant": "raw",
+  "rows": [
+    [
+      306
+    ]
+  ],
+  "columns": [
+    "count()"
+  ],
+  "row_count": 1
+}

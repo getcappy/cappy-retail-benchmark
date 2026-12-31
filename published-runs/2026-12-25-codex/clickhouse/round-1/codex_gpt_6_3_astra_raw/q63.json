@@ -1,0 +1,37 @@
+{
+  "question_id": 63,
+  "model": "gpt-6.3-astra",
+  "sql": "SELECT\n    c.Occupation,\n    sum(s.SalesAmount) / uniqExact(s.SalesOrderNumber) AS AverageOrderValue\nFROM retail.FactOnlineSales AS s\nINNER JOIN retail.DimCustomer AS c ON s.CustomerKey = c.CustomerKey\nGROUP BY c.Occupation\nORDER BY AverageOrderValue DESC;",
+  "tokens_in": 13081,
+  "tokens_out": 75,
+  "latency_ms_gen": 7332,
+  "latency_ms_exec": 133,
+  "variant": "raw",
+  "rows": [
+    [
+      "Management",
+      1848.7999003546258
+    ],
+    [
+      "Clerical",
+      1700.4820648469263
+    ],
+    [
+      "Professional",
+      1665.2560593520825
+    ],
+    [
+      "Manual",
+      1534.3909634723288
+    ],
+    [
+      "Skilled Manual",
+      1405.756821377654
+    ]
+  ],
+  "columns": [
+    "Occupation",
+    "AverageOrderValue"
+  ],
+  "row_count": 5
+}

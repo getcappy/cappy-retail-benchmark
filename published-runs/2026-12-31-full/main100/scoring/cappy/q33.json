@@ -1,0 +1,13 @@
+{
+  "question_id": 33,
+  "verdict": "pass",
+  "analytical_verdict": "pass",
+  "reason": "The candidate returns the same 20 product pairs, counts, and required ordering as the reference, with only extra identifying columns.",
+  "skipped_judge": false,
+  "judge_tokens_in": 7653,
+  "judge_tokens_out": 88,
+  "judge_latency_ms": 1774,
+  "judge_model": "k3.2-flash",
+  "judge_protocol": "analytical-v10",
+  "system": "cappy"
+}

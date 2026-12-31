@@ -1,0 +1,112 @@
+{
+  "question_id": 99,
+  "model": "deepseek-flash",
+  "context": "cappy_schema_only",
+  "delivery": {
+    "outputs": [
+      {
+        "type": "table",
+        "result_id": "query_c745d18680d2e651",
+        "config": {
+          "query_id": "query_c745d18680d2e651",
+          "chart_type": "table",
+          "title": "Average weekend day vs weekday sales by product category (2007–2009)",
+          "conditional_formats": {
+            "pct_difference": {
+              "type": "color-scale",
+              "color": "#2e7d32",
+              "minColor": "#f3d9d9",
+              "maxColor": "#c8e6c9",
+              "min": -3,
+              "max": 3
+            }
+          }
+        }
+      },
+      {
+        "type": "text",
+        "text": "**Answer: barely at all — in every category the gap is under ±2.1%.** Weekend days and weekdays are essentially the same size in this data.\n\nUsing FactSales (store/channel daily totals) over the full 2007‑01‑01 to 2009‑12‑31 history (312 weekend days, 784 weekdays per category):\n\n| Category | Avg weekend day | Avg weekday | Ratio (We/Wd) | Gap |\n|---|---|---|---|---|\n| Audio | 140,382 | 137,519 | 1.021 | +2.1% |\n| Cameras and camcorders | 2,351,344 | 2,332,149 | 1.008 | +0.8% |\n| Cell phones | 818,312 | 812,398 | 1.007 | +0.7% |\n| Games and Toys | 137,107 | 136,376 | 1.005 | +0.5% |\n| Home Appliances | 3,584,275 | 3,577,096 | 1.002 | +0.2% |\n| TV and Video | 1,240,550 | 1,241,160 | 1.000 | 0.0% |\n| Computers | 2,918,808 | 2,932,091 | 0.995 | −0.5% |\n| Music, Movies and Audio Books | 149,159 | 152,126 | 0.980 | −2.0% |\n\nThe table above is shown on screen; the largest absolute per-day lift is Cameras and camcorders (+19,195/day) and the largest shortfall is Computers (−13,283/day).\n\n**Assumptions and checks**\n- \"Weekend\" = Saturday + Sunday, taken from `DimDate.IsWorkDay = 'WeekEnd'`; weekdays are Monday–Friday. Holidays are not excluded (DimDate marks them separately) — an alternate \"weekday\" definition that also excluded holidays would shift results only marginally, since all 8 categories have sales on all 1,096 dates.\n- \"Average day\" = total sales for the day type ÷ number of such calendar days in the period, so both day types share the same denominator basis.\n- Sanity check: the flatness is real, not an artifact of averaging. Looking at every day of the week, daily revenue ranges only 11.30M–11.36M in FactSales and 2.47M–2.50M in FactOnlineSales — no day-of-week pattern exists in either sales fact.\n\nWant me to run the same comparison for online orders, or break it down by store/territory instead?"
+      }
+    ],
+    "linked_data": {
+      "query_c745d18680d2e651": {
+        "sql": "WITH bounds AS (\n  SELECT MIN(DateKey) AS min_d, MAX(DateKey) AS max_d FROM `internal`.`retail`.`FactSales`\n),\ndayc AS (\n  SELECT\n    (SELECT COUNT(*) FROM `internal`.`retail`.`DimDate` d, bounds b WHERE d.DateKey BETWEEN b.min_d AND b.max_d AND d.IsWorkDay = 'WeekEnd') AS we_days,\n    (SELECT COUNT(*) FROM `internal`.`retail`.`DimDate` d, bounds b WHERE d.DateKey BETWEEN b.min_d AND b.max_d AND d.IsWorkDay = 'WorkDay') AS wd_days\n),\ncat AS (\n  SELECT pc.ProductCategoryName,\n         SUM(CASE WHEN d.IsWorkDay = 'WeekEnd' THEN f.SalesAmount ELSE 0 END) AS weekend_total,\n         SUM(CASE WHEN d.IsWorkDay = 'WorkDay' THEN f.SalesAmount ELSE 0 END) AS weekday_total\n  FROM `internal`.`retail`.`FactSales` f\n  JOIN `internal`.`retail`.`DimDate` d ON f.DateKey = d.DateKey\n  JOIN `internal`.`retail`.`DimProduct` p ON f.ProductKey = p.ProductKey\n  JOIN `internal`.`retail`.`DimProductSubcategory` ps ON p.ProductSubcategoryKey = ps.ProductSubcategoryKey\n  JOIN `internal`.`retail`.`DimProductCategory` pc ON ps.ProductCategoryKey = pc.ProductCategoryKey\n  GROUP BY 1\n)\nSELECT c.ProductCategoryName,\n       ROUND(c.weekend_total / dc.we_days, 0) AS avg_weekend_day,\n       ROUND(c.weekday_total / dc.wd_days, 0) AS avg_weekday_day,\n       ROUND(c.weekend_total / dc.we_days - c.weekday_total / dc.wd_days, 0) AS diff_per_day,\n       ROUND((c.weekend_total / dc.we_days) / (c.weekday_total / dc.wd_days), 3) AS weekend_to_weekday_ratio,\n       ROUND(100 * ((c.weekend_total / dc.we_days) / (c.weekday_total / dc.wd_days) - 1), 1) AS pct_difference\nFROM cat c CROSS JOIN dayc dc\nORDER BY pct_difference DESC",
+        "rows": [
+          [
+            "Audio",
+            140382,
+            137519,
+            2863,
+            1.021,
+            2.1
+          ],
+          [
+            "Cameras and camcorders",
+            2351344,
+            2332149,
+            19195,
+            1.008,
+            0.8
+          ],
+          [
+            "Cell phones",
+            818312,
+            812398,
+            5914,
+            1.007,
+            0.7
+          ],
+          [
+            "Games and Toys",
+            137107,
+            136376,
+            731,
+            1.005,
+            0.5
+          ],
+          [
+            "Home Appliances",
+            3584275,
+            3577096,
+            7180,
+            1.002,
+            0.2
+          ],
+          [
+            "TV and Video",
+            1240550,
+            1241160,
+            -611,
+            1,
+            0
+          ],
+          [
+            "Computers",
+            2918808,
+            2932091,
+            -13283,
+            0.995,
+            -0.5
+          ],
+          [
+            "Music, Movies and Audio Books",
+            149159,
+            152126,
+            -2967,
+            0.98,
+            -2
+          ]
+        ],
+        "columns": [
+          "ProductCategoryName",
+          "avg_weekend_day",
+          "avg_weekday_day",
+          "diff_per_day",
+          "weekend_to_weekday_ratio",
+          "pct_difference"
+        ],
+        "row_count": 8
+      }
+    }
+  }
+}

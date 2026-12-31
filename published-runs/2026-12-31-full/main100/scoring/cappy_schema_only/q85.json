@@ -1,0 +1,13 @@
+{
+  "question_id": 85,
+  "verdict": "fail",
+  "analytical_verdict": "pass",
+  "reason": "The candidate identifies the same top and bottom five stores with matching sales, quotas, and rounded attainment, differing only in ordering within the near-tied groups.",
+  "skipped_judge": false,
+  "judge_tokens_in": 8932,
+  "judge_tokens_out": 3010,
+  "judge_latency_ms": 20740,
+  "judge_model": "k3.2-flash",
+  "judge_protocol": "analytical-v10",
+  "system": "cappy_schema_only"
+}

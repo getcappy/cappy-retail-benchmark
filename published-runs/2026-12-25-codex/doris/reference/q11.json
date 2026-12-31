@@ -1,0 +1,45 @@
+{
+  "question_id": 11,
+  "exec_ms": 70,
+  "error": null,
+  "sql": "SELECT pc.ProductCategoryName, SUM(s.SalesAmount) AS total_sales FROM internal.retail.FactOnlineSales AS s JOIN internal.retail.DimProduct AS p ON s.ProductKey = p.ProductKey JOIN internal.retail.DimProductSubcategory AS ps ON p.ProductSubcategoryKey = ps.ProductSubcategoryKey JOIN internal.retail.DimProductCategory AS pc ON ps.ProductCategoryKey = pc.ProductCategoryKey GROUP BY pc.ProductCategoryName ORDER BY total_sales DESC",
+  "rows": [
+    [
+      "Home Appliances",
+      833911778.5432111
+    ],
+    [
+      "Cameras and camcorders",
+      601950148.8545153
+    ],
+    [
+      "Computers",
+      601874530.7265854
+    ],
+    [
+      "TV and Video",
+      412304199.8194864
+    ],
+    [
+      "Cell phones",
+      167534502.88163593
+    ],
+    [
+      "Audio",
+      36856719.46170169
+    ],
+    [
+      "Games and Toys",
+      33424983.21768853
+    ],
+    [
+      "Music, Movies and Audio Books",
+      30345766.303408574
+    ]
+  ],
+  "columns": [
+    "ProductCategoryName",
+    "total_sales"
+  ],
+  "row_count": 8
+}

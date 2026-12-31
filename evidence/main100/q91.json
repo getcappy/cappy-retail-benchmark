@@ -1,0 +1,556 @@
+{
+  "question_id": 91,
+  "reference": {
+    "sql": "SELECT CORR(c.YearlyIncome, cust_spend.total_spend) AS income_spend_correlation, COUNT() AS customers_analyzed FROM (SELECT CustomerKey, SUM(SalesAmount) AS total_spend FROM internal.retail.FactOnlineSales GROUP BY CustomerKey) AS cust_spend JOIN internal.retail.DimCustomer AS c ON c.CustomerKey = cust_spend.CustomerKey WHERE NOT c.YearlyIncome IS NULL",
+    "columns": [
+      "income_spend_correlation",
+      "customers_analyzed"
+    ],
+    "row_count": 1,
+    "rows": [
+      [
+        0.7349257619515481,
+        18869
+      ]
+    ]
+  },
+  "arms": {
+    "cappy-raw": {
+      "verdict": "pass",
+      "analytical_verdict": "pass",
+      "reason": "The candidate delivers the expected customer count and a matching rounded correlation (~0.735), and its supported income-band analysis and caveats directly answer the broader relationship question.",
+      "skipped_judge": false,
+      "outputs": [
+        {
+          "type": "chart",
+          "result_id": "query_4383f1f80f4342d9",
+          "config": {
+            "query_id": "query_4383f1f80f4342d9",
+            "chart_type": "bar",
+            "x_axis_key": "income_band",
+            "x_axis_type": "category",
+            "x_axis_label": "Yearly income band",
+            "series": [
+              {
+                "data_key": "avg_net_sales",
+                "label": "Avg net online spend",
+                "value_format": {
+                  "d3_format": ",.0f",
+                  "prefix": "$"
+                }
+              }
+            ],
+            "y_axis_label": "Avg net online spend per customer",
+            "title": "Average net online spend per customer by income band (excl. 10M+ band)"
+          }
+        },
+        {
+          "type": "table",
+          "result_id": "query_bff05e74119caca5",
+          "config": {
+            "query_id": "query_bff05e74119caca5",
+            "chart_type": "table",
+            "title": "Online spend by yearly income band (all customers)"
+          }
+        },
+        {
+          "type": "text",
+          "text": "**Yes — there is a clear positive relationship, but it is driven strongly by one outlier band and by basket size rather than visit frequency.**\n\nUsing net online spend (SalesAmount − ReturnAmount) per customer from FactOnlineSales joined to DimCustomer's YearlyIncome (all 18,869 customers have at least one online order):\n\n- Pearson correlation between YearlyIncome and net online spend: <citation-number id=\"query_8eb5290d2caa04d0\" column=\"corr_income_net_sales\">0.735</citation-number>. Excluding the 385 customers coded at $10M income, it drops to <citation-number id=\"query_ec3940da6a2401c6\" column=\"corr_excl_10m_band\">0.557</citation-number> — still a solid positive association.\n- Correlation with *number of orders* is only <citation-number id=\"query_8eb5290d2caa04d0\" column=\"corr_income_orders\">0.074</citation-number>, so higher earners don't order more often.\n- Correlation with **spend per order** rises from about $225 (<$30K) to ~$540–560 (90K+), i.e. the gap comes from bigger baskets, not more transactions.\n\nExcluding the $10M+ band, average net spend climbs from <citation-number id=\"query_bff05e74119caca5\" column=\"avg_net_sales\">28,290</citation-number> in the <$30K band to <citation-number id=\"query_bff05e74119caca5\" column=\"avg_net_sales\">66,053</citation-number> in the $130K–170K band, with one kink: the $60K–89K band (33,793) spends slightly less than $30K–59K (36,627), and it is the largest cohort at 6,818 customers.\n\nCaveats: the $10M+ band is almost certainly a placeholder/capped value (385 customers with identical income, yet an average of <citation-number id=\"query_bff05e74119caca5\" column=\"avg_net_sales\">5,216,901</citation-number> net spend, 56% of total online revenue) — treat it as a data-quality issue, not a real income tier. Income is a static customer attribute, so this is a cross-sectional association, not proof of causation.\n\nIf you'd like, I can break this relationship down by product category or by the customers' education/occupation fields to see whether it holds within segments."
+        }
+      ],
+      "results": {
+        "query_4383f1f80f4342d9": {
+          "sql": "WITH cust AS (\n  SELECT c.CustomerKey, c.YearlyIncome,\n         SUM(f.SalesAmount - IFNULL(f.ReturnAmount,0)) AS net_sales\n  FROM internal.retail.DimCustomer c\n  JOIN internal.retail.FactOnlineSales f ON f.CustomerKey = c.CustomerKey\n  WHERE c.YearlyIncome < 10000000\n  GROUP BY c.CustomerKey, c.YearlyIncome\n)\nSELECT CASE\n         WHEN YearlyIncome < 30000 THEN '< 30K'\n         WHEN YearlyIncome < 60000 THEN '30K-59K'\n         WHEN YearlyIncome < 90000 THEN '60K-89K'\n         WHEN YearlyIncome < 130000 THEN '90K-129K'\n         ELSE '130K-170K' END AS income_band,\n       ROUND(AVG(net_sales),0) AS avg_net_sales\nFROM cust\nGROUP BY income_band\nORDER BY MIN(YearlyIncome)",
+          "columns": [
+            "income_band",
+            "avg_net_sales"
+          ],
+          "row_count": 5,
+          "rows": [
+            [
+              "< 30K",
+              28290
+            ],
+            [
+              "30K-59K",
+              36627
+            ],
+            [
+              "60K-89K",
+              33793
+            ],
+            [
+              "90K-129K",
+              46974
+            ],
+            [
+              "130K-170K",
+              66053
+            ]
+          ]
+        },
+        "query_bff05e74119caca5": {
+          "sql": "WITH cust AS (\n  SELECT c.CustomerKey, c.YearlyIncome,\n         SUM(f.SalesAmount - IFNULL(f.ReturnAmount,0)) AS net_sales\n  FROM internal.retail.DimCustomer c\n  JOIN internal.retail.FactOnlineSales f ON f.CustomerKey = c.CustomerKey\n  GROUP BY c.CustomerKey, c.YearlyIncome\n),\nband AS (\n  SELECT CASE\n           WHEN YearlyIncome >= 10000000 THEN '10M+ (outlier band)'\n           WHEN YearlyIncome < 30000 THEN '< 30K'\n           WHEN YearlyIncome < 60000 THEN '30K-59K'\n           WHEN YearlyIncome < 90000 THEN '60K-89K'\n           WHEN YearlyIncome < 130000 THEN '90K-129K'\n           ELSE '130K-170K' END AS income_band,\n         YearlyIncome, net_sales\n  FROM cust\n)\nSELECT income_band,\n       COUNT(*) AS customers,\n       ROUND(AVG(YearlyIncome),0) AS avg_income,\n       ROUND(AVG(net_sales),1) AS avg_net_sales,\n       ROUND(PERCENTILE(net_sales, 0.5),1) AS median_net_sales,\n       ROUND(SUM(net_sales)/1000000,1) AS total_net_sales_musd\nFROM band\nGROUP BY income_band\nORDER BY MIN(CASE WHEN income_band = '10M+ (outlier band)' THEN 999999999 ELSE YearlyIncome END)",
+          "columns": [
+            "income_band",
+            "customers",
+            "avg_income",
+            "avg_net_sales",
+            "median_net_sales",
+            "total_net_sales_musd"
+          ],
+          "row_count": 6,
+          "rows": [
+            [
+              "< 30K",
+              2922,
+              16047,
+              28290.3,
+              25982.4,
+              82.7
+            ],
+            [
+              "30K-59K",
+              5704,
+              37165,
+              36626.9,
+              33107.7,
+              208.9
+            ],
+            [
+              "60K-89K",
+              6818,
+              67382,
+              33793.2,
+              33004.1,
+              230.4
+            ],
+            [
+              "90K-129K",
+              2219,
+              101334,
+              46973.9,
+              39828.6,
+              104.2
+            ],
+            [
+              "130K-170K",
+              821,
+              141401,
+              66053.4,
+              66589.3,
+              54.2
+            ],
+            [
+              "10M+ (outlier band)",
+              385,
+              10000000,
+              5216901.2,
+              2706818.9,
+              2008.5
+            ]
+          ]
+        },
+        "query_8eb5290d2caa04d0": {
+          "sql": "WITH cust AS (\n  SELECT c.CustomerKey, c.YearlyIncome,\n         SUM(f.SalesAmount) AS gross_sales,\n         SUM(f.SalesAmount - IFNULL(f.ReturnAmount,0)) AS net_sales,\n         COUNT(DISTINCT f.SalesOrderNumber) AS orders,\n         SUM(f.SalesQuantity) AS units\n  FROM internal.retail.DimCustomer c\n  JOIN internal.retail.FactOnlineSales f ON f.CustomerKey = c.CustomerKey\n  GROUP BY c.CustomerKey, c.YearlyIncome\n)\nSELECT COUNT(*) AS customers,\n       ROUND(CORR(YearlyIncome, net_sales),4) AS corr_income_net_sales,\n       ROUND(CORR(YearlyIncome, gross_sales),4) AS corr_income_gross_sales,\n       ROUND(CORR(YearlyIncome, orders),4) AS corr_income_orders,\n       ROUND(AVG(YearlyIncome),2) AS avg_income,\n       ROUND(AVG(net_sales),2) AS avg_net_sales\nFROM cust",
+          "columns": [
+            "customers",
+            "corr_income_net_sales",
+            "corr_income_gross_sales",
+            "corr_income_orders",
+            "avg_income",
+            "avg_net_sales"
+          ],
+          "row_count": 1,
+          "rows": [
+            [
+              18869,
+              0.7351,
+              0.7349,
+              0.074,
+              260174.89,
+              142506.67
+            ]
+          ]
+        },
+        "query_ec3940da6a2401c6": {
+          "sql": "WITH cust AS (\n  SELECT c.CustomerKey, c.YearlyIncome,\n         SUM(f.SalesAmount - IFNULL(f.ReturnAmount,0)) AS net_sales\n  FROM internal.retail.DimCustomer c\n  JOIN internal.retail.FactOnlineSales f ON f.CustomerKey = c.CustomerKey\n  WHERE c.YearlyIncome < 10000000\n  GROUP BY c.CustomerKey, c.YearlyIncome\n)\nSELECT COUNT(*) AS customers,\n       ROUND(CORR(YearlyIncome, net_sales),4) AS corr_excl_10m_band,\n       ROUND(AVG(net_sales),1) AS avg_net_sales\nFROM cust",
+          "columns": [
+            "customers",
+            "corr_excl_10m_band",
+            "avg_net_sales"
+          ],
+          "row_count": 1,
+          "rows": [
+            [
+              18484,
+              0.5566,
+              36813
+            ]
+          ]
+        }
+      }
+    },
+    "cappy-sem": {
+      "verdict": "fail",
+      "analytical_verdict": "pass",
+      "reason": "The candidate explicitly reports the reference correlation of 0.735 across 18,869 customers and supports its broader relationship analysis with complete underlying data and reasonable caveats.",
+      "skipped_judge": false,
+      "outputs": [
+        {
+          "type": "text",
+          "text": "I'll start by loading the relevant playbooks and table docs."
+        },
+        {
+          "type": "text",
+          "text": "The correlation looks strong, but there's a $10M income outlier group — let me test its influence and break spend down by income level."
+        },
+        {
+          "type": "chart",
+          "result_id": "query_15abaf4e3b0ce341",
+          "config": {
+            "query_id": "query_15abaf4e3b0ce341",
+            "chart_type": "mixed",
+            "x_axis_key": "income_band",
+            "x_axis_type": "category",
+            "x_axis_label": "Yearly income band",
+            "series": [
+              {
+                "data_key": "avg_spend_per_customer",
+                "label": "Avg online spend per customer",
+                "value_format": {
+                  "d3_format": ",.0f",
+                  "compact": "financial",
+                  "prefix": "$"
+                },
+                "series_type": "bar",
+                "y_axis": "left"
+              },
+              {
+                "data_key": "avg_spend_per_order",
+                "label": "Avg spend per order",
+                "value_format": {
+                  "d3_format": ",.0f",
+                  "prefix": "$"
+                },
+                "series_type": "line",
+                "y_axis": "right"
+              }
+            ],
+            "y_axis_label": "Avg spend per customer",
+            "y_axis_right_label": "Avg spend per order",
+            "title": "Online spend by customer income band"
+          }
+        },
+        {
+          "type": "chart",
+          "result_id": "query_0b9797cd1b96d97a",
+          "config": {
+            "query_id": "query_0b9797cd1b96d97a",
+            "chart_type": "horizontal_bar",
+            "x_axis_key": "yearly_income",
+            "x_axis_type": "category",
+            "x_axis_label": "Yearly income",
+            "series": [
+              {
+                "data_key": "avg_spend_per_customer",
+                "label": "Avg online spend per customer",
+                "value_format": {
+                  "d3_format": ",.0f",
+                  "compact": "financial",
+                  "prefix": "$"
+                }
+              }
+            ],
+            "title": "Average online spend per customer by yearly income level"
+          }
+        },
+        {
+          "type": "table",
+          "result_id": "query_0b9797cd1b96d97a",
+          "config": {
+            "query_id": "query_0b9797cd1b96d97a",
+            "chart_type": "table",
+            "title": "Online spend metrics by yearly income level",
+            "conditional_formats": {
+              "avg_spend_per_customer": {
+                "type": "color-scale",
+                "color": "#2563eb"
+              }
+            }
+          }
+        },
+        {
+          "type": "text",
+          "text": "**Yes, but only moderately — and with a data caveat worth knowing.**\n\n**1. Correlation at customer level (FactOnlineSales × DimCustomer)**\n\nAcross all <citation-number id=\"query_698a55160fc4d718\" column=\"customers\">18,869</citation-number> customers the Pearson correlation between yearly income and total online spend is <citation-number id=\"query_698a55160fc4d718\" column=\"pearson_r\">0.735</citation-number>. That number is inflated by a suspicious income bucket: <citation-number id=\"query_0b9797cd1b96d97a\" column=\"customers\">385</citation-number> customers coded at **$10,000,000** yearly income, who average <citation-number id=\"query_0b9797cd1b96d97a\" column=\"avg_spend_per_customer\">5,279,088</citation-number> of online spend each (≈$45.5k per order vs ~$224–580 for everyone else). Excluding that group the correlation drops to <citation-number id=\"query_fa62bb2484eac013\" column=\"pearson_r\">0.561</citation-number> — a real but moderate positive relationship.\n\n**2. Shape of the relationship (excluding the $10M group)**\n\nAverage spend per customer rises with income, but is not strictly monotonic:\n\n- $10k–$30k: <citation-number id=\"query_15abaf4e3b0ce341\" column=\"avg_spend_per_customer\">30,812</citation-number> per customer, but spread over <citation-number id=\"query_15abaf4e3b0ce341\" column=\"avg_orders_per_customer\">128</citation-number> small orders (<citation-number id=\"query_15abaf4e3b0ce341\" column=\"avg_spend_per_order\">240</citation-number> each)\n- $40k–$70k: <citation-number id=\"query_15abaf4e3b0ce341\" column=\"avg_spend_per_customer\">35,631</citation-number> per customer, but fewer, larger orders (<citation-number id=\"query_15abaf4e3b0ce341\" column=\"avg_spend_per_order\">553</citation-number>)\n- $80k–$100k: <citation-number id=\"query_15abaf4e3b0ce341\" column=\"avg_spend_per_customer\">36,974</citation-number> per customer\n- $110k–$170k: <citation-number id=\"query_15abaf4e3b0ce341\" column=\"avg_spend_per_customer\">65,470</citation-number> per customer — roughly double the low bands\n\nSo the income effect is concentrated in two things: **order size** jumps ~2.3× between the sub-$30k and $40k+ groups, and **order frequency** jumps again for the $110k+ group. Units per customer are nearly identical at the two extremes (~206), meaning high-income customers aren't buying more items — they buy at higher prices.\n\n**Caveats**\n- Amounts are gross `SalesAmount` (returns not netted); `FactOnlineSales` is USD.\n- The $10M income code behaves like a sentinel/unknown value rather than a real income, so I excluded it from the headline correlation and reported both figures.\n- This is correlation, not causation: income here co-varies with education/occupation, and the ordering-pattern shifts above track those cohorts too.\n\nThat's the relationship — want me to also check whether income or occupation explains more of the online spend variance?"
+        }
+      ],
+      "results": {
+        "query_15abaf4e3b0ce341": {
+          "sql": "WITH c AS (\n  SELECT cu.CustomerKey, cu.YearlyIncome AS income,\n         SUM(f.SalesAmount) AS spend,\n         COUNT(DISTINCT f.SalesOrderNumber) AS orders,\n         SUM(f.SalesQuantity) AS qty\n  FROM internal.retail.FactOnlineSales f\n  JOIN internal.retail.DimCustomer cu ON f.CustomerKey = cu.CustomerKey\n  WHERE cu.YearlyIncome < 10000000\n  GROUP BY cu.CustomerKey, cu.YearlyIncome\n)\nSELECT CASE WHEN income <= 30000 THEN '1. $10k-$30k'\n            WHEN income <= 70000 THEN '2. $40k-$70k'\n            WHEN income <= 100000 THEN '3. $80k-$100k'\n            ELSE '4. $110k-$170k' END AS income_band,\n       COUNT(*) AS customers,\n       SUM(spend) AS total_online_spend,\n       AVG(spend) AS avg_spend_per_customer,\n       AVG(orders) AS avg_orders_per_customer,\n       SUM(spend) / SUM(orders) AS avg_spend_per_order,\n       AVG(qty) AS avg_units_per_customer\nFROM c\nGROUP BY 1\nORDER BY 1",
+          "columns": [
+            "income_band",
+            "customers",
+            "total_online_spend",
+            "avg_spend_per_customer",
+            "avg_orders_per_customer",
+            "avg_spend_per_order",
+            "avg_units_per_customer"
+          ],
+          "row_count": 4,
+          "rows": [
+            [
+              "1. $10k-$30k",
+              5209,
+              160501841.90160024,
+              30812.409656671192,
+              128.19216740257247,
+              240.36109444899571,
+              206.3816471491649
+            ],
+            [
+              "2. $40k-$70k",
+              8893,
+              316867907.61530036,
+              35631.160195131044,
+              64.38535927133701,
+              553.4046963219056,
+              118.40076464635106
+            ],
+            [
+              "3. $80k-$100k",
+              2755,
+              101863662.55610006,
+              36974.10619096191,
+              71.08203266787659,
+              520.1610702907101,
+              127.75099818511796
+            ],
+            [
+              "4. $110k-$170k",
+              1627,
+              106520269.98509991,
+              65470.35647516897,
+              120.19913952059004,
+              544.6824056835609,
+              206.58881376767056
+            ]
+          ]
+        },
+        "query_0b9797cd1b96d97a": {
+          "sql": "WITH c AS (\n  SELECT cu.CustomerKey, cu.YearlyIncome AS income,\n         SUM(f.SalesAmount) AS spend,\n         COUNT(DISTINCT f.SalesOrderNumber) AS orders,\n         SUM(f.SalesQuantity) AS qty\n  FROM internal.retail.FactOnlineSales f\n  JOIN internal.retail.DimCustomer cu ON f.CustomerKey = cu.CustomerKey\n  GROUP BY cu.CustomerKey, cu.YearlyIncome\n)\nSELECT income AS yearly_income,\n       COUNT(*) AS customers,\n       SUM(spend) AS total_online_spend,\n       AVG(spend) AS avg_spend_per_customer,\n       AVG(orders) AS avg_orders_per_customer,\n       SUM(spend) / SUM(orders) AS avg_spend_per_order,\n       AVG(qty) AS avg_units_per_customer\nFROM c\nGROUP BY income\nORDER BY income",
+          "columns": [
+            "yearly_income",
+            "customers",
+            "total_online_spend",
+            "avg_spend_per_customer",
+            "avg_orders_per_customer",
+            "avg_spend_per_order",
+            "avg_units_per_customer"
+          ],
+          "row_count": 17,
+          "rows": [
+            [
+              10000,
+              1155,
+              31661855.75989998,
+              27412.862129783534,
+              121.88138528138528,
+              224.91426452444702,
+              190.8822510822511
+            ],
+            [
+              20000,
+              1767,
+              51556420.26079996,
+              29177.374227956967,
+              125.13016411997737,
+              233.1761844408763,
+              198.64402942840974
+            ],
+            [
+              30000,
+              2287,
+              77283565.88089998,
+              33792.55176252732,
+              133.74508089199824,
+              252.66388518479764,
+              220.18758198513336
+            ],
+            [
+              40000,
+              2747,
+              110156864.45999995,
+              40100.787935930086,
+              75.36876592646523,
+              532.061092456457,
+              140.96978522024025
+            ],
+            [
+              50000,
+              670,
+              22945183.012399994,
+              34246.54180955223,
+              59.18358208955224,
+              578.6493584949435,
+              110.36119402985075
+            ],
+            [
+              60000,
+              3127,
+              104710083.09840013,
+              33485.7956822514,
+              58.487687879756955,
+              572.5272599439018,
+              107.05340582027502
+            ],
+            [
+              70000,
+              2349,
+              79055777.04449998,
+              33655.07749872285,
+              60.875691783737764,
+              552.849199944754,
+              109.40655598126862
+            ],
+            [
+              80000,
+              1342,
+              48477081.36540001,
+              36123.011449627425,
+              68.2123695976155,
+              529.5668756666413,
+              122.80402384500745
+            ],
+            [
+              90000,
+              842,
+              31532759.57859999,
+              37449.83322874108,
+              73.00356294536817,
+              512.9863765247521,
+              130.7684085510689
+            ],
+            [
+              100000,
+              571,
+              21853821.61210001,
+              38272.89249054292,
+              74.99299474605955,
+              510.3529018962661,
+              134.92819614711033
+            ],
+            [
+              110000,
+              474,
+              30183015.965099994,
+              63677.248871518976,
+              119.18565400843882,
+              534.2694085230289,
+              207.25527426160338
+            ],
+            [
+              120000,
+              332,
+              21528827.361299995,
+              64845.86554608432,
+              120.1867469879518,
+              539.5425633126158,
+              206.35542168674698
+            ],
+            [
+              130000,
+              512,
+              34259578.26329997,
+              66913.23879550776,
+              120.85546875,
+              553.6633094686314,
+              207.697265625
+            ],
+            [
+              150000,
+              103,
+              6861458.9794000015,
+              66616.10659611651,
+              120.70873786407768,
+              551.8747671036758,
+              204.3495145631068
+            ],
+            [
+              160000,
+              94,
+              6147790.9689,
+              65402.031584042554,
+              120.14893617021276,
+              544.3413289268638,
+              202.89361702127658
+            ],
+            [
+              170000,
+              112,
+              7539598.4470999995,
+              67317.84327767856,
+              121.09821428571429,
+              555.8945990636289,
+              204.55357142857142
+            ],
+            [
+              10000000,
+              385,
+              2032448947.7500975,
+              5279088.17597428,
+              115.91428571428571,
+              45543.03331503568,
+              25224.384415584416
+            ]
+          ]
+        },
+        "query_698a55160fc4d718": {
+          "sql": "WITH c AS (\n  SELECT cu.CustomerKey, cu.YearlyIncome AS income, SUM(f.SalesAmount) AS spend, SUM(f.SalesQuantity) AS qty, COUNT(DISTINCT f.SalesOrderNumber) AS orders\n  FROM internal.retail.FactOnlineSales f\n  JOIN internal.retail.DimCustomer cu ON f.CustomerKey = cu.CustomerKey\n  GROUP BY cu.CustomerKey, cu.YearlyIncome\n)\nSELECT COUNT(*) AS customers,\n       AVG(income) AS avg_income,\n       AVG(spend) AS avg_spend,\n       (COUNT(*)*SUM(income*spend) - SUM(income)*SUM(spend))\n         / SQRT((COUNT(*)*SUM(income*income) - SUM(income)*SUM(income))\n              * (COUNT(*)*SUM(spend*spend) - SUM(spend)*SUM(spend))) AS pearson_r\nFROM c",
+          "columns": [
+            "customers",
+            "avg_income",
+            "avg_spend",
+            "pearson_r"
+          ],
+          "row_count": 1,
+          "rows": [
+            [
+              18869,
+              260174.8900312682,
+              144056.52815773594,
+              0.7349257619515511
+            ]
+          ]
+        },
+        "query_fa62bb2484eac013": {
+          "sql": "WITH c AS (\n  SELECT cu.CustomerKey, cu.YearlyIncome AS income, SUM(f.SalesAmount) AS spend\n  FROM internal.retail.FactOnlineSales f\n  JOIN internal.retail.DimCustomer cu ON f.CustomerKey = cu.CustomerKey\n  GROUP BY cu.CustomerKey, cu.YearlyIncome\n)\nSELECT CASE WHEN income >= 10000000 THEN 'incl. $10M group' ELSE 'excl. $10M group' END AS population,\n       COUNT(*) AS customers,\n       AVG(income) AS avg_income,\n       AVG(spend) AS avg_spend,\n       (COUNT(*)*SUM(income*spend) - SUM(income)*SUM(spend))\n         / SQRT((COUNT(*)*SUM(income*income) - SUM(income)*SUM(income))\n              * (COUNT(*)*SUM(spend*spend) - SUM(spend)*SUM(spend))) AS pearson_r\nFROM c\nGROUP BY 1\nORDER BY customers DESC",
+          "columns": [
+            "population",
+            "customers",
+            "avg_income",
+            "avg_spend",
+            "pearson_r"
+          ],
+          "row_count": 2,
+          "rows": [
+            [
+              "excl. $10M group",
+              18484,
+              57305.77797013633,
+              37099.852957049356,
+              0.5607060261161805
+            ],
+            [
+              "incl. $10M group",
+              385,
+              10000000,
+              5279088.175974599,
+              null
+            ]
+          ]
+        }
+      }
+    }
+  }
+}

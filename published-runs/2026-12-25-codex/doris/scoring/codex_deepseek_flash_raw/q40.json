@@ -1,0 +1,13 @@
+{
+  "question_id": 40,
+  "verdict": "fail",
+  "analytical_verdict": "fail",
+  "reason": "The candidate returns NULL instead of the expected approximately 1.935 billion EUR, failing to compute any converted online sales.",
+  "skipped_judge": false,
+  "judge_tokens_in": 5418,
+  "judge_tokens_out": 148,
+  "judge_latency_ms": 2636,
+  "judge_model": "k3.2-flash",
+  "judge_protocol": "analytical-v10",
+  "system": "codex_deepseek_flash_raw"
+}

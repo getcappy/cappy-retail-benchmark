@@ -1,0 +1,13 @@
+{
+  "question_id": 7,
+  "verdict": "fail",
+  "analytical_verdict": "pass",
+  "reason": "The candidate returns 10 products all tied at the maximum price; although its tie selection and ordering differ from the reference, cutoff substitutions are allowed for analytically graded top-N results when no tie-breaker is specified.",
+  "skipped_judge": false,
+  "judge_tokens_in": 7016,
+  "judge_tokens_out": 826,
+  "judge_latency_ms": 6504,
+  "judge_model": "k3.2-flash",
+  "judge_protocol": "analytical-v10",
+  "system": "cappy"
+}

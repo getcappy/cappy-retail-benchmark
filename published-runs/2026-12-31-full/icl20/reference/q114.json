@@ -1,0 +1,86 @@
+{
+  "question_id": 114,
+  "exec_ms": 16,
+  "error": null,
+  "sql": "WITH assigned AS (SELECT DISTINCT EmployeeKey FROM internal.retail.DimSalesTerritory), reports AS (SELECT e.ParentEmployeeKey AS manager_key, COUNT() AS direct_reports, COUNT(CASE WHEN t.EmployeeKey IS NULL THEN 1 ELSE NULL END) AS unassigned_reports FROM internal.retail.DimEmployee AS e LEFT JOIN assigned AS t ON e.EmployeeKey = t.EmployeeKey WHERE NOT e.ParentEmployeeKey IS NULL GROUP BY e.ParentEmployeeKey) SELECT m.EmployeeKey AS manager_key, CONCAT(CONCAT(m.FirstName, ' '), m.LastName) AS manager_name, r.direct_reports, r.unassigned_reports, ROUND(r.unassigned_reports * 100.0 / r.direct_reports, 4) AS unassigned_pct FROM reports AS r JOIN internal.retail.DimEmployee AS m ON r.manager_key = m.EmployeeKey ORDER BY unassigned_pct DESC, CASE WHEN manager_key IS NULL THEN 1 ELSE 0 END, manager_key LIMIT 10",
+  "rows": [
+    [
+      1,
+      "Kim Abercrombie",
+      7,
+      7,
+      "100.0000"
+    ],
+    [
+      2,
+      "Sagiv Hadaya",
+      6,
+      6,
+      "100.0000"
+    ],
+    [
+      3,
+      "Luka Abrus",
+      5,
+      5,
+      "100.0000"
+    ],
+    [
+      4,
+      "Kirk Nason",
+      3,
+      3,
+      "100.0000"
+    ],
+    [
+      5,
+      "Humberto Acevedo",
+      3,
+      3,
+      "100.0000"
+    ],
+    [
+      18,
+      "Pieter Uittenbogaard",
+      5,
+      5,
+      "100.0000"
+    ],
+    [
+      6,
+      "Yoichiro Okada",
+      65,
+      0,
+      "0.0000"
+    ],
+    [
+      7,
+      "Pilar Ackerman",
+      33,
+      0,
+      "0.0000"
+    ],
+    [
+      8,
+      "Aaron Painter",
+      33,
+      0,
+      "0.0000"
+    ],
+    [
+      9,
+      "Terry Adams",
+      89,
+      0,
+      "0.0000"
+    ]
+  ],
+  "columns": [
+    "manager_key",
+    "manager_name",
+    "direct_reports",
+    "unassigned_reports",
+    "unassigned_pct"
+  ],
+  "row_count": 10
+}

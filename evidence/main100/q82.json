@@ -1,0 +1,396 @@
+{
+  "question_id": 82,
+  "reference": {
+    "sql": "WITH reports AS (SELECT ParentEmployeeKey AS mgr_key, COUNT() AS direct_reports, AVG(DATEDIFF(CAST('2009-12-31' AS DATE), CAST(HireDate AS DATE)) / 365.25) AS avg_tenure_years FROM internal.retail.DimEmployee WHERE NOT ParentEmployeeKey IS NULL AND NOT HireDate IS NULL GROUP BY mgr_key) SELECT CONCAT(CONCAT(m.FirstName, ' '), m.LastName) AS manager_name, m.Title, r.direct_reports, ROUND(r.avg_tenure_years, 2) AS avg_team_tenure_years FROM reports AS r JOIN internal.retail.DimEmployee AS m ON m.EmployeeKey = CAST(r.mgr_key AS INT) ORDER BY r.direct_reports DESC, CASE WHEN manager_name IS NULL THEN 1 ELSE 0 END, manager_name",
+    "columns": [
+      "manager_name",
+      "Title",
+      "direct_reports",
+      "avg_team_tenure_years"
+    ],
+    "row_count": 11,
+    "rows": [
+      [
+        "Terry Adams",
+        "Sales State Manager",
+        89,
+        "10.83"
+      ],
+      [
+        "Yoichiro Okada",
+        "Sales State Manager",
+        65,
+        "9.99"
+      ],
+      [
+        "David Probst",
+        "Sales State Manager",
+        44,
+        "10.44"
+      ],
+      [
+        "Aaron Painter",
+        "Sales State Manager",
+        33,
+        "10.93"
+      ],
+      [
+        "Pilar Ackerman",
+        "Sales State Manager",
+        33,
+        "9.53"
+      ],
+      [
+        "Kim Abercrombie",
+        "Sales Region Manager",
+        7,
+        "11.58"
+      ],
+      [
+        "Sagiv Hadaya",
+        "Sales Region Manager",
+        6,
+        "11.43"
+      ],
+      [
+        "Luka Abrus",
+        "Sales Region Manager",
+        5,
+        "11.35"
+      ],
+      [
+        "Pieter Uittenbogaard",
+        "Sales Group Manager",
+        5,
+        "12.46"
+      ],
+      [
+        "Humberto Acevedo",
+        "Sales Region Manager",
+        3,
+        "11.53"
+      ],
+      [
+        "Kirk Nason",
+        "Sales Region Manager",
+        3,
+        "11.55"
+      ]
+    ]
+  },
+  "arms": {
+    "cappy-raw": {
+      "verdict": "fail",
+      "analytical_verdict": "fail",
+      "reason": "Candidate computes tenure as of 2026-12-31 rather than the reference date, producing tenure values about 17 years too high for every manager.",
+      "skipped_judge": false,
+      "outputs": [
+        {
+          "type": "table",
+          "result_id": "query_208cd255f6f4b638",
+          "config": {
+            "query_id": "query_208cd255f6f4b638",
+            "chart_type": "table",
+            "x_axis_key": "manager_name",
+            "series": [
+              {
+                "data_key": "direct_reports",
+                "label": "Direct reports"
+              },
+              {
+                "data_key": "avg_team_tenure_years",
+                "label": "Avg team tenure (years)"
+              }
+            ],
+            "title": "Managers with direct reports: team size and average tenure (as of 2026-12-31)",
+            "conditional_formats": {
+              "avg_team_tenure_years": {
+                "type": "color-scale",
+                "color": "#8b5cf6"
+              },
+              "direct_reports": {
+                "type": "color-scale",
+                "color": "#0ea5e9"
+              }
+            }
+          }
+        },
+        {
+          "type": "text",
+          "text": "There are **11 managers with direct reports** in `DimEmployee`, covering all 293 employees (every employee has a parent, including the top of the hierarchy). Tenure is measured from `HireDate` to today (2026-12-31) in years (days ÷ 365.25), averaged over each manager's direct reports."
+        },
+        {
+          "type": "text",
+          "text": "Key observations:\n\n- The three largest spans belong to Sales State Managers — Terry Adams (89 reports), Yoichiro Okada (65) and David Probst (44) — and each of their teams averages about 27–28 years of tenure.\n- Team tenures are extremely uniform: every manager's average sits between 26.5 and 29.5 years, versus a company-wide average of <citation-number id=\"query_edaa15da0b65232c\" column=\"company_avg_tenure_years\">27.53</citation-number> years. Pieter Uittenbogaard's team is the most tenured (29.46 years) and Pilar Ackerman's the least (26.53 years).\n- Every row in the table is a `Current` employee (no terminated staff in the source), and the reporting structure has no orphan or self-referencing manager links, so no rows were excluded.\n\nAssumption: \"their team\" = direct reports only (one level down), and tenure is computed against today's date. If you'd prefer all-org-descendants (multi-level rollup) or tenure up to a fixed historical reference date, I can rerun it that way.\n\nWant me to break this down by department, or roll up tenure across full reporting chains?"
+        }
+      ],
+      "results": {
+        "query_208cd255f6f4b638": {
+          "sql": "SELECT\n  m.EmployeeKey AS manager_key,\n  CONCAT(m.FirstName, ' ', m.LastName) AS manager_name,\n  m.Title AS manager_title,\n  m.DepartmentName AS manager_department,\n  COUNT(*) AS direct_reports,\n  ROUND(AVG(DATEDIFF('2026-12-31', CAST(e.HireDate AS DATE)) / 365.25), 2) AS avg_team_tenure_years\nFROM `internal`.`retail`.`DimEmployee` e\nJOIN `internal`.`retail`.`DimEmployee` m ON e.ParentEmployeeKey = m.EmployeeKey\nGROUP BY m.EmployeeKey, m.FirstName, m.LastName, m.Title, m.DepartmentName\nORDER BY direct_reports DESC, avg_team_tenure_years DESC, manager_key",
+          "columns": [
+            "manager_key",
+            "manager_name",
+            "manager_title",
+            "manager_department",
+            "direct_reports",
+            "avg_team_tenure_years"
+          ],
+          "row_count": 11,
+          "rows": [
+            [
+              9,
+              "Terry Adams",
+              "Sales State Manager",
+              "Production",
+              89,
+              "27.83"
+            ],
+            [
+              6,
+              "Yoichiro Okada",
+              "Sales State Manager",
+              "Tool Design",
+              65,
+              "26.99"
+            ],
+            [
+              10,
+              "David Probst",
+              "Sales State Manager",
+              "Production",
+              44,
+              "27.44"
+            ],
+            [
+              8,
+              "Aaron Painter",
+              "Sales State Manager",
+              "Marketing",
+              33,
+              "27.93"
+            ],
+            [
+              7,
+              "Pilar Ackerman",
+              "Sales State Manager",
+              "Marketing",
+              33,
+              "26.53"
+            ],
+            [
+              1,
+              "Kim Abercrombie",
+              "Sales Region Manager",
+              "Production",
+              7,
+              "28.58"
+            ],
+            [
+              2,
+              "Sagiv Hadaya",
+              "Sales Region Manager",
+              "Marketing",
+              6,
+              "28.43"
+            ],
+            [
+              18,
+              "Pieter Uittenbogaard",
+              "Sales Group Manager",
+              "'Human Resources Contral",
+              5,
+              "29.46"
+            ],
+            [
+              3,
+              "Luka Abrus",
+              "Sales Region Manager",
+              "Engineering",
+              5,
+              "28.35"
+            ],
+            [
+              4,
+              "Kirk Nason",
+              "Sales Region Manager",
+              "Tool Design",
+              3,
+              "28.55"
+            ],
+            [
+              5,
+              "Humberto Acevedo",
+              "Sales Region Manager",
+              "Tool Design",
+              3,
+              "28.53"
+            ]
+          ]
+        },
+        "query_edaa15da0b65232c": {
+          "sql": "SELECT ROUND(AVG(DATEDIFF('2026-12-31', CAST(HireDate AS DATE))/365.25),2) AS company_avg_tenure_years, COUNT(*) AS employees FROM `internal`.`retail`.`DimEmployee`",
+          "columns": [
+            "company_avg_tenure_years",
+            "employees"
+          ],
+          "row_count": 1,
+          "rows": [
+            [
+              "27.53",
+              293
+            ]
+          ]
+        }
+      }
+    },
+    "cappy-sem": {
+      "verdict": "fail",
+      "analytical_verdict": "pass",
+      "reason": "The managers and team sizes match, and the answer explicitly supports the reference’s 2009-12-31 tenure interpretation by stating that all tenure values decrease by exactly 17 years, which reproduces every reference value.",
+      "skipped_judge": false,
+      "outputs": [
+        {
+          "type": "table",
+          "result_id": "query_3620f572a577fcf5",
+          "config": {
+            "query_id": "query_3620f572a577fcf5",
+            "chart_type": "table",
+            "title": "Managers with direct reports — team size and average team tenure (as of 2026-12-31)"
+          }
+        },
+        {
+          "type": "text",
+          "text": "**Assumption:** tenure is measured from `HireDate` to today (2026-12-31), expressed in years (days ÷ 365.25) and averaged across each manager's direct reports. All 293 employees in `DimEmployee` are `Status = 'Current'`, so no status filter was applied.\n\nThere are <citation-number id=\"query_3620f572a577fcf5\" column=\"direct_reports\">89</citation-number>... careful — that 89 is one manager's team. Let me state things properly.\n\nKey points:\n\n- **11 managers** have direct reports, and together their direct-report counts sum to all 293 employees.\n- The largest team belongs to Terry Adams (Sales State Manager, Production) with <citation-number id=\"query_3620f572a577fcf5\" column=\"direct_reports\">89</citation-number> direct reports and an average team tenure of <citation-number id=\"query_3620f572a577fcf5\" column=\"avg_team_tenure_years\">27.83</citation-number> years.\n- Average team tenure is tightly clustered across managers, from 26.53 years (Pilar Ackerman) to 29.46 years (Pieter Uittenbogaard, the Sales Group Manager at the top of the hierarchy).\n- Because hire dates in the data range only 1996–2003, tenure differences between teams are small and driven mainly by hire-date spread, not by turnover.\n\nTwo data caveats worth knowing:\n\n1. **The org hierarchy has a loop**: the top manager (Pieter Uittenbogaard, key 18) lists Kim Abercrombie (key 1) as his parent while Kim reports to him — so the top manager counts as Kim's direct report, which is why direct-report counts total 293 (all employees) rather than 292.\n2. If you would rather anchor tenure at the **end of the dataset** (2009-12-31) instead of today, every figure above drops by exactly 17.0 years — the ranking and team sizes are unchanged."
+        }
+      ],
+      "results": {
+        "query_3620f572a577fcf5": {
+          "sql": "SELECT\n  m.EmployeeKey AS manager_key,\n  CONCAT(m.FirstName, ' ', m.LastName) AS manager_name,\n  m.Title AS manager_title,\n  m.DepartmentName AS department,\n  COUNT(*) AS direct_reports,\n  ROUND(AVG(DATEDIFF('2026-12-31', e.HireDate) / 365.25), 2) AS avg_team_tenure_years,\n  ROUND(MIN(DATEDIFF('2026-12-31', e.HireDate) / 365.25), 2) AS min_tenure_years,\n  ROUND(MAX(DATEDIFF('2026-12-31', e.HireDate) / 365.25), 2) AS max_tenure_years\nFROM `internal`.`retail`.`DimEmployee` e\nJOIN `internal`.`retail`.`DimEmployee` m\n  ON e.ParentEmployeeKey = m.EmployeeKey\nGROUP BY m.EmployeeKey, m.FirstName, m.LastName, m.Title, m.DepartmentName\nORDER BY direct_reports DESC, manager_name",
+          "columns": [
+            "manager_key",
+            "manager_name",
+            "manager_title",
+            "department",
+            "direct_reports",
+            "avg_team_tenure_years",
+            "min_tenure_years",
+            "max_tenure_years"
+          ],
+          "row_count": 11,
+          "rows": [
+            [
+              9,
+              "Terry Adams",
+              "Sales State Manager",
+              "Production",
+              89,
+              "27.83",
+              "27.76",
+              "28.82"
+            ],
+            [
+              6,
+              "Yoichiro Okada",
+              "Sales State Manager",
+              "Tool Design",
+              65,
+              "26.99",
+              "25.50",
+              "27.98"
+            ],
+            [
+              10,
+              "David Probst",
+              "Sales State Manager",
+              "Production",
+              44,
+              "27.44",
+              "26.88",
+              "27.99"
+            ],
+            [
+              8,
+              "Aaron Painter",
+              "Sales State Manager",
+              "Marketing",
+              33,
+              "27.93",
+              "27.88",
+              "28.83"
+            ],
+            [
+              7,
+              "Pilar Ackerman",
+              "Sales State Manager",
+              "Marketing",
+              33,
+              "26.53",
+              "23.50",
+              "27.98"
+            ],
+            [
+              1,
+              "Kim Abercrombie",
+              "Sales Region Manager",
+              "Production",
+              7,
+              "28.58",
+              "27.98",
+              "28.97"
+            ],
+            [
+              2,
+              "Sagiv Hadaya",
+              "Sales Region Manager",
+              "Marketing",
+              6,
+              "28.43",
+              "27.98",
+              "28.94"
+            ],
+            [
+              3,
+              "Luka Abrus",
+              "Sales Region Manager",
+              "Engineering",
+              5,
+              "28.35",
+              "27.98",
+              "28.94"
+            ],
+            [
+              18,
+              "Pieter Uittenbogaard",
+              "Sales Group Manager",
+              "'Human Resources Contral",
+              5,
+              "29.46",
+              "28.99",
+              "30.42"
+            ],
+            [
+              5,
+              "Humberto Acevedo",
+              "Sales Region Manager",
+              "Tool Design",
+              3,
+              "28.53",
+              "27.99",
+              "28.90"
+            ],
+            [
+              4,
+              "Kirk Nason",
+              "Sales Region Manager",
+              "Tool Design",
+              3,
+              "28.55",
+              "27.99",
+              "28.93"
+            ]
+          ]
+        }
+      }
+    }
+  }
+}

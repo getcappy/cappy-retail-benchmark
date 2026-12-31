@@ -1,0 +1,13 @@
+{
+  "question_id": 11,
+  "verdict": "pass",
+  "analytical_verdict": "pass",
+  "reason": "The candidate returns identical category totals with only negligible floating-point differences, using a semantically equivalent grouping.",
+  "skipped_judge": false,
+  "judge_tokens_in": 4226,
+  "judge_tokens_out": 99,
+  "judge_latency_ms": 1930,
+  "judge_model": "k3.2-flash",
+  "judge_protocol": "cube-4c37310-kimi",
+  "system": "codex_gpt_6_3_astra_semantic"
+}

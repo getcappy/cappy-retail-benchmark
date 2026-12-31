@@ -1,0 +1,13 @@
+{
+  "question_id": 35,
+  "verdict": "pass",
+  "analytical_verdict": "pass",
+  "reason": "The complete 293-row table matches all reference employee, title, and manager values after the verified name concatenation, with only extra columns and ordering differences.",
+  "skipped_judge": false,
+  "judge_tokens_in": 10771,
+  "judge_tokens_out": 746,
+  "judge_latency_ms": 6495,
+  "judge_model": "k3.2-flash",
+  "judge_protocol": "analytical-v10",
+  "system": "cappy"
+}

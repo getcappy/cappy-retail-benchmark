@@ -1,0 +1,80 @@
+{
+  "question_id": 59,
+  "reference": {
+    "sql": "SELECT COUNT(*) AS holiday_days FROM internal.retail.DimDate WHERE IsHoliday = 'Yes'",
+    "columns": [
+      "holiday_days"
+    ],
+    "row_count": 1,
+    "rows": [
+      [
+        731
+      ]
+    ]
+  },
+  "arms": {
+    "cappy-raw": {
+      "verdict": "pass",
+      "analytical_verdict": "pass",
+      "reason": "The candidate explicitly reports 731 holiday days, matching the reference, and its yearly breakdown sums to the same total.",
+      "skipped_judge": false,
+      "outputs": [
+        {
+          "type": "text",
+          "text": "The DimDate calendar has **731 holiday days** marked `IsHoliday = 'Yes'` — roughly 104–105 per year, out of 2,556 total calendar days spanning 2005-01-01 to 2011-12-31 (the remaining 1,825 days are marked `No`).\n\nHoliday days by calendar year:\n\n<table><caption>Holiday days in DimDate by calendar year</caption><thead><tr><th>Calendar year</th><th>Holiday days</th></tr></thead><tbody><tr><td>2005</td><td>105</td></tr><tr><td>2006</td><td>105</td></tr><tr><td>2007</td><td>104</td></tr><tr><td>2008</td><td>104</td></tr><tr><td>2009</td><td>104</td></tr><tr><td>2010</td><td>104</td></tr><tr><td>2011</td><td>105</td></tr></tbody></table>\n\nNote the calendar only carries a Yes/No holiday flag, so this counts holiday *days*, not named holidays.\n\nIf you'd like, I can also break these holiday days down by weekday or check how sales behave on holidays."
+        }
+      ],
+      "results": {}
+    },
+    "cappy-sem": {
+      "verdict": "pass",
+      "analytical_verdict": "pass",
+      "reason": "The candidate’s final answer states 731 holidays, exactly matching the reference count, and its supporting query uses the same IsHoliday = 'Yes' filter.",
+      "skipped_judge": false,
+      "outputs": [
+        {
+          "type": "text",
+          "text": "There are **731 holiday dates** in the calendar (`DimDate.IsHoliday = 'Yes'`), covering <citation-number id=\"query_0023ca5b71ab187e\" column=\"first_holiday\">2005-01-01</citation-number> through <citation-number id=\"query_0023ca5b71ab187e\" column=\"last_holiday\">2011-12-31</citation-number> — 7 calendar years.\n\n<display_chart\">\n<query_id>query_86355b539a837f07</query_id>\n<chart_type>table</chart_type>\n<title>Holiday days per calendar year</title>\n</display_chart>\n\nTwo things worth knowing before you build on this flag:\n\n- Every holiday-flagged day is also a weekend day: <citation-number id=\"query_48563fb11c7ca2cf\" column=\"day_count\">366</citation-number> Saturdays and <citation-number id=\"query_48563fb11c7ca2cf\" column=\"day_count\">365</citation-number> Sundays, and no weekday is flagged. In this dataset `IsHoliday` behaves like \"non-working day\" (weekend) rather than named public holidays, so a \"holiday sales\" slice and a \"weekend sales\" slice return the same rows.\n- For true holidays you would need an external holiday table; the calendar doesn't carry named-holiday information beyond that flag.\n\nLet me know if you want the holiday dates listed out or joined to sales for a holiday vs. weekday comparison."
+        }
+      ],
+      "results": {
+        "query_0023ca5b71ab187e": {
+          "sql": "SELECT COUNT(*) AS holiday_count,\n       MIN(DateKey) AS first_holiday,\n       MAX(DateKey) AS last_holiday,\n       COUNT(DISTINCT CalendarYear) AS years_covered\nFROM `internal`.`retail`.`DimDate`\nWHERE IsHoliday = 'Yes'",
+          "columns": [
+            "holiday_count",
+            "first_holiday",
+            "last_holiday",
+            "years_covered"
+          ],
+          "row_count": 1,
+          "rows": [
+            [
+              731,
+              "2005-01-01",
+              "2011-12-31",
+              7
+            ]
+          ]
+        },
+        "query_48563fb11c7ca2cf": {
+          "sql": "SELECT CalendarDayOfWeekLabel, COUNT(*) AS day_count\nFROM `internal`.`retail`.`DimDate`\nWHERE IsHoliday = 'Yes'\nGROUP BY CalendarDayOfWeekLabel\nORDER BY day_count DESC",
+          "columns": [
+            "CalendarDayOfWeekLabel",
+            "day_count"
+          ],
+          "row_count": 2,
+          "rows": [
+            [
+              "Saturday",
+              366
+            ],
+            [
+              "Sunday",
+              365
+            ]
+          ]
+        }
+      }
+    }
+  }
+}

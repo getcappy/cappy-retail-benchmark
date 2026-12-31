@@ -1,0 +1,37 @@
+{
+  "question_id": 89,
+  "model": "deepseek-flash",
+  "sql": "WITH customer_metrics AS (\n  SELECT\n    CustomerKey,\n    SUM(SalesAmount) AS total_spend,\n    COUNT(DISTINCT ProductKey) AS distinct_products,\n    MAX(DateKey) AS last_purchase_date\n  FROM retail.FactOnlineSales\n  GROUP BY CustomerKey\n),\nsegmented AS (\n  SELECT\n    CustomerKey,\n    total_spend,\n    distinct_products,\n    CASE\n      WHEN dateDiff('month', last_purchase_date, toDate('2009-12-31')) <= 6 THEN 'Active'\n      WHEN dateDiff('month', last_purchase_date, toDate('2009-12-31')) <= 12 THEN 'At Risk'\n      ELSE 'Churned'\n    END AS recency_segment\n  FROM customer_metrics\n)\nSELECT\n  recency_segment,\n  COUNT(*) AS customer_count,\n  AVG(total_spend) AS avg_spend,\n  AVG(distinct_products) AS avg_product_variety\nFROM segmented\nGROUP BY recency_segment\nORDER BY recency_segment;",
+  "tokens_in": 5952,
+  "tokens_out": 422,
+  "latency_ms_gen": 2227,
+  "latency_ms_exec": 51,
+  "variant": "semantic",
+  "rows": [
+    [
+      "Active",
+      16890,
+      76861.78514268542,
+      74.97377146240379
+    ],
+    [
+      "At Risk",
+      1841,
+      344026.72974015586,
+      138.58229223248236
+    ],
+    [
+      "Churned",
+      138,
+      5700390.357222746,
+      780.3623188405797
+    ]
+  ],
+  "columns": [
+    "recency_segment",
+    "customer_count",
+    "avg_spend",
+    "avg_product_variety"
+  ],
+  "row_count": 3
+}

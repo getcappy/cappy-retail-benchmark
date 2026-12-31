@@ -1,0 +1,97 @@
+{
+  "question_id": 82,
+  "model": "deepseek-flash",
+  "sql": "SELECT\n    m.EmployeeKey,\n    m.FirstName,\n    m.LastName,\n    count(*) AS direct_report_count,\n    round(avg(dateDiff('day', toDateOrNull(e.HireDate), toDate('2009-12-31')) / 365.25), 2) AS avg_hire_tenure_years\nFROM retail.DimEmployee AS e\nINNER JOIN retail.DimEmployee AS m\n    ON e.ParentEmployeeKey IS NOT NULL\n   AND toInt32(e.ParentEmployeeKey) = m.EmployeeKey\nWHERE toDateOrNull(e.HireDate) IS NOT NULL\nGROUP BY m.EmployeeKey, m.FirstName, m.LastName\nORDER BY direct_report_count DESC",
+  "tokens_in": 5940,
+  "tokens_out": 963,
+  "latency_ms_gen": 4819,
+  "latency_ms_exec": 5,
+  "variant": "semantic",
+  "rows": [
+    [
+      9,
+      "Terry",
+      "Adams",
+      89,
+      10.83
+    ],
+    [
+      6,
+      "Yoichiro",
+      "Okada",
+      65,
+      9.99
+    ],
+    [
+      10,
+      "David",
+      "Probst",
+      44,
+      10.44
+    ],
+    [
+      7,
+      "Pilar",
+      "Ackerman",
+      33,
+      9.53
+    ],
+    [
+      8,
+      "Aaron",
+      "Painter",
+      33,
+      10.93
+    ],
+    [
+      1,
+      "Kim",
+      "Abercrombie",
+      7,
+      11.58
+    ],
+    [
+      2,
+      "Sagiv",
+      "Hadaya",
+      6,
+      11.43
+    ],
+    [
+      3,
+      "Luka",
+      "Abrus",
+      5,
+      11.35
+    ],
+    [
+      18,
+      "Pieter",
+      "Uittenbogaard",
+      5,
+      12.46
+    ],
+    [
+      5,
+      "Humberto",
+      "Acevedo",
+      3,
+      11.53
+    ],
+    [
+      4,
+      "Kirk",
+      "Nason",
+      3,
+      11.55
+    ]
+  ],
+  "columns": [
+    "m.EmployeeKey",
+    "m.FirstName",
+    "m.LastName",
+    "direct_report_count",
+    "avg_hire_tenure_years"
+  ],
+  "row_count": 11
+}

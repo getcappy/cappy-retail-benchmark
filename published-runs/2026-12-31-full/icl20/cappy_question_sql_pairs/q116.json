@@ -1,0 +1,127 @@
+{
+  "question_id": 116,
+  "model": "deepseek-flash",
+  "context": "cappy_question_sql_pairs",
+  "delivery": {
+    "outputs": [
+      {
+        "type": "table",
+        "result_id": "query_7c2e46df1c626346",
+        "config": {
+          "query_id": "query_7c2e46df1c626346",
+          "chart_type": "table",
+          "title": "Top 10 outage subtypes by share of registered machines affected"
+        }
+      },
+      {
+        "type": "text",
+        "text": "Here are the ten outage subtypes affecting the largest share of the machine fleet.\n\nAffected machines are counted as distinct `MachineKey` in `FactITSLA`; the percentage base is all <citation-number id=\"query_fc8ff5947bc9d632\" column=\"dim_machines\">7816</citation-number> registered machines in `DimMachine`. Outage events are the ITSLA records for that subtype (156 subtypes total; no tie at the 10th position).\n\nUpgrade tops the list, hitting <citation-number id=\"query_7c2e46df1c626346\" column=\"pct_of_all_machines\">2.69</citation-number>% of the fleet. Across all ten, average events per affected machine stays close to 1, so these are mostly one-off events per machine rather than repeat failures."
+      }
+    ],
+    "linked_data": {
+      "query_7c2e46df1c626346": {
+        "sql": "WITH total AS (SELECT COUNT() AS all_machines FROM internal.retail.DimMachine),\nev AS (\n  SELECT o.OutageSubType AS outage_subtype,\n         COUNT(DISTINCT f.MachineKey) AS affected_machines,\n         COUNT() AS outage_events\n  FROM internal.retail.FactITSLA f\n  JOIN internal.retail.DimOutage o ON o.OutageKey = f.OutageKey\n  GROUP BY o.OutageSubType\n)\nSELECT ev.outage_subtype,\n       ev.affected_machines,\n       ev.outage_events,\n       ROUND(ev.affected_machines * 100.0 / t.all_machines, 2) AS pct_of_all_machines,\n       ROUND(ev.outage_events * 1.0 / NULLIF(ev.affected_machines, 0), 2) AS avg_events_per_machine\nFROM ev CROSS JOIN total t\nORDER BY pct_of_all_machines DESC, ev.outage_subtype\nLIMIT 10",
+        "rows": [
+          [
+            "Upgrade",
+            210,
+            224,
+            "2.69",
+            "1.07"
+          ],
+          [
+            "Other",
+            197,
+            203,
+            "2.52",
+            "1.03"
+          ],
+          [
+            "Install/Update Software",
+            156,
+            159,
+            "2.00",
+            "1.02"
+          ],
+          [
+            "Memory",
+            144,
+            148,
+            "1.84",
+            "1.03"
+          ],
+          [
+            "Vulnerability",
+            135,
+            142,
+            "1.73",
+            "1.05"
+          ],
+          [
+            "Power Supply",
+            106,
+            108,
+            "1.36",
+            "1.02"
+          ],
+          [
+            "NIC",
+            82,
+            86,
+            "1.05",
+            "1.05"
+          ],
+          [
+            "Decommission",
+            78,
+            78,
+            "1.00",
+            "1.00"
+          ],
+          [
+            "General",
+            71,
+            72,
+            "0.91",
+            "1.01"
+          ],
+          [
+            "Add Account",
+            68,
+            71,
+            "0.87",
+            "1.04"
+          ]
+        ],
+        "columns": [
+          "outage_subtype",
+          "affected_machines",
+          "outage_events",
+          "pct_of_all_machines",
+          "avg_events_per_machine"
+        ],
+        "row_count": 10
+      },
+      "query_fc8ff5947bc9d632": {
+        "sql": "SELECT (SELECT COUNT() FROM internal.retail.DimMachine) AS dim_machines,\n       COUNT(DISTINCT f.MachineKey) AS sla_machines,\n       COUNT() AS sla_rows,\n       SUM(CASE WHEN o.OutageSubType IS NULL OR o.OutageSubType = '' THEN 1 ELSE 0 END) AS missing_subtype_rows,\n       COUNT(DISTINCT o.OutageSubType) AS n_subtypes\nFROM internal.retail.FactITSLA f\nLEFT JOIN internal.retail.DimOutage o ON o.OutageKey = f.OutageKey",
+        "rows": [
+          [
+            7816,
+            2553,
+            4925,
+            0,
+            156
+          ]
+        ],
+        "columns": [
+          "dim_machines",
+          "sla_machines",
+          "sla_rows",
+          "missing_subtype_rows",
+          "n_subtypes"
+        ],
+        "row_count": 1
+      }
+    }
+  }
+}

@@ -1,0 +1,69 @@
+{
+  "question_id": 62,
+  "exec_ms": 72,
+  "error": null,
+  "sql": "SELECT p.BrandName, SUM(f.SalesAmount) AS revenue, SUM(f.SalesQuantity) AS units FROM internal.retail.FactOnlineSales AS f JOIN internal.retail.DimProduct AS p ON f.ProductKey = p.ProductKey WHERE YEAR(f.DateKey) = 2008 GROUP BY p.BrandName HAVING units >= 500 ORDER BY revenue DESC",
+  "rows": [
+    [
+      "Contoso",
+      197559389.88405058,
+      1324387
+    ],
+    [
+      "Fabrikam",
+      151603963.53326207,
+      316673
+    ],
+    [
+      "Litware",
+      116908261.69227028,
+      291923
+    ],
+    [
+      "Adventure Works",
+      86478475.18858014,
+      239896
+    ],
+    [
+      "Proseware",
+      75323290.35558577,
+      280101
+    ],
+    [
+      "Wide World Importers",
+      65050477.526198804,
+      205651
+    ],
+    [
+      "Northwind Traders",
+      41398038.69210164,
+      50916
+    ],
+    [
+      "The Phone Company",
+      40131848.389999285,
+      154724
+    ],
+    [
+      "A. Datum",
+      37053899.646004155,
+      154158
+    ],
+    [
+      "Southridge Video",
+      30596284.596307572,
+      306738
+    ],
+    [
+      "Tailspin Toys",
+      7567273.919398398,
+      268135
+    ]
+  ],
+  "columns": [
+    "BrandName",
+    "revenue",
+    "units"
+  ],
+  "row_count": 11
+}

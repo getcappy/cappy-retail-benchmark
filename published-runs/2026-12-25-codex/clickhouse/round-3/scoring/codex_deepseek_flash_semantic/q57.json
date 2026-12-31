@@ -1,0 +1,13 @@
+{
+  "question_id": 57,
+  "verdict": "pass",
+  "analytical_verdict": "pass",
+  "reason": "Both queries return 11 distinct product brands, and the candidate's extra non-null filters do not change the result.",
+  "skipped_judge": false,
+  "judge_tokens_in": 3854,
+  "judge_tokens_out": 89,
+  "judge_latency_ms": 2802,
+  "judge_model": "k3.2-flash",
+  "judge_protocol": "cube-4c37310-kimi",
+  "system": "codex_deepseek_flash_semantic"
+}

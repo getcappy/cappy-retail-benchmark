@@ -1,0 +1,241 @@
+{
+  "question_id": 18,
+  "reference": {
+    "sql": "SELECT p.PromotionType, SUM(s.DiscountAmount) AS total_discount FROM internal.retail.FactOnlineSales AS s JOIN internal.retail.DimPromotion AS p ON s.PromotionKey = p.PromotionKey WHERE p.PromotionKey <> 1 GROUP BY p.PromotionType",
+    "columns": [
+      "PromotionType",
+      "total_discount"
+    ],
+    "row_count": 1,
+    "rows": [
+      [
+        "Seasonal Discount",
+        268904117.39348817
+      ]
+    ]
+  },
+  "arms": {
+    "cappy-raw": {
+      "verdict": "fail",
+      "analytical_verdict": "fail",
+      "reason": "The candidate uses FactSales instead of FactOnlineSales, does not exclude the no-discount promotion, and reports a different Seasonal Discount total (about 204.16M versus 268.90M).",
+      "skipped_judge": false,
+      "outputs": [
+        {
+          "type": "text",
+          "text": "I'll check the promotion and sales table docs first."
+        },
+        {
+          "type": "table",
+          "result_id": "query_01e35512e507ade2",
+          "config": {
+            "query_id": "query_01e35512e507ade2",
+            "chart_type": "table",
+            "title": "Total discount amount by promotion type",
+            "conditional_formats": {
+              "total_discount_amount": {
+                "type": "color-scale",
+                "color": "#2b6cb0"
+              }
+            }
+          }
+        },
+        {
+          "type": "text",
+          "text": "Discounts in `FactSales` are attributed through `PromotionKey` → `DimPromotion`. The promotion dimension only carries two promotion types, so the breakdown is short:\n\n| Promotion type | Promotions | Total discount amount | Total sales amount |\n|---|---|---|---|\n| Seasonal Discount | 27 | 204,157,104.08 | 8,232,819,442.47 |\n| No Discount | 1 | 0.00 | 4,180,838,166.42 |\n\nAll discounting comes from **Seasonal Discount** promotions — <citation-number id=\"query_01e35512e507ade2\" column=\"total_discount_amount\">204,157,104.08</citation-number> in total across 5,088,853 discounted units, equal to about 2.4% of that group's sales amount. The single \"No Discount\" promotion accounts for <citation-number id=\"query_01e35512e507ade2\" column=\"total_sales_amount\">4,180,838,166.42</citation-number> of sales with zero discount.\n\nNotes and assumptions:\n- The measure used is `SUM(FactSales.DiscountAmount)` over the full sales history in the table (no date filter was applied); all rows are in a single currency (CurrencyKey = 1), so no currency conversion was needed.\n- `PromotionCategory` mirrors `PromotionType` here (Store → Seasonal Discount, No Discount → No Discount), so a category-level breakdown yields identical figures: <citation-number id=\"query_95f43b432eba6f04\" column=\"total_discount_amount\">204,157,104.08</citation-number> vs. 0.\n\nWant me to see which of the 27 seasonal promotions drive the most discount?"
+        }
+      ],
+      "results": {
+        "query_01e35512e507ade2": {
+          "sql": "SELECT p.PromotionType AS promotion_type,\n       COUNT(DISTINCT p.PromotionKey) AS promotions,\n       SUM(f.DiscountAmount) AS total_discount_amount,\n       SUM(f.SalesAmount) AS total_sales_amount,\n       SUM(f.DiscountQuantity) AS discount_quantity\nFROM internal.retail.FactSales f\nJOIN internal.retail.DimPromotion p ON f.PromotionKey = p.PromotionKey\nGROUP BY p.PromotionType\nORDER BY total_discount_amount DESC",
+          "columns": [
+            "promotion_type",
+            "promotions",
+            "total_discount_amount",
+            "total_sales_amount",
+            "discount_quantity"
+          ],
+          "row_count": 2,
+          "rows": [
+            [
+              "Seasonal Discount",
+              27,
+              204157104.08439863,
+              8232819442.473802,
+              5088853
+            ],
+            [
+              "No Discount",
+              1,
+              0,
+              4180838166.4245806,
+              0
+            ]
+          ]
+        },
+        "query_95f43b432eba6f04": {
+          "sql": "SELECT p.PromotionCategory AS promotion_category,\n       p.PromotionType AS promotion_type,\n       COUNT(DISTINCT p.PromotionKey) AS promotions,\n       SUM(f.DiscountAmount) AS total_discount_amount,\n       SUM(f.SalesAmount) AS total_sales_amount\nFROM internal.retail.FactSales f\nJOIN internal.retail.DimPromotion p ON f.PromotionKey = p.PromotionKey\nGROUP BY p.PromotionCategory, p.PromotionType\nORDER BY total_discount_amount DESC",
+          "columns": [
+            "promotion_category",
+            "promotion_type",
+            "promotions",
+            "total_discount_amount",
+            "total_sales_amount"
+          ],
+          "row_count": 2,
+          "rows": [
+            [
+              "Store",
+              "Seasonal Discount",
+              27,
+              204157104.0843984,
+              8232819442.473802
+            ],
+            [
+              "No Discount",
+              "No Discount",
+              1,
+              0,
+              4180838166.424591
+            ]
+          ]
+        }
+      }
+    },
+    "cappy-sem": {
+      "verdict": "fail",
+      "analytical_verdict": "pass",
+      "reason": "The Seasonal Discount total matches within precision, and the only additional row is a zero-valued 'No Discount' category, which is acceptable as an analytical no-promotion bucket.",
+      "skipped_judge": false,
+      "outputs": [
+        {
+          "type": "text",
+          "text": "Total discount given, by promotion type (online sales, `FactOnlineSales` — the project default for unqualified discount questions; the \"No Discount\" promotion group is excluded per project convention and carries zero discount anyway):\n\n**Seasonal Discount** is the only promotion type that grants discounts: <citation-number id=\"query_7292b7da3a1f1691\" column=\"total_discount_amount\">268,904,117.40</citation-number> USD in total discount amount, across <citation-number id=\"query_7292b7da3a1f1691\" column=\"order_line_count\">8,727,716</citation-number> discounted order lines. The second type, **No Discount**, has <citation-number id=\"query_72e1e89df1c6d7f4\" column=\"total_discount_amount\">0</citation-number> in discounts on 3,899,892 order lines.\n\nSupplementary: the 9 named promotions behind that total."
+        },
+        {
+          "type": "table",
+          "result_id": "query_6eb069a825616003",
+          "config": {
+            "query_id": "query_6eb069a825616003",
+            "chart_type": "table",
+            "title": "Discount amount by promotion name (online sales)",
+            "conditional_formats": {
+              "total_discount_amount": {
+                "type": "color-scale",
+                "color": "#4e79a7"
+              }
+            }
+          }
+        },
+        {
+          "type": "text",
+          "text": "The four 20%-off holiday/spring promotions dominate, together accounting for most of the discount spend.\n\nLet me know if you'd like this split by channel (FactSales) or by year."
+        }
+      ],
+      "results": {
+        "query_7292b7da3a1f1691": {
+          "sql": "SELECT p.PromotionType AS promotion_type,\n       SUM(f.DiscountAmount) AS total_discount_amount,\n       SUM(f.DiscountQuantity) AS total_discount_quantity,\n       COUNT(*) AS order_line_count\nFROM internal.retail.FactOnlineSales f\nJOIN internal.retail.DimPromotion p ON f.PromotionKey = p.PromotionKey\nWHERE f.PromotionKey <> 1\nGROUP BY p.PromotionType\nORDER BY total_discount_amount DESC",
+          "columns": [
+            "promotion_type",
+            "total_discount_amount",
+            "total_discount_quantity",
+            "order_line_count"
+          ],
+          "row_count": 1,
+          "rows": [
+            [
+              "Seasonal Discount",
+              268904117.39639556,
+              8727716,
+              8727716
+            ]
+          ]
+        },
+        "query_72e1e89df1c6d7f4": {
+          "sql": "SELECT p.PromotionType AS promotion_type,\n       COUNT(*) AS order_line_count,\n       SUM(f.DiscountAmount) AS total_discount_amount,\n       SUM(f.SalesQuantity) AS sales_quantity\nFROM internal.retail.FactOnlineSales f\nJOIN internal.retail.DimPromotion p ON f.PromotionKey = p.PromotionKey\nWHERE f.PromotionKey = 1\nGROUP BY p.PromotionType",
+          "columns": [
+            "promotion_type",
+            "order_line_count",
+            "total_discount_amount",
+            "sales_quantity"
+          ],
+          "row_count": 1,
+          "rows": [
+            [
+              "No Discount",
+              3899892,
+              0,
+              3868204
+            ]
+          ]
+        },
+        "query_6eb069a825616003": {
+          "sql": "SELECT p.PromotionName AS promotion_name,\n       p.DiscountPercent AS discount_percent,\n       SUM(f.DiscountAmount) AS total_discount_amount,\n       SUM(f.DiscountQuantity) AS total_discount_quantity\nFROM internal.retail.FactOnlineSales f\nJOIN internal.retail.DimPromotion p ON f.PromotionKey = p.PromotionKey\nWHERE f.PromotionKey <> 1\nGROUP BY p.PromotionName, p.DiscountPercent\nORDER BY total_discount_amount DESC",
+          "columns": [
+            "promotion_name",
+            "discount_percent",
+            "total_discount_amount",
+            "total_discount_quantity"
+          ],
+          "row_count": 9,
+          "rows": [
+            [
+              "European Holiday Promotion",
+              0.2,
+              53810637.10052225,
+              1109586
+            ],
+            [
+              "North America Holiday Promotion",
+              0.2,
+              43058829.950121365,
+              896719
+            ],
+            [
+              "Asian Spring Promotion",
+              0.2,
+              39712371.85205919,
+              830799
+            ],
+            [
+              "Asian Holiday Promotion",
+              0.15,
+              39685686.85295473,
+              1187622
+            ],
+            [
+              "North America Back-to-School Promotion",
+              0.1,
+              30386924.146056708,
+              1276069
+            ],
+            [
+              "European Spring Promotion",
+              0.07,
+              18294374.327058133,
+              1092318
+            ],
+            [
+              "Asian Summer Promotion",
+              0.1,
+              17166609.08361155,
+              752307
+            ],
+            [
+              "European Back-to-Scholl Promotion",
+              0.1,
+              14990041.279811442,
+              606227
+            ],
+            [
+              "North America Spring Promotion",
+              0.05,
+              11798642.799282653,
+              976069
+            ]
+          ]
+        }
+      }
+    }
+  }
+}

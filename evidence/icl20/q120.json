@@ -1,0 +1,363 @@
+{
+  "question_id": 120,
+  "reference": {
+    "sql": "WITH yearly AS (SELECT StoreKey, SUM(CASE WHEN YEAR(DateKey) = 2008 THEN SalesAmount ELSE 0 END) AS revenue_2008, SUM(CASE WHEN YEAR(DateKey) = 2009 THEN SalesAmount ELSE 0 END) AS revenue_2009, COUNT(CASE WHEN YEAR(DateKey) = 2008 THEN 1 ELSE NULL END) > 0 AS has_2008, COUNT(CASE WHEN YEAR(DateKey) = 2009 THEN 1 ELSE NULL END) > 0 AS has_2009 FROM internal.retail.FactSales WHERE YEAR(DateKey) IN (2008, 2009) GROUP BY StoreKey), entering AS (SELECT StoreKey, revenue_2009 FROM yearly WHERE NOT has_2008 AND has_2009), total AS (SELECT SUM(revenue_2009) AS entering_revenue FROM entering) SELECT e.StoreKey, s.StoreName, g.ContinentName AS store_continent, ROUND(e.revenue_2009, 2) AS revenue_2009, ROUND(e.revenue_2009 * 100.0 / NULLIF(total.entering_revenue, 0), 4) AS entering_revenue_pct FROM entering AS e JOIN internal.retail.DimStore AS s ON e.StoreKey = s.StoreKey JOIN internal.retail.DimGeography AS g ON s.GeographyKey = g.GeographyKey CROSS JOIN total ORDER BY revenue_2009 DESC, CASE WHEN e.StoreKey IS NULL THEN 1 ELSE 0 END, e.StoreKey",
+    "columns": [
+      "StoreKey",
+      "StoreName",
+      "store_continent",
+      "revenue_2009",
+      "entering_revenue_pct"
+    ],
+    "row_count": 5,
+    "rows": [
+      [
+        258,
+        "Contoso Thimphu No.1 Store",
+        "Asia",
+        6622523.1,
+        31.0595
+      ],
+      [
+        280,
+        "Contoso Guangzhou Store",
+        "Asia",
+        6168400.62,
+        28.9297
+      ],
+      [
+        273,
+        "Contoso Kyoto Store",
+        "Asia",
+        4431766.16,
+        20.7849
+      ],
+      [
+        65,
+        "Contoso Racine No.2 Store",
+        "North America",
+        2485142.31,
+        11.6553
+      ],
+      [
+        223,
+        "Contoso Venezia Store",
+        "Europe",
+        1614187.75,
+        7.5705
+      ]
+    ]
+  },
+  "arms": {
+    "icl-schema": {
+      "verdict": "pass",
+      "analytical_verdict": "pass",
+      "reason": "The candidate returns the same five stores, revenues, continents, and order, with percentage-of-total values differing only by ordinary display rounding well within 1%.",
+      "skipped_judge": false,
+      "outputs": [
+        {
+          "type": "table",
+          "result_id": "query_e35c6e42956a9eaa",
+          "config": {
+            "query_id": "query_e35c6e42956a9eaa",
+            "chart_type": "table",
+            "title": "2009 年新进入全渠道销售的店铺及 2009 年收入占比",
+            "conditional_formats": {
+              "revenue_2009": {
+                "type": "color-scale",
+                "color": "#2f6fd0"
+              },
+              "pct_of_entering_revenue": {
+                "type": "color-scale",
+                "color": "#43a047"
+              }
+            }
+          }
+        },
+        {
+          "type": "text",
+          "text": "**5 stores in scope.** I read “all-channel sales” as total sales summed over every channel in `FactSales` (no channel restriction), so a store qualifies when it has positive 2009 sales and zero 2008 sales. That is exactly the 5 stores present in 2009 but absent in 2008 (306 vs. 301 stores), and all five opened in 2009 (Source: <citation-number id=\"query_e269d7446f0b6691\" column=\"rows2008\">0</citation-number> rows each in 2008).\n\nTogether they booked <citation-number id=\"query_e35c6e42956a9eaa\" column=\"revenue_2009\">21322019.95</citation-number> of 2009 revenue... (sum of the five rows, ≈21.32M). Asia dominates with 3 of the 5 stores and 80.77% of the cohort's revenue.\n\nAssumption notes:\n- “Revenue” = `SUM(SalesAmount)` (gross). Returns were excluded; returns in 2009 for these stores total ~260K (<citation-number id=\"query_e269d7446f0b6691\" column=\"ret2009\">81874.52</citation-number> for the largest store), so net-of-returns rankings are unchanged.\n- Each store in `FactSales` maps to exactly one channel (no store spans multiple channels), so a strict “all four channels per store” definition would return no stores."
+        }
+      ],
+      "results": {
+        "query_e35c6e42956a9eaa": {
+          "sql": "WITH r AS (\n  SELECT fs.StoreKey,\n         SUM(CASE WHEN d.CalendarYear=2009 THEN fs.SalesAmount ELSE 0 END) AS rev2009,\n         SUM(CASE WHEN d.CalendarYear=2008 THEN fs.SalesAmount ELSE 0 END) AS rev2008\n  FROM `internal`.`retail`.`FactSales` fs\n  JOIN `internal`.`retail`.`DimDate` d ON d.DateKey = fs.DateKey\n  WHERE d.CalendarYear IN (2008,2009)\n  GROUP BY fs.StoreKey\n)\nSELECT r.StoreKey AS store_key,\n       s.StoreName AS store_name,\n       g.ContinentName AS continent,\n       ROUND(r.rev2009, 2) AS revenue_2009,\n       ROUND(100.0 * r.rev2009 / SUM(r.rev2009) OVER (), 2) AS pct_of_entering_revenue\nFROM r\nLEFT JOIN `internal`.`retail`.`DimStore` s ON s.StoreKey = r.StoreKey\nLEFT JOIN `internal`.`retail`.`DimGeography` g ON g.GeographyKey = s.GeographyKey\nWHERE r.rev2009 > 0 AND COALESCE(r.rev2008, 0) = 0\nORDER BY r.rev2009 DESC, r.StoreKey",
+          "columns": [
+            "store_key",
+            "store_name",
+            "continent",
+            "revenue_2009",
+            "pct_of_entering_revenue"
+          ],
+          "row_count": 5,
+          "rows": [
+            [
+              258,
+              "Contoso Thimphu No.1 Store",
+              "Asia",
+              6622523.1,
+              31.06
+            ],
+            [
+              280,
+              "Contoso Guangzhou Store",
+              "Asia",
+              6168400.62,
+              28.93
+            ],
+            [
+              273,
+              "Contoso Kyoto Store",
+              "Asia",
+              4431766.16,
+              20.78
+            ],
+            [
+              65,
+              "Contoso Racine No.2 Store",
+              "North America",
+              2485142.31,
+              11.66
+            ],
+            [
+              223,
+              "Contoso Venezia Store",
+              "Europe",
+              1614187.75,
+              7.57
+            ]
+          ]
+        },
+        "query_e269d7446f0b6691": {
+          "sql": "WITH r AS (\n  SELECT fs.StoreKey,\n         SUM(CASE WHEN d.CalendarYear=2009 THEN fs.SalesAmount ELSE 0 END) AS rev2009,\n         SUM(CASE WHEN d.CalendarYear=2009 THEN fs.ReturnAmount ELSE 0 END) AS ret2009,\n         SUM(CASE WHEN d.CalendarYear=2008 THEN 1 ELSE 0 END) AS rows2008,\n         SUM(CASE WHEN d.CalendarYear=2008 THEN fs.SalesAmount ELSE 0 END) AS rev2008\n  FROM `internal`.`retail`.`FactSales` fs\n  JOIN `internal`.`retail`.`DimDate` d ON d.DateKey = fs.DateKey\n  WHERE d.CalendarYear IN (2008,2009)\n  GROUP BY fs.StoreKey\n)\nSELECT r.StoreKey, s.StoreName, g.ContinentName, s.StoreType, s.OpenDate, s.Status,\n       r.rev2009, r.ret2009, r.rows2008, r.rev2008\nFROM r\nLEFT JOIN `internal`.`retail`.`DimStore` s ON s.StoreKey = r.StoreKey\nLEFT JOIN `internal`.`retail`.`DimGeography` g ON g.GeographyKey = s.GeographyKey\nWHERE r.rev2009 > 0 AND (r.rev2008 = 0 OR r.rev2008 IS NULL)\nORDER BY r.rev2009 DESC, r.StoreKey",
+          "columns": [
+            "StoreKey",
+            "StoreName",
+            "ContinentName",
+            "StoreType",
+            "OpenDate",
+            "Status",
+            "rev2009",
+            "ret2009",
+            "rows2008",
+            "rev2008"
+          ],
+          "row_count": 5,
+          "rows": [
+            [
+              258,
+              "Contoso Thimphu No.1 Store",
+              "Asia",
+              "Store",
+              "2009-07-02",
+              "On",
+              6622523.097499998,
+              81874.52,
+              0,
+              0
+            ],
+            [
+              280,
+              "Contoso Guangzhou Store",
+              "Asia",
+              "Store",
+              "2009-07-17",
+              "On",
+              6168400.620999999,
+              63260.14999999998,
+              0,
+              0
+            ],
+            [
+              273,
+              "Contoso Kyoto Store",
+              "Asia",
+              "Store",
+              "2009-09-02",
+              "On",
+              4431766.163,
+              55629.74,
+              0,
+              0
+            ],
+            [
+              65,
+              "Contoso Racine No.2 Store",
+              "North America",
+              "Store",
+              "2009-07-02",
+              "On",
+              2485142.3119999985,
+              25358.320000000003,
+              0,
+              0
+            ],
+            [
+              223,
+              "Contoso Venezia Store",
+              "Europe",
+              "Store",
+              "2009-07-06",
+              "On",
+              1614187.7529999996,
+              24291.010000000006,
+              0,
+              0
+            ]
+          ]
+        }
+      }
+    },
+    "icl-semantic": {
+      "verdict": "pass",
+      "analytical_verdict": "pass",
+      "reason": "The candidate returns the same five entering stores in the required order, with revenues and percentage shares matching within rounding tolerance.",
+      "skipped_judge": false,
+      "outputs": [
+        {
+          "type": "table",
+          "result_id": "query_974a0b43fdc65434",
+          "config": {
+            "query_id": "query_974a0b43fdc65434",
+            "chart_type": "table",
+            "title": "2009 年新进入门店（2008 年无全渠道销售）及其 2009 年营收占比"
+          }
+        },
+        {
+          "type": "table",
+          "result_id": "query_974a0b43fdc65434",
+          "config": {
+            "query_id": "query_974a0b43fdc65434",
+            "chart_type": "table",
+            "title": "Entering stores: all-channel sales in 2009 but none in 2008"
+          }
+        },
+        {
+          "type": "text",
+          "text": "Five stores are in scope. These 5 stores had all-channel sales (FactSales, all channels) in 2009 but no all-channel sales in 2008. Together they generated 21,317,020 in 2009 revenue. All 5 opened in 2009 (OpenDate July–September 2009), so they are genuinely new stores.\n\n- #1 **Contoso Thimphu No.1 Store** (Asia): 6,622,523.10 revenue, 31.1% of entering-store revenue\n- The table above lists all 5, sorted by 2009 revenue descending, then store key.\n\nNotes on interpretation:\n- \"All-channel sales\" → `FactSales` (the only fact with multi-channel coverage). No store in the dataset carries all 4 channels (Store/Online/Catalog/Reseller) in any year, so the scope is \"has any all-channel sales record in the year\", not \"sells through every channel\".\n- The 5 stores also have small 2007 records but none in 2008; I filtered strictly on \"no 2008 sales\" as asked, so the 2008 gap is the defining condition."
+        }
+      ],
+      "results": {
+        "query_974a0b43fdc65434": {
+          "sql": "WITH s09 AS (\n  SELECT f.StoreKey, SUM(f.SalesAmount) AS revenue_2009\n  FROM internal.retail.FactSales f JOIN internal.retail.DimDate d ON f.DateKey = d.DateKey\n  WHERE d.CalendarYear = 2009\n  GROUP BY f.StoreKey\n),\ns08 AS (\n  SELECT DISTINCT f.StoreKey\n  FROM internal.retail.FactSales f JOIN internal.retail.DimDate d ON f.DateKey = d.DateKey\n  WHERE d.CalendarYear = 2008\n)\nSELECT st.StoreKey, st.StoreName, g.ContinentName, s09.revenue_2009,\n       100.0 * s09.revenue_2009 / SUM(s09.revenue_2009) OVER () AS pct_of_entrants\nFROM s09\nLEFT JOIN s08 ON s08.StoreKey = s09.StoreKey\nJOIN internal.retail.DimStore st ON st.StoreKey = s09.StoreKey\nLEFT JOIN internal.retail.DimGeography g ON g.GeographyKey = st.GeographyKey\nWHERE s08.StoreKey IS NULL\nORDER BY s09.revenue_2009 DESC, st.StoreKey ASC",
+          "columns": [
+            "StoreKey",
+            "StoreName",
+            "ContinentName",
+            "revenue_2009",
+            "pct_of_entrants"
+          ],
+          "row_count": 5,
+          "rows": [
+            [
+              258,
+              "Contoso Thimphu No.1 Store",
+              "Asia",
+              6622523.097499989,
+              31.059548364164623
+            ],
+            [
+              280,
+              "Contoso Guangzhou Store",
+              "Asia",
+              6168400.620999995,
+              28.929719775506268
+            ],
+            [
+              273,
+              "Contoso Kyoto Store",
+              "Asia",
+              4431766.162999995,
+              20.784926447493884
+            ],
+            [
+              65,
+              "Contoso Racine No.2 Store",
+              "North America",
+              2485142.3120000004,
+              11.65528556035301
+            ],
+            [
+              223,
+              "Contoso Venezia Store",
+              "Europe",
+              1614187.7529999993,
+              7.570519852482219
+            ]
+          ]
+        }
+      }
+    },
+    "icl-pairs": {
+      "verdict": "pass",
+      "analytical_verdict": "pass",
+      "reason": "The candidate returns the same five stores, revenues, and ordering, with percentages differing only by ordinary rounding to two decimals.",
+      "skipped_judge": false,
+      "outputs": [
+        {
+          "type": "table",
+          "result_id": "query_41ffa3fe650e8e77",
+          "config": {
+            "query_id": "query_41ffa3fe650e8e77",
+            "chart_type": "table",
+            "title": "Stores with all-channel sales in 2009 but none in 2008"
+          }
+        },
+        {
+          "type": "text",
+          "text": "Five stores recorded all-channel sales in 2009 without any in 2008. Together they generated $21,318,019.94, with the three Asian stores accounting for the bulk of it: Contoso Thimphu No.1 Store leads at <citation-number id=\"query_41ffa3fe650e8e77\" column=\"revenue_2009\">6,622,523.10</citation-number>, or <citation-number id=\"query_41ffa3fe650e8e77\" column=\"pct_of_entering_revenue\">31.06</citation-number>% of the group's revenue.\n\nThe full list is in the table above, sorted by 2009 revenue descending then store key. Percentages are each store's share of the combined 2009 revenue of these five entering stores only.\n\nLet me know if you'd like the same view for online sales, or to check when each of these stores opened."
+        }
+      ],
+      "results": {
+        "query_41ffa3fe650e8e77": {
+          "sql": "WITH s2009 AS (\n  SELECT StoreKey, SUM(SalesAmount) AS revenue_2009\n  FROM internal.retail.FactSales\n  WHERE YEAR(DateKey) = 2009\n  GROUP BY StoreKey\n), s2008 AS (\n  SELECT DISTINCT StoreKey\n  FROM internal.retail.FactSales\n  WHERE YEAR(DateKey) = 2008\n), entering AS (\n  SELECT StoreKey, revenue_2009\n  FROM s2009\n  WHERE StoreKey NOT IN (SELECT StoreKey FROM s2008)\n)\nSELECT e.StoreKey AS store_key,\n       s.StoreName AS store_name,\n       g.ContinentName AS continent,\n       ROUND(e.revenue_2009, 2) AS revenue_2009,\n       ROUND(e.revenue_2009 * 100.0 / SUM(e.revenue_2009) OVER (), 2) AS pct_of_entering_revenue\nFROM entering e\nLEFT JOIN internal.retail.DimStore s ON s.StoreKey = e.StoreKey\nLEFT JOIN internal.retail.DimGeography g ON g.GeographyKey = s.GeographyKey\nORDER BY e.revenue_2009 DESC, e.StoreKey",
+          "columns": [
+            "store_key",
+            "store_name",
+            "continent",
+            "revenue_2009",
+            "pct_of_entering_revenue"
+          ],
+          "row_count": 5,
+          "rows": [
+            [
+              258,
+              "Contoso Thimphu No.1 Store",
+              "Asia",
+              6622523.1,
+              31.06
+            ],
+            [
+              280,
+              "Contoso Guangzhou Store",
+              "Asia",
+              6168400.62,
+              28.93
+            ],
+            [
+              273,
+              "Contoso Kyoto Store",
+              "Asia",
+              4431766.16,
+              20.78
+            ],
+            [
+              65,
+              "Contoso Racine No.2 Store",
+              "North America",
+              2485142.31,
+              11.66
+            ],
+            [
+              223,
+              "Contoso Venezia Store",
+              "Europe",
+              1614187.75,
+              7.57
+            ]
+          ]
+        }
+      }
+    }
+  }
+}

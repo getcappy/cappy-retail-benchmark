@@ -1,0 +1,41 @@
+{
+  "question_id": 13,
+  "model": "gpt-6.3-astra",
+  "sql": "SELECT\n    s.StoreKey,\n    s.StoreName,\n    sum(f.SalesAmount) AS total_sales,\n    sum(f.SalesAmount) / nullIf(countDistinct(f.SalesOrderNumber), 0) AS average_order_value,\n    countDistinct(f.SalesOrderNumber) AS number_of_transactions\nFROM retail.FactOnlineSales AS f\nINNER JOIN retail.DimStore AS s ON f.StoreKey = s.StoreKey\nGROUP BY s.StoreKey, s.StoreName\nORDER BY total_sales DESC;",
+  "tokens_in": 15544,
+  "tokens_out": 109,
+  "latency_ms_gen": 10561,
+  "latency_ms_exec": 143,
+  "variant": "semantic",
+  "rows": [
+    [
+      199,
+      "Contoso North America Online Store",
+      1031261452.7918978,
+      1504.3733237519825,
+      685509
+    ],
+    [
+      307,
+      "Contoso Asia Online Store",
+      849584948.8323826,
+      2516.558003401627,
+      337598
+    ],
+    [
+      306,
+      "Contoso Europe Online Store",
+      837356228.1817149,
+      1285.8269527682119,
+      651220
+    ]
+  ],
+  "columns": [
+    "s.StoreKey",
+    "StoreName",
+    "total_sales",
+    "average_order_value",
+    "number_of_transactions"
+  ],
+  "row_count": 3
+}

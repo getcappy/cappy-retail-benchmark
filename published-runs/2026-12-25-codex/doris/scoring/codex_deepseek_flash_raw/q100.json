@@ -1,0 +1,13 @@
+{
+  "question_id": 100,
+  "verdict": "pass",
+  "analytical_verdict": "pass",
+  "reason": "The candidate uses equivalent order-count and AOV metrics and returns the same qualifying customer set, with only projection and ordering differences.",
+  "skipped_judge": false,
+  "judge_tokens_in": 10669,
+  "judge_tokens_out": 13069,
+  "judge_latency_ms": 96667,
+  "judge_model": "k3.2-flash",
+  "judge_protocol": "analytical-v10",
+  "system": "codex_deepseek_flash_raw"
+}

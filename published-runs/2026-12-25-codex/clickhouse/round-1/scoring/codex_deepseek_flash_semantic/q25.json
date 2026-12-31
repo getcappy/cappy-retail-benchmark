@@ -1,0 +1,13 @@
+{
+  "question_id": 25,
+  "verdict": "pass",
+  "analytical_verdict": "pass",
+  "reason": "Both return the same season and average daily sales, differing only by negligible rounding precision.",
+  "skipped_judge": false,
+  "judge_tokens_in": 3996,
+  "judge_tokens_out": 97,
+  "judge_latency_ms": 1738,
+  "judge_model": "k3.2-flash",
+  "judge_protocol": "cube-4c37310-kimi",
+  "system": "codex_deepseek_flash_semantic"
+}

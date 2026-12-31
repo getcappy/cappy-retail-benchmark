@@ -1,0 +1,101 @@
+{
+  "question_id": 94,
+  "model": "deepseek-flash",
+  "sql": "SELECT\n    s.StoreKey,\n    s.StoreName,\n    sumIf(f.SalesAmount, toQuarter(f.DateKey) = 3) AS Q3Sales,\n    sumIf(f.SalesAmount, toQuarter(f.DateKey) = 4) AS Q4Sales,\n    Q4Sales - Q3Sales AS SalesChange,\n    round((Q4Sales - Q3Sales) * 100.0 / nullif(Q3Sales, 0), 2) AS PctChange\nFROM retail.FactSales f\nINNER JOIN retail.DimStore s ON f.StoreKey = s.StoreKey\nWHERE toYear(f.DateKey) = 2009\n  AND toQuarter(f.DateKey) IN (3, 4)\nGROUP BY s.StoreKey, s.StoreName\nHAVING Q3Sales > 0 AND Q4Sales > 0 AND Q4Sales < Q3Sales\nORDER BY PctChange ASC\nLIMIT 10",
+  "tokens_in": 5944,
+  "tokens_out": 668,
+  "latency_ms_gen": 5164,
+  "latency_ms_exec": 13,
+  "variant": "semantic",
+  "rows": [
+    [
+      263,
+      "Contoso Moscow  No.1 Store",
+      1292195.9249999998,
+      934605.7280000001,
+      -357590.1969999997,
+      -27.67
+    ],
+    [
+      244,
+      "Contoso Ljubljana Store",
+      1354045.682,
+      997670.2140000003,
+      -356375.46799999976,
+      -26.32
+    ],
+    [
+      204,
+      "Contoso York Store",
+      1309968.6270000003,
+      965536.1200000001,
+      -344432.5070000002,
+      -26.29
+    ],
+    [
+      228,
+      "Contoso Berlin Store",
+      1087147.895,
+      804672.7279999999,
+      -282475.16700000013,
+      -25.98
+    ],
+    [
+      224,
+      "Contoso Firenze Store",
+      1436746.2390000003,
+      1091336.7160000005,
+      -345409.5229999998,
+      -24.04
+    ],
+    [
+      214,
+      "Contoso Leeds Store",
+      1413943.3520000004,
+      1076795.1920000003,
+      -337148.16000000015,
+      -23.84
+    ],
+    [
+      218,
+      "Contoso Toulouse Store",
+      1425770.7919999997,
+      1086987.4279999998,
+      -338783.3639999998,
+      -23.76
+    ],
+    [
+      227,
+      "Contoso Naples Store",
+      1268885.3879999998,
+      969008.2980000002,
+      -299877.0899999996,
+      -23.63
+    ],
+    [
+      206,
+      "Contoso Manchester Store",
+      1369355.3099999998,
+      1049028.554,
+      -320326.7559999998,
+      -23.39
+    ],
+    [
+      219,
+      "Contoso Nice Store",
+      1410936.5160000003,
+      1081500.4820000003,
+      -329436.034,
+      -23.35
+    ]
+  ],
+  "columns": [
+    "s.StoreKey",
+    "StoreName",
+    "Q3Sales",
+    "Q4Sales",
+    "SalesChange",
+    "PctChange"
+  ],
+  "row_count": 10
+}

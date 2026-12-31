@@ -1,0 +1,21 @@
+{
+  "question_id": 25,
+  "model": "deepseek-flash",
+  "sql": "SELECT d.NorthAmericaSeason AS Season, AVG(ds.DailySales) AS AvgDailySales\nFROM internal.retail.DimDate d\nJOIN (\n  SELECT DateKey, SUM(SalesAmount) AS DailySales\n  FROM internal.retail.FactSales\n  GROUP BY DateKey\n) ds ON d.DateKey = ds.DateKey\nGROUP BY d.NorthAmericaSeason\nORDER BY AvgDailySales DESC\nLIMIT 1;",
+  "tokens_in": 64998,
+  "tokens_out": 435,
+  "latency_ms_gen": 4936,
+  "latency_ms_exec": 41,
+  "variant": "raw",
+  "rows": [
+    [
+      "Holiday",
+      12646782.816980323
+    ]
+  ],
+  "columns": [
+    "Season",
+    "AvgDailySales"
+  ],
+  "row_count": 1
+}

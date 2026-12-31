@@ -1,0 +1,13 @@
+{
+  "question_id": 35,
+  "verdict": "pass",
+  "analytical_verdict": "pass",
+  "reason": "The candidate uses the same employee self-join and returns all 293 employees with equivalent full employee and manager names; concatenated names and extra key columns do not change the requested answer.",
+  "skipped_judge": false,
+  "judge_tokens_in": 8816,
+  "judge_tokens_out": 1175,
+  "judge_latency_ms": 9779,
+  "judge_model": "k3.2-flash",
+  "judge_protocol": "analytical-v10",
+  "system": "codex_deepseek_flash_semantic"
+}

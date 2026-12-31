@@ -1,0 +1,76 @@
+{
+  "question_id": 31,
+  "model": "deepseek-flash",
+  "sql": "WITH actual AS (\n    SELECT\n        pc.ProductCategoryName AS CategoryName,\n        sum(fs.SalesAmount) AS ActualRevenue\n    FROM retail.FactSales fs\n    JOIN retail.DimDate d ON fs.DateKey = d.DateKey\n    JOIN retail.DimProduct p ON fs.ProductKey = p.ProductKey\n    JOIN retail.DimProductSubcategory ps\n        ON p.ProductSubcategoryKey IS NOT NULL\n       AND toInt32(p.ProductSubcategoryKey) = ps.ProductSubcategoryKey\n    JOIN retail.DimProductCategory pc ON ps.ProductCategoryKey = pc.ProductCategoryKey\n    WHERE d.CalendarYear = 2009\n    GROUP BY pc.ProductCategoryName\n),\nbudget AS (\n    SELECT\n        pc.ProductCategoryName AS CategoryName,\n        sum(fsp.Amount) AS BudgetRevenue\n    FROM retail.FactStrategyPlan fsp\n    JOIN retail.DimDate d ON fsp.DateKey = d.DateKey\n    JOIN retail.DimProductCategory pc ON fsp.ProductCategoryKey = pc.ProductCategoryKey\n    JOIN retail.DimScenario sc ON fsp.ScenarioKey = sc.ScenarioKey\n    JOIN retail.DimAccount acc ON fsp.AccountKey = acc.AccountKey\n    WHERE d.CalendarYear = 2009\n      AND sc.ScenarioName = 'Budget'\n      AND acc.AccountName IN ('Sales Amount', 'Sales Revenue', 'Sales')\n    GROUP BY pc.ProductCategoryName\n)\nSELECT\n    coalesce(a.CategoryName, b.CategoryName) AS ProductCategory,\n    coalesce(a.ActualRevenue, 0) AS ActualRevenue,\n    coalesce(b.BudgetRevenue, 0) AS BudgetRevenue,\n    coalesce(a.ActualRevenue, 0) - coalesce(b.BudgetRevenue, 0) AS Variance,\n    round((coalesce(a.ActualRevenue, 0) - coalesce(b.BudgetRevenue, 0))\n          / nullIf(coalesce(b.BudgetRevenue, 0), 0) * 100, 2) AS VariancePercent\nFROM actual a\nFULL OUTER JOIN budget b ON a.CategoryName = b.CategoryName\nORDER BY ProductCategory",
+  "tokens_in": 3408,
+  "tokens_out": 1579,
+  "latency_ms_gen": 6771,
+  "latency_ms_exec": 56,
+  "variant": "raw",
+  "rows": [
+    [
+      "Audio",
+      68947296.35170014,
+      0.0,
+      68947296.35170014,
+      null
+    ],
+    [
+      "Cameras and camcorders",
+      636574743.3995974,
+      0.0,
+      636574743.3995974,
+      null
+    ],
+    [
+      "Cell phones",
+      268104778.23469815,
+      0.0,
+      268104778.23469815,
+      null
+    ],
+    [
+      "Computers",
+      938926781.7259989,
+      0.0,
+      938926781.7259989,
+      null
+    ],
+    [
+      "Games and Toys",
+      8873229.886900017,
+      0.0,
+      8873229.886900017,
+      null
+    ],
+    [
+      "Home Appliances",
+      1120727501.922997,
+      0.0,
+      1120727501.922997,
+      null
+    ],
+    [
+      "Music, Movies and Audio Books",
+      37524972.711699605,
+      0.0,
+      37524972.711699605,
+      null
+    ],
+    [
+      "TV and Video",
+      460183910.8976985,
+      0.0,
+      460183910.8976985,
+      null
+    ]
+  ],
+  "columns": [
+    "ProductCategory",
+    "ActualRevenue",
+    "BudgetRevenue",
+    "Variance",
+    "VariancePercent"
+  ],
+  "row_count": 8
+}

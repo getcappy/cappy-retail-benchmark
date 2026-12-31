@@ -1,0 +1,13 @@
+{
+  "question_id": 37,
+  "verdict": "fail",
+  "analytical_verdict": "pass",
+  "reason": "The clearly separated all-channel FactSales table delivers the complete 306-store answer with matching sales totals and correctly display-rounded percentile ranks, so the additional online-only interpretation does not invalidate it analytically.",
+  "skipped_judge": false,
+  "judge_tokens_in": 12048,
+  "judge_tokens_out": 1825,
+  "judge_latency_ms": 13334,
+  "judge_model": "k3.2-flash",
+  "judge_protocol": "analytical-v10",
+  "system": "cappy"
+}

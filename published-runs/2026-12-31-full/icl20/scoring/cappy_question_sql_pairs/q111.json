@@ -1,0 +1,13 @@
+{
+  "question_id": 111,
+  "verdict": "pass",
+  "analytical_verdict": "pass",
+  "reason": "The candidate returns the exact four expected segment/year rows with matching customers, revenue, percentages, and required ordering, and its recency cutoff is equivalent to 2009-12-31.",
+  "skipped_judge": false,
+  "judge_tokens_in": 6645,
+  "judge_tokens_out": 139,
+  "judge_latency_ms": 1782,
+  "judge_model": "k3.2-flash",
+  "judge_protocol": "analytical-v10",
+  "system": "cappy_question_sql_pairs"
+}

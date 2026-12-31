@@ -1,0 +1,49 @@
+{
+  "question_id": 5,
+  "model": "deepseek-flash",
+  "sql": "SELECT\n  pc.ProductCategoryName,\n  COUNT(DISTINCT p.ProductKey) AS ProductCount\nFROM internal.retail.DimProductCategory pc\nLEFT JOIN internal.retail.DimProductSubcategory ps\n  ON pc.ProductCategoryKey = ps.ProductCategoryKey\nLEFT JOIN internal.retail.DimProduct p\n  ON ps.ProductSubcategoryKey = p.ProductSubcategoryKey\nGROUP BY pc.ProductCategoryKey, pc.ProductCategoryName\nORDER BY pc.ProductCategoryKey;",
+  "tokens_in": 68002,
+  "tokens_out": 200,
+  "latency_ms_gen": 4945,
+  "latency_ms_exec": 28,
+  "variant": "semantic",
+  "rows": [
+    [
+      "Audio",
+      115
+    ],
+    [
+      "TV and Video",
+      222
+    ],
+    [
+      "Computers",
+      606
+    ],
+    [
+      "Cameras and camcorders",
+      372
+    ],
+    [
+      "Cell phones",
+      285
+    ],
+    [
+      "Music, Movies and Audio Books",
+      90
+    ],
+    [
+      "Games and Toys",
+      166
+    ],
+    [
+      "Home Appliances",
+      661
+    ]
+  ],
+  "columns": [
+    "ProductCategoryName",
+    "ProductCount"
+  ],
+  "row_count": 8
+}

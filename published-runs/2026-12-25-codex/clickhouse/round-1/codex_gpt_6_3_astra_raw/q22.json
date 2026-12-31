@@ -1,0 +1,541 @@
+{
+  "question_id": 22,
+  "model": "gpt-6.3-astra",
+  "sql": "SELECT\n    country,\n    CustomerKey,\n    FirstName,\n    LastName,\n    total_spend,\n    customer_rank\nFROM\n(\n    SELECT\n        g.RegionCountryName AS country,\n        c.CustomerKey AS CustomerKey,\n        c.FirstName AS FirstName,\n        c.LastName AS LastName,\n        sum(s.SalesAmount) AS total_spend,\n        row_number() OVER (\n            PARTITION BY g.RegionCountryName\n            ORDER BY sum(s.SalesAmount) DESC, c.CustomerKey ASC\n        ) AS customer_rank\n    FROM retail.FactOnlineSales AS s\n    INNER JOIN retail.DimCustomer AS c ON s.CustomerKey = c.CustomerKey\n    INNER JOIN retail.DimGeography AS g ON c.GeographyKey = g.GeographyKey\n    GROUP BY\n        g.RegionCountryName,\n        c.CustomerKey,\n        c.FirstName,\n        c.LastName\n)\nWHERE customer_rank <= 5\nORDER BY country ASC, customer_rank ASC;",
+  "tokens_in": 13082,
+  "tokens_out": 208,
+  "latency_ms_gen": 9815,
+  "latency_ms_exec": 129,
+  "variant": "raw",
+  "rows": [
+    [
+      "Armenia",
+      19144,
+      "Not Provided",
+      "Not Provided",
+      7481458.2739980435,
+      1
+    ],
+    [
+      "Australia",
+      19088,
+      "Not Provided",
+      "Not Provided",
+      14901636.074503306,
+      1
+    ],
+    [
+      "Australia",
+      19087,
+      "Not Provided",
+      "Not Provided",
+      14663536.710502815,
+      2
+    ],
+    [
+      "Australia",
+      19086,
+      "Not Provided",
+      "Not Provided",
+      14391701.943003925,
+      3
+    ],
+    [
+      "Australia",
+      19085,
+      "Not Provided",
+      "Not Provided",
+      13966925.147003831,
+      4
+    ],
+    [
+      "Australia",
+      19106,
+      "Not Provided",
+      "Not Provided",
+      13586963.356003832,
+      5
+    ],
+    [
+      "Bhutan",
+      19141,
+      "Not Provided",
+      "Not Provided",
+      8522927.499996422,
+      1
+    ],
+    [
+      "Canada",
+      18790,
+      "Not Provided",
+      "Not Provided",
+      3156664.497999899,
+      1
+    ],
+    [
+      "Canada",
+      18817,
+      "Not Provided",
+      "Not Provided",
+      3151250.671999931,
+      2
+    ],
+    [
+      "Canada",
+      18866,
+      "Not Provided",
+      "Not Provided",
+      3074497.0690000844,
+      3
+    ],
+    [
+      "Canada",
+      18820,
+      "Not Provided",
+      "Not Provided",
+      3034748.9429999036,
+      4
+    ],
+    [
+      "Canada",
+      18874,
+      "Not Provided",
+      "Not Provided",
+      2601131.1094999355,
+      5
+    ],
+    [
+      "China",
+      19137,
+      "Not Provided",
+      "Not Provided",
+      11113033.272004042,
+      1
+    ],
+    [
+      "China",
+      19120,
+      "Not Provided",
+      "Not Provided",
+      9510723.96049917,
+      2
+    ],
+    [
+      "China",
+      19126,
+      "Not Provided",
+      "Not Provided",
+      8954249.653502338,
+      3
+    ],
+    [
+      "China",
+      19125,
+      "Not Provided",
+      "Not Provided",
+      8857397.704001792,
+      4
+    ],
+    [
+      "China",
+      19143,
+      "Not Provided",
+      "Not Provided",
+      8540702.187495714,
+      5
+    ],
+    [
+      "France",
+      19050,
+      "Not Provided",
+      "Not Provided",
+      17957139.497600947,
+      1
+    ],
+    [
+      "France",
+      19059,
+      "Not Provided",
+      "Not Provided",
+      14924784.648901194,
+      2
+    ],
+    [
+      "France",
+      19047,
+      "Not Provided",
+      "Not Provided",
+      14029609.677299436,
+      3
+    ],
+    [
+      "France",
+      19076,
+      "Not Provided",
+      "Not Provided",
+      11622717.680000298,
+      4
+    ],
+    [
+      "France",
+      8034,
+      "Omar",
+      "Lin",
+      72572.51629999997,
+      5
+    ],
+    [
+      "Germany",
+      19053,
+      "Not Provided",
+      "Not Provided",
+      19130453.27650051,
+      1
+    ],
+    [
+      "Germany",
+      19041,
+      "Not Provided",
+      "Not Provided",
+      18387863.327302046,
+      2
+    ],
+    [
+      "Germany",
+      19042,
+      "Not Provided",
+      "Not Provided",
+      18106519.630403418,
+      3
+    ],
+    [
+      "Germany",
+      19039,
+      "Not Provided",
+      "Not Provided",
+      17675165.36630175,
+      4
+    ],
+    [
+      "Germany",
+      19049,
+      "Not Provided",
+      "Not Provided",
+      16571387.412001943,
+      5
+    ],
+    [
+      "Greece",
+      19062,
+      "Not Provided",
+      "Not Provided",
+      13096318.104699232,
+      1
+    ],
+    [
+      "India",
+      19133,
+      "Not Provided",
+      "Not Provided",
+      10933021.155004364,
+      1
+    ],
+    [
+      "India",
+      19128,
+      "Not Provided",
+      "Not Provided",
+      9321375.30950401,
+      2
+    ],
+    [
+      "India",
+      19131,
+      "Not Provided",
+      "Not Provided",
+      9246923.883504335,
+      3
+    ],
+    [
+      "Iran",
+      19140,
+      "Not Provided",
+      "Not Provided",
+      8356473.265997167,
+      1
+    ],
+    [
+      "Ireland",
+      19067,
+      "Not Provided",
+      "Not Provided",
+      12886836.4620068,
+      1
+    ],
+    [
+      "Italy",
+      19073,
+      "Not Provided",
+      "Not Provided",
+      12933040.402004223,
+      1
+    ],
+    [
+      "Japan",
+      19135,
+      "Not Provided",
+      "Not Provided",
+      10752734.97550234,
+      1
+    ],
+    [
+      "Japan",
+      19134,
+      "Not Provided",
+      "Not Provided",
+      10456884.023004482,
+      2
+    ],
+    [
+      "Japan",
+      19132,
+      "Not Provided",
+      "Not Provided",
+      10169541.871505378,
+      3
+    ],
+    [
+      "Japan",
+      19130,
+      "Not Provided",
+      "Not Provided",
+      9865556.668003716,
+      4
+    ],
+    [
+      "Japan",
+      19129,
+      "Not Provided",
+      "Not Provided",
+      9113799.839504277,
+      5
+    ],
+    [
+      "Kyrgyzstan",
+      19121,
+      "Not Provided",
+      "Not Provided",
+      8787155.089998713,
+      1
+    ],
+    [
+      "Pakistan",
+      19127,
+      "Not Provided",
+      "Not Provided",
+      9423419.859002754,
+      1
+    ],
+    [
+      "Poland",
+      19078,
+      "Not Provided",
+      "Not Provided",
+      11575240.711999014,
+      1
+    ],
+    [
+      "Portugal",
+      19070,
+      "Not Provided",
+      "Not Provided",
+      13020482.359004406,
+      1
+    ],
+    [
+      "Russia",
+      19074,
+      "Not Provided",
+      "Not Provided",
+      12129502.272000223,
+      1
+    ],
+    [
+      "Russia",
+      19077,
+      "Not Provided",
+      "Not Provided",
+      11506312.399999244,
+      2
+    ],
+    [
+      "Singapore",
+      19138,
+      "Not Provided",
+      "Not Provided",
+      11235199.70200447,
+      1
+    ],
+    [
+      "South Korea",
+      19136,
+      "Not Provided",
+      "Not Provided",
+      11558446.59350313,
+      1
+    ],
+    [
+      "South Korea",
+      19122,
+      "Not Provided",
+      "Not Provided",
+      9801531.857101068,
+      2
+    ],
+    [
+      "Spain",
+      19071,
+      "Not Provided",
+      "Not Provided",
+      13624008.936005622,
+      1
+    ],
+    [
+      "Switzerland",
+      19063,
+      "Not Provided",
+      "Not Provided",
+      13504432.460201781,
+      1
+    ],
+    [
+      "Syria",
+      19124,
+      "Not Provided",
+      "Not Provided",
+      8432194.825601466,
+      1
+    ],
+    [
+      "Taiwan",
+      19139,
+      "Not Provided",
+      "Not Provided",
+      8921717.02809796,
+      1
+    ],
+    [
+      "Thailand",
+      19119,
+      "Not Provided",
+      "Not Provided",
+      8554068.063898219,
+      1
+    ],
+    [
+      "Turkmenistan",
+      19118,
+      "Not Provided",
+      "Not Provided",
+      8808346.209197935,
+      1
+    ],
+    [
+      "United Kingdom",
+      19040,
+      "Not Provided",
+      "Not Provided",
+      18599373.17049966,
+      1
+    ],
+    [
+      "United Kingdom",
+      19051,
+      "Not Provided",
+      "Not Provided",
+      18268990.108002592,
+      2
+    ],
+    [
+      "United Kingdom",
+      19043,
+      "Not Provided",
+      "Not Provided",
+      18195922.76550195,
+      3
+    ],
+    [
+      "United Kingdom",
+      19052,
+      "Not Provided",
+      "Not Provided",
+      17962159.95700351,
+      4
+    ],
+    [
+      "United Kingdom",
+      19055,
+      "Not Provided",
+      "Not Provided",
+      17745174.91140098,
+      5
+    ],
+    [
+      "United States",
+      18800,
+      "Not Provided",
+      "Not Provided",
+      5969145.685000058,
+      1
+    ],
+    [
+      "United States",
+      19036,
+      "Not Provided",
+      "Not Provided",
+      5093392.120000085,
+      2
+    ],
+    [
+      "United States",
+      18798,
+      "Not Provided",
+      "Not Provided",
+      3554491.8475002917,
+      3
+    ],
+    [
+      "United States",
+      18794,
+      "Not Provided",
+      "Not Provided",
+      3494115.0045004156,
+      4
+    ],
+    [
+      "United States",
+      18795,
+      "Not Provided",
+      "Not Provided",
+      3437486.9755004044,
+      5
+    ],
+    [
+      "the Netherlands",
+      19061,
+      "Not Provided",
+      "Not Provided",
+      11803685.799100218,
+      1
+    ]
+  ],
+  "columns": [
+    "country",
+    "CustomerKey",
+    "FirstName",
+    "LastName",
+    "total_spend",
+    "customer_rank"
+  ],
+  "row_count": 65
+}

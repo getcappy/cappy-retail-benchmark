@@ -1,0 +1,19 @@
+{
+  "question_id": 51,
+  "model": "gpt-6.3-astra",
+  "sql": "SELECT COUNT(DISTINCT StoreKey) AS total_stores\nFROM internal.retail.DimStore;",
+  "tokens_in": 21163,
+  "tokens_out": 25,
+  "latency_ms_gen": 11225,
+  "latency_ms_exec": 36,
+  "variant": "semantic",
+  "rows": [
+    [
+      306
+    ]
+  ],
+  "columns": [
+    "total_stores"
+  ],
+  "row_count": 1
+}

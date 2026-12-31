@@ -1,0 +1,28 @@
+{
+  "question_id": 17,
+  "model": "deepseek-flash",
+  "sql": "SELECT\n    DayType,\n    SalesAmount,\n    round(100.0 * SalesAmount / sum(SalesAmount) OVER (), 2) AS Percentage\nFROM\n(\n    SELECT\n        if(toDayOfWeek(DateKey) IN (6, 7), 'Weekend', 'Weekday') AS DayType,\n        sum(SalesAmount) AS SalesAmount\n    FROM retail.FactSales\n    GROUP BY DayType\n)\nORDER BY DayType",
+  "tokens_in": 3405,
+  "tokens_out": 1341,
+  "latency_ms_gen": 6249,
+  "latency_ms_exec": 15,
+  "variant": "raw",
+  "rows": [
+    [
+      "Weekday",
+      8875597203.063463,
+      71.5
+    ],
+    [
+      "Weekend",
+      3538060405.825495,
+      28.5
+    ]
+  ],
+  "columns": [
+    "DayType",
+    "SalesAmount",
+    "Percentage"
+  ],
+  "row_count": 2
+}

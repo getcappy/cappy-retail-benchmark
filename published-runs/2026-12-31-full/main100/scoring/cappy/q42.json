@@ -1,0 +1,13 @@
+{
+  "question_id": 42,
+  "verdict": "fail",
+  "analytical_verdict": "pass",
+  "reason": "The candidate provides the same annual online revenues and equivalent year-over-year changes as percentages, alongside supported analysis that thoroughly answers the broad performance question, but omits the reference's absolute YoY-change column.",
+  "skipped_judge": false,
+  "judge_tokens_in": 9865,
+  "judge_tokens_out": 1143,
+  "judge_latency_ms": 8706,
+  "judge_model": "k3.2-flash",
+  "judge_protocol": "analytical-v10",
+  "system": "cappy"
+}

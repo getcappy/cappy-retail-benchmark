@@ -1,0 +1,112 @@
+{
+  "question_id": 85,
+  "model": "deepseek-flash",
+  "sql": "WITH actual_sales_2009 AS (\n    SELECT\n        StoreKey,\n        SUM(SalesAmount) AS ActualSales\n    FROM internal.retail.`FactSales`\n    WHERE YEAR(DateKey) = 2009\n    GROUP BY StoreKey\n),\nquota_2009 AS (\n    SELECT\n        q.StoreKey,\n        SUM(q.SalesAmountQuota) AS SalesAmountQuota\n    FROM internal.retail.`FactSalesQuota` q\n    JOIN internal.retail.`DimScenario` sc\n        ON q.ScenarioKey = sc.ScenarioKey\n    WHERE YEAR(q.DateKey) = 2009\n      AND sc.ScenarioName = 'Budget'\n    GROUP BY q.StoreKey\n),\nattainment AS (\n    SELECT\n        q.StoreKey,\n        s.StoreName,\n        COALESCE(a.ActualSales, 0) AS ActualSales,\n        q.SalesAmountQuota,\n        COALESCE(a.ActualSales, 0) / q.SalesAmountQuota AS QuotaAttainment\n    FROM quota_2009 q\n    JOIN internal.retail.`DimStore` s\n        ON q.StoreKey = s.StoreKey\n    LEFT JOIN actual_sales_2009 a\n        ON q.StoreKey = a.StoreKey\n    WHERE q.SalesAmountQuota > 0\n),\nranked AS (\n    SELECT\n        StoreKey,\n        StoreName,\n        ActualSales,\n        SalesAmountQuota,\n        QuotaAttainment,\n        ROW_NUMBER() OVER (ORDER BY QuotaAttainment DESC, StoreKey) AS top_rank,\n        ROW_NUMBER() OVER (ORDER BY QuotaAttainment ASC, StoreKey) AS bottom_rank\n    FROM attainment\n)\nSELECT\n    PerformerGroup,\n    RankInGroup,\n    StoreKey,\n    StoreName,\n    ActualSales,\n    SalesAmountQuota,\n    QuotaAttainment\nFROM (\n    SELECT\n        1 AS sort_group,\n        top_rank AS RankInGroup,\n        'Top 5' AS PerformerGroup,\n        StoreKey,\n        StoreName,\n        ActualSales,\n        SalesAmountQuota,\n        QuotaAttainment\n    FROM ranked\n    WHERE top_rank <= 5\n\n    UNION ALL\n\n    SELECT\n        2 AS sort_group,\n        bottom_rank AS RankInGroup,\n        'Bottom 5' AS PerformerGroup,\n        StoreKey,\n        StoreName,\n        ActualSales,\n        SalesAmountQuota,\n        QuotaAttainment\n    FROM ranked\n    WHERE bottom_rank <= 5\n) combined\nORDER BY sort_group, RankInGroup;",
+  "tokens_in": 65014,
+  "tokens_out": 8901,
+  "latency_ms_gen": 45381,
+  "latency_ms_exec": 66,
+  "variant": "raw",
+  "rows": [
+    [
+      "Top 5",
+      1,
+      255,
+      "Contoso New Delhi Store",
+      13707108.436000075,
+      11231756.369300002,
+      1.2203886894721119
+    ],
+    [
+      "Top 5",
+      2,
+      307,
+      "Contoso Asia Online Store",
+      339364204.36530465,
+      278078785.3215997,
+      1.2203886893882536
+    ],
+    [
+      "Top 5",
+      3,
+      310,
+      "Contoso Asia Reseller",
+      191594222.99260363,
+      156994426.98949987,
+      1.2203886893731448
+    ],
+    [
+      "Top 5",
+      4,
+      297,
+      "Contoso Moscow  No.2 Store",
+      13260170.949400095,
+      10865530.847199997,
+      1.2203886893218097
+    ],
+    [
+      "Top 5",
+      5,
+      251,
+      "Contoso Singapore Store",
+      13167637.06800007,
+      10789707.56100001,
+      1.2203886892722855
+    ],
+    [
+      "Bottom 5",
+      1,
+      223,
+      "Contoso Venezia Store",
+      1614187.7529999986,
+      1362761.1563999997,
+      1.1844979183763877
+    ],
+    [
+      "Bottom 5",
+      2,
+      227,
+      "Contoso Naples Store",
+      4619530.012499999,
+      3899989.9783,
+      1.1844979187648184
+    ],
+    [
+      "Bottom 5",
+      3,
+      245,
+      "Contoso Bucharest Store",
+      4950364.811799994,
+      4179293.803100001,
+      1.184497918793852
+    ],
+    [
+      "Bottom 5",
+      4,
+      206,
+      "Contoso Manchester Store",
+      4993712.183699993,
+      4215889.369200002,
+      1.1844979187979947
+    ],
+    [
+      "Bottom 5",
+      5,
+      216,
+      "Contoso Marseille Store",
+      3645384.6200999906,
+      3077577.9022000013,
+      1.1844979187997462
+    ]
+  ],
+  "columns": [
+    "PerformerGroup",
+    "RankInGroup",
+    "StoreKey",
+    "StoreName",
+    "ActualSales",
+    "SalesAmountQuota",
+    "QuotaAttainment"
+  ],
+  "row_count": 10
+}

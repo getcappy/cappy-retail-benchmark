@@ -1,0 +1,13 @@
+{
+  "question_id": 3,
+  "verdict": "pass",
+  "analytical_verdict": "pass",
+  "reason": "The candidate returns the exact expected distinct customer count of 18869 using the same online sales table.",
+  "skipped_judge": false,
+  "judge_tokens_in": 5016,
+  "judge_tokens_out": 80,
+  "judge_latency_ms": 1932,
+  "judge_model": "k3.2-flash",
+  "judge_protocol": "analytical-v10",
+  "system": "codex_deepseek_flash_semantic"
+}

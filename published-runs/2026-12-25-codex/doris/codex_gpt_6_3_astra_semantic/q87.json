@@ -1,0 +1,160 @@
+{
+  "question_id": 87,
+  "model": "gpt-6.3-astra",
+  "sql": "WITH latest_inventory AS (\n    SELECT\n        StoreKey,\n        ProductKey,\n        MAX(DateKey) AS max_date\n    FROM internal.retail.FactInventory\n    GROUP BY StoreKey, ProductKey\n),\ncurrent_inventory AS (\n    SELECT\n        i.ProductKey,\n        SUM(i.OnHandQuantity) AS on_hand_quantity\n    FROM internal.retail.FactInventory i\n    JOIN latest_inventory l\n        ON i.StoreKey = l.StoreKey\n        AND i.ProductKey = l.ProductKey\n        AND i.DateKey = l.max_date\n    GROUP BY i.ProductKey\n),\ndaily_sales AS (\n    SELECT\n        ProductKey,\n        SUM(SalesQuantity) / 90.0 AS avg_daily_sales_quantity\n    FROM internal.retail.FactOnlineSales\n    WHERE DateKey BETWEEN '2009-10-03' AND '2009-12-31'\n    GROUP BY ProductKey\n    HAVING SUM(SalesQuantity) > 0\n)\nSELECT\n    p.ProductKey,\n    p.ProductName,\n    i.on_hand_quantity,\n    s.avg_daily_sales_quantity,\n    i.on_hand_quantity / NULLIF(s.avg_daily_sales_quantity, 0) AS days_of_inventory_coverage\nFROM current_inventory i\nJOIN daily_sales s ON i.ProductKey = s.ProductKey\nJOIN internal.retail.DimProduct p ON i.ProductKey = p.ProductKey\nORDER BY days_of_inventory_coverage ASC, p.ProductKey ASC\nLIMIT 20;",
+  "tokens_in": 21198,
+  "tokens_out": 307,
+  "latency_ms_gen": 20589,
+  "latency_ms_exec": 231,
+  "variant": "semantic",
+  "rows": [
+    [
+      1710,
+      "MGS Age of Empires III: The Asian Dynasties M180",
+      211,
+      "8.5555",
+      "24.6624"
+    ],
+    [
+      1774,
+      "MGS Halo 2 for Windows Vista 2009 E130",
+      431,
+      "15.6222",
+      "27.5889"
+    ],
+    [
+      1821,
+      "MGS Combat Flight Simulator 2009 E177",
+      455,
+      "15.6888",
+      "29.0015"
+    ],
+    [
+      1799,
+      "MGS RalliSport Challenge2009 E155",
+      433,
+      "13.8000",
+      "31.3768"
+    ],
+    [
+      1811,
+      "MGS Bicycle Casino Games2009 E167",
+      294,
+      "9.1111",
+      "32.2683"
+    ],
+    [
+      1738,
+      "MGS Impossible Creatures E114",
+      433,
+      "13.2888",
+      "32.5838"
+    ],
+    [
+      1795,
+      "MGS Flight Simulator 2009: A Century of Flight E151",
+      423,
+      "12.8888",
+      "32.8191"
+    ],
+    [
+      1777,
+      "MGS Flight Simulator X 2008 E133",
+      427,
+      "12.2888",
+      "34.7470"
+    ],
+    [
+      1797,
+      "MGS Freelancer 2009 E153",
+      345,
+      "9.7777",
+      "35.2843"
+    ],
+    [
+      1809,
+      "MGS Bicycle Board Games2009 E165",
+      321,
+      "8.9777",
+      "35.7552"
+    ],
+    [
+      1739,
+      "MGS RalliSport Challenge E115",
+      530,
+      "14.8000",
+      "35.8108"
+    ],
+    [
+      1805,
+      "MGS MechWarrior 4 Mach Paks2009 E161",
+      517,
+      "14.3777",
+      "35.9584"
+    ],
+    [
+      1770,
+      "MGS Age of Empires III: The Asian Dynasties 2008 E126",
+      554,
+      "15.0444",
+      "36.8243"
+    ],
+    [
+      1794,
+      "MGS Zoo Tycoon Complete Collection2009 E150",
+      443,
+      "11.9333",
+      "37.1230"
+    ],
+    [
+      1766,
+      "MGS Age of Empires 2008new M420",
+      192,
+      "5.0888",
+      "37.7299"
+    ],
+    [
+      1808,
+      "MGS Classic Flight Collection2009 E164",
+      366,
+      "9.6888",
+      "37.7755"
+    ],
+    [
+      1822,
+      "MGS Age of Empires II: The Conquerors Expansion 2009 E178",
+      454,
+      "12.0000",
+      "37.8333"
+    ],
+    [
+      1773,
+      "MGS Zoo Tycoon 2: Extinct Animals 2008 E129",
+      429,
+      "11.2666",
+      "38.0771"
+    ],
+    [
+      1726,
+      "MGS Zoo Tycoon 2 E108",
+      427,
+      "11.1111",
+      "38.4300"
+    ],
+    [
+      1807,
+      "MGS Dungeon Siege 2009 E163",
+      385,
+      "10.0000",
+      "38.5000"
+    ]
+  ],
+  "columns": [
+    "ProductKey",
+    "ProductName",
+    "on_hand_quantity",
+    "avg_daily_sales_quantity",
+    "days_of_inventory_coverage"
+  ],
+  "row_count": 20
+}

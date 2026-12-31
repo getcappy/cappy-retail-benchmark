@@ -1,0 +1,13 @@
+{
+  "question_id": 64,
+  "verdict": "pass",
+  "analytical_verdict": "pass",
+  "reason": "The candidate delivers all 12 monthly 2009 online gross-margin dollar and percentage values matching the reference within ordinary rounding, with additional labels and a correct full-year summary not affecting correctness.",
+  "skipped_judge": false,
+  "judge_tokens_in": 6524,
+  "judge_tokens_out": 217,
+  "judge_latency_ms": 2636,
+  "judge_model": "k3.2-flash",
+  "judge_protocol": "analytical-v10",
+  "system": "cappy"
+}

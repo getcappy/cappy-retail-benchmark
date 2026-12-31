@@ -1,0 +1,19 @@
+{
+  "question_id": 56,
+  "model": "deepseek-flash",
+  "sql": "SELECT AVG(YearlyIncome) AS AverageYearlyIncome FROM internal.retail.DimCustomer;",
+  "tokens_in": 67571,
+  "tokens_out": 23,
+  "latency_ms_gen": 3419,
+  "latency_ms_exec": 10,
+  "variant": "semantic",
+  "rows": [
+    [
+      260174.8900312682
+    ]
+  ],
+  "columns": [
+    "AverageYearlyIncome"
+  ],
+  "row_count": 1
+}

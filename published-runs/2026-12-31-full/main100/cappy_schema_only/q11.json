@@ -1,0 +1,101 @@
+{
+  "question_id": 11,
+  "model": "deepseek-flash",
+  "context": "cappy_schema_only",
+  "delivery": {
+    "outputs": [
+      {
+        "type": "text",
+        "text": "All 3,406,089 FactSales rows map cleanly to a product category (no unmapped rows), so the breakdown is complete and totals about $12.41B."
+      },
+      {
+        "type": "chart",
+        "result_id": "query_2b00cd74d2377b1a",
+        "config": {
+          "query_id": "query_2b00cd74d2377b1a",
+          "chart_type": "horizontal_bar",
+          "x_axis_key": "product_category",
+          "x_axis_type": "category",
+          "series": [
+            {
+              "data_key": "total_sales_amount",
+              "label": "Total sales amount",
+              "value_format": {
+                "d3_format": ",.0f",
+                "compact": "financial",
+                "prefix": "$"
+              }
+            }
+          ],
+          "title": "Total sales amount by product category (all periods)"
+        }
+      },
+      {
+        "type": "text",
+        "text": "Home Appliances leads with <citation-number id=\"query_2b00cd74d2377b1a\" column=\"total_sales_amount\">3922736787.19</citation-number>, followed by Computers at <citation-number id=\"query_2b00cd74d2377b1a\" column=\"total_sales_amount\">3209427141.42</citation-number> and Cameras and camcorders at <citation-number id=\"query_2b00cd74d2377b1a\" column=\"total_sales_amount\">2562023774.06</citation-number>. Games and Toys, Audio and Music/Movies are the three smallest categories, each under $170M.\n\nNote on the measure: this sums `FactSales.SalesAmount` (the daily-aggregated store sales fact, net of the returns/discount columns already embedded in that field) across all dates, stores and channels, and only joins to product categories through DimProduct → DimProductSubcategory → DimProductCategory. It does not include `FactOnlineSales`, so let me know if you want the online channel folded in."
+      }
+    ],
+    "linked_data": {
+      "query_2b00cd74d2377b1a": {
+        "sql": "SELECT IFNULL(c.ProductCategoryName, 'Unmapped / no category') AS product_category,\n       SUM(f.SalesAmount) AS total_sales_amount,\n       SUM(f.SalesQuantity) AS total_sales_quantity,\n       COUNT(*) AS row_count\nFROM `internal`.`retail`.`FactSales` f\nJOIN `internal`.`retail`.`DimProduct` p ON f.ProductKey = p.ProductKey\nLEFT JOIN `internal`.`retail`.`DimProductSubcategory` s ON p.ProductSubcategoryKey = s.ProductSubcategoryKey\nLEFT JOIN `internal`.`retail`.`DimProductCategory` c ON s.ProductCategoryKey = c.ProductCategoryKey\nGROUP BY 1\nORDER BY total_sales_amount DESC",
+        "rows": [
+          [
+            "Home Appliances",
+            3922736787.1903076,
+            10379472,
+            917585
+          ],
+          [
+            "Computers",
+            3209427141.4172134,
+            10563676,
+            819438
+          ],
+          [
+            "Cameras and camcorders",
+            2562023774.060598,
+            6551189,
+            538384
+          ],
+          [
+            "TV and Video",
+            1360121114.7641828,
+            3449196,
+            289098
+          ],
+          [
+            "Cell phones",
+            892233264.2983855,
+            13459636,
+            395080
+          ],
+          [
+            "Music, Movies and Audio Books",
+            165804705.98116693,
+            1523415,
+            129567
+          ],
+          [
+            "Audio",
+            151614364.31089655,
+            1353298,
+            110915
+          ],
+          [
+            "Games and Toys",
+            149696456.8641968,
+            6040572,
+            206022
+          ]
+        ],
+        "columns": [
+          "product_category",
+          "total_sales_amount",
+          "total_sales_quantity",
+          "row_count"
+        ],
+        "row_count": 8
+      }
+    }
+  }
+}

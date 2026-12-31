@@ -1,0 +1,13 @@
+{
+  "question_id": 39,
+  "verdict": "fail",
+  "analytical_verdict": "pass",
+  "reason": "Although the row values and sales scope differ, the complete table provides a supported 90-day before/after analysis of existing-product sales changes by subcategory, with valid post-June 1 introduction dates.",
+  "skipped_judge": false,
+  "judge_tokens_in": 8449,
+  "judge_tokens_out": 1047,
+  "judge_latency_ms": 9744,
+  "judge_model": "k3.2-flash",
+  "judge_protocol": "analytical-v10",
+  "system": "codex_gpt_6_3_astra_raw"
+}

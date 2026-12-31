@@ -1,0 +1,13 @@
+{
+  "question_id": 67,
+  "verdict": "pass",
+  "analytical_verdict": "pass",
+  "reason": "The linked table delivers all 17 colors in the required descending order with matching realized unit prices and units, and its extra columns do not affect the result.",
+  "skipped_judge": false,
+  "judge_tokens_in": 6806,
+  "judge_tokens_out": 239,
+  "judge_latency_ms": 3552,
+  "judge_model": "k3.2-flash",
+  "judge_protocol": "analytical-v10",
+  "system": "cappy"
+}

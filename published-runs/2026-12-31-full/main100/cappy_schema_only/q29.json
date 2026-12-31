@@ -1,0 +1,48 @@
+{
+  "question_id": 29,
+  "model": "deepseek-flash",
+  "context": "cappy_schema_only",
+  "delivery": {
+    "outputs": [
+      {
+        "type": "text",
+        "text": "**Average daily sales are 0.17% higher on holidays than on regular days** — effectively flat.\n\nUsing `FactSales.SalesAmount` joined to `DimDate.IsHoliday` (whole store-sales history, 2007-01-01 → 2009-12-31, 1,096 days):\n\n| Day type | Days | Avg daily sales | Total sales |\n|---|---|---|---|\n| Regular day | 784 | 11,320,915 | 8,875,597,203 |\n| Holiday | 312 | 11,339,937 | 3,538,060,406 |\n\nHoliday average <citation-number id=\"query_f87d81d7190a91f0\" column=\"avg_daily_sales\">11339937</citation-number> vs regular <citation-number id=\"query_f87d81d7190a91f0\" column=\"avg_daily_sales\">11320915</citation-number> → **+0.17%**.\n\nOne caveat worth flagging: in this model `IsHoliday = 'Yes'` coincides exactly with `IsWorkDay = 'WeekEnd'` (731 of 2,556 days in DimDate, 312 within the sales window) — there is no separate public-holiday flag. So the result is really \"weekend vs weekday,\" and the difference is negligible and not consistent year to year (+0.56% in 2007, +0.29% in 2008, −0.44% in 2009).\n\nIf you'd prefer, I can run the same comparison on `FactOnlineSales` or restrict to a specific year/category."
+      }
+    ],
+    "linked_data": {
+      "query_f87d81d7190a91f0": {
+        "sql": "WITH daily AS (\n  SELECT f.`DateKey` AS sale_date,\n         d.`IsHoliday` AS is_holiday,\n         SUM(f.`SalesAmount`) AS daily_sales\n  FROM internal.retail.FactSales f\n  JOIN internal.retail.DimDate d ON f.`DateKey` = d.`DateKey`\n  GROUP BY f.`DateKey`, d.`IsHoliday`\n),\nagg AS (\n  SELECT is_holiday,\n         COUNT(*) AS day_count,\n         AVG(daily_sales) AS avg_daily_sales,\n         SUM(daily_sales) AS total_sales,\n         MIN(daily_sales) AS min_daily,\n         MAX(daily_sales) AS max_daily\n  FROM daily\n  GROUP BY is_holiday\n)\nSELECT is_holiday, day_count, avg_daily_sales, total_sales, min_daily, max_daily,\n       ROUND(avg_daily_sales * 100.0 / MAX(CASE WHEN is_holiday = 'No' THEN avg_daily_sales END) OVER () - 100, 2) AS pct_vs_regular\nFROM agg\nORDER BY is_holiday",
+        "rows": [
+          [
+            "No",
+            784,
+            11320914.79982362,
+            8875597203.061718,
+            8089676.27100002,
+            16493085.355100006,
+            0
+          ],
+          [
+            "Yes",
+            312,
+            11339937.198159963,
+            3538060405.8259087,
+            8313819.280500003,
+            15513590.647600003,
+            0.17
+          ]
+        ],
+        "columns": [
+          "is_holiday",
+          "day_count",
+          "avg_daily_sales",
+          "total_sales",
+          "min_daily",
+          "max_daily",
+          "pct_vs_regular"
+        ],
+        "row_count": 2
+      }
+    }
+  }
+}

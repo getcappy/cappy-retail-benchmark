@@ -1,0 +1,13 @@
+{
+  "question_id": 27,
+  "verdict": "fail",
+  "analytical_verdict": "pass",
+  "reason": "The candidate uses the same products and margin measure, differing only by selecting a different product at a rounded-margin tie for 10th place due to unrounded ordering.",
+  "skipped_judge": false,
+  "judge_tokens_in": 4454,
+  "judge_tokens_out": 809,
+  "judge_latency_ms": 7054,
+  "judge_model": "k3.2-flash",
+  "judge_protocol": "cube-4c37310-kimi",
+  "system": "codex_deepseek_flash_semantic"
+}

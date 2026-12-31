@@ -1,0 +1,28 @@
+{
+  "question_id": 17,
+  "model": "deepseek-flash",
+  "sql": "SELECT\n    d.IsWorkDay AS day_type,\n    sum(f.SalesAmount) AS total_sales,\n    sum(f.SalesAmount) * 100.0 / sum(sum(f.SalesAmount)) OVER () AS pct_of_sales\nFROM retail.FactOnlineSales AS f\nINNER JOIN retail.DimDate AS d ON f.DateKey = d.DateKey\nGROUP BY d.IsWorkDay\nORDER BY d.IsWorkDay",
+  "tokens_in": 5927,
+  "tokens_out": 241,
+  "latency_ms_gen": 2302,
+  "latency_ms_exec": 35,
+  "variant": "semantic",
+  "rows": [
+    [
+      "WeekEnd",
+      773940357.9952807,
+      28.472504202140943
+    ],
+    [
+      "WorkDay",
+      1944262271.8144484,
+      71.52749579785905
+    ]
+  ],
+  "columns": [
+    "day_type",
+    "total_sales",
+    "pct_of_sales"
+  ],
+  "row_count": 2
+}

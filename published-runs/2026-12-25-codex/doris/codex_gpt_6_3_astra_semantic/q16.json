@@ -1,0 +1,25 @@
+{
+  "question_id": 16,
+  "model": "gpt-6.3-astra",
+  "sql": "SELECT\n    YEAR(DateKey) AS sales_year,\n    SUM(SalesAmount) AS total_online_sales\nFROM internal.retail.FactOnlineSales\nWHERE DateKey >= '2008-01-01'\n  AND DateKey < '2010-01-01'\nGROUP BY YEAR(DateKey)\nORDER BY sales_year;",
+  "tokens_in": 21169,
+  "tokens_out": 71,
+  "latency_ms_gen": 11306,
+  "latency_ms_exec": 104,
+  "variant": "semantic",
+  "rows": [
+    [
+      2008,
+      849671203.4289678
+    ],
+    [
+      2009,
+      857728031.3575429
+    ]
+  ],
+  "columns": [
+    "sales_year",
+    "total_online_sales"
+  ],
+  "row_count": 2
+}

@@ -1,0 +1,25 @@
+{
+  "question_id": 28,
+  "model": "gpt-6.3-astra",
+  "sql": "WITH daily_sales AS (\n    SELECT\n        c.ChannelName,\n        s.DateKey,\n        SUM(s.SalesAmount) AS daily_sales_amount\n    FROM internal.retail.FactSales s\n    JOIN internal.retail.DimChannel c\n        ON s.ChannelKey = c.ChannelKey\n    WHERE c.ChannelName IN ('Store', 'Online')\n    GROUP BY c.ChannelName, s.DateKey\n)\nSELECT\n    ChannelName,\n    AVG(daily_sales_amount) AS avg_daily_sales_amount\nFROM daily_sales\nGROUP BY ChannelName\nORDER BY avg_daily_sales_amount DESC;",
+  "tokens_in": 21168,
+  "tokens_out": 124,
+  "latency_ms_gen": 20792,
+  "latency_ms_exec": 96,
+  "variant": "semantic",
+  "rows": [
+    [
+      "Store",
+      6334720.068562062
+    ],
+    [
+      "Online",
+      2443064.8130244515
+    ]
+  ],
+  "columns": [
+    "ChannelName",
+    "avg_daily_sales_amount"
+  ],
+  "row_count": 2
+}

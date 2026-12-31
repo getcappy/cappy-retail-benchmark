@@ -1,0 +1,19 @@
+{
+  "question_id": 9,
+  "model": "gpt-6.3-astra",
+  "sql": "SELECT avg(UnitCost) AS AverageUnitCost\nFROM retail.DimProduct;",
+  "tokens_in": 13086,
+  "tokens_out": 20,
+  "latency_ms_gen": 7284,
+  "latency_ms_exec": 3,
+  "variant": "raw",
+  "rows": [
+    [
+      159.24048813255706
+    ]
+  ],
+  "columns": [
+    "AverageUnitCost"
+  ],
+  "row_count": 1
+}

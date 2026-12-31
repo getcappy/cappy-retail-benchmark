@@ -1,0 +1,13 @@
+{
+  "question_id": 89,
+  "verdict": "pass",
+  "analytical_verdict": "pass",
+  "reason": "The candidate uses the same recency thresholds and produces matching segment counts and averages within reference rounding and precision tolerances.",
+  "skipped_judge": false,
+  "judge_tokens_in": 5689,
+  "judge_tokens_out": 116,
+  "judge_latency_ms": 2122,
+  "judge_model": "k3.2-flash",
+  "judge_protocol": "analytical-v10",
+  "system": "codex_gpt_6_3_astra_semantic"
+}

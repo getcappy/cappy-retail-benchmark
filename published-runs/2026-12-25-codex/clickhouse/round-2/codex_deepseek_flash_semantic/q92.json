@@ -1,0 +1,68 @@
+{
+  "question_id": 92,
+  "model": "deepseek-flash",
+  "sql": "SELECT\n    p.BrandName AS Brand,\n    SUM(f.SalesAmount - f.TotalCost) AS GrossProfit,\n    SUM(f.SalesAmount) AS SalesAmount\nFROM retail.FactOnlineSales AS f\nINNER JOIN retail.DimProduct AS p ON f.ProductKey = p.ProductKey\nWHERE f.DateKey >= toDate('2009-10-01')\n  AND f.DateKey <= toDate('2009-12-31')\n  AND p.BrandName IS NOT NULL\nGROUP BY p.BrandName\nORDER BY GrossProfit DESC\nLIMIT 10",
+  "tokens_in": 5926,
+  "tokens_out": 298,
+  "latency_ms_gen": 2782,
+  "latency_ms_exec": 12,
+  "variant": "semantic",
+  "rows": [
+    [
+      "Contoso",
+      22816177.467999943,
+      46655702.2279948
+    ],
+    [
+      "Fabrikam",
+      20332736.694500323,
+      39588159.28449988
+    ],
+    [
+      "Litware",
+      12492043.59800032,
+      25655528.508002542
+    ],
+    [
+      "Adventure Works",
+      10635377.985500103,
+      21139108.535500742
+    ],
+    [
+      "Proseware",
+      8814022.416499851,
+      17878095.906500004
+    ],
+    [
+      "Wide World Importers",
+      7534179.6510000415,
+      14940398.520999882
+    ],
+    [
+      "The Phone Company",
+      4965669.199999975,
+      10319758.799999863
+    ],
+    [
+      "A. Datum",
+      4831477.619999851,
+      9281605.100000067
+    ],
+    [
+      "Southridge Video",
+      3567170.8434999916,
+      7698815.943499495
+    ],
+    [
+      "Northwind Traders",
+      2345100.6129999924,
+      4996094.432999988
+    ]
+  ],
+  "columns": [
+    "Brand",
+    "GrossProfit",
+    "SalesAmount"
+  ],
+  "row_count": 10
+}

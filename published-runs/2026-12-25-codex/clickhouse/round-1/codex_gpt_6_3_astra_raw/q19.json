@@ -1,0 +1,25 @@
+{
+  "question_id": 19,
+  "model": "gpt-6.3-astra",
+  "sql": "SELECT\n    c.Gender,\n    avg(o.OrderValue) AS AverageOrderValue\nFROM\n(\n    SELECT\n        CustomerKey,\n        SalesOrderNumber,\n        sum(SalesAmount) AS OrderValue\n    FROM retail.FactOnlineSales\n    GROUP BY CustomerKey, SalesOrderNumber\n) AS o\nINNER JOIN retail.DimCustomer AS c ON o.CustomerKey = c.CustomerKey\nGROUP BY c.Gender\nORDER BY c.Gender;",
+  "tokens_in": 13083,
+  "tokens_out": 98,
+  "latency_ms_gen": 10713,
+  "latency_ms_exec": 100,
+  "variant": "raw",
+  "rows": [
+    [
+      "F",
+      1681.595941230496
+    ],
+    [
+      "M",
+      1563.4758594207728
+    ]
+  ],
+  "columns": [
+    "Gender",
+    "AverageOrderValue"
+  ],
+  "row_count": 2
+}

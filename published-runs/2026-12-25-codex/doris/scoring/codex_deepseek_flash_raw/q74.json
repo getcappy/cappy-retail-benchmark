@@ -1,0 +1,13 @@
+{
+  "question_id": 74,
+  "verdict": "fail",
+  "analytical_verdict": "fail",
+  "reason": "RANK() retains ties and returns 924 rows instead of the requested three per store (918 total), exceeding the top-3 count rather than merely substituting tied items at the cutoff.",
+  "skipped_judge": false,
+  "judge_tokens_in": 13555,
+  "judge_tokens_out": 2026,
+  "judge_latency_ms": 17566,
+  "judge_model": "k3.2-flash",
+  "judge_protocol": "analytical-v10",
+  "system": "codex_deepseek_flash_raw"
+}

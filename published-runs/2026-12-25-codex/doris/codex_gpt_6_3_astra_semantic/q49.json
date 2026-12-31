@@ -1,0 +1,17 @@
+{
+  "question_id": 49,
+  "model": "gpt-6.3-astra",
+  "sql": "WITH RECURSIVE entity_hierarchy AS (\n    SELECT\n        EntityKey,\n        EntityKey AS RootEntityKey,\n        EntityName AS RootEntityName\n    FROM internal.retail.DimEntity\n    WHERE ParentEntityKey IS NULL\n      AND EntityType = 'Group'\n\n    UNION ALL\n\n    SELECT\n        e.EntityKey,\n        h.RootEntityKey,\n        h.RootEntityName\n    FROM internal.retail.DimEntity e\n    JOIN entity_hierarchy h\n        ON e.ParentEntityKey = h.EntityKey\n)\nSELECT\n    h.RootEntityKey,\n    h.RootEntityName,\n    SUM(f.Amount) AS ActualSaleRevenue\nFROM entity_hierarchy h\nJOIN internal.retail.FactStrategyPlan f\n    ON f.EntityKey = h.EntityKey\nJOIN internal.retail.DimAccount a\n    ON f.AccountKey = a.AccountKey\nWHERE f.ScenarioKey = 1\n  AND a.AccountName = 'Sale Revenue'\nGROUP BY h.RootEntityKey, h.RootEntityName\nORDER BY ActualSaleRevenue DESC;",
+  "tokens_in": 21170,
+  "tokens_out": 235,
+  "latency_ms_gen": 16349,
+  "latency_ms_exec": 59,
+  "variant": "semantic",
+  "rows": [],
+  "columns": [
+    "RootEntityKey",
+    "RootEntityName",
+    "ActualSaleRevenue"
+  ],
+  "row_count": 0
+}

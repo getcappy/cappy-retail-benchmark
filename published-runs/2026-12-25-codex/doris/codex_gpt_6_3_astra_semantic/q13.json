@@ -1,0 +1,41 @@
+{
+  "question_id": 13,
+  "model": "gpt-6.3-astra",
+  "sql": "SELECT\n    s.StoreKey,\n    s.StoreName,\n    SUM(f.SalesAmount) AS total_sales,\n    SUM(f.SalesQuantity) AS total_sales_quantity,\n    SUM(f.TotalCost) AS total_cost\nFROM internal.retail.FactOnlineSales f\nJOIN internal.retail.DimStore s ON f.StoreKey = s.StoreKey\nGROUP BY s.StoreKey, s.StoreName\nORDER BY s.StoreKey;",
+  "tokens_in": 21168,
+  "tokens_out": 92,
+  "latency_ms_gen": 12243,
+  "latency_ms_exec": 152,
+  "variant": "semantic",
+  "rows": [
+    [
+      199,
+      "Contoso North America Online Store",
+      1031261452.8046389,
+      4610507,
+      507242521.2570473
+    ],
+    [
+      306,
+      "Contoso Europe Online Store",
+      837356228.1927178,
+      3814230,
+      417122309.0481793
+    ],
+    [
+      307,
+      "Contoso Asia Online Store",
+      849584948.8414088,
+      4102705,
+      419890077.4077357
+    ]
+  ],
+  "columns": [
+    "StoreKey",
+    "StoreName",
+    "total_sales",
+    "total_sales_quantity",
+    "total_cost"
+  ],
+  "row_count": 3
+}

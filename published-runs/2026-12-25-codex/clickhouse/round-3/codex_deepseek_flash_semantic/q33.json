@@ -1,0 +1,68 @@
+{
+  "question_id": 33,
+  "model": "deepseek-flash",
+  "sql": "SELECT\n    p1.ProductName AS Product1,\n    p2.ProductName AS Product2,\n    count() AS TimesBoughtTogether\nFROM (\n    SELECT DISTINCT SalesOrderNumber, ProductKey\n    FROM retail.FactOnlineSales\n) a\nINNER JOIN (\n    SELECT DISTINCT SalesOrderNumber, ProductKey\n    FROM retail.FactOnlineSales\n) b\n    ON a.SalesOrderNumber = b.SalesOrderNumber\n   AND a.ProductKey < b.ProductKey\nINNER JOIN retail.DimProduct p1 ON p1.ProductKey = a.ProductKey\nINNER JOIN retail.DimProduct p2 ON p2.ProductKey = b.ProductKey\nGROUP BY Product1, Product2\nORDER BY TimesBoughtTogether DESC\nLIMIT 10",
+  "tokens_in": 5928,
+  "tokens_out": 256,
+  "latency_ms_gen": 1700,
+  "latency_ms_exec": 1155,
+  "variant": "semantic",
+  "rows": [
+    [
+      "Adventure Works 26\" 720p LCD HDTV M140 Silver",
+      "SV 16xDVD M360 Black",
+      269201
+    ],
+    [
+      "A. Datum SLR Camera X137 Grey",
+      "Contoso Telephoto Conversion Lens X400 Silver",
+      112247
+    ],
+    [
+      "NT Bluetooth Stereo Headphones E52 Blue",
+      "A. Datum SLR Camera X137 Grey",
+      73566
+    ],
+    [
+      "Contoso 4G MP3 Player E400 Silver",
+      "A. Datum SLR Camera X137 Grey",
+      73550
+    ],
+    [
+      "NT Bluetooth Stereo Headphones E52 Blue",
+      "Contoso Telephoto Conversion Lens X400 Silver",
+      73535
+    ],
+    [
+      "Contoso 4G MP3 Player E400 Silver",
+      "Contoso Telephoto Conversion Lens X400 Silver",
+      73519
+    ],
+    [
+      "Contoso 4G MP3 Player E400 Silver",
+      "NT Bluetooth Stereo Headphones E52 Blue",
+      73505
+    ],
+    [
+      "SV 16xDVD M360 Black",
+      "A. Datum SLR Camera X137 Grey",
+      37572
+    ],
+    [
+      "Adventure Works 26\" 720p LCD HDTV M140 Silver",
+      "A. Datum SLR Camera X137 Grey",
+      37569
+    ],
+    [
+      "SV 16xDVD M360 Black",
+      "Contoso Telephoto Conversion Lens X400 Silver",
+      37455
+    ]
+  ],
+  "columns": [
+    "Product1",
+    "Product2",
+    "TimesBoughtTogether"
+  ],
+  "row_count": 10
+}

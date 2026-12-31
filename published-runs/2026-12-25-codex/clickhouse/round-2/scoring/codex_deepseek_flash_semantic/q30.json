@@ -1,0 +1,13 @@
+{
+  "question_id": 30,
+  "verdict": "fail",
+  "analytical_verdict": "pass",
+  "reason": "Daily sales match and the candidate computes the same 7-day moving-average measure; only early December values differ because it uses pre-December days to complete the windows, a valid interpretation of the same question.",
+  "skipped_judge": false,
+  "judge_tokens_in": 4621,
+  "judge_tokens_out": 796,
+  "judge_latency_ms": 7692,
+  "judge_model": "k3.2-flash",
+  "judge_protocol": "cube-4c37310-kimi",
+  "system": "codex_deepseek_flash_semantic"
+}

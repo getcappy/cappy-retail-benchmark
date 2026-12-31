@@ -1,0 +1,72 @@
+{
+  "question_id": 110,
+  "exec_ms": 269,
+  "error": null,
+  "sql": "WITH latest AS (SELECT StoreKey, ProductKey, MAX(DateKey) AS max_date FROM internal.retail.FactInventory GROUP BY StoreKey, ProductKey), current_inventory AS (SELECT i.OnHandQuantity, p.UnitPrice AS UnitPrice, p.UnitCost AS UnitCost, c.ProductCategoryName AS category FROM internal.retail.FactInventory AS i JOIN latest AS l ON i.StoreKey = l.StoreKey AND i.ProductKey = l.ProductKey AND i.DateKey = l.max_date JOIN internal.retail.DimProduct AS p ON i.ProductKey = p.ProductKey JOIN internal.retail.DimProductSubcategory AS s ON p.ProductSubcategoryKey = s.ProductSubcategoryKey JOIN internal.retail.DimProductCategory AS c ON s.ProductCategoryKey = c.ProductCategoryKey) SELECT category, SUM(OnHandQuantity) AS on_hand_units, ROUND(SUM(OnHandQuantity * UnitPrice), 2) AS retail_value, ROUND(SUM(OnHandQuantity * UnitCost), 2) AS cost_value, ROUND((SUM(OnHandQuantity * UnitPrice) - SUM(OnHandQuantity * UnitCost)) * 100.0 / NULLIF(SUM(OnHandQuantity * UnitPrice), 0), 4) AS potential_catalog_margin_pct FROM current_inventory GROUP BY category ORDER BY CASE WHEN category IS NULL THEN 1 ELSE 0 END, category",
+  "rows": [
+    [
+      "Audio",
+      410705,
+      48542403.29,
+      20595564.16,
+      57.572
+    ],
+    [
+      "Cameras and camcorders",
+      1568399,
+      610650593.0,
+      243973075.56,
+      60.047
+    ],
+    [
+      "Cell phones",
+      2829249,
+      209465971.9,
+      92137413.57,
+      56.0132
+    ],
+    [
+      "Computers",
+      2525866,
+      755040113.05,
+      317650100.76,
+      57.9294
+    ],
+    [
+      "Games and Toys",
+      689531,
+      7458244.45,
+      3415410.11,
+      54.2062
+    ],
+    [
+      "Home Appliances",
+      2626719,
+      995135871.13,
+      431126114.66,
+      56.6767
+    ],
+    [
+      "Music, Movies and Audio Books",
+      359635,
+      38624577.45,
+      15126455.66,
+      60.8372
+    ],
+    [
+      "TV and Video",
+      887557,
+      377279008.42,
+      167272326.97,
+      55.6635
+    ]
+  ],
+  "columns": [
+    "category",
+    "on_hand_units",
+    "retail_value",
+    "cost_value",
+    "potential_catalog_margin_pct"
+  ],
+  "row_count": 8
+}

@@ -1,0 +1,120 @@
+{
+  "question_id": 27,
+  "model": "deepseek-flash",
+  "context": "cappy_schema_only",
+  "delivery": {
+    "outputs": [
+      {
+        "type": "table",
+        "result_id": "query_10d7a8c2e6c09f87",
+        "config": {
+          "query_id": "query_10d7a8c2e6c09f87",
+          "chart_type": "table",
+          "title": "Top 10 Produkten nach Bruttomarge in % (2007–2009)"
+        }
+      },
+      {
+        "type": "text",
+        "text": "The answer language should be English (user wrote English). I used German in the title by mistake — let me re-display with an English title."
+      },
+      {
+        "type": "table",
+        "result_id": "query_10d7a8c2e6c09f87",
+        "config": {
+          "query_id": "query_10d7a8c2e6c09f87",
+          "chart_type": "table",
+          "title": "Top 10 products by profit margin % (2007–2009)"
+        }
+      },
+      {
+        "type": "text",
+        "text": "**Top 10 products by profit margin %** — all stores, channels and all three years of available history (2007-01-01 to 2009-12-31), margin defined as `(SalesAmount − TotalCost) / SalesAmount`.\n\nWWI Screen 125in M1611 White leads at <citation-number id=\"query_10d7a8c2e6c09f87\" column=\"profit_margin_pct\">66.85</citation-number>% margin on <citation-number id=\"query_10d7a8c2e6c09f87\" column=\"sales_amount\">1458518.4</citation-number> in sales.\n\nA caveat on interpretation: the ranking is extremely tight — the top 10 span only 66.85% down to 66.81%, and the 10th-place product sits inside a cluster of 13 products at ≥66.8%. Treat the ordering within this group as noise rather than a meaningful gap. Two volume notes: the list mixes high-turnover items (Fabrikam Trendsetter 1/2\" 3mm X300 Orange, <citation-number id=\"query_10d7a8c2e6c09f87\" column=\"sales_amount\">18515490</citation-number> in sales) with small ones (Proseware Screen 125in X1609 White, ~1.27M), so if you want a \"material margin\" ranking I'd add a sales-volume floor.\n\nDefinitions used and alternatives:\n- Gross margin here = (SalesAmount − TotalCost) / SalesAmount. Company-wide this is 56.78%, with product-level margins ranging from 47.30% to 66.85% across 2,516 products with sales.\n- If you prefer margin net of returns, i.e. (SalesAmount − ReturnAmount − TotalCost) / SalesAmount, company-wide margin drops to 55.52%; the product ranking is essentially unchanged since returns scale with sales.\n- All FactSales rows use a single currency key, so no currency conversion was needed.\n\nWant me to rerun this with a minimum sales threshold, or rank by total gross profit instead of margin %?"
+      }
+    ],
+    "linked_data": {
+      "query_10d7a8c2e6c09f87": {
+        "sql": "WITH pm AS (\n  SELECT f.ProductKey, MAX(p.ProductName) AS product_name,\n         SUM(f.SalesAmount) AS sales_amount, SUM(f.TotalCost) AS total_cost,\n         SUM(f.SalesAmount)-SUM(f.TotalCost) AS gross_profit\n  FROM internal.retail.FactSales f\n  JOIN internal.retail.DimProduct p ON p.ProductKey = f.ProductKey\n  GROUP BY f.ProductKey\n  HAVING SUM(f.SalesAmount) > 0)\nSELECT ROW_NUMBER() OVER (ORDER BY gross_profit/sales_amount DESC, sales_amount DESC, product_name) AS rank_no,\n       product_name, ROUND(sales_amount,2) AS sales_amount, ROUND(gross_profit,2) AS gross_profit,\n       ROUND(gross_profit/sales_amount*100, 2) AS profit_margin_pct\nFROM pm\nORDER BY gross_profit/sales_amount DESC, sales_amount DESC, product_name\nLIMIT 10",
+        "rows": [
+          [
+            1,
+            "WWI Screen 125in M1611 White",
+            1458518.4,
+            975056.08,
+            66.85
+          ],
+          [
+            2,
+            "Adventure Works LCD22W M200 White",
+            5223750.7,
+            3491706.67,
+            66.84
+          ],
+          [
+            3,
+            "WWI Screen 125in M1611 Silver",
+            1541491.83,
+            1030350.95,
+            66.84
+          ],
+          [
+            4,
+            "Contoso Bluetooth Active Headphones L15 Black",
+            7628441.05,
+            5098509.25,
+            66.84
+          ],
+          [
+            5,
+            "Contoso Bluetooth Active Headphones L15 Red",
+            8157691.44,
+            5452034.04,
+            66.83
+          ],
+          [
+            6,
+            "Contoso Bluetooth Active Headphones L15 White",
+            7974490.03,
+            5329130.63,
+            66.83
+          ],
+          [
+            7,
+            "Fabrikam Trendsetter 1/2\" 3mm X300 Orange",
+            18515490,
+            12372485.88,
+            66.82
+          ],
+          [
+            8,
+            "A. Datum Full Frame Digital Camera X300 Grey",
+            4420422.93,
+            2953802.01,
+            66.82
+          ],
+          [
+            9,
+            "Contoso SLR Camera 35\" X358 Pink",
+            5147926,
+            3439537.18,
+            66.81
+          ],
+          [
+            10,
+            "Proseware Screen 125in X1609 White",
+            1267918.65,
+            847113.29,
+            66.81
+          ]
+        ],
+        "columns": [
+          "rank_no",
+          "product_name",
+          "sales_amount",
+          "gross_profit",
+          "profit_margin_pct"
+        ],
+        "row_count": 10
+      }
+    }
+  }
+}

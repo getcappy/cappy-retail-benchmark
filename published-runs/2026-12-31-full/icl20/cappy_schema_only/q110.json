@@ -1,0 +1,112 @@
+{
+  "question_id": 110,
+  "model": "deepseek-flash",
+  "context": "cappy_schema_only",
+  "delivery": {
+    "outputs": [
+      {
+        "type": "table",
+        "result_id": "query_6ef7aced7a94399f",
+        "config": {
+          "query_id": "query_6ef7aced7a94399f",
+          "chart_type": "table",
+          "title": "Current on-hand stock by product category (snapshot 2009-12-26)",
+          "conditional_formats": {
+            "margin_pct": {
+              "type": "color-scale",
+              "color": "#2E7D32"
+            },
+            "retail_value": {
+              "type": "color-scale",
+              "color": "#1565C0"
+            }
+          }
+        }
+      },
+      {
+        "type": "text",
+        "text": "**Current stock by product category** — snapshot of the latest inventory date in FactInventory (2009-12-26), summed across all 306 stores. Retail and cost values apply the catalog `DimProduct.UnitPrice` / `UnitCost` to on-hand units; margin % = (retail − cost) / retail.\n\nAll eight categories are mapped (no uncategorized products), covering 2,495 products and 834,948 on-hand units.\n\nKey points:\n- **Home Appliances** holds the largest retail value at <citation-number id=\"query_6ef7aced7a94399f\" column=\"retail_value\">55,362,413.67</citation-number>, closely followed by **Computers** at <citation-number id=\"query_6ef7aced7a94399f\" column=\"retail_value\">54,631,251.75</citation-number>.\n- **Cell phones** has by far the most units (<citation-number id=\"query_6ef7aced7a94399f\" column=\"on_hand_units\">225,553</citation-number>) but a low unit price, so its retail value is modest.\n- Catalog margins are tight and clustered between <citation-number id=\"query_6ef7aced7a94399f\" column=\"margin_pct\">52.27</citation-number>% (Games and Toys) and <citation-number id=\"query_6ef7aced7a94399f\" column=\"margin_pct\">59.41</citation-number>% (Cameras and camcorders); the portfolio-wide blended margin is 57.13% (retail 183,134,750.87 vs. cost 78,511,490.99).\n\nLet me know if you'd like this broken out by store or subcategory next."
+      }
+    ],
+    "linked_data": {
+      "query_6ef7aced7a94399f": {
+        "sql": "SELECT\n  COALESCE(cat.ProductCategoryName, 'Unmapped') AS category_name,\n  SUM(f.OnHandQuantity) AS on_hand_units,\n  SUM(f.OnHandQuantity * p.UnitPrice) AS retail_value,\n  SUM(f.OnHandQuantity * p.UnitCost) AS cost_value,\n  ROUND(100.0 * (SUM(f.OnHandQuantity * p.UnitPrice) - SUM(f.OnHandQuantity * p.UnitCost)) / NULLIF(SUM(f.OnHandQuantity * p.UnitPrice), 0), 2) AS margin_pct,\n  COUNT(DISTINCT p.ProductKey) AS products_with_stock\nFROM internal.retail.FactInventory f\nJOIN internal.retail.DimProduct p ON f.ProductKey = p.ProductKey\nLEFT JOIN internal.retail.DimProductSubcategory sub ON p.ProductSubcategoryKey = sub.ProductSubcategoryKey\nLEFT JOIN internal.retail.DimProductCategory cat ON sub.ProductCategoryKey = cat.ProductCategoryKey\nWHERE f.DateKey = '2009-12-26'\nGROUP BY COALESCE(cat.ProductCategoryName, 'Unmapped')\nORDER BY category_name",
+        "rows": [
+          [
+            "Audio",
+            30001,
+            3574086.6200000066,
+            1555040.0299999993,
+            56.49,
+            115
+          ],
+          [
+            "Cameras and camcorders",
+            91768,
+            31425035.58000005,
+            12756748.100000026,
+            59.41,
+            371
+          ],
+          [
+            "Cell phones",
+            225553,
+            12326844.439999988,
+            5483410.90999999,
+            55.52,
+            285
+          ],
+          [
+            "Computers",
+            181062,
+            54631251.750000045,
+            23363688.909999944,
+            57.23,
+            594
+          ],
+          [
+            "Games and Toys",
+            70242,
+            1276900.174,
+            609427.27,
+            52.27,
+            157
+          ],
+          [
+            "Home Appliances",
+            165075,
+            55362413.66999967,
+            24015304.74,
+            56.62,
+            661
+          ],
+          [
+            "Music, Movies and Audio Books",
+            18618,
+            1686125.9399999958,
+            694537.5100000008,
+            58.81,
+            90
+          ],
+          [
+            "TV and Video",
+            52629,
+            22852092.700000018,
+            10033333.520000007,
+            56.09,
+            222
+          ]
+        ],
+        "columns": [
+          "category_name",
+          "on_hand_units",
+          "retail_value",
+          "cost_value",
+          "margin_pct",
+          "products_with_stock"
+        ],
+        "row_count": 8
+      }
+    }
+  }
+}

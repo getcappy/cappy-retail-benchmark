@@ -1,0 +1,75 @@
+{
+  "question_id": 27,
+  "exec_ms": 11,
+  "error": null,
+  "sql": "SELECT ProductName, UnitPrice, UnitCost, (UnitPrice - UnitCost) * 100.0 / NULLIF(UnitPrice, 0) AS margin_pct FROM internal.retail.DimProduct WHERE UnitPrice > 0 ORDER BY margin_pct DESC, ProductName, ProductKey LIMIT 10",
+  "rows": [
+    [
+      "Contoso DVD 60 DVD Storage Binder L20 Black",
+      22.89,
+      7.58,
+      66.88510266491919
+    ],
+    [
+      "Contoso DVD 60 DVD Storage Binder L20 Red",
+      22.89,
+      7.58,
+      66.88510266491919
+    ],
+    [
+      "Contoso DVD 60 DVD Storage Binder L20 Silver",
+      22.89,
+      7.58,
+      66.88510266491919
+    ],
+    [
+      "SV DVD 60 DVD Storage Binder L20 Black",
+      22.89,
+      7.58,
+      66.88510266491919
+    ],
+    [
+      "SV DVD 60 DVD Storage Binder L20 Red",
+      22.89,
+      7.58,
+      66.88510266491919
+    ],
+    [
+      "SV DVD 60 DVD Storage Binder L20 Silver",
+      22.89,
+      7.58,
+      66.88510266491919
+    ],
+    [
+      "Contoso Centrex Phone System L10 Black",
+      42.99,
+      14.24,
+      66.87601767852989
+    ],
+    [
+      "Contoso Centrex Phone System L10 Grey",
+      42.99,
+      14.24,
+      66.87601767852989
+    ],
+    [
+      "Contoso Centrex Phone System L10 White",
+      42.99,
+      14.24,
+      66.87601767852989
+    ],
+    [
+      "Contoso Behind Centrex X15 White",
+      49.99,
+      16.56,
+      66.873374674935
+    ]
+  ],
+  "columns": [
+    "ProductName",
+    "UnitPrice",
+    "UnitCost",
+    "margin_pct"
+  ],
+  "row_count": 10
+}

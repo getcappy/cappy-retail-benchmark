@@ -1,0 +1,29 @@
+{
+  "question_id": 84,
+  "model": "deepseek-flash",
+  "sql": "WITH product_revenue AS (\n    SELECT\n        ProductKey,\n        sum(net_revenue) AS rev\n    FROM (\n        SELECT ProductKey, SalesAmount - ReturnAmount AS net_revenue\n        FROM retail.FactSales\n        WHERE toYear(DateKey) = 2009\n        UNION ALL\n        SELECT ProductKey, SalesAmount - ReturnAmount AS net_revenue\n        FROM retail.FactOnlineSales\n        WHERE toYear(DateKey) = 2009\n    )\n    GROUP BY ProductKey\n    HAVING rev > 0\n),\nranked AS (\n    SELECT\n        ProductKey,\n        rev,\n        sum(rev) OVER (ORDER BY rev DESC ROWS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW) AS cum_rev,\n        sum(rev) OVER () AS total_rev\n    FROM product_revenue\n),\nclassified AS (\n    SELECT\n        ProductKey,\n        cum_rev / total_rev AS cum_pct,\n        multiIf(\n            cum_rev / total_rev <= 0.80, 'A',\n            cum_rev / total_rev <= 0.95, 'B',\n            'C'\n        ) AS abc_class\n    FROM ranked\n)\nSELECT\n    abc_class AS class,\n    count() AS product_count\nFROM classified\nGROUP BY abc_class\nORDER BY abc_class;",
+  "tokens_in": 3445,
+  "tokens_out": 2505,
+  "latency_ms_gen": 10784,
+  "latency_ms_exec": 20,
+  "variant": "raw",
+  "rows": [
+    [
+      "A",
+      1124
+    ],
+    [
+      "B",
+      671
+    ],
+    [
+      "C",
+      709
+    ]
+  ],
+  "columns": [
+    "class",
+    "product_count"
+  ],
+  "row_count": 3
+}

@@ -1,0 +1,13 @@
+{
+  "question_id": 11,
+  "verdict": "pass",
+  "analytical_verdict": "pass",
+  "reason": "The candidate returns the same category totals with only negligible floating-point differences.",
+  "skipped_judge": false,
+  "judge_tokens_in": 5432,
+  "judge_tokens_out": 109,
+  "judge_latency_ms": 2161,
+  "judge_model": "k3.2-flash",
+  "judge_protocol": "analytical-v10",
+  "system": "codex_deepseek_flash_semantic"
+}

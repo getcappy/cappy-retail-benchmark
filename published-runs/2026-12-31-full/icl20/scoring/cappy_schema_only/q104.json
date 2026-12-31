@@ -1,0 +1,13 @@
+{
+  "question_id": 104,
+  "verdict": "fail",
+  "analytical_verdict": "fail",
+  "reason": "The candidate uses a different comparable-store definition and returns 277 stores and -18.21% growth instead of the expected 301 stores and -12.684%, with a different percentage-point gap.",
+  "skipped_judge": false,
+  "judge_tokens_in": 6653,
+  "judge_tokens_out": 275,
+  "judge_latency_ms": 2940,
+  "judge_model": "k3.2-flash",
+  "judge_protocol": "analytical-v10",
+  "system": "cappy_schema_only"
+}

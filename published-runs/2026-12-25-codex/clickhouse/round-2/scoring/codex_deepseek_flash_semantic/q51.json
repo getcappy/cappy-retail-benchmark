@@ -1,0 +1,13 @@
+{
+  "question_id": 51,
+  "verdict": "pass",
+  "analytical_verdict": "pass",
+  "reason": "Both queries return the same total store count of 306.",
+  "skipped_judge": false,
+  "judge_tokens_in": 3835,
+  "judge_tokens_out": 75,
+  "judge_latency_ms": 1714,
+  "judge_model": "k3.2-flash",
+  "judge_protocol": "cube-4c37310-kimi",
+  "system": "codex_deepseek_flash_semantic"
+}

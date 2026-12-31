@@ -1,0 +1,13 @@
+{
+  "question_id": 36,
+  "verdict": "fail",
+  "analytical_verdict": "fail",
+  "reason": "The candidate returns per-customer details using today() and 30/90-day thresholds rather than segment counts using data-end recency and 6/12-month thresholds, so its results do not match or aggregate to the expected segments.",
+  "skipped_judge": false,
+  "judge_tokens_in": 4402,
+  "judge_tokens_out": 461,
+  "judge_latency_ms": 5772,
+  "judge_model": "k3.2-flash",
+  "judge_protocol": "cube-4c37310-kimi",
+  "system": "codex_deepseek_flash_raw"
+}

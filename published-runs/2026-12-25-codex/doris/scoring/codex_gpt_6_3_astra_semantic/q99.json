@@ -1,0 +1,13 @@
+{
+  "question_id": 99,
+  "verdict": "pass",
+  "analytical_verdict": "pass",
+  "reason": "The candidate returns the same categories and values with ordinary two-decimal rounding, plus an acceptable extra difference column.",
+  "skipped_judge": false,
+  "judge_tokens_in": 6147,
+  "judge_tokens_out": 300,
+  "judge_latency_ms": 3648,
+  "judge_model": "k3.2-flash",
+  "judge_protocol": "analytical-v10",
+  "system": "codex_gpt_6_3_astra_semantic"
+}

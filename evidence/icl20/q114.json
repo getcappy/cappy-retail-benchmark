@@ -1,0 +1,444 @@
+{
+  "question_id": 114,
+  "reference": {
+    "sql": "WITH assigned AS (SELECT DISTINCT EmployeeKey FROM internal.retail.DimSalesTerritory), reports AS (SELECT e.ParentEmployeeKey AS manager_key, COUNT() AS direct_reports, COUNT(CASE WHEN t.EmployeeKey IS NULL THEN 1 ELSE NULL END) AS unassigned_reports FROM internal.retail.DimEmployee AS e LEFT JOIN assigned AS t ON e.EmployeeKey = t.EmployeeKey WHERE NOT e.ParentEmployeeKey IS NULL GROUP BY e.ParentEmployeeKey) SELECT m.EmployeeKey AS manager_key, CONCAT(CONCAT(m.FirstName, ' '), m.LastName) AS manager_name, r.direct_reports, r.unassigned_reports, ROUND(r.unassigned_reports * 100.0 / r.direct_reports, 4) AS unassigned_pct FROM reports AS r JOIN internal.retail.DimEmployee AS m ON r.manager_key = m.EmployeeKey ORDER BY unassigned_pct DESC, CASE WHEN manager_key IS NULL THEN 1 ELSE 0 END, manager_key LIMIT 10",
+    "columns": [
+      "manager_key",
+      "manager_name",
+      "direct_reports",
+      "unassigned_reports",
+      "unassigned_pct"
+    ],
+    "row_count": 10,
+    "rows": [
+      [
+        1,
+        "Kim Abercrombie",
+        7,
+        7,
+        "100.0000"
+      ],
+      [
+        2,
+        "Sagiv Hadaya",
+        6,
+        6,
+        "100.0000"
+      ],
+      [
+        3,
+        "Luka Abrus",
+        5,
+        5,
+        "100.0000"
+      ],
+      [
+        4,
+        "Kirk Nason",
+        3,
+        3,
+        "100.0000"
+      ],
+      [
+        5,
+        "Humberto Acevedo",
+        3,
+        3,
+        "100.0000"
+      ],
+      [
+        18,
+        "Pieter Uittenbogaard",
+        5,
+        5,
+        "100.0000"
+      ],
+      [
+        6,
+        "Yoichiro Okada",
+        65,
+        0,
+        "0.0000"
+      ],
+      [
+        7,
+        "Pilar Ackerman",
+        33,
+        0,
+        "0.0000"
+      ],
+      [
+        8,
+        "Aaron Painter",
+        33,
+        0,
+        "0.0000"
+      ],
+      [
+        9,
+        "Terry Adams",
+        89,
+        0,
+        "0.0000"
+      ]
+    ]
+  },
+  "arms": {
+    "icl-schema": {
+      "verdict": "pass",
+      "analytical_verdict": "pass",
+      "reason": "The candidate returns the same ten managers in the required order with identical counts and numerically equivalent percentages, differing only in decimal display precision.",
+      "skipped_judge": false,
+      "outputs": [
+        {
+          "type": "table",
+          "result_id": "query_239e007d4774ba35",
+          "config": {
+            "query_id": "query_239e007d4774ba35",
+            "chart_type": "table",
+            "title": "Top 10 managers by share of direct reports without a sales-territory assignment"
+          }
+        },
+        {
+          "type": "text",
+          "text": "**Result:** the leaderboard is effectively bimodal — across the 11 managers in `DimEmployee`, only six have any direct reports without a territory assignment, and all six have 100% unassigned; the remaining five managers have 0%, so the tie-break by manager key decides ranks 7–10.\n\nInterpretation used: a territory assignment exists when an employee's `EmployeeKey` appears in `DimSalesTerritory.EmployeeKey` (employee 66 appears twice in that table, deduplicated before the join). Managers are the distinct `ParentEmployeeKey` values; direct reports are employees whose `ParentEmployeeKey` equals the manager's key.\n\n- 264 of 293 employees hold a territory; <citation-number id=\"query_401f4ecbaaa94e4c\" column=\"emps_no_territory\">29</citation-number> do not, and all 29 roll up to the six 100% managers.\n- Every direct report in the org counts as a report of exactly one manager (the 11 managers cover all 293 employees), and 10 of the 11 fit in the table above; David Probst (key 10, 44 reports, 0%) is the 11th and drops out only on the manager-key tie-break.\n\nWant me to see how those unassigned employees map to stores/channels, or compare this against sales volume? Let me know if one of the suggestions below is useful."
+        }
+      ],
+      "results": {
+        "query_239e007d4774ba35": {
+          "sql": "WITH t AS (SELECT DISTINCT EmployeeKey FROM `internal`.`retail`.`DimSalesTerritory` WHERE EmployeeKey IS NOT NULL)\nSELECT m.EmployeeKey AS manager_key,\n       CONCAT(IFNULL(m.FirstName,''), ' ', IFNULL(m.LastName,'')) AS manager_name,\n       COUNT(*) AS direct_reports,\n       SUM(CASE WHEN t.EmployeeKey IS NULL THEN 1 ELSE 0 END) AS unassigned_reports,\n       ROUND(100.0 * SUM(CASE WHEN t.EmployeeKey IS NULL THEN 1 ELSE 0 END) / COUNT(*), 2) AS unassigned_pct\nFROM `internal`.`retail`.`DimEmployee` e\nJOIN `internal`.`retail`.`DimEmployee` m ON m.EmployeeKey = e.ParentEmployeeKey\nLEFT JOIN t ON t.EmployeeKey = e.EmployeeKey\nGROUP BY m.EmployeeKey, m.FirstName, m.LastName\nORDER BY 100.0 * SUM(CASE WHEN t.EmployeeKey IS NULL THEN 1 ELSE 0 END) / COUNT(*) DESC, m.EmployeeKey ASC\nLIMIT 10",
+          "columns": [
+            "manager_key",
+            "manager_name",
+            "direct_reports",
+            "unassigned_reports",
+            "unassigned_pct"
+          ],
+          "row_count": 10,
+          "rows": [
+            [
+              1,
+              "Kim Abercrombie",
+              7,
+              7,
+              "100.00"
+            ],
+            [
+              2,
+              "Sagiv Hadaya",
+              6,
+              6,
+              "100.00"
+            ],
+            [
+              3,
+              "Luka Abrus",
+              5,
+              5,
+              "100.00"
+            ],
+            [
+              4,
+              "Kirk Nason",
+              3,
+              3,
+              "100.00"
+            ],
+            [
+              5,
+              "Humberto Acevedo",
+              3,
+              3,
+              "100.00"
+            ],
+            [
+              18,
+              "Pieter Uittenbogaard",
+              5,
+              5,
+              "100.00"
+            ],
+            [
+              6,
+              "Yoichiro Okada",
+              65,
+              0,
+              "0.00"
+            ],
+            [
+              7,
+              "Pilar Ackerman",
+              33,
+              0,
+              "0.00"
+            ],
+            [
+              8,
+              "Aaron Painter",
+              33,
+              0,
+              "0.00"
+            ],
+            [
+              9,
+              "Terry Adams",
+              89,
+              0,
+              "0.00"
+            ]
+          ]
+        },
+        "query_401f4ecbaaa94e4c": {
+          "sql": "SELECT (SELECT COUNT(*) FROM `internal`.`retail`.`DimEmployee`) AS emp_rows,\n(SELECT COUNT(DISTINCT EmployeeKey) FROM `internal`.`retail`.`DimSalesTerritory` WHERE EmployeeKey IS NOT NULL) AS territory_emp_keys,\n(SELECT COUNT(*) FROM `internal`.`retail`.`DimSalesTerritory`) AS terr_rows,\n(SELECT COUNT(*) FROM `internal`.`retail`.`DimEmployee` e WHERE NOT EXISTS (SELECT 1 FROM `internal`.`retail`.`DimSalesTerritory` t WHERE t.EmployeeKey = e.EmployeeKey)) AS emps_no_territory,\n(SELECT COUNT(*) FROM `internal`.`retail`.`DimEmployee` e WHERE e.ParentEmployeeKey IS NOT NULL) AS emps_with_manager",
+          "columns": [
+            "emp_rows",
+            "territory_emp_keys",
+            "terr_rows",
+            "emps_no_territory",
+            "emps_with_manager"
+          ],
+          "row_count": 1,
+          "rows": [
+            [
+              293,
+              264,
+              265,
+              29,
+              293
+            ]
+          ]
+        }
+      }
+    },
+    "icl-semantic": {
+      "verdict": "pass",
+      "analytical_verdict": "pass",
+      "reason": "The candidate returns the same ten managers in the required order with matching counts and equivalent percentages, differing only in percentage display precision and column aliases.",
+      "skipped_judge": false,
+      "outputs": [
+        {
+          "type": "table",
+          "result_id": "query_9de77d4cd6be455d",
+          "config": {
+            "query_id": "query_9de77d4cd6be455d",
+            "chart_type": "table",
+            "title": "Top 10 managers by share of direct reports without a sales-territory assignment"
+          }
+        },
+        {
+          "type": "text",
+          "text": "Six of the eleven managers in the hierarchy have **every** direct report without a sales-territory assignment — these are the Sales Region/Group Managers whose reports are themselves managers, while the five Sales State Managers' reports are salespeople, each tied to a territory.\n\n**Assumptions:** an employee counts as territory-assigned if a `DimSalesTerritory` row references their `EmployeeKey` (one employee, key 66, has two territory rows, so counts use DISTINCT to avoid double-counting a direct report); all 293 employees have `Status = 'Current'`, so no population filter was applied. The 0% group is a five-way tie broken by manager key ascending, which excludes manager key 10 (David Probst, 44 reports, 0.00%).\n\nAny further follow-up you'd like to explore?"
+        }
+      ],
+      "results": {
+        "query_9de77d4cd6be455d": {
+          "sql": "WITH reports AS (\n  SELECT e.EmployeeKey, e.ParentEmployeeKey AS ManagerKey,\n         CASE WHEN EXISTS (SELECT 1 FROM `internal`.`retail`.`DimSalesTerritory` t WHERE t.EmployeeKey = e.EmployeeKey) THEN 1 ELSE 0 END AS has_territory\n  FROM `internal`.`retail`.`DimEmployee` e\n  WHERE e.ParentEmployeeKey IS NOT NULL\n)\nSELECT r.ManagerKey AS manager_key,\n       CONCAT(m.FirstName, ' ', m.LastName) AS manager_name,\n       COUNT(DISTINCT r.EmployeeKey) AS direct_report_count,\n       SUM(CASE WHEN r.has_territory = 0 THEN 1 ELSE 0 END) AS unassigned_report_count,\n       ROUND(100.0 * SUM(CASE WHEN r.has_territory = 0 THEN 1 ELSE 0 END) / COUNT(DISTINCT r.EmployeeKey), 2) AS unassigned_pct\nFROM reports r\nJOIN `internal`.`retail`.`DimEmployee` m ON m.EmployeeKey = r.ManagerKey\nGROUP BY r.ManagerKey, m.FirstName, m.LastName\nORDER BY unassigned_pct DESC, manager_key ASC\nLIMIT 10",
+          "columns": [
+            "manager_key",
+            "manager_name",
+            "direct_report_count",
+            "unassigned_report_count",
+            "unassigned_pct"
+          ],
+          "row_count": 10,
+          "rows": [
+            [
+              1,
+              "Kim Abercrombie",
+              7,
+              7,
+              "100.00"
+            ],
+            [
+              2,
+              "Sagiv Hadaya",
+              6,
+              6,
+              "100.00"
+            ],
+            [
+              3,
+              "Luka Abrus",
+              5,
+              5,
+              "100.00"
+            ],
+            [
+              4,
+              "Kirk Nason",
+              3,
+              3,
+              "100.00"
+            ],
+            [
+              5,
+              "Humberto Acevedo",
+              3,
+              3,
+              "100.00"
+            ],
+            [
+              18,
+              "Pieter Uittenbogaard",
+              5,
+              5,
+              "100.00"
+            ],
+            [
+              6,
+              "Yoichiro Okada",
+              65,
+              0,
+              "0.00"
+            ],
+            [
+              7,
+              "Pilar Ackerman",
+              33,
+              0,
+              "0.00"
+            ],
+            [
+              8,
+              "Aaron Painter",
+              33,
+              0,
+              "0.00"
+            ],
+            [
+              9,
+              "Terry Adams",
+              89,
+              0,
+              "0.00"
+            ]
+          ]
+        }
+      }
+    },
+    "icl-pairs": {
+      "verdict": "pass",
+      "analytical_verdict": "pass",
+      "reason": "All ten rows and their required order match; percentages differ only in display precision.",
+      "skipped_judge": false,
+      "outputs": [
+        {
+          "type": "table",
+          "result_id": "query_07405aef39d818e7",
+          "config": {
+            "query_id": "query_07405aef39d818e7",
+            "chart_type": "table",
+            "title": "Top 10 managers by share of direct reports without a sales-territory assignment"
+          }
+        },
+        {
+          "type": "text",
+          "text": "**Top 10 managers by unassigned direct reports** (a report is \"assigned\" when their `EmployeeKey` appears in `DimSalesTerritory`):\n\nOnly <citation-number id=\"query_48b6acd375c2036b\" column=\"managers_with_direct_reports\">11</citation-number> employees manage direct reports, and just <citation-number id=\"query_48b6acd375c2036b\" column=\"managers_with_unassigned_reports\">6</citation-number> of them have any report without a territory — all six are at 100%, and the remaining five are at 0%. That means the ranking is decided entirely by the tie-break on manager key, which is why the table is topped by eight managers at 100%/0% with the tail cut at manager keys 9 vs. 10.\n\nAcross the whole company, <citation-number id=\"query_48b6acd375c2036b\" column=\"unassigned_direct_reports\">29</citation-number> of <citation-number id=\"query_48b6acd375c2036b\" column=\"total_direct_reports\">293</citation-number> direct-report relationships have no territory assignment — concentrated in the six managers above (Kim Abercrombie, Sagiv Hadaya, Luka Abrus, Kirk Nason, Humberto Acevedo, Pieter Uittenbogaard). The big sales organizations under Terry Adams and Yoichiro Okada are fully covered.\n\nLet me know if you'd like the list widened to include every manager, or the unassigned reports broken out by department/title."
+        }
+      ],
+      "results": {
+        "query_07405aef39d818e7": {
+          "sql": "WITH reports AS (\n  SELECT CAST(ParentEmployeeKey AS INT) AS mgr_key, EmployeeKey AS report_key\n  FROM internal.retail.DimEmployee\n  WHERE ParentEmployeeKey IS NOT NULL\n    AND EmployeeKey <> CAST(ParentEmployeeKey AS INT)\n),\nassigned AS (\n  SELECT DISTINCT CAST(EmployeeKey AS INT) AS emp_key\n  FROM internal.retail.DimSalesTerritory\n  WHERE EmployeeKey IS NOT NULL\n)\nSELECT r.mgr_key AS manager_key,\n       CONCAT(m.FirstName, ' ', m.LastName) AS manager_name,\n       COUNT(*) AS direct_reports,\n       SUM(CASE WHEN a.emp_key IS NULL THEN 1 ELSE 0 END) AS unassigned_reports,\n       ROUND(SUM(CASE WHEN a.emp_key IS NULL THEN 1 ELSE 0 END) * 100.0 / COUNT(*), 2) AS unassigned_pct\nFROM reports AS r\nLEFT JOIN assigned AS a ON a.emp_key = r.report_key\nLEFT JOIN internal.retail.DimEmployee AS m ON m.EmployeeKey = r.mgr_key\nGROUP BY r.mgr_key, m.FirstName, m.LastName\nORDER BY unassigned_pct DESC, r.mgr_key\nLIMIT 10",
+          "columns": [
+            "manager_key",
+            "manager_name",
+            "direct_reports",
+            "unassigned_reports",
+            "unassigned_pct"
+          ],
+          "row_count": 10,
+          "rows": [
+            [
+              1,
+              "Kim Abercrombie",
+              7,
+              7,
+              "100.00"
+            ],
+            [
+              2,
+              "Sagiv Hadaya",
+              6,
+              6,
+              "100.00"
+            ],
+            [
+              3,
+              "Luka Abrus",
+              5,
+              5,
+              "100.00"
+            ],
+            [
+              4,
+              "Kirk Nason",
+              3,
+              3,
+              "100.00"
+            ],
+            [
+              5,
+              "Humberto Acevedo",
+              3,
+              3,
+              "100.00"
+            ],
+            [
+              18,
+              "Pieter Uittenbogaard",
+              5,
+              5,
+              "100.00"
+            ],
+            [
+              6,
+              "Yoichiro Okada",
+              65,
+              0,
+              "0.00"
+            ],
+            [
+              7,
+              "Pilar Ackerman",
+              33,
+              0,
+              "0.00"
+            ],
+            [
+              8,
+              "Aaron Painter",
+              33,
+              0,
+              "0.00"
+            ],
+            [
+              9,
+              "Terry Adams",
+              89,
+              0,
+              "0.00"
+            ]
+          ]
+        },
+        "query_48b6acd375c2036b": {
+          "sql": "WITH reports AS (\n  SELECT CAST(ParentEmployeeKey AS INT) AS mgr_key, EmployeeKey AS report_key\n  FROM internal.retail.DimEmployee\n  WHERE ParentEmployeeKey IS NOT NULL\n    AND EmployeeKey <> CAST(ParentEmployeeKey AS INT)\n),\nassigned AS (\n  SELECT DISTINCT CAST(EmployeeKey AS INT) AS emp_key\n  FROM internal.retail.DimSalesTerritory\n  WHERE EmployeeKey IS NOT NULL\n)\nSELECT COUNT(DISTINCT r.mgr_key) AS managers_with_direct_reports,\n       COUNT(DISTINCT CASE WHEN a.emp_key IS NULL THEN r.mgr_key END) AS managers_with_unassigned_reports,\n       COUNT(*) AS total_direct_reports,\n       SUM(CASE WHEN a.emp_key IS NULL THEN 1 ELSE 0 END) AS unassigned_direct_reports\nFROM reports AS r\nLEFT JOIN assigned AS a ON a.emp_key = r.report_key",
+          "columns": [
+            "managers_with_direct_reports",
+            "managers_with_unassigned_reports",
+            "total_direct_reports",
+            "unassigned_direct_reports"
+          ],
+          "row_count": 1,
+          "rows": [
+            [
+              11,
+              6,
+              293,
+              29
+            ]
+          ]
+        }
+      }
+    }
+  }
+}

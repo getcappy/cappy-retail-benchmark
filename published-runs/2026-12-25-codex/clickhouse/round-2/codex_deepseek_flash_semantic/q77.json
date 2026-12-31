@@ -1,0 +1,91 @@
+{
+  "question_id": 77,
+  "model": "deepseek-flash",
+  "sql": "WITH monthly_sales AS (\n            SELECT\n                toStartOfMonth(DateKey) AS month_start,\n                sum(SalesAmount) AS total_sales\n            FROM retail.FactOnlineSales\n            GROUP BY month_start\n        ),\n        with_prev AS (\n            SELECT\n                month_start,\n                total_sales,\n                lagInFrame(total_sales, 1, 0) OVER (ORDER BY month_start) AS prev_month_sales\n            FROM monthly_sales\n        )\n        SELECT\n            formatDateTime(month_start, '%Y-%m') AS month,\n            total_sales,\n            prev_month_sales,\n            round((total_sales - prev_month_sales) * 100.0 / nullif(prev_month_sales, 0), 2) AS mom_growth_rate_pct\n        FROM with_prev\n        WHERE toYear(month_start) = 2009\n        ORDER BY month_start",
+  "tokens_in": 5936,
+  "tokens_out": 594,
+  "latency_ms_gen": 3235,
+  "latency_ms_exec": 41,
+  "variant": "semantic",
+  "rows": [
+    [
+      "2009-01",
+      57453262.78120412,
+      72014255.66005372,
+      -20.22
+    ],
+    [
+      "2009-02",
+      59891424.7116477,
+      57453262.78120412,
+      4.24
+    ],
+    [
+      "2009-03",
+      60807494.09501542,
+      59891424.7116477,
+      1.53
+    ],
+    [
+      "2009-04",
+      69888328.73795332,
+      60807494.09501542,
+      14.93
+    ],
+    [
+      "2009-05",
+      82082708.71228096,
+      69888328.73795332,
+      17.45
+    ],
+    [
+      "2009-06",
+      81822800.06197841,
+      82082708.71228096,
+      -0.32
+    ],
+    [
+      "2009-07",
+      82779485.68627806,
+      81822800.06197841,
+      1.17
+    ],
+    [
+      "2009-08",
+      77599793.89808355,
+      82779485.68627806,
+      -6.26
+    ],
+    [
+      "2009-09",
+      74684747.96299833,
+      77599793.89808355,
+      -3.76
+    ],
+    [
+      "2009-10",
+      75213262.4072214,
+      74684747.96299833,
+      0.71
+    ],
+    [
+      "2009-11",
+      67175159.95183311,
+      75213262.4072214,
+      -10.69
+    ],
+    [
+      "2009-12",
+      68329562.33905253,
+      67175159.95183311,
+      1.72
+    ]
+  ],
+  "columns": [
+    "month",
+    "total_sales",
+    "prev_month_sales",
+    "mom_growth_rate_pct"
+  ],
+  "row_count": 12
+}

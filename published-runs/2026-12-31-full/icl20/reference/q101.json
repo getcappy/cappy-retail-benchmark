@@ -1,0 +1,63 @@
+{
+  "question_id": 101,
+  "exec_ms": 282,
+  "error": null,
+  "sql": "WITH latest AS (SELECT StoreKey, ProductKey, MAX(DateKey) AS max_date FROM internal.retail.FactInventory GROUP BY StoreKey, ProductKey), current_inventory AS (SELECT i.OnHandQuantity, i.SafetyStockQuantity, p.UnitCost AS UnitCost, c.ProductCategoryName AS category FROM internal.retail.FactInventory AS i JOIN latest AS l ON i.StoreKey = l.StoreKey AND i.ProductKey = l.ProductKey AND i.DateKey = l.max_date JOIN internal.retail.DimProduct AS p ON i.ProductKey = p.ProductKey JOIN internal.retail.DimProductSubcategory AS s ON p.ProductSubcategoryKey = s.ProductSubcategoryKey JOIN internal.retail.DimProductCategory AS c ON s.ProductCategoryKey = c.ProductCategoryKey) SELECT category, COUNT(CASE WHEN OnHandQuantity < SafetyStockQuantity THEN 1 ELSE NULL END) AS below_safety_pairs, SUM(CASE WHEN OnHandQuantity < SafetyStockQuantity THEN SafetyStockQuantity - OnHandQuantity ELSE 0 END) AS shortfall_units, ROUND(SUM(CASE WHEN OnHandQuantity < SafetyStockQuantity THEN (SafetyStockQuantity - OnHandQuantity) * UnitCost ELSE 0 END), 2) AS shortfall_cost_value FROM current_inventory GROUP BY category ORDER BY shortfall_cost_value DESC, CASE WHEN category IS NULL THEN 1 ELSE 0 END, category",
+  "rows": [
+    [
+      "Music, Movies and Audio Books",
+      22973,
+      1007614,
+      43776894.11
+    ],
+    [
+      "Cell phones",
+      38163,
+      494078,
+      27875953.6
+    ],
+    [
+      "Computers",
+      4904,
+      23538,
+      3299288.39
+    ],
+    [
+      "Home Appliances",
+      4296,
+      20048,
+      2819615.59
+    ],
+    [
+      "Cameras and camcorders",
+      2622,
+      12836,
+      1962257.13
+    ],
+    [
+      "Audio",
+      7068,
+      36074,
+      1867368.86
+    ],
+    [
+      "TV and Video",
+      1620,
+      7903,
+      1537206.33
+    ],
+    [
+      "Games and Toys",
+      7945,
+      302523,
+      1317402.66
+    ]
+  ],
+  "columns": [
+    "category",
+    "below_safety_pairs",
+    "shortfall_units",
+    "shortfall_cost_value"
+  ],
+  "row_count": 8
+}

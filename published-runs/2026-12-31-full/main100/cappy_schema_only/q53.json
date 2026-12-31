@@ -1,0 +1,33 @@
+{
+  "question_id": 53,
+  "model": "deepseek-flash",
+  "context": "cappy_schema_only",
+  "delivery": {
+    "outputs": [
+      {
+        "type": "text",
+        "text": "**378,070** online orders were placed in 2009 — counted as distinct `SalesOrderNumber` values on the 5,001,060 order lines dated between 2009-01-01 and 2009-12-31 in `FactOnlineSales` <citation-number id=\"query_3337041648ea15f7\" column=\"online_orders_2009\">378070</citation-number>.\n\nSince `FactOnlineSales` is at order-line grain, orders are counted via `COUNT(DISTINCT SalesOrderNumber)`; the line count is <citation-number id=\"query_3337041648ea15f7\" column=\"order_lines_2009\">5001060</citation-number>.\n\nLet me know if you'd like the monthly trend or a breakdown by product category."
+      }
+    ],
+    "linked_data": {
+      "query_3337041648ea15f7": {
+        "sql": "SELECT COUNT(DISTINCT `SalesOrderNumber`) AS online_orders_2009, COUNT(*) AS order_lines_2009, MIN(`DateKey`) AS first_date, MAX(`DateKey`) AS last_date FROM `internal`.`retail`.`FactOnlineSales` WHERE YEAR(`DateKey`) = 2009",
+        "rows": [
+          [
+            378070,
+            5001060,
+            "2009-01-01",
+            "2009-12-31"
+          ]
+        ],
+        "columns": [
+          "online_orders_2009",
+          "order_lines_2009",
+          "first_date",
+          "last_date"
+        ],
+        "row_count": 1
+      }
+    }
+  }
+}

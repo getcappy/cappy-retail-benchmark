@@ -1,0 +1,13 @@
+{
+  "question_id": 64,
+  "verdict": "pass",
+  "analytical_verdict": "pass",
+  "reason": "The candidate groups by equivalent monthly labels and returns matching 2009 online gross margin dollars and percentages, with only negligible floating-point differences.",
+  "skipped_judge": false,
+  "judge_tokens_in": 4463,
+  "judge_tokens_out": 278,
+  "judge_latency_ms": 3396,
+  "judge_model": "k3.2-flash",
+  "judge_protocol": "cube-4c37310-kimi",
+  "system": "codex_gpt_6_3_astra_semantic"
+}

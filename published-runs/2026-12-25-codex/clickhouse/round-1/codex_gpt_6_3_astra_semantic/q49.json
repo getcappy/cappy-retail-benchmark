@@ -1,0 +1,13 @@
+{
+  "question_id": 49,
+  "model": "gpt-6.3-astra",
+  "sql": "WITH RECURSIVE entity_hierarchy AS\n(\n    SELECT\n        EntityKey,\n        EntityName,\n        ParentEntityKey,\n        toUInt32(1) AS hierarchy_level,\n        [EntityKey] AS entity_path\n    FROM retail.DimEntity\n    WHERE ParentEntityKey IS NULL\n\n    UNION ALL\n\n    SELECT\n        e.EntityKey,\n        e.EntityName,\n        e.ParentEntityKey,\n        h.hierarchy_level + 1,\n        arrayPushBack(h.entity_path, e.EntityKey)\n    FROM retail.DimEntity AS e\n    INNER JOIN entity_hierarchy AS h\n        ON e.ParentEntityKey = h.EntityKey\n),\nentity_sales AS\n(\n    SELECT\n        s.EntityKey AS entity_key,\n        sum(f.SalesAmount) AS sales_amount\n    FROM retail.FactOnlineSales AS f\n    INNER JOIN retail.DimStore AS s\n        ON f.StoreKey = s.StoreKey\n    GROUP BY s.EntityKey\n),\nrolled_up_sales AS\n(\n    SELECT\n        arrayJoin(h.entity_path) AS ancestor_key,\n        sum(es.sales_amount) AS total_sales\n    FROM entity_hierarchy AS h\n    INNER JOIN entity_sales AS es\n        ON h.EntityKey = es.entity_key\n    GROUP BY ancestor_key\n)\nSELECT\n    h.hierarchy_level,\n    h.EntityKey,\n    h.EntityName,\n    h.ParentEntityKey,\n    coalesce(r.total_sales, 0) AS total_sales\nFROM entity_hierarchy AS h\nLEFT JOIN rolled_up_sales AS r\n    ON h.EntityKey = r.ancestor_key\nORDER BY h.entity_path;",
+  "tokens_in": 15536,
+  "tokens_out": 362,
+  "latency_ms_gen": 13215,
+  "latency_ms_exec": 43,
+  "variant": "semantic",
+  "rows": [],
+  "columns": [],
+  "row_count": 0
+}

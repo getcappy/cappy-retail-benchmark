@@ -1,0 +1,101 @@
+{
+  "question_id": 54,
+  "reference": {
+    "sql": "SELECT SUM(ReturnAmount) AS total_return_amount FROM internal.retail.FactOnlineSales",
+    "columns": [
+      "total_return_amount"
+    ],
+    "row_count": 1,
+    "rows": [
+      [
+        29244318.204797737
+      ]
+    ]
+  },
+  "arms": {
+    "cappy-raw": {
+      "verdict": "pass",
+      "analytical_verdict": "pass",
+      "reason": "The candidate reports the same total online sales return amount with only negligible floating-point and display-rounding differences.",
+      "skipped_judge": false,
+      "outputs": [
+        {
+          "type": "text",
+          "text": "**Total return amount from online sales: $29,244,318.20 (USD)**, across 100,166 returned order lines in `FactOnlineSales` covering 2007-01-01 to 2009-12-31.\n\n- All online sales are recorded in a single currency (CurrencyKey 1 = USD), so no currency conversion is needed.\n- Returned lines are 100,166 of 12,627,608 order lines (<citation-number id=\"query_5c9bb59768ef843d\" column=\"row_count\">12627608</citation-number> total rows), i.e. about 0.8% of lines, and total returned units are <citation-number id=\"query_5c9bb59768ef843d\" column=\"total_return_qty\">100166</citation-number> — one unit per returned line.\n\nWant the same number broken out by year, product category, or compared with gross online sales?"
+        }
+      ],
+      "results": {
+        "query_5c9bb59768ef843d": {
+          "sql": "SELECT SUM(ReturnAmount) AS total_return_amount,\n       SUM(ReturnQuantity) AS total_return_qty,\n       COUNT(*) AS row_count,\n       SUM(CASE WHEN ReturnQuantity > 0 THEN 1 ELSE 0 END) AS return_rows,\n       MIN(DateKey) AS min_date, MAX(DateKey) AS max_date,\n       COUNT(DISTINCT CurrencyKey) AS currency_count\nFROM `internal`.`retail`.`FactOnlineSales`",
+          "columns": [
+            "total_return_amount",
+            "total_return_qty",
+            "row_count",
+            "return_rows",
+            "min_date",
+            "max_date",
+            "currency_count"
+          ],
+          "row_count": 1,
+          "rows": [
+            [
+              29244318.204790458,
+              100166,
+              12627608,
+              100166,
+              "2007-01-01",
+              "2009-12-31",
+              1
+            ]
+          ]
+        }
+      }
+    },
+    "cappy-sem": {
+      "verdict": "pass",
+      "analytical_verdict": "pass",
+      "reason": "The candidate reports the correct total online sales return amount, differing from the reference only by display rounding.",
+      "skipped_judge": false,
+      "outputs": [
+        {
+          "type": "text",
+          "text": "Total return amount from online sales is **$29,244,318.20** <citation-number id=\"query_b1b225771d457dc0\" column=\"total_return_amount\">29244318.20</citation-number>, across the full `FactOnlineSales` history (all dates, all channels in the online fact).\n\nContext:\n- Returned quantity: <citation-number id=\"query_b1b225771d457dc0\" column=\"total_return_quantity\">100,166</citation-number> units, spread over <citation-number id=\"query_b1b225771d457dc0\" column=\"rows_with_returns\">100,166</citation-number> order lines (each return line carries one unit).\n- Relative to total online sales of $2.72B <citation-number id=\"query_b18bf5c9a59497eb\" column=\"total_sales_amount\">2718202629.80</citation-number>, returns equal <citation-number id=\"query_b18bf5c9a59497eb\" column=\"return_amount_pct_of_sales\">1.08</citation-number>% of sales value.\n\nLet me know if you want this broken out by year, product category, customer geography, or expressed as a return rate on quantity."
+        }
+      ],
+      "results": {
+        "query_b1b225771d457dc0": {
+          "sql": "SELECT SUM(ReturnAmount) AS total_return_amount,\n       SUM(ReturnQuantity) AS total_return_quantity,\n       COUNT(*) AS row_count,\n       SUM(CASE WHEN ReturnQuantity > 0 THEN 1 ELSE 0 END) AS rows_with_returns\nFROM internal.retail.FactOnlineSales",
+          "columns": [
+            "total_return_amount",
+            "total_return_quantity",
+            "row_count",
+            "rows_with_returns"
+          ],
+          "row_count": 1,
+          "rows": [
+            [
+              29244318.2047978,
+              100166,
+              12627608,
+              100166
+            ]
+          ]
+        },
+        "query_b18bf5c9a59497eb": {
+          "sql": "SELECT SUM(SalesAmount) AS total_sales_amount,\n       SUM(ReturnAmount) / NULLIF(SUM(SalesAmount), 0) * 100 AS return_amount_pct_of_sales\nFROM internal.retail.FactOnlineSales",
+          "columns": [
+            "total_sales_amount",
+            "return_amount_pct_of_sales"
+          ],
+          "row_count": 1,
+          "rows": [
+            [
+              2718202629.799944,
+              1.0758696899263214
+            ]
+          ]
+        }
+      }
+    }
+  }
+}

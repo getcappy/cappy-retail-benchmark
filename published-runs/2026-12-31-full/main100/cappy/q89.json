@@ -1,0 +1,113 @@
+{
+  "question_id": 89,
+  "model": "deepseek-flash",
+  "context": "cappy",
+  "delivery": {
+    "outputs": [
+      {
+        "type": "text",
+        "text": "I'll start by loading the relevant knowledge."
+      },
+      {
+        "type": "table",
+        "result_id": "query_ae8dfff84c4966c2",
+        "config": {
+          "query_id": "query_ae8dfff84c4966c2",
+          "chart_type": "table",
+          "title": "Recency segments: average spend and product variety per customer"
+        }
+      },
+      {
+        "type": "table",
+        "result_id": "query_e503b54f94bc26fa",
+        "config": {
+          "query_id": "query_e503b54f94bc26fa",
+          "chart_type": "table",
+          "title": "Recency segment size and median spend / variety"
+        }
+      },
+      {
+        "type": "text",
+        "text": "All 18,869 customers in `DimCustomer` have at least one online order, so every customer was classified.\n\n**Assumptions applied:**\n- Fact table: `FactOnlineSales` (default for unqualified sales questions).\n- Reference date: **2009-12-31** (dataset's latest date), recency measured in months since last purchase — ≤6 months = Active, 7–12 = At Risk, >12 = Churned.\n- Spend = `SUM(SalesAmount)` gross, not netted for returns. Product variety = `COUNT(DISTINCT ProductKey)` per customer.\n\n**Headline:** the segments are extremely skewed. Active customers make up 89.5% of the base but are the *smallest* spenders; the 138 Churned customers (0.7%) average <citation-number id=\"query_ae8dfff84c4966c2\" column=\"avg_spend_per_customer\">5700390.36</citation-number> each and bought <citation-number id=\"query_ae8dfff84c4966c2\" column=\"avg_distinct_products_per_customer\">780.36</citation-number> distinct products on average — roughly 7.4x the Active average spend and 10x the variety. Medians tell the same story, so this is not driven by a few outliers.\n\nSegment-level averages (avg spend, avg distinct products per customer, customer count, segment spend) are in the first table above; segment size, share and medians are in the second.\n\nOptional next step: cohort the Churned/At Risk segments by first-purchase year to see whether these are early-era heavy buyers rather than recent losses. Let me know if you'd like me to dig into that."
+      }
+    ],
+    "linked_data": {
+      "query_ae8dfff84c4966c2": {
+        "sql": "WITH cust AS (\n  SELECT CustomerKey,\n         MAX(DateKey) AS last_purchase_date,\n         SUM(SalesAmount) AS total_spend,\n         COUNT(DISTINCT ProductKey) AS distinct_products,\n         COUNT(DISTINCT SalesOrderNumber) AS orders,\n         SUM(SalesQuantity) AS units\n  FROM internal.retail.FactOnlineSales\n  GROUP BY CustomerKey\n),\nseg AS (\n  SELECT CustomerKey,\n         total_spend,\n         distinct_products,\n         orders,\n         units,\n         last_purchase_date,\n         TIMESTAMPDIFF(MONTH, last_purchase_date, CAST('2009-12-31' AS DATE)) AS months_since_last_purchase,\n         CASE WHEN TIMESTAMPDIFF(MONTH, last_purchase_date, CAST('2009-12-31' AS DATE)) <= 6 THEN 'Active'\n              WHEN TIMESTAMPDIFF(MONTH, last_purchase_date, CAST('2009-12-31' AS DATE)) <= 12 THEN 'At Risk'\n              ELSE 'Churned' END AS recency_segment\n  FROM cust\n)\nSELECT recency_segment,\n       COUNT(*) AS customers,\n       ROUND(AVG(total_spend), 2) AS avg_spend_per_customer,\n       ROUND(AVG(distinct_products), 2) AS avg_distinct_products_per_customer,\n       MAX(distinct_products) AS max_distinct_products,\n       ROUND(AVG(orders), 2) AS avg_orders_per_customer,\n       ROUND(SUM(total_spend), 2) AS segment_total_spend\nFROM seg\nGROUP BY recency_segment\nORDER BY CASE recency_segment WHEN 'Active' THEN 1 WHEN 'At Risk' THEN 2 ELSE 3 END",
+        "rows": [
+          [
+            "Active",
+            16890,
+            76861.79,
+            74.97,
+            1776,
+            81.33,
+            1298195551.06
+          ],
+          [
+            "At Risk",
+            1841,
+            344026.73,
+            138.58,
+            1811,
+            152.73,
+            633353209.45
+          ],
+          [
+            "Churned",
+            138,
+            5700390.36,
+            780.36,
+            1578,
+            156.28,
+            786653869.3
+          ]
+        ],
+        "columns": [
+          "recency_segment",
+          "customers",
+          "avg_spend_per_customer",
+          "avg_distinct_products_per_customer",
+          "max_distinct_products",
+          "avg_orders_per_customer",
+          "segment_total_spend"
+        ],
+        "row_count": 3
+      },
+      "query_e503b54f94bc26fa": {
+        "sql": "WITH cust AS (\n  SELECT CustomerKey, MAX(DateKey) AS last_purchase_date, SUM(SalesAmount) AS total_spend,\n         COUNT(DISTINCT ProductKey) AS distinct_products\n  FROM internal.retail.FactOnlineSales\n  GROUP BY CustomerKey\n),\nseg AS (\n  SELECT total_spend, distinct_products,\n         CASE WHEN TIMESTAMPDIFF(MONTH, last_purchase_date, CAST('2009-12-31' AS DATE)) <= 6 THEN 'Active'\n              WHEN TIMESTAMPDIFF(MONTH, last_purchase_date, CAST('2009-12-31' AS DATE)) <= 12 THEN 'At Risk'\n              ELSE 'Churned' END AS recency_segment\n  FROM cust\n)\nSELECT recency_segment,\n       COUNT(*) AS customers,\n       ROUND(100.0 * COUNT(*) / SUM(COUNT(*)) OVER (), 1) AS pct_of_customers,\n       ROUND(PERCENTILE_APPROX(total_spend, 0.5), 2) AS median_spend_per_customer,\n       ROUND(PERCENTILE_APPROX(distinct_products, 0.5), 1) AS median_distinct_products\nFROM seg\nGROUP BY recency_segment\nORDER BY CASE recency_segment WHEN 'Active' THEN 1 WHEN 'At Risk' THEN 2 ELSE 3 END",
+        "rows": [
+          [
+            "Active",
+            16890,
+            "89.5",
+            32944.76,
+            62
+          ],
+          [
+            "At Risk",
+            1841,
+            "9.8",
+            45434.29,
+            110
+          ],
+          [
+            "Churned",
+            138,
+            "0.7",
+            3026536,
+            606.5
+          ]
+        ],
+        "columns": [
+          "recency_segment",
+          "customers",
+          "pct_of_customers",
+          "median_spend_per_customer",
+          "median_distinct_products"
+        ],
+        "row_count": 3
+      }
+    }
+  }
+}

@@ -1,0 +1,41 @@
+{
+  "question_id": 13,
+  "model": "deepseek-flash",
+  "sql": "SELECT\n    s.StoreKey,\n    s.StoreName,\n    sum(f.SalesAmount) AS totalSales,\n    sum(f.SalesAmount) / countDistinct(f.SalesOrderNumber) AS avgOrderValue,\n    countDistinct(f.SalesOrderNumber) AS numTransactions\nFROM retail.FactOnlineSales AS f\nINNER JOIN retail.DimStore AS s ON f.StoreKey = s.StoreKey\nGROUP BY s.StoreKey, s.StoreName\nORDER BY totalSales DESC",
+  "tokens_in": 3410,
+  "tokens_out": 318,
+  "latency_ms_gen": 2344,
+  "latency_ms_exec": 149,
+  "variant": "raw",
+  "rows": [
+    [
+      199,
+      "Contoso North America Online Store",
+      1031261452.7917804,
+      1504.3733237518113,
+      685509
+    ],
+    [
+      307,
+      "Contoso Asia Online Store",
+      849584948.832448,
+      2516.558003401821,
+      337598
+    ],
+    [
+      306,
+      "Contoso Europe Online Store",
+      837356228.1816641,
+      1285.8269527681339,
+      651220
+    ]
+  ],
+  "columns": [
+    "s.StoreKey",
+    "StoreName",
+    "totalSales",
+    "avgOrderValue",
+    "numTransactions"
+  ],
+  "row_count": 3
+}

@@ -1,0 +1,13 @@
+{
+  "question_id": 43,
+  "verdict": "fail",
+  "analytical_verdict": "pass",
+  "reason": "The candidate provides a finer country-level breakdown of gross margin that rolls up to the reference continent totals.",
+  "skipped_judge": false,
+  "judge_tokens_in": 4133,
+  "judge_tokens_out": 506,
+  "judge_latency_ms": 5335,
+  "judge_model": "k3.2-flash",
+  "judge_protocol": "cube-4c37310-kimi",
+  "system": "codex_gpt_6_3_astra_semantic"
+}

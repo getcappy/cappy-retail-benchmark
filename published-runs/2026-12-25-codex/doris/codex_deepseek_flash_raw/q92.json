@@ -1,0 +1,16 @@
+{
+  "question_id": 92,
+  "model": "deepseek-flash",
+  "sql": "SELECT p.BrandName AS BrandName, SUM(f.SalesAmount - f.TotalCost) AS TotalProfit\nFROM internal.retail.FactSales f\nJOIN internal.retail.DimProduct p ON f.ProductKey = p.ProductKey\nWHERE YEAR(f.DateKey) = YEAR(DATE_SUB(CURRENT_DATE, INTERVAL 3 MONTH))\n  AND QUARTER(f.DateKey) = QUARTER(DATE_SUB(CURRENT_DATE, INTERVAL 3 MONTH))\n  AND p.BrandName IS NOT NULL\n  AND p.BrandName <> ''\nGROUP BY p.BrandName\nORDER BY TotalProfit DESC\nLIMIT 10",
+  "tokens_in": 65425,
+  "tokens_out": 980,
+  "latency_ms_gen": 8534,
+  "latency_ms_exec": 38,
+  "variant": "raw",
+  "rows": [],
+  "columns": [
+    "BrandName",
+    "TotalProfit"
+  ],
+  "row_count": 0
+}

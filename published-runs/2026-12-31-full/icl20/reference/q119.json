@@ -1,0 +1,33 @@
+{
+  "question_id": 119,
+  "exec_ms": 90,
+  "error": null,
+  "sql": "WITH countries AS (SELECT 'Japan' AS country UNION ALL SELECT 'Australia'), sales AS (SELECT g.RegionCountryName AS country, f.DateKey, SUM(f.SalesAmount) AS revenue, COUNT(DISTINCT f.SalesOrderNumber) AS orders FROM internal.retail.FactOnlineSales AS f JOIN internal.retail.DimCustomer AS c ON f.CustomerKey = c.CustomerKey JOIN internal.retail.DimGeography AS g ON c.GeographyKey = g.GeographyKey WHERE f.DateKey BETWEEN '2009-01-01' AND '2009-12-31' AND g.RegionCountryName IN ('Japan', 'Australia') GROUP BY country, f.DateKey), customers AS (SELECT g.RegionCountryName AS country, COUNT(DISTINCT f.CustomerKey) AS unique_customers FROM internal.retail.FactOnlineSales AS f JOIN internal.retail.DimCustomer AS c ON f.CustomerKey = c.CustomerKey JOIN internal.retail.DimGeography AS g ON c.GeographyKey = g.GeographyKey WHERE f.DateKey BETWEEN '2009-01-01' AND '2009-12-31' AND g.RegionCountryName IN ('Japan', 'Australia') GROUP BY country), daily AS (SELECT c.country AS country, d.DateKey, COALESCE(s.revenue, 0) AS revenue, COALESCE(s.orders, 0) AS orders, NOT s.DateKey IS NULL AS has_sale FROM countries AS c CROSS JOIN internal.retail.DimDate AS d LEFT JOIN sales AS s ON c.country = s.country AND d.DateKey = s.DateKey WHERE d.DateKey BETWEEN '2009-01-01' AND '2009-12-31') SELECT d.country, MAX(u.unique_customers) AS unique_customers, COUNT(CASE WHEN d.has_sale THEN 1 ELSE NULL END) AS selling_days, ROUND(COUNT(CASE WHEN d.has_sale THEN 1 ELSE NULL END) * 100.0 / COUNT(), 4) AS selling_day_coverage_pct, ROUND(SUM(d.orders) / NULLIF(COUNT(CASE WHEN d.has_sale THEN 1 ELSE NULL END), 0), 4) AS avg_orders_per_selling_day, ROUND(AVG(d.revenue), 2) AS avg_revenue_per_calendar_day FROM daily AS d LEFT JOIN customers AS u ON d.country = u.country GROUP BY d.country ORDER BY CASE WHEN d.country IS NULL THEN 1 ELSE 0 END, d.country",
+  "rows": [
+    [
+      "Australia",
+      3605,
+      362,
+      "99.1781",
+      165.6326,
+      140145.82
+    ],
+    [
+      "Japan",
+      7,
+      205,
+      "56.1644",
+      4.322,
+      179094.64
+    ]
+  ],
+  "columns": [
+    "country",
+    "unique_customers",
+    "selling_days",
+    "selling_day_coverage_pct",
+    "avg_orders_per_selling_day",
+    "avg_revenue_per_calendar_day"
+  ],
+  "row_count": 2
+}

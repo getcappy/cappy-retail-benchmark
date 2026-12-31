@@ -1,0 +1,13 @@
+{
+  "question_id": 28,
+  "verdict": "pass",
+  "analytical_verdict": "pass",
+  "reason": "Both queries compute average daily sales per channel and return matching Online and Store values within floating-point tolerance.",
+  "skipped_judge": false,
+  "judge_tokens_in": 5239,
+  "judge_tokens_out": 135,
+  "judge_latency_ms": 2346,
+  "judge_model": "k3.2-flash",
+  "judge_protocol": "analytical-v10",
+  "system": "codex_deepseek_flash_semantic"
+}

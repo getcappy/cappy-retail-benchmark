@@ -1,0 +1,40 @@
+{
+  "source": "https://www.kaggle.com/datasets/bhanuthakurr/cleaned-contoso-dataset",
+  "version": 8,
+  "archive": {
+    "url": "https://www.kaggle.com/api/v1/datasets/download/bhanuthakurr/cleaned-contoso-dataset?datasetVersionNumber=8",
+    "sha256": "d5f2812d104d83330b19ad7ff0a4efd787b3a317dd842bd0ab0ed959396ae642"
+  },
+  "product": {
+    "url": "https://huggingface.co/datasets/jocapc/ContosoRetailDW/resolve/426e359ebcb0b6b90583fec93706bd718bbb6687/DimProduct.zip",
+    "bytes": 214979,
+    "sha256": "ae29b40e8ed257226d9ddc6d63a9035383189a06eba922233ccc207ecd24074f"
+  },
+  "tables": {
+    "DimAccount": 24,
+    "DimChannel": 4,
+    "DimCurrency": 28,
+    "DimCustomer": 18869,
+    "DimDate": 2556,
+    "DimEmployee": 293,
+    "DimEntity": 421,
+    "DimGeography": 674,
+    "DimMachine": 7816,
+    "DimOutage": 303,
+    "DimProduct": 2517,
+    "DimProductCategory": 8,
+    "DimProductSubcategory": 44,
+    "DimPromotion": 28,
+    "DimSalesTerritory": 265,
+    "DimScenario": 3,
+    "DimStore": 306,
+    "FactExchangeRate": 773,
+    "FactITMachine": 23283,
+    "FactITSLA": 4925,
+    "FactInventory": 8013099,
+    "FactOnlineSales": 12627608,
+    "FactSales": 3406089,
+    "FactSalesQuota": 7465911,
+    "FactStrategyPlan": 2750628
+  }
+}

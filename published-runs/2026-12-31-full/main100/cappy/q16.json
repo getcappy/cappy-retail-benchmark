@@ -1,0 +1,98 @@
+{
+  "question_id": 16,
+  "model": "deepseek-flash",
+  "context": "cappy",
+  "delivery": {
+    "outputs": [
+      {
+        "type": "text",
+        "text": "I'll start by consulting the project playbooks for how to handle sales facts and time frames."
+      },
+      {
+        "type": "table",
+        "result_id": "query_07feb47b92df0f42",
+        "config": {
+          "query_id": "query_07feb47b92df0f42",
+          "chart_type": "table",
+          "title": "Online sales comparison: 2008 vs 2009",
+          "conditional_formats": {
+            "change_pct": {
+              "type": "color-scale",
+              "color": "#2e7d32",
+              "min": -50,
+              "max": 50
+            }
+          }
+        }
+      },
+      {
+        "type": "text",
+        "text": "**Total online sales were essentially flat: 2009 earned $857.7M vs. $849.7M in 2008, up just +0.95% (+$8.1M).**\n\nBehind that flat headline, the two years mix very differently:\n\n- **Order count fell 22.4%** (486,949 → 378,070) while **units sold rose 38.3%** (3.59M → 4.97M) — orders got bigger rather than more numerous.\n- **Average order value jumped 30.0%**, from $1,744.89 to $2,268.70, which is what offset the drop in orders.\n- Cost of goods grew only 0.45% ($407.6M → $409.4M), so revenue growth slightly outpaced cost — margin improved marginally.\n- Discounts shrank 1.81%, while returns grew 5.74% ($9.8M → $10.4M).\n\nNotes on method: source is `FactOnlineSales` (the default fact for any \"sales\" question, per the project's fact-table convention), joined to `DimDate` for calendar years, measuring `SalesAmount` in USD. Both years are complete — 366 active days in 2008 and 365 in 2009 — so the comparison is not distorted by partial coverage."
+      }
+    ],
+    "linked_data": {
+      "query_07feb47b92df0f42": {
+        "sql": "WITH base AS (SELECT * FROM query_f77fdcacd1239a3c)\nSELECT 'Online sales amount (USD)' AS metric,\n       ROUND(sales_2008, 2) AS y2008,\n       ROUND(sales_2009, 2) AS y2009,\n       ROUND(sales_change, 2) AS change,\n       ROUND(sales_change_pct, 2) AS change_pct\nFROM base\nUNION ALL\nSELECT 'Units sold', units_2008, units_2009, units_2009 - units_2008, ROUND(units_change_pct, 2) FROM base\nUNION ALL\nSELECT 'Order count', orders_2008, orders_2009, orders_2009 - orders_2008, ROUND(orders_change_pct, 2) FROM base\nUNION ALL\nSELECT 'Average order value (USD)', ROUND(aov_2008, 2), ROUND(aov_2009, 2), ROUND(aov_2009 - aov_2008, 2), ROUND((aov_2009 / aov_2008 - 1) * 100, 2) FROM base\nUNION ALL\nSELECT 'Discount amount (USD)', ROUND(discount_2008, 2), ROUND(discount_2009, 2), ROUND(discount_2009 - discount_2008, 2), ROUND((discount_2009 / discount_2008 - 1) * 100, 2) FROM (\n  SELECT MAX(CASE WHEN calendar_year = 2008 THEN discount_amount END) AS discount_2008,\n         MAX(CASE WHEN calendar_year = 2009 THEN discount_amount END) AS discount_2009\n  FROM query_357e9f6c82bbb8eb) d\nUNION ALL\nSELECT 'Return amount (USD)', ROUND(return_2008, 2), ROUND(return_2009, 2), ROUND(return_2009 - return_2008, 2), ROUND((return_2009 / return_2008 - 1) * 100, 2) FROM (\n  SELECT MAX(CASE WHEN calendar_year = 2008 THEN return_amount END) AS return_2008,\n         MAX(CASE WHEN calendar_year = 2009 THEN return_amount END) AS return_2009\n  FROM query_357e9f6c82bbb8eb) r\nUNION ALL\nSELECT 'Total cost (USD)', ROUND(cost_2008, 2), ROUND(cost_2009, 2), ROUND(cost_2009 - cost_2008, 2), ROUND((cost_2009 / cost_2008 - 1) * 100, 2) FROM (\n  SELECT MAX(CASE WHEN calendar_year = 2008 THEN total_cost END) AS cost_2008,\n         MAX(CASE WHEN calendar_year = 2009 THEN total_cost END) AS cost_2009\n  FROM query_357e9f6c82bbb8eb) c",
+        "rows": [
+          [
+            "Online sales amount (USD)",
+            849671203.43,
+            857728031.36,
+            8056827.93,
+            0.95
+          ],
+          [
+            "Units sold",
+            3593302,
+            4969010,
+            1375708,
+            38.29
+          ],
+          [
+            "Order count",
+            486949,
+            378070,
+            -108879,
+            -22.36
+          ],
+          [
+            "Average order value (USD)",
+            1744.89,
+            2268.7,
+            523.81,
+            30.02
+          ],
+          [
+            "Discount amount (USD)",
+            85713129.01,
+            84164891.87,
+            -1548237.14,
+            -1.81
+          ],
+          [
+            "Return amount (USD)",
+            9807997.21,
+            10370799.63,
+            562802.42,
+            5.74
+          ],
+          [
+            "Total cost (USD)",
+            407599430.48,
+            409444708.75,
+            1845278.27,
+            0.45
+          ]
+        ],
+        "columns": [
+          "metric",
+          "y2008",
+          "y2009",
+          "change",
+          "change_pct"
+        ],
+        "row_count": 7
+      }
+    }
+  }
+}

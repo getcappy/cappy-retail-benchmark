@@ -1,0 +1,13 @@
+{
+  "question_id": 67,
+  "verdict": "pass",
+  "analytical_verdict": "pass",
+  "reason": "The candidate returns the same 17 colors in the required descending average realized price order, with matching values within tiny floating-point differences.",
+  "skipped_judge": false,
+  "judge_tokens_in": 5669,
+  "judge_tokens_out": 156,
+  "judge_latency_ms": 2554,
+  "judge_model": "k3.2-flash",
+  "judge_protocol": "analytical-v10",
+  "system": "codex_deepseek_flash_semantic"
+}

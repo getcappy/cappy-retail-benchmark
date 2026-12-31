@@ -1,0 +1,878 @@
+{
+  "question_id": 86,
+  "reference": {
+    "sql": "WITH enriched AS (\n  SELECT psc.ProductSubcategoryName,\n         p.DiscountPercent,\n         fos.SalesQuantity\n  FROM internal.retail.FactOnlineSales fos\n  JOIN internal.retail.DimPromotion p ON p.PromotionKey = fos.PromotionKey\n  JOIN internal.retail.DimProduct dp ON dp.ProductKey = fos.ProductKey\n  JOIN internal.retail.DimProductSubcategory psc ON CAST(dp.ProductSubcategoryKey AS INT) = psc.ProductSubcategoryKey\n  WHERE YEAR(fos.DateKey) = 2009 AND p.DiscountPercent IS NOT NULL\n),\nstats AS (\n  SELECT ProductSubcategoryName,\n         corr(DiscountPercent, SalesQuantity) AS discount_qty_corr,\n         COUNT(*) AS observations\n  FROM enriched\n  GROUP BY ProductSubcategoryName\n)\nSELECT ProductSubcategoryName,\n       round(discount_qty_corr, 3) AS corr_discount_vs_qty,\n       observations\nFROM stats\nORDER BY discount_qty_corr DESC",
+    "columns": [
+      "ProductSubcategoryName",
+      "corr_discount_vs_qty",
+      "observations"
+    ],
+    "row_count": 32,
+    "rows": [
+      [
+        "Water Heaters",
+        0.008,
+        38149
+      ],
+      [
+        "MP4&MP3",
+        0.007,
+        61038
+      ],
+      [
+        "Desktops",
+        0.005,
+        65916
+      ],
+      [
+        "Boxed Games",
+        0.004,
+        313184
+      ],
+      [
+        "Washers & Dryers",
+        0.004,
+        43787
+      ],
+      [
+        "Computers Accessories",
+        0.003,
+        334956
+      ],
+      [
+        "Projectors & Screens",
+        0.003,
+        131107
+      ],
+      [
+        "Home & Office Phones",
+        0.003,
+        110601
+      ],
+      [
+        "Coffee Machines",
+        0.002,
+        116704
+      ],
+      [
+        "Microwaves",
+        0.002,
+        144421
+      ],
+      [
+        "Camcorders",
+        0.002,
+        128872
+      ],
+      [
+        "Download Games",
+        0.001,
+        349631
+      ],
+      [
+        "Fans",
+        0.001,
+        147202
+      ],
+      [
+        "Refrigerators",
+        0.001,
+        103578
+      ],
+      [
+        "Printers, Scanners & Fax",
+        0.001,
+        125459
+      ],
+      [
+        "Digital SLR Cameras",
+        0.001,
+        130258
+      ],
+      [
+        "Bluetooth Headphones",
+        0.0,
+        73979
+      ],
+      [
+        "Laptops",
+        0.0,
+        128549
+      ],
+      [
+        "Cell phones Accessories",
+        -0.0,
+        1146733
+      ],
+      [
+        "Cameras & Camcorders Accessories",
+        -0.001,
+        119703
+      ],
+      [
+        "Car Video",
+        -0.001,
+        64203
+      ],
+      [
+        "Digital Cameras",
+        -0.001,
+        126706
+      ],
+      [
+        "Smart phones & PDAs",
+        -0.002,
+        103233
+      ],
+      [
+        "VCD & DVD",
+        -0.002,
+        37717
+      ],
+      [
+        "Air Conditioners",
+        -0.002,
+        81871
+      ],
+      [
+        "Televisions",
+        -0.002,
+        66013
+      ],
+      [
+        "Home Theater System",
+        -0.002,
+        126280
+      ],
+      [
+        "Lamps",
+        -0.003,
+        251059
+      ],
+      [
+        "Movie DVD",
+        -0.004,
+        104853
+      ],
+      [
+        "Monitors",
+        -0.004,
+        117906
+      ],
+      [
+        "Recording Pen",
+        -0.005,
+        26552
+      ],
+      [
+        "Touch Screen Phones",
+        -0.006,
+        80840
+      ]
+    ]
+  },
+  "arms": {
+    "cappy-raw": {
+      "verdict": "fail",
+      "analytical_verdict": "fail",
+      "reason": "The candidate computes correlations from FactSales and aggregated discount levels rather than row-level FactOnlineSales data, producing different correlations and populations that cannot be reconciled with the reference.",
+      "skipped_judge": false,
+      "outputs": [
+        {
+          "type": "table",
+          "result_id": "query_5c9e00e4818360a0",
+          "config": {
+            "query_id": "query_5c9e00e4818360a0",
+            "chart_type": "table",
+            "title": "Subcategory discount depth vs sales quantity correlations, 2009"
+          }
+        },
+        {
+          "type": "chart",
+          "result_id": "query_5c9e00e4818360a0",
+          "config": {
+            "query_id": "query_5c9e00e4818360a0",
+            "chart_type": "horizontal_bar",
+            "x_axis_key": "subcategory",
+            "x_axis_type": "category",
+            "x_axis_label": "Subcategory",
+            "series": [
+              {
+                "data_key": "r_total_qty",
+                "label": "Total qty by discount level",
+                "value_format": {
+                  "d3_format": ".3f"
+                }
+              },
+              {
+                "data_key": "r_qty_per_line",
+                "label": "Avg qty per sales line",
+                "value_format": {
+                  "d3_format": ".3f"
+                }
+              }
+            ],
+            "y_axis_label": "Pearson r",
+            "title": "Correlation of discount percent with sales quantity by subcategory, 2009"
+          }
+        },
+        {
+          "type": "text",
+          "text": "## Answer\n\nIn 2009, promotion discount depth (DimPromotion.DiscountPercent, six levels: 0 / 5 / 7 / 10 / 15 / 20%) and sales quantity move in **opposite directions in every one of the 32 subcategories** that had sales: Pearson *r* ranges from −0.101 (Boxed Games) to −0.386 (Laptops), median ≈ −0.21.\n\nBut that negative sign is mostly an **exposure artifact, not a demand response**. Deeper discounts only ran in a few stores and few days (e.g., Laptops: the 5% North America Spring Promotion touched ~204 stores while the 15% Asian Holiday Promotion touched ~34), so the aggregate quantity sold at the deepest discount levels is mechanically smaller. When volume is normalized to a comparable unit — average units per sales line (one FactSales row = one date × store × product × channel) — the correlation **flips positive in all 32 subcategories** (0.187 to 0.524), and at individual-row grain it is weakly positive everywhere (0.000 to 0.097).\n\nSo: deeper discounts are associated with *higher volume per store-day*, but the deepest tiers were rolled out to far fewer stores, which is what drives the negative aggregate correlation.\n\n## Primary result — per subcategory, 2009 (full table above)\n\n| Metric | Range | Direction |\n|---|---|---|\n| r, total quantity vs discount % | −0.386 … −0.101 | negative in all 32 subcategories |\n| r, avg qty per sales line vs discount % | +0.187 … +0.524 | positive in all 32 subcategories |\n| r, row-level (n = 8,554–67,420 rows) | 0.000 … +0.097 | weakly positive in 31 of 32 |\n\nStrongest per-line lift: Boxed Games (0.524), VCD & DVD (0.429), Laptops (0.387), Coffee Machines (0.377), Televisions (0.374). Weakest: Washers & Dryers (0.187), Smart phones & PDAs (0.222), Monitors (0.224).\n\n## Method and assumptions\n\n- Population: FactSales rows with `DateKey` in 2009 (884,823 rows, Jan 1–Dec 31), joined to DimPromotion (discount %), DimProduct, DimProductSubcategory. Quantity measure = `SalesQuantity` (gross units sold, not net of returns).\n- **Primary pairing**: one observation per (subcategory × discount level), y = total `SalesQuantity`. n = 6 per subcategory, so treat these coefficients as indicative — with 6 points a coefficient needs |r| > ~0.81 for 5% significance.\n- **Assumption made**: \"sales volume\" = units (`SalesQuantity`), and discount depth = the promotion's `DiscountPercent`. The two robustness variants (per-line, row-level) are reported separately above; the population and the year are identical in all three.\n- Note discount % is a promotion attribute, not a row-level price cut, so `DiscountAmount`/`UnitPrice` carry the realized discount; `UnitPrice` stays roughly flat across tiers (e.g., Laptops ≈ 613–655), i.e. the discount is booked in `DiscountAmount` rather than in the recorded price.\n\nWant me to rerun this restricted to store-comparable exposure (same stores and same calendar window across all discount levels) so the correlation is not confounded by promotion coverage?"
+        }
+      ],
+      "results": {
+        "query_5c9e00e4818360a0": {
+          "sql": "WITH lvl AS (\n  SELECT sub.ProductSubcategoryName AS subcategory,\n         pr.DiscountPercent AS disc,\n         SUM(f.SalesQuantity) AS qty,\n         COUNT(*) AS fact_rows\n  FROM `internal`.`retail`.`FactSales` f\n  JOIN `internal`.`retail`.`DimPromotion` pr ON f.PromotionKey = pr.PromotionKey\n  JOIN `internal`.`retail`.`DimProduct` p ON f.ProductKey = p.ProductKey\n  JOIN `internal`.`retail`.`DimProductSubcategory` sub ON p.ProductSubcategoryKey = sub.ProductSubcategoryKey\n  WHERE f.DateKey BETWEEN '2009-01-01' AND '2009-12-31'\n  GROUP BY 1, 2\n),\nlv AS (\n  SELECT subcategory, disc, qty, CAST(qty AS DOUBLE)/fact_rows AS qty_per_line FROM lvl\n),\nrowsrc AS (\n  SELECT sub.ProductSubcategoryName AS subcategory, pr.DiscountPercent AS disc, f.SalesQuantity AS qty\n  FROM `internal`.`retail`.`FactSales` f\n  JOIN `internal`.`retail`.`DimPromotion` pr ON f.PromotionKey = pr.PromotionKey\n  JOIN `internal`.`retail`.`DimProduct` p ON f.ProductKey = p.ProductKey\n  JOIN `internal`.`retail`.`DimProductSubcategory` sub ON p.ProductSubcategoryKey = sub.ProductSubcategoryKey\n  WHERE f.DateKey BETWEEN '2009-01-01' AND '2009-12-31'\n),\nlvl_corr AS (\n  SELECT subcategory, COUNT(*) AS n_levels, SUM(qty) AS total_qty,\n    (COUNT(*)*SUM(disc*qty) - SUM(disc)*SUM(qty)) / SQRT((COUNT(*)*SUM(disc*disc) - SUM(disc)*SUM(disc)) * (COUNT(*)*SUM(CAST(qty AS DOUBLE)*qty) - SUM(qty)*SUM(qty))) AS r_total_qty,\n    (COUNT(*)*SUM(disc*qty_per_line) - SUM(disc)*SUM(qty_per_line)) / SQRT((COUNT(*)*SUM(disc*disc) - SUM(disc)*SUM(disc)) * (COUNT(*)*SUM(qty_per_line*qty_per_line) - SUM(qty_per_line)*SUM(qty_per_line))) AS r_qty_per_line\n  FROM lv GROUP BY 1\n),\nrow_corr AS (\n  SELECT subcategory, COUNT(*) AS n_rows,\n    (COUNT(*)*SUM(disc*CAST(qty AS DOUBLE)) - SUM(disc)*SUM(qty)) / SQRT((COUNT(*)*SUM(disc*disc) - SUM(disc)*SUM(disc)) * (COUNT(*)*SUM(CAST(qty AS DOUBLE)*qty) - SUM(qty)*SUM(qty))) AS r_row_level\n  FROM rowsrc GROUP BY 1\n)\nSELECT l.subcategory,\n       l.n_levels,\n       l.total_qty,\n       ROUND(l.r_total_qty, 3) AS r_total_qty,\n       ROUND(l.r_qty_per_line, 3) AS r_qty_per_line,\n       ROUND(rc.r_row_level, 3) AS r_row_level,\n       rc.n_rows\nFROM lvl_corr l JOIN row_corr rc ON l.subcategory = rc.subcategory\nORDER BY l.r_total_qty DESC",
+          "columns": [
+            "subcategory",
+            "n_levels",
+            "total_qty",
+            "r_total_qty",
+            "r_qty_per_line",
+            "r_row_level",
+            "n_rows"
+          ],
+          "row_count": 32,
+          "rows": [
+            [
+              "Boxed Games",
+              6,
+              1233909,
+              -0.101,
+              0.524,
+              0.097,
+              15672
+            ],
+            [
+              "Download Games",
+              6,
+              1223685,
+              -0.114,
+              0.326,
+              0.094,
+              37063
+            ],
+            [
+              "VCD & DVD",
+              6,
+              146053,
+              -0.174,
+              0.429,
+              0.061,
+              8554
+            ],
+            [
+              "Water Heaters",
+              6,
+              149575,
+              -0.181,
+              0.251,
+              0.025,
+              10656
+            ],
+            [
+              "Cameras & Camcorders Accessories",
+              6,
+              473346,
+              -0.182,
+              0.319,
+              0.063,
+              22619
+            ],
+            [
+              "Televisions",
+              6,
+              257746,
+              -0.183,
+              0.374,
+              0.047,
+              16832
+            ],
+            [
+              "Home Theater System",
+              6,
+              489196,
+              -0.186,
+              0.331,
+              0.053,
+              34095
+            ],
+            [
+              "Microwaves",
+              6,
+              562293,
+              -0.192,
+              0.286,
+              0.024,
+              35490
+            ],
+            [
+              "Touch Screen Phones",
+              6,
+              309087,
+              -0.193,
+              0.358,
+              0.048,
+              21449
+            ],
+            [
+              "Computers Accessories",
+              6,
+              1321421,
+              -0.198,
+              0.329,
+              0.041,
+              67420
+            ],
+            [
+              "Bluetooth Headphones",
+              6,
+              293984,
+              -0.202,
+              0.365,
+              0.046,
+              16694
+            ],
+            [
+              "Washers & Dryers",
+              6,
+              122744,
+              -0.204,
+              0.187,
+              0.025,
+              23950
+            ],
+            [
+              "Digital SLR Cameras",
+              6,
+              511054,
+              -0.206,
+              0.311,
+              0.037,
+              34352
+            ],
+            [
+              "Car Video",
+              6,
+              249169,
+              -0.207,
+              0.283,
+              0.026,
+              15575
+            ],
+            [
+              "Lamps",
+              6,
+              980226,
+              -0.208,
+              0.339,
+              0.042,
+              54405
+            ],
+            [
+              "Coffee Machines",
+              6,
+              458753,
+              -0.211,
+              0.377,
+              0.042,
+              25529
+            ],
+            [
+              "Air Conditioners",
+              6,
+              325925,
+              -0.212,
+              0.352,
+              0.041,
+              21412
+            ],
+            [
+              "Desktops",
+              6,
+              252139,
+              -0.212,
+              0.312,
+              0.032,
+              15213
+            ],
+            [
+              "Camcorders",
+              6,
+              503034,
+              -0.219,
+              0.293,
+              0.026,
+              35659
+            ],
+            [
+              "Cell phones Accessories",
+              6,
+              4618300,
+              -0.219,
+              0.337,
+              0.065,
+              10016
+            ],
+            [
+              "Printers, Scanners & Fax",
+              6,
+              489931,
+              -0.22,
+              0.333,
+              0.028,
+              34799
+            ],
+            [
+              "Fans",
+              6,
+              582330,
+              -0.22,
+              0.328,
+              0.054,
+              26466
+            ],
+            [
+              "Home & Office Phones",
+              6,
+              441818,
+              -0.221,
+              0.319,
+              0.032,
+              31334
+            ],
+            [
+              "Refrigerators",
+              6,
+              406810,
+              -0.225,
+              0.302,
+              0.032,
+              29366
+            ],
+            [
+              "MP4&MP3",
+              6,
+              236217,
+              -0.226,
+              0.281,
+              0.044,
+              14539
+            ],
+            [
+              "Digital Cameras",
+              6,
+              487078,
+              -0.231,
+              0.335,
+              0.034,
+              34068
+            ],
+            [
+              "Projectors & Screens",
+              6,
+              511681,
+              -0.233,
+              0.25,
+              0.025,
+              35334
+            ],
+            [
+              "Recording Pen",
+              6,
+              106186,
+              -0.234,
+              0.284,
+              0.029,
+              6618
+            ],
+            [
+              "Monitors",
+              6,
+              462552,
+              -0.24,
+              0.224,
+              0.024,
+              26182
+            ],
+            [
+              "Smart phones & PDAs",
+              6,
+              403607,
+              -0.246,
+              0.222,
+              0,
+              33430
+            ],
+            [
+              "Movie DVD",
+              6,
+              409504,
+              -0.254,
+              0.327,
+              0.014,
+              30886
+            ],
+            [
+              "Laptops",
+              6,
+              804980,
+              -0.386,
+              0.387,
+              0.052,
+              59146
+            ]
+          ]
+        }
+      }
+    },
+    "cappy-sem": {
+      "verdict": "fail",
+      "analytical_verdict": "fail",
+      "reason": "The candidate uses a different aggregation grain and excludes zero-discount sales in its primary measure, producing correlations that do not match or aggregate to the reference line-level results.",
+      "skipped_judge": false,
+      "outputs": [
+        {
+          "type": "text",
+          "text": "I'll start by consulting the project playbooks for the right conventions."
+        },
+        {
+          "type": "text",
+          "text": "All 2009 lines map to a subcategory (no exclusions). Now a supporting view of the discount-level pattern:"
+        },
+        {
+          "type": "table",
+          "result_id": "query_678c7ab8a000a61f",
+          "config": {
+            "query_id": "query_678c7ab8a000a61f",
+            "chart_type": "table",
+            "title": "Discount percent vs sales quantity correlation by subcategory, 2009",
+            "conditional_formats": {
+              "corr_discounted_only": {
+                "type": "color-scale",
+                "color": "#2b7bba",
+                "min": 0.5,
+                "max": 0.8
+              },
+              "corr_incl_no_discount": {
+                "type": "color-scale",
+                "color": "#c0392b",
+                "min": -0.25,
+                "max": 0
+              }
+            }
+          }
+        },
+        {
+          "type": "table",
+          "result_id": "query_0fda30bd05bcc6cd",
+          "config": {
+            "query_id": "query_0fda30bd05bcc6cd",
+            "chart_type": "table",
+            "title": "Discounted sales quantity by discount level across all subcategories, 2009"
+          }
+        },
+        {
+          "type": "text",
+          "text": "## Interpretation note\n\nUnqualified \"sales\"/\"discount\" questions default to `FactOnlineSales`, so that's the fact I used. 2009 covers <citation-number id=\"query_03a3f7b99d48b7d8\" column=\"line_count\">5001060</citation-number> order lines and <citation-number id=\"query_03a3f7b99d48b7d8\" column=\"qty\">4969010</citation-number> units, and every line ties to a product subcategory, so nothing was dropped.\n\n`DimPromotion.DiscountPercent` is constant per promotion and takes only 6 distinct values (0, 5, 7, 10, 15, 20%), so pairing observations at raw order-line grain is meaningless — the pooled line-level correlation between discount percent and quantity is <citation-number id=\"query_8c63ba1bc7594ef0\" column=\"qty\">-0.0006</citation-number>. The analysis below pairs observations at **subcategory × discount level** (sales quantity summed per discount level), which is the grain where \"discount depth vs sales volume\" lives.\n\n## What the data shows\n\nAmong discounted promotions (PromotionKey 1 \"No Discount\" excluded, per project convention), **every one of the 32 subcategories shows a positive discount–volume correlation**, ranging from <citation-number id=\"query_678c7ab8a000a61f\" column=\"corr_discounted_only\">0.7724</citation-number> (Download Games) down to <citation-number id=\"query_678c7ab8a000a61f\" column=\"corr_discounted_only\">0.5723</citation-number> (Monitors), with the bulk of subcategories clustered at 0.63–0.74. Deeper discounts reliably go with higher volume — but the relationship is clearly **not linear**:\n\n- The 5% and 7% levels move the least volume (<citation-number id=\"query_0fda30bd05bcc6cd\" column=\"total_qty\">333877</citation-number> and <citation-number id=\"query_0fda30bd05bcc6cd\" column=\"total_qty\">368103</citation-number> units), the 10% and 20% levels the most (<citation-number id=\"query_0fda30bd05bcc6cd\" column=\"total_qty\">1051161</citation-number> and <citation-number id=\"query_0fda30bd05bcc6cd\" column=\"total_qty\">1107735</citation-number>), and 15% sits in between at <citation-number id=\"query_0fda30bd05bcc6cd\" column=\"total_qty\">534034</citation-number> — a step pattern, not a slope.\n- The 20% level is the top-volume discount in <citation-number id=\"query_0fda30bd05bcc6cd\" column=\"subcategories_where_top_volume\">26</citation-number> of 32 subcategories, the 10% level in <citation-number id=\"query_0fda30bd05bcc6cd\" column=\"subcategories_where_top_volume\">6</citation-number>, the other levels never.\n\n## Two things to keep in mind\n\n**The 0% baseline dominates and inverts the sign.** If the no-discount bucket is included as a sixth point, the correlation collapses to between <citation-number id=\"query_678c7ab8a000a61f\" column=\"corr_incl_no_discount\">-0.2084</citation-number> and <citation-number id=\"query_678c7ab8a000a61f\" column=\"corr_incl_no_discount\">-0.0265</citation-number> in all 32 subcategories, simply because undiscounted sales are the largest single bucket. That is a baseline artefact, not evidence that discounts suppress volume — which is why the discounted-only column is the primary measure.\n\n**This is association, not lift.** Discount depth here is bundled with promotion type (Spring 5%/7%, Back-to-School 10%, Summer 10%, Holiday 15%/20%), so seasonality and holiday demand move together with the discount level. With only 5 discount points per subcategory, these correlations are also statistically thin — treat them as a ranking of where discount depth tracks volume most closely, not as elasticity estimates."
+        }
+      ],
+      "results": {
+        "query_678c7ab8a000a61f": {
+          "sql": "WITH agg AS (\n  SELECT s.ProductSubcategoryName AS subcategory,\n         ROUND(p.DiscountPercent * 100, 0) AS disc_pct,\n         SUM(f.SalesQuantity) AS qty\n  FROM `internal`.`retail`.`FactOnlineSales` f\n  JOIN `internal`.`retail`.`DimDate` d ON f.DateKey = d.DateKey\n  JOIN `internal`.`retail`.`DimPromotion` p ON f.PromotionKey = p.PromotionKey\n  JOIN `internal`.`retail`.`DimProduct` pr ON f.ProductKey = pr.ProductKey\n  JOIN `internal`.`retail`.`DimProductSubcategory` s ON CAST(pr.ProductSubcategoryKey AS INT) = s.ProductSubcategoryKey\n  WHERE d.CalendarYear = 2009\n  GROUP BY 1, 2\n),\nstats AS (\n  SELECT subcategory,\n         COUNT(*) AS n_all,\n         SUM(CAST(disc_pct AS DOUBLE)) AS sx_all,\n         SUM(CAST(qty AS DOUBLE)) AS sy_all,\n         SUM(CAST(disc_pct AS DOUBLE) * qty) AS sxy_all,\n         SUM(CAST(disc_pct AS DOUBLE) * disc_pct) AS sxx_all,\n         SUM(CAST(qty AS DOUBLE) * qty) AS syy_all,\n         SUM(CASE WHEN disc_pct > 0 THEN 1 ELSE 0 END) AS n_pos,\n         SUM(CASE WHEN disc_pct > 0 THEN CAST(disc_pct AS DOUBLE) ELSE 0 END) AS sx_pos,\n         SUM(CASE WHEN disc_pct > 0 THEN CAST(qty AS DOUBLE) ELSE 0 END) AS sy_pos,\n         SUM(CASE WHEN disc_pct > 0 THEN CAST(disc_pct AS DOUBLE) * qty ELSE 0 END) AS sxy_pos,\n         SUM(CASE WHEN disc_pct > 0 THEN CAST(disc_pct AS DOUBLE) * disc_pct ELSE 0 END) AS sxx_pos,\n         SUM(CASE WHEN disc_pct > 0 THEN CAST(qty AS DOUBLE) * qty ELSE 0 END) AS syy_pos\n  FROM agg\n  GROUP BY subcategory\n)\nSELECT subcategory,\n       n_pos AS discount_levels,\n       ROUND((n_pos * sxy_pos - sx_pos * sy_pos)\n             / SQRT((n_pos * sxx_pos - sx_pos * sx_pos) * (n_pos * syy_pos - sy_pos * sy_pos)), 4) AS corr_discounted_only,\n       ROUND((n_all * sxy_all - sx_all * sy_all)\n             / SQRT((n_all * sxx_all - sx_all * sx_all) * (n_all * syy_all - sy_all * sy_all)), 4) AS corr_incl_no_discount\nFROM stats\nORDER BY corr_discounted_only DESC",
+          "columns": [
+            "subcategory",
+            "discount_levels",
+            "corr_discounted_only",
+            "corr_incl_no_discount"
+          ],
+          "row_count": 32,
+          "rows": [
+            [
+              "Download Games",
+              5,
+              0.7724,
+              -0.0595
+            ],
+            [
+              "Water Heaters",
+              5,
+              0.7531,
+              -0.0265
+            ],
+            [
+              "Recording Pen",
+              5,
+              0.7504,
+              -0.0956
+            ],
+            [
+              "Touch Screen Phones",
+              5,
+              0.7391,
+              -0.0672
+            ],
+            [
+              "Cameras & Camcorders Accessories",
+              5,
+              0.7212,
+              -0.0891
+            ],
+            [
+              "Home Theater System",
+              5,
+              0.7169,
+              -0.1218
+            ],
+            [
+              "Car Video",
+              5,
+              0.713,
+              -0.1033
+            ],
+            [
+              "Boxed Games",
+              5,
+              0.7016,
+              -0.0459
+            ],
+            [
+              "Microwaves",
+              5,
+              0.6898,
+              -0.0743
+            ],
+            [
+              "Air Conditioners",
+              5,
+              0.6883,
+              -0.0936
+            ],
+            [
+              "Projectors & Screens",
+              5,
+              0.682,
+              -0.2031
+            ],
+            [
+              "Cell phones Accessories",
+              5,
+              0.678,
+              -0.1537
+            ],
+            [
+              "Bluetooth Headphones",
+              5,
+              0.6721,
+              -0.1036
+            ],
+            [
+              "Digital Cameras",
+              5,
+              0.6692,
+              -0.1156
+            ],
+            [
+              "Computers Accessories",
+              5,
+              0.669,
+              -0.1313
+            ],
+            [
+              "Smart phones & PDAs",
+              5,
+              0.6686,
+              -0.1983
+            ],
+            [
+              "Fans",
+              5,
+              0.6646,
+              -0.1543
+            ],
+            [
+              "Camcorders",
+              5,
+              0.6578,
+              -0.1437
+            ],
+            [
+              "Televisions",
+              5,
+              0.6557,
+              -0.0689
+            ],
+            [
+              "Movie DVD",
+              5,
+              0.6518,
+              -0.1487
+            ],
+            [
+              "Laptops",
+              5,
+              0.6505,
+              -0.1098
+            ],
+            [
+              "VCD & DVD",
+              5,
+              0.6498,
+              -0.1025
+            ],
+            [
+              "Printers, Scanners & Fax",
+              5,
+              0.6477,
+              -0.1244
+            ],
+            [
+              "Home & Office Phones",
+              5,
+              0.6448,
+              -0.1479
+            ],
+            [
+              "Coffee Machines",
+              5,
+              0.6441,
+              -0.1716
+            ],
+            [
+              "Refrigerators",
+              5,
+              0.6435,
+              -0.1856
+            ],
+            [
+              "Lamps",
+              5,
+              0.6333,
+              -0.1192
+            ],
+            [
+              "MP4&MP3",
+              5,
+              0.6322,
+              -0.166
+            ],
+            [
+              "Digital SLR Cameras",
+              5,
+              0.6298,
+              -0.1613
+            ],
+            [
+              "Desktops",
+              5,
+              0.6279,
+              -0.1081
+            ],
+            [
+              "Washers & Dryers",
+              5,
+              0.6054,
+              -0.2084
+            ],
+            [
+              "Monitors",
+              5,
+              0.5723,
+              -0.1998
+            ]
+          ]
+        },
+        "query_0fda30bd05bcc6cd": {
+          "sql": "WITH agg AS (\n  SELECT s.ProductSubcategoryName AS sub,\n         ROUND(p.DiscountPercent * 100, 0) AS disc_pct,\n         SUM(f.SalesQuantity) AS qty\n  FROM `internal`.`retail`.`FactOnlineSales` f\n  JOIN `internal`.`retail`.`DimDate` d ON f.DateKey = d.DateKey\n  JOIN `internal`.`retail`.`DimPromotion` p ON f.PromotionKey = p.PromotionKey\n  JOIN `internal`.`retail`.`DimProduct` pr ON f.ProductKey = pr.ProductKey\n  JOIN `internal`.`retail`.`DimProductSubcategory` s ON CAST(pr.ProductSubcategoryKey AS INT) = s.ProductSubcategoryKey\n  WHERE d.CalendarYear = 2009 AND p.DiscountPercent > 0\n  GROUP BY 1, 2\n),\nranked AS (\n  SELECT sub, disc_pct, qty, ROW_NUMBER() OVER (PARTITION BY sub ORDER BY qty DESC) AS rn\n  FROM agg\n)\nSELECT disc_pct AS discount_pct,\n       SUM(qty) AS total_qty,\n       ROUND(AVG(CAST(qty AS DOUBLE)), 0) AS avg_qty_per_subcategory,\n       SUM(CASE WHEN rn = 1 THEN 1 ELSE 0 END) AS subcategories_where_top_volume\nFROM ranked\nGROUP BY disc_pct\nORDER BY disc_pct",
+          "columns": [
+            "discount_pct",
+            "total_qty",
+            "avg_qty_per_subcategory",
+            "subcategories_where_top_volume"
+          ],
+          "row_count": 5,
+          "rows": [
+            [
+              5,
+              333877,
+              10434,
+              0
+            ],
+            [
+              7,
+              368103,
+              11503,
+              0
+            ],
+            [
+              10,
+              1051161,
+              32849,
+              6
+            ],
+            [
+              15,
+              534034,
+              16689,
+              0
+            ],
+            [
+              20,
+              1107735,
+              34617,
+              26
+            ]
+          ]
+        },
+        "query_03a3f7b99d48b7d8": {
+          "sql": "SELECT d.CalendarYear, COUNT(*) AS line_count, SUM(f.SalesQuantity) AS qty\nFROM `internal`.`retail`.`FactOnlineSales` f\nJOIN `internal`.`retail`.`DimDate` d ON f.DateKey = d.DateKey\nGROUP BY d.CalendarYear\nORDER BY d.CalendarYear",
+          "columns": [
+            "CalendarYear",
+            "line_count",
+            "qty"
+          ],
+          "row_count": 3,
+          "rows": [
+            [
+              2007,
+              4000025,
+              3965130
+            ],
+            [
+              2008,
+              3626523,
+              3593302
+            ],
+            [
+              2009,
+              5001060,
+              4969010
+            ]
+          ]
+        },
+        "query_8c63ba1bc7594ef0": {
+          "sql": "SELECT\n  CASE WHEN CAST(pr.ProductSubcategoryKey AS INT) IS NULL THEN 'no subcategory' ELSE 'has subcategory' END AS grp,\n  COUNT(*) AS line_count,\n  SUM(f.SalesQuantity) AS qty\nFROM `internal`.`retail`.`FactOnlineSales` f\nJOIN `internal`.`retail`.`DimDate` d ON f.DateKey = d.DateKey\nJOIN `internal`.`retail`.`DimProduct` pr ON f.ProductKey = pr.ProductKey\nWHERE d.CalendarYear = 2009\nGROUP BY 1\n\nUNION ALL\n\nSELECT 'line-level corr (qty vs disc_pct)', COUNT(*),\n  ROUND(\n    (COUNT(*) * SUM(CAST(p.DiscountPercent AS DOUBLE) * f.SalesQuantity)\n     - SUM(CAST(p.DiscountPercent AS DOUBLE)) * SUM(CAST(f.SalesQuantity AS DOUBLE)))\n    / SQRT((COUNT(*) * SUM(CAST(p.DiscountPercent AS DOUBLE) * p.DiscountPercent) - SUM(CAST(p.DiscountPercent AS DOUBLE)) * SUM(CAST(p.DiscountPercent AS DOUBLE)))\n         * (COUNT(*) * SUM(CAST(f.SalesQuantity AS DOUBLE) * f.SalesQuantity) - SUM(CAST(f.SalesQuantity AS DOUBLE)) * SUM(CAST(f.SalesQuantity AS DOUBLE)))), 4)\nFROM `internal`.`retail`.`FactOnlineSales` f\nJOIN `internal`.`retail`.`DimDate` d ON f.DateKey = d.DateKey\nJOIN `internal`.`retail`.`DimPromotion` p ON f.PromotionKey = p.PromotionKey\nWHERE d.CalendarYear = 2009 AND p.DiscountPercent > 0",
+          "columns": [
+            "grp",
+            "line_count",
+            "qty"
+          ],
+          "row_count": 2,
+          "rows": [
+            [
+              "line-level corr (qty vs disc_pct)",
+              3416639,
+              -0.0006
+            ],
+            [
+              "has subcategory",
+              5001060,
+              4969010
+            ]
+          ]
+        }
+      }
+    }
+  }
+}

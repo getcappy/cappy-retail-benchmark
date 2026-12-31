@@ -1,0 +1,168 @@
+{
+  "question_id": 50,
+  "reference": {
+    "sql": "WITH stores_both_years AS (SELECT DISTINCT StoreKey FROM internal.retail.FactSales WHERE YEAR(DateKey) = 2008 INTERSECT DISTINCT SELECT DISTINCT StoreKey FROM internal.retail.FactSales WHERE YEAR(DateKey) = 2009), sales_2008 AS (SELECT SUM(SalesAmount) AS sales FROM internal.retail.FactSales WHERE YEAR(DateKey) = 2008 AND StoreKey IN (SELECT StoreKey FROM stores_both_years)), sales_2009 AS (SELECT SUM(SalesAmount) AS sales FROM internal.retail.FactSales WHERE YEAR(DateKey) = 2009 AND StoreKey IN (SELECT StoreKey FROM stores_both_years)) SELECT s9.sales AS sales_2009, s8.sales AS sales_2008, ROUND((s9.sales - s8.sales) * 100.0 / s8.sales, 2) AS growth_pct FROM sales_2009 AS s9 CROSS JOIN sales_2008 AS s8",
+    "columns": [
+      "sales_2009",
+      "sales_2008",
+      "growth_pct"
+    ],
+    "row_count": 1,
+    "rows": [
+      [
+        3719161099.23683,
+        4111233534.6852317,
+        -9.54
+      ]
+    ]
+  },
+  "arms": {
+    "cappy-raw": {
+      "verdict": "fail",
+      "analytical_verdict": "fail",
+      "reason": "The candidate uses different store-eligibility filters and reports -16.20% or -10.41%, neither of which matches the reference same-store growth of -9.54%.",
+      "skipped_judge": false,
+      "outputs": [
+        {
+          "type": "table",
+          "result_id": "query_d0223c767bac97ea",
+          "config": {
+            "query_id": "query_d0223c767bac97ea",
+            "chart_type": "table",
+            "title": "2009 vs 2008 sales growth by comparison basis"
+          }
+        },
+        {
+          "type": "text",
+          "text": "**Same-store sales fell 16.2% in 2009** — comparable-store (Store channel) sales went from <citation-number id=\"query_769a50c559fec8f7\" column=\"sales_2008\">2,118,195,329</citation-number> in 2008 to <citation-number id=\"query_769a50c559fec8f7\" column=\"sales_2009\">1,775,045,267</citation-number> in 2009, a change of −$341.2M (<citation-number id=\"query_769a50c559fec8f7\" column=\"growth_pct\">-16.20</citation-number>%).\n\nDefinition used (standard comp-store / \"same-store\" basis): stores open on or before 1 Jan 2008 **and** still open after 31 Dec 2009, so both years are fully comparable and new 2009 openings and 2008–2009 closures are excluded. That leaves 281 qualifying stores, of which 274 had Store-channel sales in both years (all 274 sold in both, so no partial-year distortion).\n\n<chart query_id=\"query_d0223c767bac97ea\" />\n\nBasis comparison — the comp-store decline is steeper than the company-wide decline because new store openings and other channels propped up the total:\n\n- Comp stores, Store channel only: **−16.2%**\n- Comp stores, all channels: <citation-number id=\"query_d0223c767bac97ea\" column=\"growth_pct\">-10.41</citation-number>%\n- All stores, all channels (company total): <citation-number id=\"query_d0223c767bac97ea\" column=\"growth_pct\">-9.02</citation-number>% (4.11B → 3.74B)\n\nComp-store performance by channel (<citation-number id=\"query_c5ced7e95401de47\" column=\"growth_pct\">-16.20</citation-number>% Store, <citation-number id=\"query_c5ced7e95401de47\" column=\"growth_pct\">1.50</citation-number>% Online, <citation-number id=\"query_c5ced7e95401de47\" column=\"growth_pct\">-9.39</citation-number>% Reseller, <citation-number id=\"query_c5ced7e95401de47\" column=\"growth_pct\">-9.04</citation-number>% Catalog) shows Online as the only channel growing on a like-for-like store base.\n\nNote the project has no pre-defined metric or playbook for same-store sales, so the store-eligibility rule above is my stated assumption. If your convention is \"open by 1 Jan 2008 regardless of later closure\" or a 12-month-prior-sales rule, the number shifts slightly — say the word and I'll recompute. Anything else you'd like me to slice this by?"
+        }
+      ],
+      "results": {
+        "query_d0223c767bac97ea": {
+          "sql": "WITH comp AS (\n  SELECT StoreKey FROM internal.retail.DimStore\n  WHERE CAST(OpenDate AS DATE) <= DATE '2008-01-01'\n    AND CAST(COALESCE(CloseDate,'2090-12-31') AS DATE) > DATE '2009-12-31'\n),\nbase AS (\n  SELECT d.CalendarYear AS yr, f.SalesAmount, f.channelKey,\n         CASE WHEN c.StoreKey IS NOT NULL THEN 1 ELSE 0 END AS is_comp\n  FROM internal.retail.FactSales f\n  JOIN internal.retail.DimDate d ON f.DateKey = d.DateKey\n  LEFT JOIN comp c ON f.StoreKey = c.StoreKey\n  WHERE d.CalendarYear IN (2008,2009)\n)\nSELECT '1. Comp stores, Store channel only' AS basis,\n       SUM(CASE WHEN yr=2008 THEN SalesAmount ELSE 0 END) AS sales_2008,\n       SUM(CASE WHEN yr=2009 THEN SalesAmount ELSE 0 END) AS sales_2009,\n       (SUM(CASE WHEN yr=2009 THEN SalesAmount ELSE 0 END)/SUM(CASE WHEN yr=2008 THEN SalesAmount ELSE 0 END)-1)*100 AS growth_pct\nFROM base WHERE is_comp=1 AND channelKey=1\nUNION ALL\nSELECT '2. Comp stores, all channels',\n       SUM(CASE WHEN yr=2008 THEN SalesAmount ELSE 0 END),\n       SUM(CASE WHEN yr=2009 THEN SalesAmount ELSE 0 END),\n       (SUM(CASE WHEN yr=2009 THEN SalesAmount ELSE 0 END)/SUM(CASE WHEN yr=2008 THEN SalesAmount ELSE 0 END)-1)*100\nFROM base WHERE is_comp=1\nUNION ALL\nSELECT '3. All stores, all channels (company total)',\n       SUM(CASE WHEN yr=2008 THEN SalesAmount ELSE 0 END),\n       SUM(CASE WHEN yr=2009 THEN SalesAmount ELSE 0 END),\n       (SUM(CASE WHEN yr=2009 THEN SalesAmount ELSE 0 END)/SUM(CASE WHEN yr=2008 THEN SalesAmount ELSE 0 END)-1)*100\nFROM base",
+          "columns": [
+            "basis",
+            "sales_2008",
+            "sales_2009",
+            "growth_pct"
+          ],
+          "row_count": 3,
+          "rows": [
+            [
+              "1. Comp stores, Store channel only",
+              2118195329.0868945,
+              1775045266.5950484,
+              -16.200114209475203
+            ],
+            [
+              "2. Comp stores, all channels",
+              4000968558.173799,
+              3584316386.4286427,
+              -10.413782705039122
+            ],
+            [
+              "3. All stores, all channels (company total)",
+              4111233534.6852655,
+              3740483119.1833897,
+              -9.017984806116308
+            ]
+          ]
+        },
+        "query_769a50c559fec8f7": {
+          "sql": "WITH comp AS (\n  SELECT StoreKey, StoreName, StoreType, OpenDate, CloseDate, Status\n  FROM internal.retail.DimStore\n  WHERE CAST(OpenDate AS DATE) <= DATE '2008-01-01'\n    AND CAST(COALESCE(CloseDate,'2090-12-31') AS DATE) > DATE '2009-12-31'\n),\nper_store AS (\n  SELECT f.StoreKey,\n         SUM(CASE WHEN d.CalendarYear=2008 THEN f.SalesAmount ELSE 0 END) AS sales_2008,\n         SUM(CASE WHEN d.CalendarYear=2009 THEN f.SalesAmount ELSE 0 END) AS sales_2009\n  FROM internal.retail.FactSales f\n  JOIN internal.retail.DimDate d ON f.DateKey = d.DateKey\n  JOIN comp c ON f.StoreKey = c.StoreKey\n  WHERE d.CalendarYear IN (2008,2009) AND f.channelKey = 1\n  GROUP BY f.StoreKey\n)\nSELECT COUNT(*) AS comp_stores_with_store_channel_sales,\n       SUM(CASE WHEN sales_2008 > 0 THEN 1 ELSE 0 END) AS with_2008_sales,\n       SUM(CASE WHEN sales_2009 > 0 THEN 1 ELSE 0 END) AS with_2009_sales,\n       SUM(CASE WHEN sales_2008 > 0 AND sales_2009 > 0 THEN 1 ELSE 0 END) AS with_both,\n       SUM(sales_2008) AS sales_2008, SUM(sales_2009) AS sales_2009,\n       (SUM(sales_2009)/SUM(sales_2008)-1)*100 AS growth_pct\nFROM per_store",
+          "columns": [
+            "comp_stores_with_store_channel_sales",
+            "with_2008_sales",
+            "with_2009_sales",
+            "with_both",
+            "sales_2008",
+            "sales_2009",
+            "growth_pct"
+          ],
+          "row_count": 1,
+          "rows": [
+            [
+              274,
+              274,
+              274,
+              274,
+              2118195329.086408,
+              1775045266.5950012,
+              -16.20011420945818
+            ]
+          ]
+        },
+        "query_c5ced7e95401de47": {
+          "sql": "WITH comp AS (\n  SELECT StoreKey FROM internal.retail.DimStore\n  WHERE CAST(OpenDate AS DATE) <= DATE '2008-01-01'\n    AND CAST(COALESCE(CloseDate,'2090-12-31') AS DATE) > DATE '2009-12-31'\n)\nSELECT ch.ChannelName,\n       SUM(CASE WHEN d.CalendarYear=2008 THEN f.SalesAmount ELSE 0 END) AS sales_2008,\n       SUM(CASE WHEN d.CalendarYear=2009 THEN f.SalesAmount ELSE 0 END) AS sales_2009,\n       (SUM(CASE WHEN d.CalendarYear=2009 THEN f.SalesAmount ELSE 0 END)\n        / SUM(CASE WHEN d.CalendarYear=2008 THEN f.SalesAmount ELSE 0 END) - 1) * 100 AS growth_pct\nFROM internal.retail.FactSales f\nJOIN internal.retail.DimDate d ON f.DateKey = d.DateKey\nJOIN comp c ON f.StoreKey = c.StoreKey\nJOIN internal.retail.DimChannel ch ON f.channelKey = ch.ChannelKey\nWHERE d.CalendarYear IN (2008,2009)\nGROUP BY ch.ChannelName\nORDER BY sales_2009 DESC",
+          "columns": [
+            "ChannelName",
+            "sales_2008",
+            "sales_2009",
+            "growth_pct"
+          ],
+          "row_count": 4,
+          "rows": [
+            [
+              "Store",
+              2118195329.0864086,
+              1775045266.595,
+              -16.20011420945827
+            ],
+            [
+              "Online",
+              937069110.9298165,
+              951150098.9321251,
+              1.5026626999087078
+            ],
+            [
+              "Reseller",
+              600175898.6667246,
+              543817781.6707116,
+              -9.390266607041543
+            ],
+            [
+              "Catalog",
+              345528219.4897083,
+              314303239.22991633,
+              -9.036882806824408
+            ]
+          ]
+        }
+      }
+    },
+    "cappy-sem": {
+      "verdict": "pass",
+      "analytical_verdict": "pass",
+      "reason": "The candidate reports the same comparable-store sales totals (within negligible precision drift) and the matching -9.54% growth rate.",
+      "skipped_judge": false,
+      "outputs": [
+        {
+          "type": "text",
+          "text": "I'll start with the playbooks and metric definitions for same-store sales growth."
+        },
+        {
+          "type": "text",
+          "text": "Same-store sales growth for 2009 vs 2008 was **-9.54%**.\n\nAcross the 301 stores that recorded sales in both years (`FactSales`, all channels), revenue fell from <citation-number id=\"query_bde7c5d4bf118a03\" column=\"sales_2008\">4111233534.684419</citation-number> in 2008 to <citation-number id=\"query_bde7c5d4bf118a03\" column=\"sales_2009\">3719161099.23601</citation-number> in 2009.\n\n<table><caption>Same-store sales growth, 2009 vs 2008</caption><thead><tr><th>Measure</th><th>Value</th></tr></thead><tbody><tr><td>Comparable stores (sales in both years)</td><td>301</td></tr><tr><td>2008 sales</td><td>$4,111,233,534.68</td></tr><tr><td>2009 sales</td><td>$3,719,161,099.24</td></tr><tr><td>Same-store growth</td><td>-9.54%</td></tr></tbody></table>\n\nFor context, the store base grew from 301 to 306 stores, so all-store growth including the 5 new locations was -9.02% — slightly better than the comparable-store figure, meaning the new stores added volume without lifting the existing base."
+        }
+      ],
+      "results": {
+        "query_bde7c5d4bf118a03": {
+          "sql": "WITH same_stores AS (\n  SELECT StoreKey FROM internal.retail.FactSales WHERE YEAR(DateKey) = 2009\n  INTERSECT\n  SELECT StoreKey FROM internal.retail.FactSales WHERE YEAR(DateKey) = 2008\n)\nSELECT\n  SUM(IF(YEAR(DateKey) = 2009, SalesAmount, 0)) AS sales_2009,\n  SUM(IF(YEAR(DateKey) = 2008, SalesAmount, 0)) AS sales_2008,\n  (SUM(IF(YEAR(DateKey) = 2009, SalesAmount, 0)) - SUM(IF(YEAR(DateKey) = 2008, SalesAmount, 0))) * 100.0\n    / NULLIF(SUM(IF(YEAR(DateKey) = 2008, SalesAmount, 0)), 0) AS same_store_growth_pct\nFROM internal.retail.FactSales\nWHERE YEAR(DateKey) IN (2008, 2009)\n  AND StoreKey IN (SELECT StoreKey FROM same_stores)",
+          "columns": [
+            "sales_2009",
+            "sales_2008",
+            "same_store_growth_pct"
+          ],
+          "row_count": 1,
+          "rows": [
+            [
+              3719161099.23601,
+              4111233534.684419,
+              -9.536613090467624
+            ]
+          ]
+        }
+      }
+    }
+  }
+}

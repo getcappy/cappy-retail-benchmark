@@ -1,0 +1,70 @@
+{
+  "question_id": 111,
+  "model": "deepseek-flash",
+  "context": "cappy_schema_only",
+  "delivery": {
+    "outputs": [
+      {
+        "type": "table",
+        "result_id": "query_2ed140e34ae7594e",
+        "config": {
+          "query_id": "query_2ed140e34ae7594e",
+          "chart_type": "table",
+          "title": "Customer segments by first-purchase year (recency cutoff 2009-12-31)"
+        }
+      },
+      {
+        "type": "text",
+        "text": "**Definitions used (assumptions, since the project has no documented RFM rules):**\n\n- **Recency cutoff** = the dataset's last order date, **2009-12-31** (max `DateKey` in `FactOnlineSales`).\n- **Segments** by days since last purchase: **Active** ≤ 90, **At Risk** 91–180, **Churned** > 180.\n- **Gross lifetime revenue** = `SUM(SalesAmount)` across a customer's online order lines, before returns (only `FactOnlineSales` carries `CustomerKey`; in-store `FactSales` has no customer grain).\n- **First-purchase year** = year of the customer's earliest online order.\n\nThe composition table is shown above: each segment's cohort mix by first-purchase year, with customers, customer share within segment, gross lifetime revenue, and revenue share within segment.\n\nNearly every customer in the dataset made their first purchase in 2007 (18,868 of 18,869), so each segment is effectively a single 2007 cohort. The only exception is one customer acquired on 2009-12-31, who lands in Active and contributes $60,931.88. No customer's first purchase falls in 2008.\n\n**Segment-level context**\n\n| Segment | Customers | Share of customers | Gross revenue | Share of revenue |\n|---|---|---|---|---|\n| Churned | 1,996 | 10.58% | 1,517,589,719.89 | 55.83% |\n| Active | 16,815 | 89.11% | 927,050,021.96 | 34.11% |\n| At Risk | 58 | 0.31% | 273,562,887.96 | 10.06% |\n\nChurned customers are just 10.58% of the base but carry 55.83% of lifetime gross revenue — the \"lost\" value is concentrated in a small number of high-value historic buyers, while At Risk is a tiny group (58 customers) despite meaningful revenue.\n\nIf you use different recency thresholds (e.g. 120/240 days), the cohort mix stays identical — only the segment labels shift, since first-purchase year is 2007 for all but one customer. Let me know if you'd like the table re-cut with other cutoffs."
+      }
+    ],
+    "linked_data": {
+      "query_2ed140e34ae7594e": {
+        "sql": "WITH cust AS (\n  SELECT CustomerKey,\n         MIN(DateKey) AS first_date,\n         MAX(DateKey) AS last_date,\n         SUM(SalesAmount) AS lifetime_revenue\n  FROM internal.retail.FactOnlineSales\n  GROUP BY CustomerKey\n), seg AS (\n  SELECT CustomerKey,\n         YEAR(first_date) AS first_purchase_year,\n         lifetime_revenue,\n         CASE WHEN DATEDIFF('2009-12-31', last_date) <= 90  THEN 'Active'\n              WHEN DATEDIFF('2009-12-31', last_date) <= 180 THEN 'At Risk'\n              ELSE 'Churned' END AS segment\n  FROM cust\n)\nSELECT segment,\n       first_purchase_year,\n       COUNT(*) AS customers,\n       ROUND(COUNT(*) * 100.0 / SUM(COUNT(*)) OVER (PARTITION BY segment), 2) AS customer_pct,\n       ROUND(SUM(lifetime_revenue), 2) AS gross_revenue,\n       ROUND(SUM(lifetime_revenue) * 100.0 / SUM(SUM(lifetime_revenue)) OVER (PARTITION BY segment), 2) AS revenue_pct\nFROM seg\nGROUP BY segment, first_purchase_year\nORDER BY segment, first_purchase_year",
+        "rows": [
+          [
+            "Active",
+            2007,
+            16814,
+            "99.99",
+            926989090.08,
+            99.99
+          ],
+          [
+            "Active",
+            2009,
+            1,
+            "0.01",
+            60931.88,
+            0.01
+          ],
+          [
+            "At Risk",
+            2007,
+            58,
+            "100.00",
+            273562887.96,
+            100
+          ],
+          [
+            "Churned",
+            2007,
+            1996,
+            "100.00",
+            1517589719.89,
+            100
+          ]
+        ],
+        "columns": [
+          "segment",
+          "first_purchase_year",
+          "customers",
+          "customer_pct",
+          "gross_revenue",
+          "revenue_pct"
+        ],
+        "row_count": 4
+      }
+    }
+  }
+}

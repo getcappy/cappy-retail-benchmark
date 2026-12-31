@@ -1,0 +1,13 @@
+{
+  "question_id": 15,
+  "verdict": "pass",
+  "analytical_verdict": "pass",
+  "reason": "The candidate matches the reference joins, grouping, and ordering, with only negligible floating-point differences.",
+  "skipped_judge": false,
+  "judge_tokens_in": 4189,
+  "judge_tokens_out": 77,
+  "judge_latency_ms": 1567,
+  "judge_model": "k3.2-flash",
+  "judge_protocol": "cube-4c37310-kimi",
+  "system": "codex_deepseek_flash_raw"
+}

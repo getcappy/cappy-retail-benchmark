@@ -1,0 +1,33 @@
+{
+  "question_id": 55,
+  "model": "deepseek-flash",
+  "context": "cappy_schema_only",
+  "delivery": {
+    "outputs": [
+      {
+        "type": "text",
+        "text": "There are **9,344 female customers** in DimCustomer (<citation-number id=\"query_cfdab17345d1ac32\" column=\"customer_count\">9344</citation-number>), out of 18,869 customers total — slightly below the 9,525 male customers.\n\nLet me know if you'd like to break this down further."
+      }
+    ],
+    "linked_data": {
+      "query_cfdab17345d1ac32": {
+        "sql": "SELECT Gender, COUNT(*) AS customer_count\nFROM internal.retail.DimCustomer\nGROUP BY Gender\nORDER BY customer_count DESC",
+        "rows": [
+          [
+            "M",
+            9525
+          ],
+          [
+            "F",
+            9344
+          ]
+        ],
+        "columns": [
+          "Gender",
+          "customer_count"
+        ],
+        "row_count": 2
+      }
+    }
+  }
+}

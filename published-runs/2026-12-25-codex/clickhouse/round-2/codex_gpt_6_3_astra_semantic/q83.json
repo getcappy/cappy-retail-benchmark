@@ -1,0 +1,27 @@
+{
+  "question_id": 83,
+  "model": "gpt-6.3-astra",
+  "sql": "WITH customer_activity AS\n(\n    SELECT\n        CustomerKey,\n        toYear(min(DateKey)) AS first_purchase_year,\n        countIf(toYear(DateKey) = 2008) > 0 AS bought_2008,\n        countIf(toYear(DateKey) = 2009) > 0 AS bought_2009\n    FROM retail.FactOnlineSales\n    GROUP BY CustomerKey\n    HAVING first_purchase_year = 2007\n)\nSELECT\n    count() AS customers_2007,\n    countIf(bought_2008) AS retained_2008,\n    countIf(bought_2008 AND bought_2009) AS retained_2009,\n    round(100.0 * countIf(bought_2008) / nullIf(count(), 0), 2) AS retention_2008_pct,\n    round(100.0 * countIf(bought_2008 AND bought_2009) / nullIf(countIf(bought_2008), 0), 2) AS retention_2009_pct\nFROM customer_activity;",
+  "tokens_in": 15567,
+  "tokens_out": 226,
+  "latency_ms_gen": 39881,
+  "latency_ms_exec": 31,
+  "variant": "semantic",
+  "rows": [
+    [
+      18868,
+      18723,
+      17671,
+      99.23,
+      94.38
+    ]
+  ],
+  "columns": [
+    "customers_2007",
+    "retained_2008",
+    "retained_2009",
+    "retention_2008_pct",
+    "retention_2009_pct"
+  ],
+  "row_count": 1
+}

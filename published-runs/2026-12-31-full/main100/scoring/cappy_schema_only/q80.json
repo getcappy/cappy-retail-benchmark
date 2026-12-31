@@ -1,0 +1,13 @@
+{
+  "question_id": 80,
+  "verdict": "pass",
+  "analytical_verdict": "pass",
+  "reason": "The delivered table matches all reference countries, customer counts, and average day spans; its additional metrics do not affect the requested values.",
+  "skipped_judge": false,
+  "judge_tokens_in": 6623,
+  "judge_tokens_out": 146,
+  "judge_latency_ms": 2289,
+  "judge_model": "k3.2-flash",
+  "judge_protocol": "analytical-v10",
+  "system": "cappy_schema_only"
+}

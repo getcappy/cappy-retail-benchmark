@@ -1,0 +1,13 @@
+{
+  "question_id": 65,
+  "verdict": "fail",
+  "analytical_verdict": "pass",
+  "reason": "The candidate matches the reference values and returns additional valid qualifying stores beyond the reference's arbitrary LIMIT 50, fully answering the question.",
+  "skipped_judge": false,
+  "judge_tokens_in": 4356,
+  "judge_tokens_out": 716,
+  "judge_latency_ms": 7209,
+  "judge_model": "k3.2-flash",
+  "judge_protocol": "cube-4c37310-kimi",
+  "system": "codex_gpt_6_3_astra_raw"
+}

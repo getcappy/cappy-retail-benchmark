@@ -1,0 +1,13 @@
+{
+  "question_id": 86,
+  "verdict": "fail",
+  "analytical_verdict": "fail",
+  "reason": "The candidate uses FactSales instead of FactOnlineSales and omits the reference's observation threshold and top-20 constraints, producing different subcategories and correlations rather than a valid breakdown.",
+  "skipped_judge": false,
+  "judge_tokens_in": 4478,
+  "judge_tokens_out": 145,
+  "judge_latency_ms": 2081,
+  "judge_model": "k3.2-flash",
+  "judge_protocol": "cube-4c37310-kimi",
+  "system": "codex_gpt_6_3_astra_raw"
+}

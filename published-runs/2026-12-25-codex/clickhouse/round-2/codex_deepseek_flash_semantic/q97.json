@@ -1,0 +1,101 @@
+{
+  "question_id": 97,
+  "model": "deepseek-flash",
+  "sql": "SELECT\n    p.ProductKey,\n    p.ProductName,\n    sumIf(f.SalesAmount, toMonth(f.DateKey) BETWEEN 1 AND 6) AS H1_2009_Sales,\n    sumIf(f.SalesAmount, toMonth(f.DateKey) BETWEEN 7 AND 12) AS H2_2009_Sales,\n    H2_2009_Sales - H1_2009_Sales AS Sales_Increase,\n    round(H2_2009_Sales / nullif(H1_2009_Sales, 0), 2) AS H2_to_H1_Ratio\nFROM retail.FactOnlineSales AS f\nINNER JOIN retail.DimProduct AS p ON f.ProductKey = p.ProductKey\nWHERE toYear(f.DateKey) = 2009\nGROUP BY p.ProductKey, p.ProductName\nHAVING H1_2009_Sales > 0\nORDER BY Sales_Increase DESC\nLIMIT 10",
+  "tokens_in": 5938,
+  "tokens_out": 465,
+  "latency_ms_gen": 4288,
+  "latency_ms_exec": 47,
+  "variant": "semantic",
+  "rows": [
+    [
+      1915,
+      "Fabrikam Refrigerator 24.7CuFt X9800 Green",
+      850077.3435,
+      1435515.514,
+      585438.1705,
+      1.69
+    ],
+    [
+      147,
+      "Adventure Works 52\" LCD HDTV X590 White",
+      338718.83199999994,
+      878696.9699999992,
+      539978.1379999992,
+      2.59
+    ],
+    [
+      2158,
+      "Adventure Works Coffee Maker Super-Auto 12C X125 Grey",
+      319852.5,
+      838200.0,
+      518347.5,
+      2.62
+    ],
+    [
+      1933,
+      "Fabrikam Refrigerator 24.7CuFt X9800 Orange",
+      677053.8841999996,
+      1183036.3029999996,
+      505982.4188,
+      1.75
+    ],
+    [
+      390,
+      "WWI Laptop19W X0196 Black",
+      298172.46000000025,
+      791480.7000000007,
+      493308.2400000004,
+      2.65
+    ],
+    [
+      146,
+      "Adventure Works 52\" LCD HDTV X590 Black",
+      539340.1401999992,
+      1032396.4399999997,
+      493056.2998000005,
+      1.91
+    ],
+    [
+      587,
+      "Contoso Projector 1080p X980 White",
+      761572.8,
+      1248250.5,
+      486677.69999999995,
+      1.64
+    ],
+    [
+      220,
+      "Litware Home Theater System 7.1 Channel X711 Silver",
+      72528.59999999999,
+      522560.8000000001,
+      450032.2000000001,
+      7.2
+    ],
+    [
+      1975,
+      "Litware Refrigerator L1200 Orange",
+      812765.4600999991,
+      1250236.0929999996,
+      437470.63290000055,
+      1.54
+    ],
+    [
+      145,
+      "Adventure Works 52\" LCD HDTV X590 Silver",
+      712179.5441999994,
+      1133606.0909999993,
+      421426.5467999999,
+      1.59
+    ]
+  ],
+  "columns": [
+    "p.ProductKey",
+    "ProductName",
+    "H1_2009_Sales",
+    "H2_2009_Sales",
+    "Sales_Increase",
+    "H2_to_H1_Ratio"
+  ],
+  "row_count": 10
+}

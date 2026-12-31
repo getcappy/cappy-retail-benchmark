@@ -1,0 +1,19 @@
+{
+  "question_id": 31,
+  "model": "gpt-6.3-astra",
+  "sql": "WITH category_sales AS (\n    SELECT\n        ProductCategoryKey,\n        SUM(IF(ScenarioKey = 1, Amount, 0)) AS actual_revenue,\n        SUM(IF(ScenarioKey = 2, Amount, 0)) AS budget_revenue\n    FROM internal.retail.FactStrategyPlan\n    WHERE AccountKey = 50\n      AND ScenarioKey IN (1, 2)\n      AND DateKey >= '2009-01-01'\n      AND DateKey < '2010-01-01'\n    GROUP BY ProductCategoryKey\n)\nSELECT\n    c.ProductCategoryName,\n    s.actual_revenue,\n    s.budget_revenue,\n    s.actual_revenue - s.budget_revenue AS variance_amount,\n    (s.actual_revenue - s.budget_revenue) * 100.0\n        / NULLIF(s.budget_revenue, 0) AS variance_pct\nFROM category_sales s\nJOIN internal.retail.DimProductCategory c\n    ON s.ProductCategoryKey = c.ProductCategoryKey\nORDER BY c.ProductCategoryName;",
+  "tokens_in": 21169,
+  "tokens_out": 226,
+  "latency_ms_gen": 15583,
+  "latency_ms_exec": 16,
+  "variant": "semantic",
+  "rows": [],
+  "columns": [
+    "ProductCategoryName",
+    "actual_revenue",
+    "budget_revenue",
+    "variance_amount",
+    "variance_pct"
+  ],
+  "row_count": 0
+}

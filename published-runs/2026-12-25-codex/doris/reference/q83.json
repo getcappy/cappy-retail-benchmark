@@ -1,0 +1,23 @@
+{
+  "question_id": 83,
+  "exec_ms": 195,
+  "error": null,
+  "sql": "WITH first_yr AS (\n  SELECT CustomerKey, YEAR(MIN(DateKey)) AS first_year\n  FROM internal.retail.FactOnlineSales\n  GROUP BY CustomerKey\n), cohort_2007 AS (\n  SELECT CustomerKey FROM first_yr WHERE first_year = 2007\n), active AS (\n  SELECT CustomerKey, YEAR(DateKey) AS y\n  FROM internal.retail.FactOnlineSales\n  WHERE CustomerKey IN (SELECT CustomerKey FROM cohort_2007)\n  GROUP BY CustomerKey, y\n)\nSELECT (SELECT COUNT(*) FROM cohort_2007) AS cohort_size_2007,\n       COUNT(DISTINCT IF(y = 2008, CustomerKey, NULL)) AS returned_2008,\n       ROUND(COUNT(DISTINCT IF(y = 2008, CustomerKey, NULL)) * 100.0\n             / (SELECT COUNT(*) FROM cohort_2007), 2) AS retention_2008_pct,\n       COUNT(DISTINCT IF(y = 2008 AND next_customer IS NOT NULL, CustomerKey, NULL)) AS returned_2008_and_2009,\n       ROUND(COUNT(DISTINCT IF(y = 2009, CustomerKey, NULL)) * 100.0\n             / (SELECT COUNT(*) FROM cohort_2007), 2) AS retention_2009_pct\nFROM active a\nLEFT JOIN (\n  SELECT CustomerKey AS next_customer FROM active WHERE y = 2009\n) AS next_year ON a.CustomerKey = next_year.next_customer",
+  "rows": [
+    [
+      18868,
+      18723,
+      "99.23",
+      17671,
+      "94.39"
+    ]
+  ],
+  "columns": [
+    "cohort_size_2007",
+    "returned_2008",
+    "retention_2008_pct",
+    "returned_2008_and_2009",
+    "retention_2009_pct"
+  ],
+  "row_count": 1
+}

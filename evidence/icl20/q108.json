@@ -1,0 +1,194 @@
+{
+  "question_id": 108,
+  "reference": {
+    "sql": "SELECT store_geo.ContinentName AS store_continent, ROUND(SUM(f.SalesAmount), 2) AS total_revenue, ROUND(SUM(CASE WHEN customer_geo.ContinentName <> store_geo.ContinentName THEN f.SalesAmount ELSE 0 END), 2) AS cross_continent_revenue, ROUND(SUM(CASE WHEN customer_geo.ContinentName <> store_geo.ContinentName THEN f.SalesAmount ELSE 0 END) * 100.0 / NULLIF(SUM(f.SalesAmount), 0), 4) AS cross_continent_pct FROM internal.retail.FactOnlineSales AS f JOIN internal.retail.DimStore AS s ON f.StoreKey = s.StoreKey JOIN internal.retail.DimGeography AS store_geo ON s.GeographyKey = store_geo.GeographyKey JOIN internal.retail.DimCustomer AS c ON f.CustomerKey = c.CustomerKey JOIN internal.retail.DimGeography AS customer_geo ON c.GeographyKey = customer_geo.GeographyKey WHERE f.DateKey BETWEEN '2009-01-01' AND '2009-12-31' GROUP BY store_continent ORDER BY CASE WHEN store_continent IS NULL THEN 1 ELSE 0 END, store_continent",
+    "columns": [
+      "store_continent",
+      "total_revenue",
+      "cross_continent_revenue",
+      "cross_continent_pct"
+    ],
+    "row_count": 3,
+    "rows": [
+      [
+        "Asia",
+        301493699.67,
+        60.35,
+        0.0
+      ],
+      [
+        "Europe",
+        248148102.51,
+        316.8,
+        0.0001
+      ],
+      [
+        "North America",
+        308086229.17,
+        59601.88,
+        0.0193
+      ]
+    ]
+  },
+  "arms": {
+    "icl-schema": {
+      "verdict": "pass",
+      "analytical_verdict": "pass",
+      "reason": "The candidate matches all rows, revenue amounts, ordering, and percentage units; its cross-continent percentages differ only by finer rounding and round to the reference values.",
+      "skipped_judge": false,
+      "outputs": [
+        {
+          "type": "table",
+          "result_id": "query_342aeea0e7115350",
+          "config": {
+            "query_id": "query_342aeea0e7115350",
+            "chart_type": "table",
+            "title": "2009 online sales by store-location continent"
+          }
+        },
+        {
+          "type": "text",
+          "text": "**2009 online sales by store-location continent** (revenue = `SalesAmount`; store continent from `DimStore → DimGeography`, customer home continent from `DimCustomer → DimGeography`):\n\n| Store continent | Total revenue | Cross-continent revenue | Cross-continent % |\n|---|---|---|---|\n| Asia | 301,493,699.67 | 60.35 | 0.000020% |\n| Europe | 248,148,102.51 | 316.80 | 0.000128% |\n| North America | 308,086,229.17 | 59,601.88 | 0.019346% |\n\nKey points:\n- Cross-continent share is negligible in every region — Asia has the most revenue (301.5M) but only <citation-number id=\"query_342aeea0e7115350\" column=\"cross_continent_revenue\">60.35</citation-number> from customers outside Asia; North America has the largest cross-continent amount at <citation-number id=\"query_342aeea0e7115350\" column=\"cross_continent_revenue\">59,601.88</citation-number> (0.0193%).\n- In practice each online store serves almost exclusively its own continent: 4.30M of 4.30M order lines in 2009 were domestic-continent. Asia → North America (2 lines) and Europe → Asia (2 lines) are the only non-NA foreign flows recorded.\n- Assumption: revenue is gross `SalesAmount` (returns not netted out) and \"store location\" uses the store key on each online sale line, since `FactOnlineSales` carries a `StoreKey`.\n\nLet me know if you'd like this net of returns or at store-level detail — and here are a few related questions you can click to continue."
+        }
+      ],
+      "results": {
+        "query_342aeea0e7115350": {
+          "sql": "SELECT gs.ContinentName AS store_continent,\n       ROUND(SUM(f.SalesAmount), 2) AS total_revenue,\n       ROUND(SUM(CASE WHEN gc.ContinentName <> gs.ContinentName THEN f.SalesAmount ELSE 0 END), 2) AS cross_continent_revenue,\n       ROUND(SUM(CASE WHEN gc.ContinentName <> gs.ContinentName THEN f.SalesAmount ELSE 0 END) * 100.0 / SUM(f.SalesAmount), 6) AS cross_continent_pct\nFROM internal.retail.FactOnlineSales f\nJOIN internal.retail.DimDate d ON f.DateKey = d.DateKey\nJOIN internal.retail.DimStore s ON f.StoreKey = s.StoreKey\nJOIN internal.retail.DimGeography gs ON s.GeographyKey = gs.GeographyKey\nLEFT JOIN internal.retail.DimCustomer c ON f.CustomerKey = c.CustomerKey\nLEFT JOIN internal.retail.DimGeography gc ON c.GeographyKey = gc.GeographyKey\nWHERE d.CalendarYear = 2009\nGROUP BY gs.ContinentName\nORDER BY store_continent",
+          "columns": [
+            "store_continent",
+            "total_revenue",
+            "cross_continent_revenue",
+            "cross_continent_pct"
+          ],
+          "row_count": 3,
+          "rows": [
+            [
+              "Asia",
+              301493699.67,
+              60.35,
+              2e-05
+            ],
+            [
+              "Europe",
+              248148102.51,
+              316.8,
+              0.000128
+            ],
+            [
+              "North America",
+              308086229.17,
+              59601.88,
+              0.019346
+            ]
+          ]
+        }
+      }
+    },
+    "icl-semantic": {
+      "verdict": "pass",
+      "analytical_verdict": "pass",
+      "reason": "The candidate matches all reference rows, values, and the requested continent ordering, with only equivalent SQL and formatting differences.",
+      "skipped_judge": false,
+      "outputs": [
+        {
+          "type": "table",
+          "result_id": "query_a1e36cf47b157d23",
+          "config": {
+            "query_id": "query_a1e36cf47b157d23",
+            "chart_type": "table",
+            "title": "2009 online sales by store-location continent: total vs cross-continent revenue"
+          }
+        },
+        {
+          "type": "text",
+          "text": "**2009 online sales, by store-location continent**\n\nSource: `FactOnlineSales` (the default sales fact; one row per online order line), 2009-01-01 to 2009-12-31. Revenue = `SUM(SalesAmount)`. Store continent comes from `StoreKey` → `DimStore.GeographyKey` → `DimGeography` (three online stores: Bethesda/NA, Berlin/EU, Beijing/Asia); customer home continent comes from `CustomerKey` → `DimCustomer.GeographyKey` → `DimGeography`. \"Cross-continent\" = customer continent differs from the store's continent.\n\n| Store continent | Total revenue | Cross-continent revenue | Cross-continent % |\n|---|---|---|---|\n| Asia | 301,493,699.67 | 60.35 | 0.0000% |\n| Europe | 248,148,102.51 | 316.80 | 0.0001% |\n| North America | 308,086,229.17 | 59,601.88 | 0.0193% |\n\nKey observation: online orders are almost entirely domestic to their store's continent — cross-continent revenue is only <citation-number id=\"query_a1e36cf47b157d23\" column=\"cross_continent_revenue\">59,601.88</citation-number> at most (North America, 0.02% of its revenue), from just 135 order lines in total. Asia's cross-continent figure is <citation-number id=\"query_a1e36cf47b157d23\" column=\"cross_continent_revenue\">60.35</citation-number> from 2 order lines, and Europe's <citation-number id=\"query_a1e36cf47b157d23\" column=\"cross_continent_revenue\">316.80</citation-number> from 2 lines. No online order lines have a missing customer geography, so percentages are not diluted by unmatched customers.\n\nWant me to dig into the specific cross-continent customers, or break this down by customer country instead?"
+        }
+      ],
+      "results": {
+        "query_a1e36cf47b157d23": {
+          "sql": "SELECT\n  sg.ContinentName AS store_continent,\n  ROUND(SUM(f.SalesAmount), 2) AS total_revenue,\n  ROUND(SUM(CASE WHEN cg.ContinentName <> sg.ContinentName THEN f.SalesAmount ELSE 0 END), 2) AS cross_continent_revenue,\n  ROUND(SUM(CASE WHEN cg.ContinentName <> sg.ContinentName THEN f.SalesAmount ELSE 0 END) / SUM(f.SalesAmount) * 100, 4) AS cross_continent_pct\nFROM `internal`.`retail`.`FactOnlineSales` f\nJOIN `internal`.`retail`.`DimStore` s ON f.StoreKey = s.StoreKey\nJOIN `internal`.`retail`.`DimGeography` sg ON s.GeographyKey = sg.GeographyKey\nLEFT JOIN `internal`.`retail`.`DimCustomer` c ON f.CustomerKey = c.CustomerKey\nLEFT JOIN `internal`.`retail`.`DimGeography` cg ON c.GeographyKey = cg.GeographyKey\nWHERE f.DateKey >= '2009-01-01' AND f.DateKey <= '2009-12-31'\nGROUP BY sg.ContinentName\nORDER BY sg.ContinentName",
+          "columns": [
+            "store_continent",
+            "total_revenue",
+            "cross_continent_revenue",
+            "cross_continent_pct"
+          ],
+          "row_count": 3,
+          "rows": [
+            [
+              "Asia",
+              301493699.67,
+              60.35,
+              0
+            ],
+            [
+              "Europe",
+              248148102.51,
+              316.8,
+              0.0001
+            ],
+            [
+              "North America",
+              308086229.17,
+              59601.88,
+              0.0193
+            ]
+          ]
+        }
+      }
+    },
+    "icl-pairs": {
+      "verdict": "pass",
+      "analytical_verdict": "pass",
+      "reason": "Candidate rows match the reference values and required continent ordering, with only equivalent zero formatting differences.",
+      "skipped_judge": false,
+      "outputs": [
+        {
+          "type": "table",
+          "result_id": "query_e0409d29c0ac1833",
+          "config": {
+            "query_id": "query_e0409d29c0ac1833",
+            "chart_type": "table",
+            "title": "2009年线上销售：按门店所在大洲的营收与跨洲占比"
+          }
+        },
+        {
+          "type": "text",
+          "text": "**2009年线上销售额按门店所在地大洲统计**（跨洲指下单客户所属大洲与线上门店所在大洲不同）：\n\n- 总收入规模接近，北美最高（3.081亿），亚洲3.015亿，欧洲2.481亿。\n- 跨洲销售几乎不存在：北美仅 59,601.88 美元（占 0.0193%），欧洲 316.80 美元（0.0001%），亚洲 60.35 美元（0.0000%）。原因是 2009 年的线上销售只挂在每洲各 1 家线上门店（共 3 家）下，客户几乎全部来自同一大洲。\n- 数据完整性：门店与客户的地理信息均无缺失，三大洲名称也无重复/别名问题（地理维表中仅有 Asia、Europe、North America 三个取值），因此不会出现因 NULL 或名称不一致导致的漏算。\n\n口径说明：营收 = `SUM(SalesAmount)`，未扣除退货金额（ReturnAmount）；时间按 `DateKey` 取 2009 自然年。"
+        }
+      ],
+      "results": {
+        "query_e0409d29c0ac1833": {
+          "sql": "SELECT sg.ContinentName AS store_continent,\n       ROUND(SUM(f.SalesAmount), 2) AS total_revenue,\n       ROUND(SUM(CASE WHEN cg.ContinentName <> sg.ContinentName THEN f.SalesAmount ELSE 0 END), 2) AS cross_continent_revenue,\n       ROUND(SUM(CASE WHEN cg.ContinentName <> sg.ContinentName THEN f.SalesAmount ELSE 0 END) * 100.0 / NULLIF(SUM(f.SalesAmount), 0), 4) AS cross_continent_pct\nFROM internal.retail.FactOnlineSales AS f\nJOIN internal.retail.DimStore AS s ON f.StoreKey = s.StoreKey\nLEFT JOIN internal.retail.DimGeography AS sg ON s.GeographyKey = sg.GeographyKey\nJOIN internal.retail.DimCustomer AS c ON f.CustomerKey = c.CustomerKey\nLEFT JOIN internal.retail.DimGeography AS cg ON c.GeographyKey = cg.GeographyKey\nWHERE YEAR(f.DateKey) = 2009\nGROUP BY sg.ContinentName\nORDER BY store_continent",
+          "columns": [
+            "store_continent",
+            "total_revenue",
+            "cross_continent_revenue",
+            "cross_continent_pct"
+          ],
+          "row_count": 3,
+          "rows": [
+            [
+              "Asia",
+              301493699.67,
+              60.35,
+              0
+            ],
+            [
+              "Europe",
+              248148102.51,
+              316.8,
+              0.0001
+            ],
+            [
+              "North America",
+              308086229.17,
+              59601.88,
+              0.0193
+            ]
+          ]
+        }
+      }
+    }
+  }
+}

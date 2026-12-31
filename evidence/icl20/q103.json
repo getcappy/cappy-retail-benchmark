@@ -1,0 +1,246 @@
+{
+  "question_id": 103,
+  "reference": {
+    "sql": "WITH customer AS (SELECT CustomerKey, MAX(DateKey) AS last_purchase, SUM(SalesAmount) AS lifetime_revenue, SUM(SalesQuantity) AS units, SUM(ReturnQuantity) AS returned_units FROM internal.retail.FactOnlineSales GROUP BY CustomerKey), segmented AS (SELECT CASE WHEN TIMESTAMPDIFF(MONTH, last_purchase, CAST('2009-12-31' AS DATE)) <= 6 THEN 'Active' WHEN TIMESTAMPDIFF(MONTH, last_purchase, CAST('2009-12-31' AS DATE)) <= 12 THEN 'At Risk' ELSE 'Churned' END AS segment, lifetime_revenue, units, returned_units FROM customer) SELECT segment, COUNT() AS customers, SUM(returned_units) AS total_returned_units, ROUND(SUM(returned_units) * 100.0 / NULLIF(SUM(units), 0), 4) AS return_unit_pct, ROUND(SUM(lifetime_revenue), 2) AS gross_lifetime_revenue, ROUND(SUM(lifetime_revenue) / COUNT(), 2) AS gross_revenue_per_customer FROM segmented GROUP BY segment ORDER BY CASE WHEN CASE WHEN segment = 'Active' THEN 0 WHEN segment = 'At Risk' THEN 1 ELSE 2 END IS NULL THEN 1 ELSE 0 END, CASE WHEN segment = 'Active' THEN 0 WHEN segment = 'At Risk' THEN 1 ELSE 2 END",
+    "columns": [
+      "segment",
+      "customers",
+      "total_returned_units",
+      "return_unit_pct",
+      "gross_lifetime_revenue",
+      "gross_revenue_per_customer"
+    ],
+    "row_count": 3,
+    "rows": [
+      [
+        "Active",
+        16890,
+        38288,
+        "0.6152",
+        1298195551.06,
+        76861.79
+      ],
+      [
+        "At Risk",
+        1841,
+        24976,
+        "0.8225",
+        633353209.45,
+        344026.73
+      ],
+      [
+        "Churned",
+        138,
+        36902,
+        "1.1293",
+        786653869.3,
+        5700390.36
+      ]
+    ]
+  },
+  "arms": {
+    "icl-schema": {
+      "verdict": "fail",
+      "analytical_verdict": "fail",
+      "reason": "The candidate uses 12/24-month recency tiers instead of the reference's 6/12-month boundaries, producing different segment customers, returns, and revenues.",
+      "skipped_judge": false,
+      "outputs": [
+        {
+          "type": "text",
+          "text": "Cutoff used: the last online transaction date in the dataset, **2009-12-31** (FactOnlineSales spans 2007-01-01 → 2009-12-31). Recency is measured from that date; the natural break in the data is by last-purchase year, so I segmented on 12-month windows: **Active** ≤ 365 days, **At Risk** 366–730 days, **Churned** > 730 days (7 customers last bought in 2007, 1,052 in 2008, 17,810 in 2009)."
+        },
+        {
+          "type": "table",
+          "result_id": "query_f2e3ec6e5c12afc1",
+          "config": {
+            "query_id": "query_f2e3ec6e5c12afc1",
+            "chart_type": "table",
+            "title": "Online customer segments by recency (cutoff 2009-12-31)"
+          }
+        },
+        {
+          "type": "text",
+          "text": "**Recency segments (12/24-month windows, cutoff 2009-12-31)**\n\n| Segment | Customers | Returned units | Return-unit % | Gross lifetime revenue | Revenue per customer |\n|---|---|---|---|---|---|\n| Active | 17,811 | 58,129 | 0.67 | 1,798,927,682.79 | 101,000.94 |\n| At Risk | 1,051 | 37,182 | 1.05 | 831,049,720.62 | 790,722.86 |\n| Churned | 7 | 4,855 | 1.26 | 88,225,226.40 | 12,603,603.77 |\n\nReading notes:\n- Returned units and revenue are lifetime (all online orders 2007–2009) for customers assigned to the segment by their last purchase date; gross revenue is `SUM(SalesAmount)` before netting returns.\n- The Active segment holds <citation-number id=\"query_f2e3ec6e5c12afc1\" column=\"customers\">17811</citation-number> of 18,869 online customers and the bulk of revenue, but its return-unit rate is the lowest at <citation-number id=\"query_f2e3ec6e5c12afc1\" column=\"return_unit_pct\">0.67</citation-number>%, rising monotonically with recency to <citation-number id=\"query_f2e3ec6e5c12afc1\" column=\"return_unit_pct\">1.26</citation-number>% in Churned.\n- At Risk / Churned revenue per customer is far higher because those few lapsed customers are very heavy historical buyers — this is a property of the synthetic data, not a scaling error.\n\n**Alternative window (supplementary)** — if you prefer 90/180-day recency tiers instead of annual windows, the same measures become: Active 16,815 customers / 25,126 returned units / 0.60% / 927,050,021.96 revenue / 55,132.32 per customer; At Risk 58 / 9,410 / 0.63% / 273,562,887.96 / 4,716,601.52; Churned 1,996 / 65,630 / 0.96% / 1,517,589,719.89 / 760,315.49.\n\nWant me to switch to a different recency definition or add net-of-returns revenue?"
+        }
+      ],
+      "results": {
+        "query_f2e3ec6e5c12afc1": {
+          "sql": "WITH cust AS (\n  SELECT CustomerKey,\n         MAX(DateKey) AS last_order_date,\n         SUM(SalesQuantity) AS units,\n         SUM(ReturnQuantity) AS ret_units,\n         SUM(SalesAmount) AS gross_rev\n  FROM internal.retail.FactOnlineSales\n  GROUP BY CustomerKey\n),\nsegged AS (\n  SELECT c.*,\n         DATEDIFF('2009-12-31', last_order_date) AS recency_days,\n         CASE WHEN DATEDIFF('2009-12-31', last_order_date) <= 365 THEN '1 Active'\n              WHEN DATEDIFF('2009-12-31', last_order_date) <= 730 THEN '2 At Risk'\n              ELSE '3 Churned' END AS seg\n  FROM cust c\n)\nSELECT SUBSTRING(seg, 3) AS segment,\n       COUNT(*) AS customers,\n       SUM(ret_units) AS returned_units,\n       ROUND(SUM(ret_units) * 100.0 / SUM(units), 2) AS return_unit_pct,\n       ROUND(SUM(gross_rev), 2) AS gross_lifetime_revenue,\n       ROUND(SUM(gross_rev) / COUNT(*), 2) AS revenue_per_customer\nFROM segged\nGROUP BY seg\nORDER BY seg",
+          "columns": [
+            "segment",
+            "customers",
+            "returned_units",
+            "return_unit_pct",
+            "gross_lifetime_revenue",
+            "revenue_per_customer"
+          ],
+          "row_count": 3,
+          "rows": [
+            [
+              "Active",
+              17811,
+              58129,
+              "0.67",
+              1798927682.79,
+              101000.94
+            ],
+            [
+              "At Risk",
+              1051,
+              37182,
+              "1.05",
+              831049720.62,
+              790722.86
+            ],
+            [
+              "Churned",
+              7,
+              4855,
+              "1.26",
+              88225226.4,
+              12603603.77
+            ]
+          ]
+        }
+      }
+    },
+    "icl-semantic": {
+      "verdict": "pass",
+      "analytical_verdict": "pass",
+      "reason": "All segment rows, counts, revenues, and ordering match, with return-unit percentages differing only by two-decimal rounding within 1% relative drift.",
+      "skipped_judge": false,
+      "outputs": [
+        {
+          "type": "table",
+          "result_id": "query_eb0312294e45e5fa",
+          "config": {
+            "query_id": "query_eb0312294e45e5fa",
+            "chart_type": "table",
+            "title": "Online customer recency segments (as of 2009-12-31)"
+          }
+        },
+        {
+          "type": "text",
+          "text": "Recency is measured against the dataset's cutoff date of 2009-12-31 (months since each customer's last online purchase: ≤6 Active, 7–12 At Risk, >12 Churned). The three segments cover all <citation-number id=\"query_7b6d20e0e5d9aeb3\" column=\"distinct_customers\">18869</citation-number> online customers with no overlap.\n\nThe table shows the six requested measures, sorted Active → At Risk → Churned. Return-unit share rises steadily as recency worsens: <citation-number id=\"query_eb0312294e45e5fa\" column=\"return_unit_pct\">0.62</citation-number>% for Active, <citation-number id=\"query_eb0312294e45e5fa\" column=\"return_unit_pct\">0.82</citation-number>% for At Risk and <citation-number id=\"query_eb0312294e45e5fa\" column=\"return_unit_pct\">1.13</citation-number>% for Churned. Churned customers are very few but extremely high-value per head — <citation-number id=\"query_eb0312294e45e5fa\" column=\"revenue_per_customer\">5,700,390.36</citation-number> gross lifetime revenue each versus <citation-number id=\"query_eb0312294e45e5fa\" column=\"revenue_per_customer\">76,861.79</citation-number> for Active customers.\n\nLet me know if you'd like this split by year, product category or region."
+        }
+      ],
+      "results": {
+        "query_eb0312294e45e5fa": {
+          "sql": "WITH cust AS (\n  SELECT CustomerKey, MAX(DateKey) AS last_date\n  FROM internal.retail.FactOnlineSales\n  GROUP BY CustomerKey\n),\nseg AS (\n  SELECT CustomerKey,\n    CASE WHEN TIMESTAMPDIFF(MONTH, last_date, CAST('2009-12-31' AS DATE)) <= 6 THEN 'Active'\n         WHEN TIMESTAMPDIFF(MONTH, last_date, CAST('2009-12-31' AS DATE)) <= 12 THEN 'At Risk'\n         ELSE 'Churned' END AS segment\n  FROM cust\n)\nSELECT s.segment,\n       COUNT(DISTINCT s.CustomerKey) AS customers,\n       SUM(f.ReturnQuantity) AS returned_units,\n       ROUND(SUM(f.ReturnQuantity) / NULLIF(SUM(f.SalesQuantity), 0) * 100, 2) AS return_unit_pct,\n       ROUND(SUM(f.SalesAmount), 2) AS gross_lifetime_revenue,\n       ROUND(SUM(f.SalesAmount) / COUNT(DISTINCT s.CustomerKey), 2) AS revenue_per_customer\nFROM seg s\nJOIN internal.retail.FactOnlineSales f ON f.CustomerKey = s.CustomerKey\nGROUP BY s.segment\nORDER BY CASE s.segment WHEN 'Active' THEN 1 WHEN 'At Risk' THEN 2 ELSE 3 END",
+          "columns": [
+            "segment",
+            "customers",
+            "returned_units",
+            "return_unit_pct",
+            "gross_lifetime_revenue",
+            "revenue_per_customer"
+          ],
+          "row_count": 3,
+          "rows": [
+            [
+              "Active",
+              16890,
+              38288,
+              0.62,
+              1298195551.06,
+              76861.79
+            ],
+            [
+              "At Risk",
+              1841,
+              24976,
+              0.82,
+              633353209.45,
+              344026.73
+            ],
+            [
+              "Churned",
+              138,
+              36902,
+              1.13,
+              786653869.3,
+              5700390.36
+            ]
+          ]
+        },
+        "query_7b6d20e0e5d9aeb3": {
+          "sql": "SELECT COUNT(*) AS total_rows, SUM(CASE WHEN CustomerKey IS NULL THEN 1 ELSE 0 END) AS null_customer_rows, COUNT(DISTINCT CustomerKey) AS distinct_customers FROM internal.retail.FactOnlineSales",
+          "columns": [
+            "total_rows",
+            "null_customer_rows",
+            "distinct_customers"
+          ],
+          "row_count": 1,
+          "rows": [
+            [
+              12627608,
+              0,
+              18869
+            ]
+          ]
+        }
+      }
+    },
+    "icl-pairs": {
+      "verdict": "pass",
+      "analytical_verdict": "pass",
+      "reason": "The candidate matches all segments, measures, and required ordering, with return-unit percentages differing only by ordinary display rounding to two decimals.",
+      "skipped_judge": false,
+      "outputs": [
+        {
+          "type": "table",
+          "result_id": "query_946886928f2944de",
+          "config": {
+            "query_id": "query_946886928f2944de",
+            "chart_type": "table",
+            "title": "Online customer segments by recency (cutoff 2009-12-31)"
+          }
+        },
+        {
+          "type": "text",
+          "text": "Segmentation uses the dataset's recency cutoff of **2009-12-31** (the latest `DateKey` in online sales): Active = last purchase ≤6 months before the cutoff, At Risk = 7–12 months, Churned = >12 months. All 18,869 online customers fall into exactly one segment.\n\n**Active customers** — 16,890 customers, 38,288 returned units (<citation-number id=\"query_946886928f2944de\" column=\"returned_units\">38288</citation-number>), return-unit rate 0.62% (<citation-number id=\"query_946886928f2944de\" column=\"return_unit_pct\">0.62</citation-number>), gross lifetime revenue $1.30B, or $76,861.79 per customer.\n\n**At Risk** — 1,841 customers, return-unit rate 0.82%, $344,026.73 revenue per customer.\n\n**Churned** — only 138 customers but $5.70M revenue per customer (<citation-number id=\"query_946886928f2944de\" column=\"revenue_per_customer\">5700390.36</citation-number>) and the highest return-unit rate at 1.13% (<citation-number id=\"query_946886928f2944de\" column=\"return_unit_pct\">1.13</citation-number>).\n\nReturn propensity rises monotonically as customers go cold: 0.62% → 0.82% → 1.13%, while the per-customer revenue is heavily skewed to the long-dormant tail (Churned holds 28% of lifetime revenue from under 1% of the base).\n\nNote: returned units are gross lifetime returns (not netted against sales), and revenue is summed over the customer's full history, not just the period after their last purchase.\n\nWant me to dig into what that high-value churned cohort bought, or how to win them back?"
+        }
+      ],
+      "results": {
+        "query_946886928f2944de": {
+          "sql": "WITH max_date AS (\n  SELECT MAX(DateKey) AS data_end FROM internal.retail.FactOnlineSales\n),\ncust AS (\n  SELECT CustomerKey,\n         MAX(DateKey) AS last_purchase,\n         SUM(SalesQuantity) AS sales_units,\n         SUM(ReturnQuantity) AS returned_units,\n         SUM(SalesAmount) AS revenue\n  FROM internal.retail.FactOnlineSales\n  WHERE NOT CustomerKey IS NULL\n  GROUP BY CustomerKey\n),\nseg AS (\n  SELECT c.*,\n         CASE WHEN TIMESTAMPDIFF(MONTH, c.last_purchase, md.data_end) <= 6 THEN 'Active'\n              WHEN TIMESTAMPDIFF(MONTH, c.last_purchase, md.data_end) <= 12 THEN 'At Risk'\n              ELSE 'Churned' END AS segment\n  FROM cust c CROSS JOIN max_date md\n)\nSELECT segment,\n       COUNT() AS customers,\n       SUM(returned_units) AS returned_units,\n       ROUND(SUM(returned_units) * 100.0 / NULLIF(SUM(sales_units), 0), 2) AS return_unit_pct,\n       ROUND(SUM(revenue), 2) AS gross_lifetime_revenue,\n       ROUND(SUM(revenue) / NULLIF(COUNT(), 0), 2) AS revenue_per_customer\nFROM seg\nGROUP BY segment\nORDER BY CASE segment WHEN 'Active' THEN 1 WHEN 'At Risk' THEN 2 ELSE 3 END",
+          "columns": [
+            "segment",
+            "customers",
+            "returned_units",
+            "return_unit_pct",
+            "gross_lifetime_revenue",
+            "revenue_per_customer"
+          ],
+          "row_count": 3,
+          "rows": [
+            [
+              "Active",
+              16890,
+              38288,
+              "0.62",
+              1298195551.06,
+              76861.79
+            ],
+            [
+              "At Risk",
+              1841,
+              24976,
+              "0.82",
+              633353209.45,
+              344026.73
+            ],
+            [
+              "Churned",
+              138,
+              36902,
+              "1.13",
+              786653869.3,
+              5700390.36
+            ]
+          ]
+        }
+      }
+    }
+  }
+}

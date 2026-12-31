@@ -1,0 +1,13 @@
+{
+  "question_id": 114,
+  "verdict": "pass",
+  "analytical_verdict": "pass",
+  "reason": "The candidate returns the same ten managers in the required order with identical counts and numerically equivalent percentages, differing only in decimal display precision.",
+  "skipped_judge": false,
+  "judge_tokens_in": 6620,
+  "judge_tokens_out": 170,
+  "judge_latency_ms": 2300,
+  "judge_model": "k3.2-flash",
+  "judge_protocol": "analytical-v10",
+  "system": "cappy_schema_only"
+}

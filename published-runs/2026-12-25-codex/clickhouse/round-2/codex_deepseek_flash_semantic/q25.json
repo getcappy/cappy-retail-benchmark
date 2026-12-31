@@ -1,0 +1,21 @@
+{
+  "question_id": 25,
+  "model": "deepseek-flash",
+  "sql": "WITH daily AS (\n    SELECT\n        d.NorthAmericaSeason AS season,\n        f.DateKey AS day,\n        sum(f.SalesAmount) AS daily_sales\n    FROM retail.FactOnlineSales AS f\n    INNER JOIN retail.DimDate AS d ON f.DateKey = d.DateKey\n    INNER JOIN retail.DimCustomer AS c ON f.CustomerKey = c.CustomerKey\n    INNER JOIN retail.DimGeography AS g ON c.GeographyKey = g.GeographyKey\n    WHERE g.ContinentName = 'North America'\n    GROUP BY season, day\n)\nSELECT\n    season,\n    avg(daily_sales) AS avg_daily_sales\nFROM daily\nGROUP BY season\nORDER BY avg_daily_sales DESC\nLIMIT 1",
+  "tokens_in": 5928,
+  "tokens_out": 848,
+  "latency_ms_gen": 6749,
+  "latency_ms_exec": 72,
+  "variant": "semantic",
+  "rows": [
+    [
+      "No Season",
+      1005957.7046611933
+    ]
+  ],
+  "columns": [
+    "season",
+    "avg_daily_sales"
+  ],
+  "row_count": 1
+}

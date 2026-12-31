@@ -1,0 +1,13 @@
+{
+  "question_id": 90,
+  "verdict": "pass",
+  "analytical_verdict": "pass",
+  "reason": "Candidate returns the same category margins and year-over-year percentage-point changes as the reference, differing only in row order.",
+  "skipped_judge": false,
+  "judge_tokens_in": 5004,
+  "judge_tokens_out": 115,
+  "judge_latency_ms": 2141,
+  "judge_model": "k3.2-flash",
+  "judge_protocol": "cube-4c37310-kimi",
+  "system": "codex_deepseek_flash_semantic"
+}

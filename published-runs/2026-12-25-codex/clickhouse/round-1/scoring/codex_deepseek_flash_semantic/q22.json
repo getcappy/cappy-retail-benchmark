@@ -1,0 +1,13 @@
+{
+  "question_id": 22,
+  "verdict": "fail",
+  "analytical_verdict": "pass",
+  "reason": "The candidate correctly ranks the top five customers by spend per country, but concatenates the name fields and omits CustomerKey and separate name columns, so the row values do not directly match.",
+  "skipped_judge": false,
+  "judge_tokens_in": 4618,
+  "judge_tokens_out": 363,
+  "judge_latency_ms": 4559,
+  "judge_model": "k3.2-flash",
+  "judge_protocol": "cube-4c37310-kimi",
+  "system": "codex_deepseek_flash_semantic"
+}

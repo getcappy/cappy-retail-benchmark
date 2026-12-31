@@ -1,0 +1,13 @@
+{
+  "question_id": 63,
+  "verdict": "pass",
+  "analytical_verdict": "pass",
+  "reason": "The candidate matches all occupations and order counts and its average order values differ only by negligible two-decimal rounding.",
+  "skipped_judge": false,
+  "judge_tokens_in": 6235,
+  "judge_tokens_out": 185,
+  "judge_latency_ms": 2282,
+  "judge_model": "k3.2-flash",
+  "judge_protocol": "analytical-v10",
+  "system": "cappy"
+}

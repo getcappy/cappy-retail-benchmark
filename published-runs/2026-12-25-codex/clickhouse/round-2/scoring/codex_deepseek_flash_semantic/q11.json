@@ -1,0 +1,13 @@
+{
+  "question_id": 11,
+  "verdict": "pass",
+  "analytical_verdict": "pass",
+  "reason": "The candidate uses equivalent joins and aggregation and matches all category totals within negligible floating-point drift.",
+  "skipped_judge": false,
+  "judge_tokens_in": 4216,
+  "judge_tokens_out": 80,
+  "judge_latency_ms": 1726,
+  "judge_model": "k3.2-flash",
+  "judge_protocol": "cube-4c37310-kimi",
+  "system": "codex_deepseek_flash_semantic"
+}

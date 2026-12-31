@@ -1,0 +1,191 @@
+{
+  "question_id": 57,
+  "reference": {
+    "sql": "SELECT COUNT(DISTINCT BrandName) AS total_brands FROM internal.retail.DimProduct",
+    "columns": [
+      "total_brands"
+    ],
+    "row_count": 1,
+    "rows": [
+      [
+        11
+      ]
+    ]
+  },
+  "arms": {
+    "cappy-raw": {
+      "verdict": "pass",
+      "analytical_verdict": "pass",
+      "reason": "The candidate explicitly delivers the correct count of 11 distinct brands, supported by both its aggregate query and an 11-brand breakdown.",
+      "skipped_judge": false,
+      "outputs": [
+        {
+          "type": "text",
+          "text": "We carry **11 distinct product brands** across the <citation-number id=\"query_20c14c185a50b0a1\" column=\"total_products\">2517</citation-number> products in the catalog, with no product missing a brand value."
+        },
+        {
+          "type": "table",
+          "result_id": "query_14afdb1b8ab005f0",
+          "config": {
+            "query_id": "query_14afdb1b8ab005f0",
+            "chart_type": "table",
+            "title": "Product count by brand"
+          }
+        },
+        {
+          "type": "text",
+          "text": "Contoso is the largest brand, with <citation-number id=\"query_14afdb1b8ab005f0\" column=\"product_count\">710</citation-number> products; Northwind Traders is the smallest at <citation-number id=\"query_14afdb1b8ab005f0\" column=\"product_count\">47</citation-number>.\n\nLet me know if you'd like to see sales performance by brand next."
+        }
+      ],
+      "results": {
+        "query_20c14c185a50b0a1": {
+          "sql": "SELECT COUNT(DISTINCT BrandName) AS distinct_brands,\n       COUNT(DISTINCT CASE WHEN BrandName IS NULL OR TRIM(BrandName) = '' THEN ProductKey END) AS products_without_brand,\n       COUNT(*) AS total_products\nFROM internal.retail.DimProduct",
+          "columns": [
+            "distinct_brands",
+            "products_without_brand",
+            "total_products"
+          ],
+          "row_count": 1,
+          "rows": [
+            [
+              11,
+              0,
+              2517
+            ]
+          ]
+        },
+        "query_14afdb1b8ab005f0": {
+          "sql": "SELECT BrandName AS brand, COUNT(*) AS product_count\nFROM internal.retail.DimProduct\nGROUP BY BrandName\nORDER BY product_count DESC, brand",
+          "columns": [
+            "brand",
+            "product_count"
+          ],
+          "row_count": 11,
+          "rows": [
+            [
+              "Contoso",
+              710
+            ],
+            [
+              "Fabrikam",
+              267
+            ],
+            [
+              "Litware",
+              264
+            ],
+            [
+              "Proseware",
+              244
+            ],
+            [
+              "Adventure Works",
+              192
+            ],
+            [
+              "Southridge Video",
+              192
+            ],
+            [
+              "Wide World Importers",
+              173
+            ],
+            [
+              "The Phone Company",
+              152
+            ],
+            [
+              "Tailspin Toys",
+              144
+            ],
+            [
+              "A. Datum",
+              132
+            ],
+            [
+              "Northwind Traders",
+              47
+            ]
+          ]
+        }
+      }
+    },
+    "cappy-sem": {
+      "verdict": "fail",
+      "analytical_verdict": "pass",
+      "reason": "The candidate explicitly states the correct answer of 11 distinct brands and supports it with a complete 11-brand breakdown, though the table is not the reference scalar shape.",
+      "skipped_judge": false,
+      "outputs": [
+        {
+          "type": "table",
+          "result_id": "query_3929584d164de14f",
+          "config": {
+            "query_id": "query_3929584d164de14f",
+            "chart_type": "table",
+            "title": "Products per brand (DimProduct)"
+          }
+        },
+        {
+          "type": "text",
+          "text": "We carry **11 distinct brands** across the 2,517 products in the catalog, and no product is missing a brand value.\n\nBrand portfolio, by product count, is shown in the table above: Contoso leads with 710 products, while Northwind Traders is the smallest at 47.\n\nLet me know if you'd like to see this split by category, or ranked by sales instead of catalog count."
+        }
+      ],
+      "results": {
+        "query_3929584d164de14f": {
+          "sql": "SELECT `BrandName` AS brand, COUNT(*) AS product_count FROM `internal`.`retail`.`DimProduct` GROUP BY `BrandName` ORDER BY product_count DESC",
+          "columns": [
+            "brand",
+            "product_count"
+          ],
+          "row_count": 11,
+          "rows": [
+            [
+              "Contoso",
+              710
+            ],
+            [
+              "Fabrikam",
+              267
+            ],
+            [
+              "Litware",
+              264
+            ],
+            [
+              "Proseware",
+              244
+            ],
+            [
+              "Adventure Works",
+              192
+            ],
+            [
+              "Southridge Video",
+              192
+            ],
+            [
+              "Wide World Importers",
+              173
+            ],
+            [
+              "The Phone Company",
+              152
+            ],
+            [
+              "Tailspin Toys",
+              144
+            ],
+            [
+              "A. Datum",
+              132
+            ],
+            [
+              "Northwind Traders",
+              47
+            ]
+          ]
+        }
+      }
+    }
+  }
+}

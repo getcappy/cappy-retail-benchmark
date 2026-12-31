@@ -1,0 +1,13 @@
+{
+  "question_id": 3,
+  "verdict": "pass",
+  "analytical_verdict": "pass",
+  "reason": "uniqExact(CustomerKey) correctly counts unique online customers and matches the expected value of 18869.",
+  "skipped_judge": false,
+  "judge_tokens_in": 3841,
+  "judge_tokens_out": 82,
+  "judge_latency_ms": 1623,
+  "judge_model": "k3.2-flash",
+  "judge_protocol": "cube-4c37310-kimi",
+  "system": "codex_gpt_6_3_astra_raw"
+}

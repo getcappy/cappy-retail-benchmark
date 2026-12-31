@@ -1,0 +1,1353 @@
+{
+  "question_id": 20,
+  "model": "deepseek-flash",
+  "context": "cappy_schema_only",
+  "delivery": {
+    "outputs": [
+      {
+        "type": "table",
+        "result_id": "query_7a995a7f56983a81",
+        "config": {
+          "query_id": "query_7a995a7f56983a81",
+          "chart_type": "table",
+          "title": "Products with inventory below safety stock — latest snapshot (2009-12-26)",
+          "conditional_formats": {
+            "shortfall": {
+              "type": "color-scale",
+              "color": "#d64545"
+            },
+            "stores_below": {
+              "type": "color-scale",
+              "color": "#e08a1e"
+            }
+          }
+        }
+      },
+      {
+        "type": "chart",
+        "result_id": "query_4e5d3afd645e210c",
+        "config": {
+          "query_id": "query_4e5d3afd645e210c",
+          "chart_type": "bar",
+          "x_axis_key": "BrandName",
+          "x_axis_type": "category",
+          "series": [
+            {
+              "data_key": "products_below",
+              "label": "Products below safety stock",
+              "value_format": {
+                "d3_format": ",.0f"
+              }
+            }
+          ],
+          "title": "Below-safety-stock products by brand"
+        }
+      },
+      {
+        "type": "text",
+        "text": "**Assumption:** \"Currently\" means the latest inventory snapshot in `FactInventory`, dated **2009-12-26**; \"below safety stock\" is measured at the product level by comparing the sum of on-hand quantity to the sum of safety-stock quantity across all 306 stores.\n\nAt that snapshot, **298 of 2,495 products in stock are below their safety-stock level**, with a combined shortfall of 52,143 units (<citation-number id=\"query_4d1e6c49d03d7f5d\" column=\"products_below_aggregate\">298</citation-number> products, <citation-number id=\"query_4d1e6c49d03d7f5d\" column=\"total_shortfall_units\">-52143</citation-number> units net).\n\nThe largest gaps are all electronic accessories:\n\n- **Contoso DVD Player M110 Silver** — 237 on hand vs 1,090 safety stock, short <citation-number id=\"query_7a995a7f56983a81\" column=\"shortfall\">-853</citation-number> units across 14 stores (all 14 below)\n- **SV DVD 48 DVD Storage Binder M50 Black** — 284 vs 1,050, short <citation-number id=\"query_7a995a7f56983a81\" column=\"shortfall\">-766</citation-number> units\n- **Contoso DVD 38 DVD Storage Binder E25 Silver** — 396 vs 1,120, short <citation-number id=\"query_7a995a7f56983a81\" column=\"shortfall\">-724</citation-number> units\n- **SV DVD Player M100 Black** — 250 vs 950, short <citation-number id=\"query_7a995a7f56983a81\" column=\"shortfall\">-700</citation-number> units\n- **SV DVD 58 DVD Storage Binder M55 Silver** — 270 vs 970, short <citation-number id=\"query_7a995a7f56983a81\" column=\"shortfall\">-700</citation-number> units\n\nThe complete list of all 298 products (with on-hand, safety stock, on-order, shortfall and how many stores are below) is in the table above. Note that on-hand figures here are gross: even the worst-off product has only 13–246 units on order, far from closing its gap.\n\n**Supplementary — store-level view:** if the threshold is applied where it is actually defined (per store rather than per product), <citation-number id=\"query_9e33ea460f71c0eb\" column=\"below_rows\">4210</citation-number> store-product combinations are below safety stock across <citation-number id=\"query_4d1e6c49d03d7f5d\" column=\"products_with_any_store_below\">1460</citation-number> products as of 2009-12-26. 1,162 of those products are covered in aggregate (surplus at other stores masks the local gap), so the 298-product list above is the conservative, company-wide view.\n\n**Brand concentration:** Contoso (86 products, −20,972 units) and Southridge Video (57 products, −21,233 units) account for most of the shortfall, with Tailspin Toys and The Phone Company carrying many small gaps.\n\nWant me to break the same list down by product category, or list the 4,210 store-level gaps for replenishment action?"
+      }
+    ],
+    "linked_data": {
+      "query_7a995a7f56983a81": {
+        "sql": "SELECT p.ProductKey, p.ProductName, p.BrandName, p.ClassName,\n       SUM(i.OnHandQuantity) AS on_hand, SUM(i.SafetyStockQuantity) AS safety_stock,\n       SUM(i.OnOrderQuantity) AS on_order,\n       SUM(i.OnHandQuantity) - SUM(i.SafetyStockQuantity) AS shortfall,\n       COUNT(DISTINCT i.StoreKey) AS stores_carrying,\n       SUM(CASE WHEN i.OnHandQuantity < i.SafetyStockQuantity THEN 1 ELSE 0 END) AS stores_below\nFROM internal.retail.FactInventory i\nJOIN internal.retail.DimProduct p ON i.ProductKey = p.ProductKey\nWHERE i.DateKey = '2009-12-26'\nGROUP BY p.ProductKey, p.ProductName, p.BrandName, p.ClassName\nHAVING SUM(i.OnHandQuantity) < SUM(i.SafetyStockQuantity)\nORDER BY shortfall ASC, p.ProductKey",
+        "rows": [
+          [
+            1617,
+            "Contoso DVD Player M110 Silver",
+            "Contoso",
+            "Regular",
+            237,
+            1090,
+            13,
+            -853,
+            14,
+            14
+          ],
+          [
+            1582,
+            "SV DVD 48 DVD Storage Binder M50 Black",
+            "Southridge Video",
+            "Regular",
+            284,
+            1050,
+            10,
+            -766,
+            13,
+            13
+          ],
+          [
+            1634,
+            "Contoso DVD 38 DVD Storage Binder E25 Silver",
+            "Contoso",
+            "Economy",
+            396,
+            1120,
+            58,
+            -724,
+            15,
+            14
+          ],
+          [
+            1571,
+            "SV DVD Player M100 Black",
+            "Southridge Video",
+            "Regular",
+            250,
+            950,
+            23,
+            -700,
+            15,
+            15
+          ],
+          [
+            1588,
+            "SV DVD 58 DVD Storage Binder M55 Silver",
+            "Southridge Video",
+            "Regular",
+            270,
+            970,
+            30,
+            -700,
+            17,
+            17
+          ],
+          [
+            1642,
+            "Contoso DVD External DVD Burner M200 Black",
+            "Contoso",
+            "Regular",
+            340,
+            1020,
+            41,
+            -680,
+            13,
+            13
+          ],
+          [
+            1681,
+            "MGS Hand Games men M300 Silver",
+            "Tailspin Toys",
+            "Regular",
+            909,
+            1584,
+            74,
+            -675,
+            17,
+            13
+          ],
+          [
+            1662,
+            "MGS Hand Games for students E400 Yellow",
+            "Tailspin Toys",
+            "Economy",
+            1497,
+            2160,
+            246,
+            -663,
+            13,
+            9
+          ],
+          [
+            1664,
+            "MGS Hand Games women M400 Yellow",
+            "Tailspin Toys",
+            "Regular",
+            1056,
+            1716,
+            206,
+            -660,
+            21,
+            16
+          ],
+          [
+            1584,
+            "SV DVD 38 DVD Storage Binder E25 Black",
+            "Southridge Video",
+            "Economy",
+            416,
+            1070,
+            61,
+            -654,
+            13,
+            12
+          ],
+          [
+            1616,
+            "Contoso DVD Player M100 Black",
+            "Contoso",
+            "Regular",
+            231,
+            880,
+            18,
+            -649,
+            13,
+            12
+          ],
+          [
+            1596,
+            "SV DVD 55DVD Storage Binder M56 Red",
+            "Southridge Video",
+            "Regular",
+            358,
+            1000,
+            33,
+            -642,
+            18,
+            17
+          ],
+          [
+            1623,
+            "Contoso DVD Recorder L210 Silver",
+            "Contoso",
+            "Deluxe",
+            228,
+            870,
+            24,
+            -642,
+            15,
+            15
+          ],
+          [
+            1607,
+            "SV DVD 12-Inch Player Portable M400 Silver",
+            "Southridge Video",
+            "Regular",
+            241,
+            880,
+            14,
+            -639,
+            13,
+            12
+          ],
+          [
+            1576,
+            "SV DVD Movies E100 Yellow",
+            "Southridge Video",
+            "Economy",
+            575,
+            1210,
+            65,
+            -635,
+            13,
+            12
+          ],
+          [
+            1578,
+            "SV DVD Recorder L210 Silver",
+            "Southridge Video",
+            "Deluxe",
+            126,
+            750,
+            12,
+            -624,
+            10,
+            10
+          ],
+          [
+            1646,
+            "Contoso DVD 9-Inch Player Portable M300 Black",
+            "Contoso",
+            "Regular",
+            297,
+            920,
+            32,
+            -623,
+            16,
+            16
+          ],
+          [
+            1595,
+            "SV DVD 60 DVD Storage Binder L20 Red",
+            "Southridge Video",
+            "Deluxe",
+            188,
+            810,
+            2,
+            -622,
+            14,
+            14
+          ],
+          [
+            1647,
+            "Contoso DVD 12-Inch Player Portable M400 Black",
+            "Contoso",
+            "Regular",
+            163,
+            780,
+            26,
+            -617,
+            9,
+            9
+          ],
+          [
+            1572,
+            "SV DVD Player M110 Silver",
+            "Southridge Video",
+            "Regular",
+            192,
+            790,
+            23,
+            -598,
+            13,
+            13
+          ],
+          [
+            1660,
+            "Contoso DVD 15-Inch Player Portable L200 White",
+            "Contoso",
+            "Deluxe",
+            157,
+            750,
+            11,
+            -593,
+            11,
+            11
+          ],
+          [
+            1613,
+            "SV DVD 7-Inch Player Portable E200 White",
+            "Southridge Video",
+            "Economy",
+            374,
+            960,
+            34,
+            -586,
+            13,
+            13
+          ],
+          [
+            1621,
+            "Contoso DVD Movies E100 Yellow",
+            "Contoso",
+            "Economy",
+            591,
+            1170,
+            104,
+            -579,
+            14,
+            14
+          ],
+          [
+            1632,
+            "Contoso DVD 48 DVD Storage Binder M50 Silver",
+            "Contoso",
+            "Regular",
+            204,
+            770,
+            7,
+            -566,
+            12,
+            12
+          ],
+          [
+            1652,
+            "Contoso DVD 12-Inch Player Portable M400 Silver",
+            "Contoso",
+            "Regular",
+            268,
+            830,
+            48,
+            -562,
+            14,
+            14
+          ],
+          [
+            1643,
+            "Contoso DVD External DVD Burner M200 Grey",
+            "Contoso",
+            "Regular",
+            196,
+            750,
+            17,
+            -554,
+            13,
+            13
+          ],
+          [
+            1580,
+            "SV DVD Recorder L230 Grey",
+            "Southridge Video",
+            "Deluxe",
+            202,
+            750,
+            11,
+            -548,
+            13,
+            13
+          ],
+          [
+            1598,
+            "SV DVD External DVD Burner M200 Grey",
+            "Southridge Video",
+            "Regular",
+            220,
+            760,
+            31,
+            -540,
+            12,
+            12
+          ],
+          [
+            1638,
+            "Contoso DVD 58 DVD Storage Binder M55 Red",
+            "Contoso",
+            "Regular",
+            175,
+            710,
+            19,
+            -535,
+            13,
+            13
+          ],
+          [
+            1673,
+            "MGS Hand Games for kids E300 Red",
+            "Tailspin Toys",
+            "Economy",
+            1015,
+            1524,
+            125,
+            -509,
+            6,
+            5
+          ],
+          [
+            1599,
+            "SV DVD External DVD Burner M200 Blue",
+            "Southridge Video",
+            "Regular",
+            225,
+            720,
+            5,
+            -495,
+            11,
+            10
+          ],
+          [
+            1574,
+            "SV DVD Player M130 Grey",
+            "Southridge Video",
+            "Regular",
+            261,
+            750,
+            33,
+            -489,
+            12,
+            11
+          ],
+          [
+            1677,
+            "MGS Hand Games for 12-16 boys E600 Red",
+            "Tailspin Toys",
+            "Economy",
+            1300,
+            1782,
+            193,
+            -482,
+            11,
+            9
+          ],
+          [
+            1577,
+            "SV DVD Recorder L200 Black",
+            "Southridge Video",
+            "Deluxe",
+            171,
+            650,
+            6,
+            -479,
+            13,
+            13
+          ],
+          [
+            1657,
+            "Contoso DVD 12-Inch Player Portable M400 White",
+            "Contoso",
+            "Regular",
+            152,
+            630,
+            10,
+            -478,
+            9,
+            9
+          ],
+          [
+            1603,
+            "SV DVD 7-Inch Player Portable E200 Black",
+            "Southridge Video",
+            "Economy",
+            404,
+            880,
+            54,
+            -476,
+            12,
+            11
+          ],
+          [
+            1618,
+            "Contoso DVD Player M120 White",
+            "Contoso",
+            "Regular",
+            260,
+            730,
+            13,
+            -470,
+            11,
+            10
+          ],
+          [
+            1630,
+            "Contoso DVD 60 DVD Storage Binder L20 Black",
+            "Contoso",
+            "Deluxe",
+            135,
+            600,
+            2,
+            -465,
+            11,
+            11
+          ],
+          [
+            1629,
+            "Contoso DVD 38 DVD Storage Binder E25 Black",
+            "Contoso",
+            "Economy",
+            352,
+            810,
+            86,
+            -458,
+            9,
+            9
+          ],
+          [
+            1656,
+            "Contoso DVD 9-Inch Player Portable M300 White",
+            "Contoso",
+            "Regular",
+            232,
+            690,
+            14,
+            -458,
+            11,
+            10
+          ],
+          [
+            1601,
+            "SV DVD 9-Inch Player Portable M300 Black",
+            "Southridge Video",
+            "Regular",
+            283,
+            740,
+            20,
+            -457,
+            13,
+            13
+          ],
+          [
+            1627,
+            "Contoso DVD 48 DVD Storage Binder M50 Black",
+            "Contoso",
+            "Regular",
+            144,
+            590,
+            10,
+            -446,
+            9,
+            9
+          ],
+          [
+            1650,
+            "Contoso DVD 15-Inch Player Portable L200 Black",
+            "Contoso",
+            "Deluxe",
+            96,
+            540,
+            4,
+            -444,
+            9,
+            9
+          ],
+          [
+            1575,
+            "SV DVD Player M140 Gold",
+            "Southridge Video",
+            "Regular",
+            139,
+            580,
+            8,
+            -441,
+            9,
+            9
+          ],
+          [
+            1641,
+            "Contoso DVD 55DVD Storage Binder M56 Red",
+            "Contoso",
+            "Regular",
+            205,
+            640,
+            55,
+            -435,
+            10,
+            10
+          ],
+          [
+            1645,
+            "Contoso DVD External DVD Burner M200 Silver",
+            "Contoso",
+            "Regular",
+            195,
+            630,
+            29,
+            -435,
+            10,
+            10
+          ],
+          [
+            1651,
+            "Contoso DVD 9-Inch Player Portable M300 Silver",
+            "Contoso",
+            "Regular",
+            236,
+            670,
+            9,
+            -434,
+            11,
+            11
+          ],
+          [
+            1611,
+            "SV DVD 9-Inch Player Portable M300 White",
+            "Southridge Video",
+            "Regular",
+            267,
+            700,
+            58,
+            -433,
+            14,
+            14
+          ],
+          [
+            1592,
+            "SV DVD 48 DVD Storage Binder M50 Red",
+            "Southridge Video",
+            "Regular",
+            168,
+            600,
+            30,
+            -432,
+            12,
+            12
+          ],
+          [
+            1615,
+            "SV DVD 15-Inch Player Portable L200 White",
+            "Southridge Video",
+            "Deluxe",
+            155,
+            580,
+            9,
+            -425,
+            9,
+            9
+          ],
+          [
+            1605,
+            "SV DVD 15-Inch Player Portable L200 Black",
+            "Southridge Video",
+            "Deluxe",
+            117,
+            540,
+            4,
+            -423,
+            10,
+            10
+          ],
+          [
+            1604,
+            "SV DVD 14-Inch Player Portable L100 Black",
+            "Southridge Video",
+            "Deluxe",
+            152,
+            570,
+            7,
+            -418,
+            12,
+            12
+          ],
+          [
+            1612,
+            "SV DVD 12-Inch Player Portable M400 White",
+            "Southridge Video",
+            "Regular",
+            163,
+            580,
+            12,
+            -417,
+            7,
+            7
+          ],
+          [
+            1614,
+            "SV DVD 14-Inch Player Portable L100 White",
+            "Southridge Video",
+            "Deluxe",
+            154,
+            570,
+            10,
+            -416,
+            12,
+            11
+          ],
+          [
+            1637,
+            "Contoso DVD 48 DVD Storage Binder M50 Red",
+            "Contoso",
+            "Regular",
+            174,
+            590,
+            14,
+            -416,
+            10,
+            9
+          ],
+          [
+            1606,
+            "SV DVD 9-Inch Player Portable M300 Silver",
+            "Southridge Video",
+            "Regular",
+            171,
+            580,
+            5,
+            -409,
+            9,
+            9
+          ],
+          [
+            1579,
+            "SV DVD Recorder L220 White",
+            "Southridge Video",
+            "Deluxe",
+            122,
+            530,
+            12,
+            -408,
+            10,
+            10
+          ],
+          [
+            1649,
+            "Contoso DVD 14-Inch Player Portable L100 Black",
+            "Contoso",
+            "Deluxe",
+            134,
+            540,
+            9,
+            -406,
+            10,
+            10
+          ],
+          [
+            1631,
+            "Contoso DVD 55DVD Storage Binder M56 Black",
+            "Contoso",
+            "Regular",
+            196,
+            600,
+            25,
+            -404,
+            11,
+            11
+          ],
+          [
+            1619,
+            "Contoso DVD Player M130 Grey",
+            "Contoso",
+            "Regular",
+            242,
+            640,
+            38,
+            -398,
+            9,
+            9
+          ],
+          [
+            1633,
+            "Contoso DVD 58 DVD Storage Binder M55 Silver",
+            "Contoso",
+            "Regular",
+            202,
+            600,
+            36,
+            -398,
+            10,
+            9
+          ],
+          [
+            1636,
+            "Contoso DVD 55DVD Storage Binder M56 Silver",
+            "Contoso",
+            "Regular",
+            193,
+            590,
+            37,
+            -397,
+            10,
+            9
+          ],
+          [
+            1622,
+            "Contoso DVD Recorder L200 Black",
+            "Contoso",
+            "Deluxe",
+            114,
+            510,
+            15,
+            -396,
+            11,
+            11
+          ],
+          [
+            1625,
+            "Contoso DVD Recorder L230 Grey",
+            "Contoso",
+            "Deluxe",
+            174,
+            570,
+            18,
+            -396,
+            13,
+            13
+          ],
+          [
+            1586,
+            "SV DVD 55DVD Storage Binder M56 Black",
+            "Southridge Video",
+            "Regular",
+            175,
+            570,
+            17,
+            -395,
+            11,
+            11
+          ],
+          [
+            1624,
+            "Contoso DVD Recorder L220 White",
+            "Contoso",
+            "Deluxe",
+            116,
+            510,
+            4,
+            -394,
+            11,
+            11
+          ],
+          [
+            1573,
+            "SV DVD Player M120 White",
+            "Southridge Video",
+            "Regular",
+            304,
+            690,
+            22,
+            -386,
+            12,
+            12
+          ],
+          [
+            1602,
+            "SV DVD 12-Inch Player Portable M400 Black",
+            "Southridge Video",
+            "Regular",
+            139,
+            520,
+            34,
+            -381,
+            8,
+            8
+          ],
+          [
+            1640,
+            "Contoso DVD 60 DVD Storage Binder L20 Red",
+            "Contoso",
+            "Deluxe",
+            151,
+            530,
+            3,
+            -379,
+            12,
+            12
+          ],
+          [
+            1628,
+            "Contoso DVD 58 DVD Storage Binder M55 Black",
+            "Contoso",
+            "Regular",
+            205,
+            560,
+            20,
+            -355,
+            9,
+            8
+          ],
+          [
+            1608,
+            "SV DVD 7-Inch Player Portable E200 Silver",
+            "Southridge Video",
+            "Economy",
+            437,
+            790,
+            64,
+            -353,
+            12,
+            10
+          ],
+          [
+            1654,
+            "Contoso DVD 14-Inch Player Portable L100 Silver",
+            "Contoso",
+            "Deluxe",
+            102,
+            450,
+            29,
+            -348,
+            8,
+            8
+          ],
+          [
+            1583,
+            "SV DVD 58 DVD Storage Binder M55 Black",
+            "Southridge Video",
+            "Regular",
+            160,
+            500,
+            9,
+            -340,
+            9,
+            9
+          ],
+          [
+            1658,
+            "Contoso DVD 7-Inch Player Portable E200 White",
+            "Contoso",
+            "Economy",
+            250,
+            590,
+            25,
+            -340,
+            6,
+            5
+          ],
+          [
+            1659,
+            "Contoso DVD 14-Inch Player Portable L100 White",
+            "Contoso",
+            "Deluxe",
+            128,
+            460,
+            9,
+            -332,
+            10,
+            10
+          ],
+          [
+            1698,
+            "SV Hand Games for students E40 Red",
+            "Southridge Video",
+            "Economy",
+            1256,
+            1578,
+            164,
+            -322,
+            9,
+            6
+          ],
+          [
+            1610,
+            "SV DVD 15-Inch Player Portable L200 Silver",
+            "Southridge Video",
+            "Deluxe",
+            70,
+            390,
+            8,
+            -320,
+            7,
+            7
+          ],
+          [
+            1620,
+            "Contoso DVD Player M140 Gold",
+            "Contoso",
+            "Regular",
+            184,
+            500,
+            16,
+            -316,
+            10,
+            10
+          ],
+          [
+            1594,
+            "SV DVD 38 DVD Storage Binder E25 Red",
+            "Southridge Video",
+            "Economy",
+            235,
+            550,
+            17,
+            -315,
+            8,
+            7
+          ],
+          [
+            1655,
+            "Contoso DVD 15-Inch Player Portable L200 Silver",
+            "Contoso",
+            "Deluxe",
+            108,
+            420,
+            8,
+            -312,
+            10,
+            10
+          ],
+          [
+            1597,
+            "SV DVD External DVD Burner M200 Black",
+            "Southridge Video",
+            "Regular",
+            119,
+            410,
+            0,
+            -291,
+            7,
+            7
+          ],
+          [
+            1692,
+            "SV Hand Games for students E40 Black",
+            "Southridge Video",
+            "Economy",
+            1879,
+            2166,
+            362,
+            -287,
+            15,
+            11
+          ],
+          [
+            1644,
+            "Contoso DVD External DVD Burner M200 Blue",
+            "Contoso",
+            "Regular",
+            165,
+            440,
+            6,
+            -275,
+            8,
+            7
+          ],
+          [
+            1653,
+            "Contoso DVD 7-Inch Player Portable E200 Silver",
+            "Contoso",
+            "Economy",
+            228,
+            480,
+            91,
+            -252,
+            7,
+            7
+          ],
+          [
+            1591,
+            "SV DVD 55DVD Storage Binder M56 Silver",
+            "Southridge Video",
+            "Regular",
+            199,
+            450,
+            19,
+            -251,
+            9,
+            8
+          ],
+          [
+            1686,
+            "SV Hand Games for students E40 Yellow",
+            "Southridge Video",
+            "Economy",
+            1957,
+            2208,
+            213,
+            -251,
+            13,
+            8
+          ],
+          [
+            1675,
+            "MGS Hand Games men M300 Red",
+            "Tailspin Toys",
+            "Regular",
+            1090,
+            1332,
+            233,
+            -242,
+            11,
+            6
+          ],
+          [
+            1609,
+            "SV DVD 14-Inch Player Portable L100 Silver",
+            "Southridge Video",
+            "Deluxe",
+            89,
+            330,
+            16,
+            -241,
+            6,
+            6
+          ],
+          [
+            1587,
+            "SV DVD 48 DVD Storage Binder M50 Silver",
+            "Southridge Video",
+            "Regular",
+            161,
+            400,
+            28,
+            -239,
+            7,
+            7
+          ],
+          [
+            1600,
+            "SV DVD External DVD Burner M200 Silver",
+            "Southridge Video",
+            "Regular",
+            166,
+            400,
+            17,
+            -234,
+            8,
+            7
+          ],
+          [
+            1626,
+            "Contoso DVD Recorder L240 Gold",
+            "Contoso",
+            "Deluxe",
+            91,
+            320,
+            5,
+            -229,
+            6,
+            6
+          ],
+          [
+            1585,
+            "SV DVD 60 DVD Storage Binder L20 Black",
+            "Southridge Video",
+            "Deluxe",
+            47,
+            270,
+            4,
+            -223,
+            5,
+            5
+          ],
+          [
+            1668,
+            "MGS Hand Games for students E400 Black",
+            "Tailspin Toys",
+            "Economy",
+            1246,
+            1458,
+            252,
+            -212,
+            11,
+            8
+          ],
+          [
+            1688,
+            "SV Hand Games women M40 Yellow",
+            "Southridge Video",
+            "Regular",
+            1020,
+            1230,
+            104,
+            -210,
+            12,
+            6
+          ],
+          [
+            1784,
+            "MGS Fable: The Lost Chapters2008 E140",
+            "Tailspin Toys",
+            "Economy",
+            348,
+            558,
+            190,
+            -210,
+            5,
+            4
+          ],
+          [
+            1648,
+            "Contoso DVD 7-Inch Player Portable E200 Black",
+            "Contoso",
+            "Economy",
+            177,
+            380,
+            38,
+            -203,
+            5,
+            5
+          ],
+          [
+            1676,
+            "MGS Hand Games women M400 Red",
+            "Tailspin Toys",
+            "Regular",
+            925,
+            1122,
+            119,
+            -197,
+            13,
+            8
+          ],
+          [
+            1696,
+            "SV Hand Games for Office worker L28 Black",
+            "Southridge Video",
+            "Deluxe",
+            529,
+            726,
+            22,
+            -197,
+            13,
+            9
+          ],
+          [
+            1702,
+            "SV Hand Games for Office worker L28 Red",
+            "Southridge Video",
+            "Deluxe",
+            787,
+            984,
+            125,
+            -197,
+            13,
+            11
+          ],
+          [
+            1670,
+            "MGS Hand Games women M400 Black",
+            "Tailspin Toys",
+            "Regular",
+            1213,
+            1404,
+            163,
+            -191,
+            13,
+            8
+          ]
+        ],
+        "columns": [
+          "ProductKey",
+          "ProductName",
+          "BrandName",
+          "ClassName",
+          "on_hand",
+          "safety_stock",
+          "on_order",
+          "shortfall",
+          "stores_carrying",
+          "stores_below"
+        ],
+        "row_count": 298
+      },
+      "query_4e5d3afd645e210c": {
+        "sql": "SELECT p.BrandName, COUNT(*) AS products_below, SUM(t.gap) AS total_shortfall_units\nFROM (\n  SELECT ProductKey, SUM(OnHandQuantity) - SUM(SafetyStockQuantity) AS gap\n  FROM internal.retail.FactInventory\n  WHERE DateKey = '2009-12-26'\n  GROUP BY ProductKey\n  HAVING SUM(OnHandQuantity) < SUM(SafetyStockQuantity)\n) t\nJOIN internal.retail.DimProduct p ON t.ProductKey = p.ProductKey\nGROUP BY p.BrandName\nORDER BY products_below DESC",
+        "rows": [
+          [
+            "Contoso",
+            86,
+            -20972
+          ],
+          [
+            "Tailspin Toys",
+            78,
+            -7413
+          ],
+          [
+            "The Phone Company",
+            74,
+            -2482
+          ],
+          [
+            "Southridge Video",
+            57,
+            -21233
+          ],
+          [
+            "Wide World Importers",
+            2,
+            -34
+          ],
+          [
+            "Northwind Traders",
+            1,
+            -9
+          ]
+        ],
+        "columns": [
+          "BrandName",
+          "products_below",
+          "total_shortfall_units"
+        ],
+        "row_count": 6
+      },
+      "query_4d1e6c49d03d7f5d": {
+        "sql": "WITH prod AS (\n  SELECT i.ProductKey,\n         SUM(i.OnHandQuantity) AS on_hand, SUM(i.SafetyStockQuantity) AS safety_stock,\n         SUM(i.OnHandQuantity) - SUM(i.SafetyStockQuantity) AS gap,\n         SUM(CASE WHEN i.OnHandQuantity < i.SafetyStockQuantity THEN 1 ELSE 0 END) AS stores_below\n  FROM internal.retail.FactInventory i\n  WHERE i.DateKey = '2009-12-26'\n  GROUP BY i.ProductKey\n)\nSELECT COUNT(*) AS products_with_inventory,\n       SUM(CASE WHEN gap < 0 THEN 1 ELSE 0 END) AS products_below_aggregate,\n       SUM(CASE WHEN stores_below > 0 THEN 1 ELSE 0 END) AS products_with_any_store_below,\n       SUM(CASE WHEN stores_below > 0 AND gap >= 0 THEN 1 ELSE 0 END) AS any_store_below_but_aggregate_ok,\n       MIN(gap) AS worst_gap,\n       SUM(CASE WHEN gap < 0 THEN gap ELSE 0 END) AS total_shortfall_units\nFROM prod",
+        "rows": [
+          [
+            2495,
+            298,
+            1460,
+            1162,
+            -853,
+            -52143
+          ]
+        ],
+        "columns": [
+          "products_with_inventory",
+          "products_below_aggregate",
+          "products_with_any_store_below",
+          "any_store_below_but_aggregate_ok",
+          "worst_gap",
+          "total_shortfall_units"
+        ],
+        "row_count": 1
+      },
+      "query_9e33ea460f71c0eb": {
+        "sql": "SELECT COUNT(*) AS row_count, COUNT(DISTINCT ProductKey) AS n_products, COUNT(DISTINCT StoreKey) AS n_stores, SUM(CASE WHEN OnHandQuantity < SafetyStockQuantity THEN 1 ELSE 0 END) AS below_rows FROM internal.retail.FactInventory WHERE DateKey = '2009-12-26'",
+        "rows": [
+          [
+            27425,
+            2495,
+            306,
+            4210
+          ]
+        ],
+        "columns": [
+          "row_count",
+          "n_products",
+          "n_stores",
+          "below_rows"
+        ],
+        "row_count": 1
+      }
+    }
+  }
+}

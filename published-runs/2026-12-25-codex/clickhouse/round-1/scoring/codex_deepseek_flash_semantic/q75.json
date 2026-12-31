@@ -1,0 +1,13 @@
+{
+  "question_id": 75,
+  "verdict": "fail",
+  "analytical_verdict": "pass",
+  "reason": "The candidate matches the expected rows and growth filter but omits the reference's LIMIT 25, returning additional qualifying customers; this is an acceptable complete answer to the question.",
+  "skipped_judge": false,
+  "judge_tokens_in": 4840,
+  "judge_tokens_out": 504,
+  "judge_latency_ms": 5075,
+  "judge_model": "k3.2-flash",
+  "judge_protocol": "cube-4c37310-kimi",
+  "system": "codex_deepseek_flash_semantic"
+}

@@ -1,0 +1,103 @@
+{
+  "question_id": 67,
+  "model": "gpt-6.3-astra",
+  "sql": "SELECT\n    p.ColorName,\n    sum(s.SalesQuantity) AS total_units_sold,\n    sum(s.SalesAmount) / nullIf(sum(s.SalesQuantity), 0) AS avg_realized_unit_price\nFROM retail.FactOnlineSales AS s\nINNER JOIN retail.DimProduct AS p ON s.ProductKey = p.ProductKey\nWHERE p.ColorName IS NOT NULL\nGROUP BY p.ColorName\nHAVING sum(s.SalesQuantity) >= 1000\nORDER BY avg_realized_unit_price DESC;",
+  "tokens_in": 15551,
+  "tokens_out": 125,
+  "latency_ms_gen": 31707,
+  "latency_ms_exec": 48,
+  "variant": "semantic",
+  "rows": [
+    [
+      "Green",
+      232982,
+      523.4705784232327
+    ],
+    [
+      "Brown",
+      215131,
+      436.5818774481518
+    ],
+    [
+      "Silver Grey",
+      55341,
+      386.38566849171457
+    ],
+    [
+      "Blue",
+      558656,
+      378.80722063427925
+    ],
+    [
+      "Orange",
+      198309,
+      354.1234504747848
+    ],
+    [
+      "Grey",
+      1064160,
+      278.8296201712987
+    ],
+    [
+      "Gold",
+      148157,
+      267.7956176326561
+    ],
+    [
+      "Silver",
+      2206075,
+      258.6634396553108
+    ],
+    [
+      "White",
+      2031660,
+      230.50474883626129
+    ],
+    [
+      "Black",
+      2731014,
+      186.27746065032142
+    ],
+    [
+      "Azure",
+      50809,
+      185.65512043141905
+    ],
+    [
+      "Pink",
+      313218,
+      172.63147462952293
+    ],
+    [
+      "Red",
+      664696,
+      138.1301210707333
+    ],
+    [
+      "Purple",
+      9211,
+      49.58271642601214
+    ],
+    [
+      "blue",
+      5049,
+      36.82392212319272
+    ],
+    [
+      "Yellow",
+      248380,
+      26.99573664344741
+    ],
+    [
+      "Transparent",
+      90160,
+      2.675034782608788
+    ]
+  ],
+  "columns": [
+    "ColorName",
+    "total_units_sold",
+    "avg_realized_unit_price"
+  ],
+  "row_count": 17
+}

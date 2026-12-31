@@ -1,0 +1,13 @@
+{
+  "question_id": 56,
+  "verdict": "pass",
+  "analytical_verdict": "pass",
+  "reason": "The candidate explicitly reports the correct average yearly income of 260,174.89, with only ordinary display rounding and additional non-contradictory statistics.",
+  "skipped_judge": false,
+  "judge_tokens_in": 5175,
+  "judge_tokens_out": 148,
+  "judge_latency_ms": 1738,
+  "judge_model": "k3.2-flash",
+  "judge_protocol": "analytical-v10",
+  "system": "cappy"
+}

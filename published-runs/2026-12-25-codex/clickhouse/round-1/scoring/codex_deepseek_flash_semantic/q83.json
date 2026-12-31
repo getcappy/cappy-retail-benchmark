@@ -1,0 +1,13 @@
+{
+  "question_id": 83,
+  "verdict": "pass",
+  "analytical_verdict": "pass",
+  "reason": "The candidate returns the exact cohort size and both requested retention counts, omitting only the reference's supplemental percentage columns.",
+  "skipped_judge": false,
+  "judge_tokens_in": 4335,
+  "judge_tokens_out": 276,
+  "judge_latency_ms": 3123,
+  "judge_model": "k3.2-flash",
+  "judge_protocol": "cube-4c37310-kimi",
+  "system": "codex_deepseek_flash_semantic"
+}

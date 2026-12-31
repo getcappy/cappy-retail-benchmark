@@ -1,0 +1,35 @@
+{
+  "question_id": 6,
+  "model": "deepseek-flash",
+  "context": "cappy_schema_only",
+  "delivery": {
+    "outputs": [
+      {
+        "type": "text",
+        "text": "Total online sales in 2009 (FactOnlineSales, full calendar year Jan 1 – Dec 31) were **$857,728,031.36** (<citation-number id=\"query_3f142621c1633d05\" column=\"total_sales_amount\">857,728,031.36</citation-number>), across <citation-number id=\"query_3f142621c1633d05\" column=\"line_count\">5,001,060</citation-number> order lines and <citation-number id=\"query_3f142621c1633d05\" column=\"total_quantity\">4,969,010</citation-number> units.\n\n| Measure | 2009 |\n|---|---|\n| Gross Sales Amount | 857,728,031.36 |\n| Return Amount | 10,370,799.63 |\n| Net (Sales − Returns) | 847,357,231.72 |\n| Units sold | 4,969,010 |\n| Order lines | 5,001,060 |\n\nReturns are reported separately; the headline figure above is gross SalesAmount, the standard sales measure in this table."
+      }
+    ],
+    "linked_data": {
+      "query_3f142621c1633d05": {
+        "sql": "SELECT YEAR(DateKey) AS sales_year, SUM(SalesAmount) AS total_sales_amount, SUM(ReturnAmount) AS total_return_amount, SUM(SalesQuantity) AS total_quantity, COUNT(*) AS line_count\nFROM internal.retail.FactOnlineSales\nWHERE YEAR(DateKey) = 2009\nGROUP BY YEAR(DateKey)",
+        "rows": [
+          [
+            2009,
+            857728031.3575692,
+            10370799.633900568,
+            4969010,
+            5001060
+          ]
+        ],
+        "columns": [
+          "sales_year",
+          "total_sales_amount",
+          "total_return_amount",
+          "total_quantity",
+          "line_count"
+        ],
+        "row_count": 1
+      }
+    }
+  }
+}

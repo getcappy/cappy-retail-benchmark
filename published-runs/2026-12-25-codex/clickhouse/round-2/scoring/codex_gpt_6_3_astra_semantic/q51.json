@@ -1,0 +1,13 @@
+{
+  "question_id": 51,
+  "verdict": "pass",
+  "analytical_verdict": "pass",
+  "reason": "The candidate returns the same total store count of 306 as the reference.",
+  "skipped_judge": false,
+  "judge_tokens_in": 3831,
+  "judge_tokens_out": 72,
+  "judge_latency_ms": 1290,
+  "judge_model": "k3.2-flash",
+  "judge_protocol": "cube-4c37310-kimi",
+  "system": "codex_gpt_6_3_astra_semantic"
+}

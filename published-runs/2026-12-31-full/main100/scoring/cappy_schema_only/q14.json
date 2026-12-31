@@ -1,0 +1,13 @@
+{
+  "question_id": 14,
+  "verdict": "pass",
+  "analytical_verdict": "pass",
+  "reason": "The candidate applies the same customer-level SUM(SalesAmount) > 10000 condition on FactOnlineSales and returns all 18,869 qualifying customers, with only additional identifying and supporting columns.",
+  "skipped_judge": false,
+  "judge_tokens_in": 13026,
+  "judge_tokens_out": 1336,
+  "judge_latency_ms": 8614,
+  "judge_model": "k3.2-flash",
+  "judge_protocol": "analytical-v10",
+  "system": "cappy_schema_only"
+}

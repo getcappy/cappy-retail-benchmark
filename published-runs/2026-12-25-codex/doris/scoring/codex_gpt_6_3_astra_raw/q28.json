@@ -1,0 +1,13 @@
+{
+  "question_id": 28,
+  "verdict": "pass",
+  "analytical_verdict": "pass",
+  "reason": "Both channels' average daily sales amounts match the reference values, with only negligible floating-point differences and reordered rows.",
+  "skipped_judge": false,
+  "judge_tokens_in": 5236,
+  "judge_tokens_out": 164,
+  "judge_latency_ms": 2470,
+  "judge_model": "k3.2-flash",
+  "judge_protocol": "analytical-v10",
+  "system": "codex_gpt_6_3_astra_raw"
+}

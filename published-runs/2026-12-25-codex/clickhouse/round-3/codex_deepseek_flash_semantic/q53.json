@@ -1,0 +1,19 @@
+{
+  "question_id": 53,
+  "model": "deepseek-flash",
+  "sql": "SELECT countDistinct(SalesOrderNumber) AS order_count\nFROM retail.FactOnlineSales\nWHERE toYear(DateKey) = 2009",
+  "tokens_in": 5927,
+  "tokens_out": 46,
+  "latency_ms_gen": 1296,
+  "latency_ms_exec": 34,
+  "variant": "semantic",
+  "rows": [
+    [
+      378070
+    ]
+  ],
+  "columns": [
+    "order_count"
+  ],
+  "row_count": 1
+}

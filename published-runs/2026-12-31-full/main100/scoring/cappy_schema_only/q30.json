@@ -1,0 +1,13 @@
+{
+  "question_id": 30,
+  "verdict": "pass",
+  "analytical_verdict": "pass",
+  "reason": "Candidate delivers all 31 December dates in order with matching daily sales and 7-day moving averages; extra columns are irrelevant.",
+  "skipped_judge": false,
+  "judge_tokens_in": 7832,
+  "judge_tokens_out": 94,
+  "judge_latency_ms": 1564,
+  "judge_model": "k3.2-flash",
+  "judge_protocol": "analytical-v10",
+  "system": "cappy_schema_only"
+}

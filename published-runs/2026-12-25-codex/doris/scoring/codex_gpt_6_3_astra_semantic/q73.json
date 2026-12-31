@@ -1,0 +1,13 @@
+{
+  "question_id": 73,
+  "verdict": "pass",
+  "analytical_verdict": "pass",
+  "reason": "Candidate returns the same 10 products and inventory values in the same ranked order, with only an extra ProductKey column and equivalent gap calculation.",
+  "skipped_judge": false,
+  "judge_tokens_in": 5887,
+  "judge_tokens_out": 88,
+  "judge_latency_ms": 2246,
+  "judge_model": "k3.2-flash",
+  "judge_protocol": "analytical-v10",
+  "system": "codex_gpt_6_3_astra_semantic"
+}

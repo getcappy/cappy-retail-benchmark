@@ -1,0 +1,25 @@
+{
+  "question_id": 17,
+  "model": "gpt-6.3-astra",
+  "sql": "SELECT\n    if(toDayOfWeek(DateKey) IN (6, 7), 'Weekend', 'Weekday') AS day_type,\n    round(100.0 * sum(SalesAmount) / nullIf(sum(sum(SalesAmount)) OVER (), 0), 2) AS sales_percentage\nFROM retail.FactSales\nGROUP BY day_type\nORDER BY day_type;",
+  "tokens_in": 13077,
+  "tokens_out": 82,
+  "latency_ms_gen": 7102,
+  "latency_ms_exec": 15,
+  "variant": "raw",
+  "rows": [
+    [
+      "Weekday",
+      71.5
+    ],
+    [
+      "Weekend",
+      28.5
+    ]
+  ],
+  "columns": [
+    "day_type",
+    "sales_percentage"
+  ],
+  "row_count": 2
+}

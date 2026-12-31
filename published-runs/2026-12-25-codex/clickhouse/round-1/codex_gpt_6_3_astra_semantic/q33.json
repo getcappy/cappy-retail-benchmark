@@ -1,0 +1,720 @@
+{
+  "question_id": 33,
+  "model": "gpt-6.3-astra",
+  "sql": "WITH order_products AS (\n    SELECT DISTINCT\n        SalesOrderNumber,\n        ProductKey\n    FROM retail.FactOnlineSales\n    WHERE SalesQuantity > 0\n),\nproduct_pairs AS (\n    SELECT\n        a.ProductKey AS ProductKey1,\n        b.ProductKey AS ProductKey2,\n        count() AS OrdersTogether\n    FROM order_products AS a\n    INNER JOIN order_products AS b\n        ON a.SalesOrderNumber = b.SalesOrderNumber\n    WHERE a.ProductKey < b.ProductKey\n    GROUP BY a.ProductKey, b.ProductKey\n)\nSELECT\n    pp.ProductKey1,\n    p1.ProductName AS ProductName1,\n    pp.ProductKey2,\n    p2.ProductName AS ProductName2,\n    pp.OrdersTogether\nFROM product_pairs AS pp\nINNER JOIN retail.DimProduct AS p1\n    ON pp.ProductKey1 = p1.ProductKey\nINNER JOIN retail.DimProduct AS p2\n    ON pp.ProductKey2 = p2.ProductKey\nORDER BY pp.OrdersTogether DESC, pp.ProductKey1, pp.ProductKey2;",
+  "tokens_in": 15546,
+  "tokens_out": 250,
+  "latency_ms_gen": 11415,
+  "latency_ms_exec": 1159,
+  "variant": "semantic",
+  "rows": [
+    [
+      153,
+      "Adventure Works 26\" 720p LCD HDTV M140 Silver",
+      176,
+      "SV 16xDVD M360 Black",
+      269201
+    ],
+    [
+      1052,
+      "A. Datum SLR Camera X137 Grey",
+      1293,
+      "Contoso Telephoto Conversion Lens X400 Silver",
+      112247
+    ],
+    [
+      66,
+      "NT Bluetooth Stereo Headphones E52 Blue",
+      1052,
+      "A. Datum SLR Camera X137 Grey",
+      73564
+    ],
+    [
+      8,
+      "Contoso 4G MP3 Player E400 Silver",
+      1052,
+      "A. Datum SLR Camera X137 Grey",
+      73549
+    ],
+    [
+      66,
+      "NT Bluetooth Stereo Headphones E52 Blue",
+      1293,
+      "Contoso Telephoto Conversion Lens X400 Silver",
+      73534
+    ],
+    [
+      8,
+      "Contoso 4G MP3 Player E400 Silver",
+      1293,
+      "Contoso Telephoto Conversion Lens X400 Silver",
+      73519
+    ],
+    [
+      8,
+      "Contoso 4G MP3 Player E400 Silver",
+      66,
+      "NT Bluetooth Stereo Headphones E52 Blue",
+      73505
+    ],
+    [
+      176,
+      "SV 16xDVD M360 Black",
+      1052,
+      "A. Datum SLR Camera X137 Grey",
+      37571
+    ],
+    [
+      153,
+      "Adventure Works 26\" 720p LCD HDTV M140 Silver",
+      1052,
+      "A. Datum SLR Camera X137 Grey",
+      37569
+    ],
+    [
+      176,
+      "SV 16xDVD M360 Black",
+      1293,
+      "Contoso Telephoto Conversion Lens X400 Silver",
+      37454
+    ],
+    [
+      153,
+      "Adventure Works 26\" 720p LCD HDTV M140 Silver",
+      1293,
+      "Contoso Telephoto Conversion Lens X400 Silver",
+      37452
+    ],
+    [
+      66,
+      "NT Bluetooth Stereo Headphones E52 Blue",
+      153,
+      "Adventure Works 26\" 720p LCD HDTV M140 Silver",
+      24676
+    ],
+    [
+      66,
+      "NT Bluetooth Stereo Headphones E52 Blue",
+      176,
+      "SV 16xDVD M360 Black",
+      24674
+    ],
+    [
+      8,
+      "Contoso 4G MP3 Player E400 Silver",
+      153,
+      "Adventure Works 26\" 720p LCD HDTV M140 Silver",
+      24613
+    ],
+    [
+      8,
+      "Contoso 4G MP3 Player E400 Silver",
+      176,
+      "SV 16xDVD M360 Black",
+      24611
+    ],
+    [
+      153,
+      "Adventure Works 26\" 720p LCD HDTV M140 Silver",
+      1666,
+      "MGS Hand Games for Office worker L299 Yellow",
+      3569
+    ],
+    [
+      176,
+      "SV 16xDVD M360 Black",
+      1666,
+      "MGS Hand Games for Office worker L299 Yellow",
+      3569
+    ],
+    [
+      153,
+      "Adventure Works 26\" 720p LCD HDTV M140 Silver",
+      1672,
+      "MGS Hand Games for Office worker L299 Black",
+      3498
+    ],
+    [
+      176,
+      "SV 16xDVD M360 Black",
+      1672,
+      "MGS Hand Games for Office worker L299 Black",
+      3498
+    ],
+    [
+      153,
+      "Adventure Works 26\" 720p LCD HDTV M140 Silver",
+      1700,
+      "SV Hand Games women M40 Red",
+      3298
+    ],
+    [
+      176,
+      "SV 16xDVD M360 Black",
+      1700,
+      "SV Hand Games women M40 Red",
+      3298
+    ],
+    [
+      153,
+      "Adventure Works 26\" 720p LCD HDTV M140 Silver",
+      1682,
+      "MGS Hand Games women M400 Silver",
+      3272
+    ],
+    [
+      176,
+      "SV 16xDVD M360 Black",
+      1682,
+      "MGS Hand Games women M400 Silver",
+      3272
+    ],
+    [
+      153,
+      "Adventure Works 26\" 720p LCD HDTV M140 Silver",
+      1694,
+      "SV Hand Games women M40 Black",
+      3230
+    ],
+    [
+      176,
+      "SV 16xDVD M360 Black",
+      1694,
+      "SV Hand Games women M40 Black",
+      3230
+    ],
+    [
+      153,
+      "Adventure Works 26\" 720p LCD HDTV M140 Silver",
+      1706,
+      "SV Hand Games women M40 Silver",
+      3053
+    ],
+    [
+      176,
+      "SV 16xDVD M360 Black",
+      1706,
+      "SV Hand Games women M40 Silver",
+      3053
+    ],
+    [
+      153,
+      "Adventure Works 26\" 720p LCD HDTV M140 Silver",
+      1676,
+      "MGS Hand Games women M400 Red",
+      3052
+    ],
+    [
+      176,
+      "SV 16xDVD M360 Black",
+      1676,
+      "MGS Hand Games women M400 Red",
+      3052
+    ],
+    [
+      153,
+      "Adventure Works 26\" 720p LCD HDTV M140 Silver",
+      1664,
+      "MGS Hand Games women M400 Yellow",
+      3009
+    ],
+    [
+      176,
+      "SV 16xDVD M360 Black",
+      1664,
+      "MGS Hand Games women M400 Yellow",
+      3009
+    ],
+    [
+      153,
+      "Adventure Works 26\" 720p LCD HDTV M140 Silver",
+      1678,
+      "MGS Hand Games for Office worker L299 Red",
+      2894
+    ],
+    [
+      176,
+      "SV 16xDVD M360 Black",
+      1678,
+      "MGS Hand Games for Office worker L299 Red",
+      2894
+    ],
+    [
+      153,
+      "Adventure Works 26\" 720p LCD HDTV M140 Silver",
+      1688,
+      "SV Hand Games women M40 Yellow",
+      2841
+    ],
+    [
+      176,
+      "SV 16xDVD M360 Black",
+      1688,
+      "SV Hand Games women M40 Yellow",
+      2841
+    ],
+    [
+      153,
+      "Adventure Works 26\" 720p LCD HDTV M140 Silver",
+      1670,
+      "MGS Hand Games women M400 Black",
+      2808
+    ],
+    [
+      176,
+      "SV 16xDVD M360 Black",
+      1670,
+      "MGS Hand Games women M400 Black",
+      2808
+    ],
+    [
+      153,
+      "Adventure Works 26\" 720p LCD HDTV M140 Silver",
+      1702,
+      "SV Hand Games for Office worker L28 Red",
+      2455
+    ],
+    [
+      176,
+      "SV 16xDVD M360 Black",
+      1702,
+      "SV Hand Games for Office worker L28 Red",
+      2455
+    ],
+    [
+      153,
+      "Adventure Works 26\" 720p LCD HDTV M140 Silver",
+      1684,
+      "MGS Hand Games for Office worker L299 Silver",
+      2370
+    ],
+    [
+      176,
+      "SV 16xDVD M360 Black",
+      1684,
+      "MGS Hand Games for Office worker L299 Silver",
+      2370
+    ],
+    [
+      153,
+      "Adventure Works 26\" 720p LCD HDTV M140 Silver",
+      1696,
+      "SV Hand Games for Office worker L28 Black",
+      2320
+    ],
+    [
+      176,
+      "SV 16xDVD M360 Black",
+      1696,
+      "SV Hand Games for Office worker L28 Black",
+      2320
+    ],
+    [
+      153,
+      "Adventure Works 26\" 720p LCD HDTV M140 Silver",
+      1690,
+      "SV Hand Games for Office worker L28 Yellow",
+      2280
+    ],
+    [
+      176,
+      "SV 16xDVD M360 Black",
+      1690,
+      "SV Hand Games for Office worker L28 Yellow",
+      2280
+    ],
+    [
+      153,
+      "Adventure Works 26\" 720p LCD HDTV M140 Silver",
+      1665,
+      "MGS Hand Games for 12-16 boys E600 Yellow",
+      1858
+    ],
+    [
+      176,
+      "SV 16xDVD M360 Black",
+      1665,
+      "MGS Hand Games for 12-16 boys E600 Yellow",
+      1858
+    ],
+    [
+      153,
+      "Adventure Works 26\" 720p LCD HDTV M140 Silver",
+      1704,
+      "SV Hand Games for students E40 Silver",
+      1753
+    ],
+    [
+      176,
+      "SV 16xDVD M360 Black",
+      1704,
+      "SV Hand Games for students E40 Silver",
+      1753
+    ],
+    [
+      153,
+      "Adventure Works 26\" 720p LCD HDTV M140 Silver",
+      1695,
+      "SV Hand Games for 12-16 boys E60 Black",
+      1640
+    ],
+    [
+      176,
+      "SV 16xDVD M360 Black",
+      1695,
+      "SV Hand Games for 12-16 boys E60 Black",
+      1640
+    ],
+    [
+      153,
+      "Adventure Works 26\" 720p LCD HDTV M140 Silver",
+      1686,
+      "SV Hand Games for students E40 Yellow",
+      1499
+    ],
+    [
+      176,
+      "SV 16xDVD M360 Black",
+      1686,
+      "SV Hand Games for students E40 Yellow",
+      1499
+    ],
+    [
+      153,
+      "Adventure Works 26\" 720p LCD HDTV M140 Silver",
+      1662,
+      "MGS Hand Games for students E400 Yellow",
+      1492
+    ],
+    [
+      176,
+      "SV 16xDVD M360 Black",
+      1662,
+      "MGS Hand Games for students E400 Yellow",
+      1492
+    ],
+    [
+      153,
+      "Adventure Works 26\" 720p LCD HDTV M140 Silver",
+      1677,
+      "MGS Hand Games for 12-16 boys E600 Red",
+      1481
+    ],
+    [
+      176,
+      "SV 16xDVD M360 Black",
+      1677,
+      "MGS Hand Games for 12-16 boys E600 Red",
+      1481
+    ],
+    [
+      153,
+      "Adventure Works 26\" 720p LCD HDTV M140 Silver",
+      1671,
+      "MGS Hand Games for 12-16 boys E600 Black",
+      1480
+    ],
+    [
+      176,
+      "SV 16xDVD M360 Black",
+      1671,
+      "MGS Hand Games for 12-16 boys E600 Black",
+      1480
+    ],
+    [
+      1052,
+      "A. Datum SLR Camera X137 Grey",
+      1666,
+      "MGS Hand Games for Office worker L299 Yellow",
+      1478
+    ],
+    [
+      1293,
+      "Contoso Telephoto Conversion Lens X400 Silver",
+      1666,
+      "MGS Hand Games for Office worker L299 Yellow",
+      1478
+    ],
+    [
+      153,
+      "Adventure Works 26\" 720p LCD HDTV M140 Silver",
+      1692,
+      "SV Hand Games for students E40 Black",
+      1467
+    ],
+    [
+      176,
+      "SV 16xDVD M360 Black",
+      1692,
+      "SV Hand Games for students E40 Black",
+      1467
+    ],
+    [
+      153,
+      "Adventure Works 26\" 720p LCD HDTV M140 Silver",
+      1701,
+      "SV Hand Games for 12-16 boys E60 Red",
+      1454
+    ],
+    [
+      176,
+      "SV 16xDVD M360 Black",
+      1701,
+      "SV Hand Games for 12-16 boys E60 Red",
+      1454
+    ],
+    [
+      1052,
+      "A. Datum SLR Camera X137 Grey",
+      1672,
+      "MGS Hand Games for Office worker L299 Black",
+      1447
+    ],
+    [
+      1293,
+      "Contoso Telephoto Conversion Lens X400 Silver",
+      1672,
+      "MGS Hand Games for Office worker L299 Black",
+      1447
+    ],
+    [
+      153,
+      "Adventure Works 26\" 720p LCD HDTV M140 Silver",
+      1674,
+      "MGS Hand Games for students E400 Red",
+      1402
+    ],
+    [
+      176,
+      "SV 16xDVD M360 Black",
+      1674,
+      "MGS Hand Games for students E400 Red",
+      1402
+    ],
+    [
+      153,
+      "Adventure Works 26\" 720p LCD HDTV M140 Silver",
+      1689,
+      "SV Hand Games for 12-16 boys E60 Yellow",
+      1399
+    ],
+    [
+      176,
+      "SV 16xDVD M360 Black",
+      1689,
+      "SV Hand Games for 12-16 boys E60 Yellow",
+      1399
+    ],
+    [
+      153,
+      "Adventure Works 26\" 720p LCD HDTV M140 Silver",
+      1698,
+      "SV Hand Games for students E40 Red",
+      1382
+    ],
+    [
+      176,
+      "SV 16xDVD M360 Black",
+      1698,
+      "SV Hand Games for students E40 Red",
+      1382
+    ],
+    [
+      153,
+      "Adventure Works 26\" 720p LCD HDTV M140 Silver",
+      1680,
+      "MGS Hand Games for students E400 Silver",
+      1371
+    ],
+    [
+      176,
+      "SV 16xDVD M360 Black",
+      1680,
+      "MGS Hand Games for students E400 Silver",
+      1371
+    ],
+    [
+      1052,
+      "A. Datum SLR Camera X137 Grey",
+      1700,
+      "SV Hand Games women M40 Red",
+      1362
+    ],
+    [
+      1293,
+      "Contoso Telephoto Conversion Lens X400 Silver",
+      1700,
+      "SV Hand Games women M40 Red",
+      1362
+    ],
+    [
+      1052,
+      "A. Datum SLR Camera X137 Grey",
+      1682,
+      "MGS Hand Games women M400 Silver",
+      1354
+    ],
+    [
+      1293,
+      "Contoso Telephoto Conversion Lens X400 Silver",
+      1682,
+      "MGS Hand Games women M400 Silver",
+      1354
+    ],
+    [
+      153,
+      "Adventure Works 26\" 720p LCD HDTV M140 Silver",
+      1668,
+      "MGS Hand Games for students E400 Black",
+      1350
+    ],
+    [
+      176,
+      "SV 16xDVD M360 Black",
+      1668,
+      "MGS Hand Games for students E400 Black",
+      1350
+    ],
+    [
+      1052,
+      "A. Datum SLR Camera X137 Grey",
+      1694,
+      "SV Hand Games women M40 Black",
+      1337
+    ],
+    [
+      1293,
+      "Contoso Telephoto Conversion Lens X400 Silver",
+      1694,
+      "SV Hand Games women M40 Black",
+      1337
+    ],
+    [
+      1052,
+      "A. Datum SLR Camera X137 Grey",
+      1706,
+      "SV Hand Games women M40 Silver",
+      1302
+    ],
+    [
+      1293,
+      "Contoso Telephoto Conversion Lens X400 Silver",
+      1706,
+      "SV Hand Games women M40 Silver",
+      1302
+    ],
+    [
+      1052,
+      "A. Datum SLR Camera X137 Grey",
+      1676,
+      "MGS Hand Games women M400 Red",
+      1275
+    ],
+    [
+      1293,
+      "Contoso Telephoto Conversion Lens X400 Silver",
+      1676,
+      "MGS Hand Games women M400 Red",
+      1275
+    ],
+    [
+      153,
+      "Adventure Works 26\" 720p LCD HDTV M140 Silver",
+      1683,
+      "MGS Hand Games for 12-16 boys E600 Silver",
+      1246
+    ],
+    [
+      176,
+      "SV 16xDVD M360 Black",
+      1683,
+      "MGS Hand Games for 12-16 boys E600 Silver",
+      1246
+    ],
+    [
+      1052,
+      "A. Datum SLR Camera X137 Grey",
+      1664,
+      "MGS Hand Games women M400 Yellow",
+      1241
+    ],
+    [
+      1293,
+      "Contoso Telephoto Conversion Lens X400 Silver",
+      1664,
+      "MGS Hand Games women M400 Yellow",
+      1241
+    ],
+    [
+      1052,
+      "A. Datum SLR Camera X137 Grey",
+      1678,
+      "MGS Hand Games for Office worker L299 Red",
+      1216
+    ],
+    [
+      1293,
+      "Contoso Telephoto Conversion Lens X400 Silver",
+      1678,
+      "MGS Hand Games for Office worker L299 Red",
+      1216
+    ],
+    [
+      1052,
+      "A. Datum SLR Camera X137 Grey",
+      1688,
+      "SV Hand Games women M40 Yellow",
+      1184
+    ],
+    [
+      1293,
+      "Contoso Telephoto Conversion Lens X400 Silver",
+      1688,
+      "SV Hand Games women M40 Yellow",
+      1184
+    ],
+    [
+      1052,
+      "A. Datum SLR Camera X137 Grey",
+      1670,
+      "MGS Hand Games women M400 Black",
+      1171
+    ],
+    [
+      1293,
+      "Contoso Telephoto Conversion Lens X400 Silver",
+      1670,
+      "MGS Hand Games women M400 Black",
+      1171
+    ],
+    [
+      1052,
+      "A. Datum SLR Camera X137 Grey",
+      1702,
+      "SV Hand Games for Office worker L28 Red",
+      1021
+    ],
+    [
+      1293,
+      "Contoso Telephoto Conversion Lens X400 Silver",
+      1702,
+      "SV Hand Games for Office worker L28 Red",
+      1021
+    ],
+    [
+      1052,
+      "A. Datum SLR Camera X137 Grey",
+      1684,
+      "MGS Hand Games for Office worker L299 Silver",
+      994
+    ]
+  ],
+  "columns": [
+    "ProductKey1",
+    "ProductName1",
+    "ProductKey2",
+    "ProductName2",
+    "OrdersTogether"
+  ],
+  "row_count": 100
+}

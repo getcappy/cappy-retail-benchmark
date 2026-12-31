@@ -1,0 +1,293 @@
+{
+  "question_id": 93,
+  "model": "deepseek-flash",
+  "sql": "SELECT\n    p.PromotionKey,\n    p.PromotionName,\n    p.PromotionCategory,\n    p.DiscountPercent,\n    sum(f.SalesQuantity) AS units_sold,\n    sum(f.SalesAmount) AS sales_amount,\n    round(sum(f.SalesAmount) / nullIf(sum(f.SalesQuantity), 0), 2) AS avg_realized_price,\n    (\n        SELECT corr(d, u)\n        FROM (\n            SELECT\n                pr.DiscountPercent AS d,\n                sum(f2.SalesQuantity) AS u\n            FROM retail.FactOnlineSales AS f2\n            INNER JOIN retail.DimPromotion AS pr ON f2.PromotionKey = pr.PromotionKey\n            WHERE f2.PromotionKey != 1\n            GROUP BY pr.PromotionKey, pr.DiscountPercent\n        )\n    ) AS corr_discount_vs_units\nFROM retail.FactOnlineSales AS f\nINNER JOIN retail.DimPromotion AS p ON f.PromotionKey = p.PromotionKey\nWHERE f.PromotionKey != 1\nGROUP BY p.PromotionKey, p.PromotionName, p.PromotionCategory, p.DiscountPercent\nORDER BY p.DiscountPercent DESC, units_sold DESC",
+  "tokens_in": 5935,
+  "tokens_out": 808,
+  "latency_ms_gen": 5814,
+  "latency_ms_exec": 143,
+  "variant": "semantic",
+  "rows": [
+    [
+      10,
+      "European Holiday Promotion",
+      "Store",
+      0.2,
+      454443,
+      99363301.72959936,
+      218.65,
+      -0.004145495985194241
+    ],
+    [
+      24,
+      "Asian Spring Promotion",
+      "Store",
+      0.2,
+      355940,
+      56129786.281598374,
+      157.69,
+      -0.004145495985194241
+    ],
+    [
+      22,
+      "North America Holiday Promotion",
+      "Store",
+      0.2,
+      341431,
+      49869389.42235178,
+      146.06,
+      -0.004145495985194241
+    ],
+    [
+      28,
+      "European Holiday Promotion",
+      "Store",
+      0.2,
+      322045,
+      51253538.515157804,
+      159.15,
+      -0.004145495985194241
+    ],
+    [
+      19,
+      "European Holiday Promotion",
+      "Store",
+      0.2,
+      321983,
+      61835801.64156884,
+      192.05,
+      -0.004145495985194241
+    ],
+    [
+      4,
+      "North America Holiday Promotion",
+      "Store",
+      0.2,
+      282324,
+      65740659.76958869,
+      232.86,
+      -0.004145495985194241
+    ],
+    [
+      13,
+      "North America Holiday Promotion",
+      "Store",
+      0.2,
+      266968,
+      55051363.70235984,
+      206.21,
+      -0.004145495985194241
+    ],
+    [
+      15,
+      "Asian Spring Promotion",
+      "Store",
+      0.2,
+      247977,
+      51885512.66877396,
+      209.24,
+      -0.004145495985194241
+    ],
+    [
+      6,
+      "Asian Spring Promotion",
+      "Store",
+      0.2,
+      218952,
+      48839948.638368756,
+      223.06,
+      -0.004145495985194241
+    ],
+    [
+      14,
+      "Asian Holiday Promotion",
+      "Store",
+      0.15,
+      406953,
+      75035762.38182539,
+      184.38,
+      -0.004145495985194241
+    ],
+    [
+      5,
+      "Asian Holiday Promotion",
+      "Store",
+      0.15,
+      403877,
+      94149655.6441673,
+      233.11,
+      -0.004145495985194241
+    ],
+    [
+      23,
+      "Asian Holiday Promotion",
+      "Store",
+      0.15,
+      369089,
+      53561468.69811882,
+      145.12,
+      -0.004145495985194241
+    ],
+    [
+      21,
+      "North America Back-to-School Promotion",
+      "Store",
+      0.1,
+      486863,
+      78974980.30068646,
+      162.21,
+      -0.004145495985194241
+    ],
+    [
+      3,
+      "North America Back-to-School Promotion",
+      "Store",
+      0.1,
+      412008,
+      104359578.59883991,
+      253.3,
+      -0.004145495985194241
+    ],
+    [
+      12,
+      "North America Back-to-School Promotion",
+      "Store",
+      0.1,
+      368256,
+      87516089.69038965,
+      237.65,
+      -0.004145495985194241
+    ],
+    [
+      25,
+      "Asian Summer Promotion",
+      "Store",
+      0.1,
+      325534,
+      53118242.83441688,
+      163.17,
+      -0.004145495985194241
+    ],
+    [
+      27,
+      "European Back-to-Scholl Promotion",
+      "Store",
+      0.1,
+      238764,
+      42398957.962820806,
+      177.58,
+      -0.004145495985194241
+    ],
+    [
+      16,
+      "Asian Summer Promotion",
+      "Store",
+      0.1,
+      223596,
+      50238915.61677863,
+      224.69,
+      -0.004145495985194241
+    ],
+    [
+      7,
+      "Asian Summer Promotion",
+      "Store",
+      0.1,
+      197796,
+      49563721.5084049,
+      250.58,
+      -0.004145495985194241
+    ],
+    [
+      9,
+      "European Back-to-Scholl Promotion",
+      "Store",
+      0.1,
+      187541,
+      49899673.780209266,
+      266.07,
+      -0.004145495985194241
+    ],
+    [
+      18,
+      "European Back-to-Scholl Promotion",
+      "Store",
+      0.1,
+      174159,
+      40935028.01220865,
+      235.04,
+      -0.004145495985194241
+    ],
+    [
+      8,
+      "European Spring Promotion",
+      "Store",
+      0.07,
+      410028,
+      103287507.52077365,
+      251.9,
+      -0.004145495985194241
+    ],
+    [
+      26,
+      "European Spring Promotion",
+      "Store",
+      0.07,
+      368103,
+      63453247.470962234,
+      172.38,
+      -0.004145495985194241
+    ],
+    [
+      17,
+      "European Spring Promotion",
+      "Store",
+      0.07,
+      306660,
+      74151784.68959466,
+      241.8,
+      -0.004145495985194241
+    ],
+    [
+      2,
+      "North America Spring Promotion",
+      "Store",
+      0.05,
+      388497,
+      98785569.16752923,
+      254.28,
+      -0.004145495985194241
+    ],
+    [
+      20,
+      "North America Spring Promotion",
+      "Store",
+      0.05,
+      333877,
+      63479073.88532241,
+      190.13,
+      -0.004145495985194241
+    ],
+    [
+      11,
+      "North America Spring Promotion",
+      "Store",
+      0.05,
+      245574,
+      59551420.40552257,
+      242.5,
+      -0.004145495985194241
+    ]
+  ],
+  "columns": [
+    "p.PromotionKey",
+    "PromotionName",
+    "PromotionCategory",
+    "DiscountPercent",
+    "units_sold",
+    "sales_amount",
+    "avg_realized_price",
+    "corr_discount_vs_units"
+  ],
+  "row_count": 27
+}

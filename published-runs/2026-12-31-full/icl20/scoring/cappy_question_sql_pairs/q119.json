@@ -1,0 +1,13 @@
+{
+  "question_id": 119,
+  "verdict": "pass",
+  "analytical_verdict": "pass",
+  "reason": "Both countries match in the required order and all requested metrics agree within allowed display rounding, with only extra informational columns added.",
+  "skipped_judge": false,
+  "judge_tokens_in": 6822,
+  "judge_tokens_out": 357,
+  "judge_latency_ms": 2825,
+  "judge_model": "k3.2-flash",
+  "judge_protocol": "analytical-v10",
+  "system": "cappy_question_sql_pairs"
+}

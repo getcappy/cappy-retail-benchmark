@@ -1,0 +1,13 @@
+{
+  "question_id": 17,
+  "verdict": "fail",
+  "analytical_verdict": "fail",
+  "reason": "The candidate queries FactSales instead of FactOnlineSales, producing different sales totals and nonmatching category labels, so the near-equal percentages do not make it equivalent.",
+  "skipped_judge": false,
+  "judge_tokens_in": 5301,
+  "judge_tokens_out": 996,
+  "judge_latency_ms": 8614,
+  "judge_model": "k3.2-flash",
+  "judge_protocol": "analytical-v10",
+  "system": "codex_deepseek_flash_raw"
+}

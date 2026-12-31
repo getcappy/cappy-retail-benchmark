@@ -1,0 +1,293 @@
+{
+  "question_id": 93,
+  "model": "gpt-6.3-astra",
+  "sql": "WITH promotion_sales AS (\n    SELECT\n        p.PromotionKey,\n        p.PromotionName,\n        p.DiscountPercent,\n        SUM(s.SalesQuantity) AS total_units_sold,\n        COUNT(DISTINCT s.DateKey) AS selling_days,\n        SUM(s.SalesQuantity) * 1.0 / NULLIF(COUNT(DISTINCT s.DateKey), 0) AS avg_daily_units_sold,\n        AVG(s.SalesQuantity) AS avg_units_per_line\n    FROM internal.retail.FactOnlineSales s\n    JOIN internal.retail.DimPromotion p\n        ON s.PromotionKey = p.PromotionKey\n    WHERE p.PromotionKey <> 1\n        AND p.DiscountPercent IS NOT NULL\n    GROUP BY p.PromotionKey, p.PromotionName, p.DiscountPercent\n),\ncorrelations AS (\n    SELECT\n        CORR(DiscountPercent, total_units_sold) AS discount_units_correlation,\n        CORR(DiscountPercent, avg_daily_units_sold) AS discount_daily_units_correlation\n    FROM promotion_sales\n)\nSELECT\n    ps.PromotionName,\n    ROUND(ps.DiscountPercent * 100, 2) AS discount_pct,\n    ps.total_units_sold,\n    ps.selling_days,\n    ROUND(ps.avg_daily_units_sold, 2) AS avg_daily_units_sold,\n    ROUND(ps.avg_units_per_line, 2) AS avg_units_per_line,\n    ROUND(c.discount_units_correlation, 4) AS discount_units_correlation,\n    ROUND(c.discount_daily_units_correlation, 4) AS discount_daily_units_correlation\nFROM promotion_sales ps\nCROSS JOIN correlations c\nORDER BY ps.DiscountPercent ASC, ps.total_units_sold DESC;",
+  "tokens_in": 21172,
+  "tokens_out": 362,
+  "latency_ms_gen": 18431,
+  "latency_ms_exec": 437,
+  "variant": "semantic",
+  "rows": [
+    [
+      "North America Spring Promotion",
+      5.0,
+      388497,
+      90,
+      "4316.63",
+      0.99,
+      -0.0041,
+      -0.1434
+    ],
+    [
+      "North America Spring Promotion",
+      5.0,
+      333877,
+      90,
+      "3709.74",
+      0.99,
+      -0.0041,
+      -0.1434
+    ],
+    [
+      "North America Spring Promotion",
+      5.0,
+      245574,
+      91,
+      "2698.62",
+      0.99,
+      -0.0041,
+      -0.1434
+    ],
+    [
+      "European Spring Promotion",
+      7.0,
+      410028,
+      89,
+      "4607.06",
+      0.99,
+      -0.0041,
+      -0.1434
+    ],
+    [
+      "European Spring Promotion",
+      7.0,
+      368103,
+      89,
+      "4135.99",
+      0.99,
+      -0.0041,
+      -0.1434
+    ],
+    [
+      "European Spring Promotion",
+      7.0,
+      306660,
+      90,
+      "3407.33",
+      0.99,
+      -0.0041,
+      -0.1434
+    ],
+    [
+      "North America Back-to-School Promotion",
+      10.0,
+      486863,
+      92,
+      "5291.99",
+      0.99,
+      -0.0041,
+      -0.1434
+    ],
+    [
+      "North America Back-to-School Promotion",
+      10.0,
+      412008,
+      92,
+      "4478.35",
+      0.99,
+      -0.0041,
+      -0.1434
+    ],
+    [
+      "North America Back-to-School Promotion",
+      10.0,
+      368256,
+      92,
+      "4002.78",
+      0.99,
+      -0.0041,
+      -0.1434
+    ],
+    [
+      "Asian Summer Promotion",
+      10.0,
+      325534,
+      61,
+      "5336.62",
+      0.99,
+      -0.0041,
+      -0.1434
+    ],
+    [
+      "European Back-to-Scholl Promotion",
+      10.0,
+      238764,
+      61,
+      "3914.16",
+      0.99,
+      -0.0041,
+      -0.1434
+    ],
+    [
+      "Asian Summer Promotion",
+      10.0,
+      223596,
+      61,
+      "3665.51",
+      0.99,
+      -0.0041,
+      -0.1434
+    ],
+    [
+      "Asian Summer Promotion",
+      10.0,
+      197796,
+      61,
+      "3242.56",
+      0.99,
+      -0.0041,
+      -0.1434
+    ],
+    [
+      "European Back-to-Scholl Promotion",
+      10.0,
+      187541,
+      61,
+      "3074.44",
+      0.99,
+      -0.0041,
+      -0.1434
+    ],
+    [
+      "European Back-to-Scholl Promotion",
+      10.0,
+      174159,
+      61,
+      "2855.07",
+      0.99,
+      -0.0041,
+      -0.1434
+    ],
+    [
+      "Asian Holiday Promotion",
+      15.0,
+      406953,
+      92,
+      "4423.40",
+      0.99,
+      -0.0041,
+      -0.1434
+    ],
+    [
+      "Asian Holiday Promotion",
+      15.0,
+      403877,
+      123,
+      "3283.55",
+      0.99,
+      -0.0041,
+      -0.1434
+    ],
+    [
+      "Asian Holiday Promotion",
+      15.0,
+      369089,
+      92,
+      "4011.84",
+      0.99,
+      -0.0041,
+      -0.1434
+    ],
+    [
+      "European Holiday Promotion",
+      20.0,
+      454443,
+      154,
+      "2950.93",
+      0.99,
+      -0.0041,
+      -0.1434
+    ],
+    [
+      "Asian Spring Promotion",
+      20.0,
+      355940,
+      89,
+      "3999.33",
+      0.99,
+      -0.0041,
+      -0.1434
+    ],
+    [
+      "North America Holiday Promotion",
+      20.0,
+      341431,
+      61,
+      "5597.23",
+      0.99,
+      -0.0041,
+      -0.1434
+    ],
+    [
+      "European Holiday Promotion",
+      20.0,
+      322045,
+      123,
+      "2618.25",
+      0.99,
+      -0.0041,
+      -0.1434
+    ],
+    [
+      "European Holiday Promotion",
+      20.0,
+      321983,
+      123,
+      "2617.75",
+      0.99,
+      -0.0041,
+      -0.1434
+    ],
+    [
+      "North America Holiday Promotion",
+      20.0,
+      282324,
+      61,
+      "4628.26",
+      0.99,
+      -0.0041,
+      -0.1434
+    ],
+    [
+      "North America Holiday Promotion",
+      20.0,
+      266968,
+      61,
+      "4376.52",
+      0.99,
+      -0.0041,
+      -0.1434
+    ],
+    [
+      "Asian Spring Promotion",
+      20.0,
+      247977,
+      90,
+      "2755.30",
+      0.99,
+      -0.0041,
+      -0.1434
+    ],
+    [
+      "Asian Spring Promotion",
+      20.0,
+      218952,
+      89,
+      "2460.13",
+      0.99,
+      -0.0041,
+      -0.1434
+    ]
+  ],
+  "columns": [
+    "PromotionName",
+    "discount_pct",
+    "total_units_sold",
+    "selling_days",
+    "avg_daily_units_sold",
+    "avg_units_per_line",
+    "discount_units_correlation",
+    "discount_daily_units_correlation"
+  ],
+  "row_count": 27
+}

@@ -1,0 +1,13 @@
+{
+  "question_id": 99,
+  "verdict": "fail",
+  "analytical_verdict": "fail",
+  "reason": "Candidate uses FactSales and calendar weekends instead of FactOnlineSales and IsWorkDay, producing different categories of values that do not reconcile with the reference.",
+  "skipped_judge": false,
+  "judge_tokens_in": 5023,
+  "judge_tokens_out": 122,
+  "judge_latency_ms": 2449,
+  "judge_model": "k3.2-flash",
+  "judge_protocol": "cube-4c37310-kimi",
+  "system": "codex_deepseek_flash_raw"
+}

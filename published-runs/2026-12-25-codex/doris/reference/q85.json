@@ -1,0 +1,97 @@
+{
+  "question_id": 85,
+  "exec_ms": 64,
+  "error": null,
+  "sql": "WITH quotas AS (SELECT StoreKey, SUM(SalesAmountQuota) AS quota_amt FROM internal.retail.FactSalesQuota WHERE YEAR(DateKey) = 2009 AND ScenarioKey = 2 GROUP BY StoreKey), actuals AS (SELECT StoreKey, SUM(SalesAmount) AS actual_amt FROM internal.retail.FactSales WHERE YEAR(DateKey) = 2009 GROUP BY StoreKey), perf AS (SELECT s.StoreKey AS store_key, s.StoreName, a.actual_amt, q.quota_amt, a.actual_amt * 100.0 / NULLIF(q.quota_amt, 0) AS attainment_pct FROM actuals AS a JOIN quotas AS q USING (StoreKey) JOIN internal.retail.DimStore AS s ON s.StoreKey = a.StoreKey WHERE q.quota_amt > 0) SELECT * FROM ((SELECT 'TOP' AS bucket, store_key, StoreName, actual_amt, quota_amt, attainment_pct FROM perf ORDER BY attainment_pct DESC LIMIT 5) UNION ALL (SELECT 'BOTTOM' AS bucket, store_key, StoreName, actual_amt, quota_amt, attainment_pct FROM perf ORDER BY CASE WHEN attainment_pct IS NULL THEN 1 ELSE 0 END, attainment_pct ASC LIMIT 5)) AS _doris_subquery ORDER BY CASE WHEN bucket IS NULL THEN 1 ELSE 0 END, bucket, attainment_pct DESC",
+  "rows": [
+    [
+      "BOTTOM",
+      216,
+      "Contoso Marseille Store",
+      3645384.6200999855,
+      3077577.9022000018,
+      118.44979187997444
+    ],
+    [
+      "BOTTOM",
+      206,
+      "Contoso Manchester Store",
+      4993712.183699987,
+      4215889.3692000015,
+      118.44979187979933
+    ],
+    [
+      "BOTTOM",
+      245,
+      "Contoso Bucharest Store",
+      4950364.811799996,
+      4179293.803099999,
+      118.44979187938529
+    ],
+    [
+      "BOTTOM",
+      227,
+      "Contoso Naples Store",
+      4619530.0125,
+      3899989.978300005,
+      118.4497918764817
+    ],
+    [
+      "BOTTOM",
+      223,
+      "Contoso Venezia Store",
+      1614187.7529999996,
+      1362761.1564000018,
+      118.44979183763866
+    ],
+    [
+      "TOP",
+      255,
+      "Contoso New Delhi Store",
+      13707108.436000075,
+      11231756.369300017,
+      122.03886894721103
+    ],
+    [
+      "TOP",
+      307,
+      "Contoso Asia Online Store",
+      339364204.3653053,
+      278078785.3216021,
+      122.03886893882456
+    ],
+    [
+      "TOP",
+      310,
+      "Contoso Asia Reseller",
+      191594222.99260402,
+      156994426.98949876,
+      122.0388689373156
+    ],
+    [
+      "TOP",
+      297,
+      "Contoso Moscow  No.2 Store",
+      13260170.94940006,
+      10865530.847199988,
+      122.03886893218075
+    ],
+    [
+      "TOP",
+      251,
+      "Contoso Singapore Store",
+      13167637.06800004,
+      10789707.561000012,
+      122.03886892722824
+    ]
+  ],
+  "columns": [
+    "bucket",
+    "store_key",
+    "StoreName",
+    "actual_amt",
+    "quota_amt",
+    "attainment_pct"
+  ],
+  "row_count": 10
+}

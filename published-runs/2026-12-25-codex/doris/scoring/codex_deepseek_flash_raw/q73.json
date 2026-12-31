@@ -1,0 +1,13 @@
+{
+  "question_id": 73,
+  "verdict": "fail",
+  "analytical_verdict": "fail",
+  "reason": "The candidate sums inventory across all dates instead of using the latest inventory per store and product, producing different gaps and rankings.",
+  "skipped_judge": false,
+  "judge_tokens_in": 5812,
+  "judge_tokens_out": 108,
+  "judge_latency_ms": 2295,
+  "judge_model": "k3.2-flash",
+  "judge_protocol": "analytical-v10",
+  "system": "codex_deepseek_flash_raw"
+}

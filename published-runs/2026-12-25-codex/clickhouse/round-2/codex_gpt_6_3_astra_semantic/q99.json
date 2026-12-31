@@ -1,0 +1,76 @@
+{
+  "question_id": 99,
+  "model": "gpt-6.3-astra",
+  "sql": "WITH daily_sales AS\n(\n    SELECT\n        s.DateKey,\n        sc.ProductCategoryKey,\n        sum(s.SalesAmount) AS day_total\n    FROM retail.FactOnlineSales AS s\n    INNER JOIN retail.DimProduct AS p\n        ON s.ProductKey = p.ProductKey\n    INNER JOIN retail.DimProductSubcategory AS sc\n        ON p.ProductSubcategoryKey = sc.ProductSubcategoryKey\n    GROUP BY s.DateKey, sc.ProductCategoryKey\n),\ncategory_averages AS\n(\n    SELECT\n        c.ProductCategoryKey,\n        c.ProductCategoryName,\n        avgIf(ifNull(ds.day_total, 0), d.IsWorkDay = 'WeekEnd') AS avg_weekend_sales,\n        avgIf(ifNull(ds.day_total, 0), d.IsWorkDay = 'WorkDay') AS avg_weekday_sales\n    FROM retail.DimProductCategory AS c\n    CROSS JOIN retail.DimDate AS d\n    LEFT JOIN daily_sales AS ds\n        ON ds.ProductCategoryKey = c.ProductCategoryKey\n        AND ds.DateKey = d.DateKey\n    WHERE d.DateKey BETWEEN\n        (SELECT min(DateKey) FROM retail.FactOnlineSales)\n        AND (SELECT max(DateKey) FROM retail.FactOnlineSales)\n    GROUP BY c.ProductCategoryKey, c.ProductCategoryName\n)\nSELECT\n    ProductCategoryName,\n    round(avg_weekend_sales, 2) AS avg_weekend_daily_sales,\n    round(avg_weekday_sales, 2) AS avg_weekday_daily_sales,\n    round(avg_weekend_sales - avg_weekday_sales, 2) AS sales_difference,\n    round(\n        (avg_weekend_sales - avg_weekday_sales) * 100.0\n        / nullIf(avg_weekday_sales, 0),\n        2\n    ) AS weekend_uplift_pct\nFROM category_averages\nORDER BY weekend_uplift_pct DESC;",
+  "tokens_in": 15550,
+  "tokens_out": 417,
+  "latency_ms_gen": 17578,
+  "latency_ms_exec": 59,
+  "variant": "semantic",
+  "rows": [
+    [
+      "Audio",
+      34030.71,
+      33468.29,
+      562.42,
+      1.68
+    ],
+    [
+      "Cameras and camcorders",
+      548909.82,
+      544738.68,
+      4171.14,
+      0.77
+    ],
+    [
+      "TV and Video",
+      376125.01,
+      376215.81,
+      -90.8,
+      -0.02
+    ],
+    [
+      "Home Appliances",
+      759549.91,
+      761393.12,
+      -1843.22,
+      -0.24
+    ],
+    [
+      "Computers",
+      439355.84,
+      440673.19,
+      -1317.35,
+      -0.3
+    ],
+    [
+      "Games and Toys",
+      5505.49,
+      5522.44,
+      -16.95,
+      -0.31
+    ],
+    [
+      "Cell phones",
+      150134.73,
+      151621.4,
+      -1486.67,
+      -0.98
+    ],
+    [
+      "Music, Movies and Audio Books",
+      26857.82,
+      28018.02,
+      -1160.2,
+      -4.14
+    ]
+  ],
+  "columns": [
+    "ProductCategoryName",
+    "avg_weekend_daily_sales",
+    "avg_weekday_daily_sales",
+    "sales_difference",
+    "weekend_uplift_pct"
+  ],
+  "row_count": 8
+}

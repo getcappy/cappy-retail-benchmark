@@ -1,0 +1,13 @@
+{
+  "question_id": 16,
+  "verdict": "pass",
+  "analytical_verdict": "pass",
+  "reason": "Candidate returns the same per-year online sales totals for 2008 and 2009, with only negligible floating-point differences.",
+  "skipped_judge": false,
+  "judge_tokens_in": 3969,
+  "judge_tokens_out": 110,
+  "judge_latency_ms": 2024,
+  "judge_model": "k3.2-flash",
+  "judge_protocol": "cube-4c37310-kimi",
+  "system": "codex_gpt_6_3_astra_semantic"
+}

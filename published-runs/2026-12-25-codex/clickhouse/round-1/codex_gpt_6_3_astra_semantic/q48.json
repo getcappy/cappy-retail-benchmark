@@ -1,0 +1,21 @@
+{
+  "question_id": 48,
+  "model": "gpt-6.3-astra",
+  "sql": "WITH daily_sales AS\n(\n    SELECT\n        DateKey,\n        sum(SalesAmount) AS daily_sales_amount\n    FROM retail.FactOnlineSales\n    GROUP BY DateKey\n),\ndaily_outages AS\n(\n    SELECT\n        DateKey,\n        count() AS outage_count,\n        sum(ifNull(DownTime, 0)) AS downtime_minutes\n    FROM retail.FactITSLA\n    GROUP BY DateKey\n)\nSELECT\n    corr(ifNull(o.outage_count, 0), s.daily_sales_amount) AS outage_count_sales_correlation,\n    corr(ifNull(o.downtime_minutes, 0), s.daily_sales_amount) AS downtime_sales_correlation\nFROM daily_sales AS s\nLEFT JOIN daily_outages AS o ON s.DateKey = o.DateKey;",
+  "tokens_in": 15539,
+  "tokens_out": 182,
+  "latency_ms_gen": 12746,
+  "latency_ms_exec": 25,
+  "variant": "semantic",
+  "rows": [
+    [
+      -0.3007278802617915,
+      -0.09893463311660458
+    ]
+  ],
+  "columns": [
+    "outage_count_sales_correlation",
+    "downtime_sales_correlation"
+  ],
+  "row_count": 1
+}

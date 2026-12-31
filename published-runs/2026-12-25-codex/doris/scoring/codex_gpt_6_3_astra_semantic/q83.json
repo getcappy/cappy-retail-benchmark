@@ -1,0 +1,13 @@
+{
+  "question_id": 83,
+  "verdict": "pass",
+  "analytical_verdict": "pass",
+  "reason": "The candidate correctly reports the 2007 cohort size and the matching 2008 and 2008–2009 retained counts, omitting only nonessential percentage columns.",
+  "skipped_judge": false,
+  "judge_tokens_in": 5590,
+  "judge_tokens_out": 276,
+  "judge_latency_ms": 2655,
+  "judge_model": "k3.2-flash",
+  "judge_protocol": "analytical-v10",
+  "system": "codex_gpt_6_3_astra_semantic"
+}

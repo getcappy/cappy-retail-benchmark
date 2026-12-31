@@ -1,0 +1,13 @@
+{
+  "question_id": 34,
+  "verdict": "fail",
+  "analytical_verdict": "fail",
+  "reason": "The candidate’s inventory-to-sales join inflates COGS and uses a different unit-cost basis, producing turnover ratios that neither match nor aggregate to the reference values.",
+  "skipped_judge": false,
+  "judge_tokens_in": 11466,
+  "judge_tokens_out": 531,
+  "judge_latency_ms": 5829,
+  "judge_model": "k3.2-flash",
+  "judge_protocol": "analytical-v10",
+  "system": "codex_gpt_6_3_astra_semantic"
+}

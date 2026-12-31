@@ -1,0 +1,13 @@
+{
+  "question_id": 56,
+  "verdict": "pass",
+  "analytical_verdict": "pass",
+  "reason": "The candidate computes the exact same average yearly income over the full customer table, matching the reference value.",
+  "skipped_judge": false,
+  "judge_tokens_in": 5029,
+  "judge_tokens_out": 81,
+  "judge_latency_ms": 1535,
+  "judge_model": "k3.2-flash",
+  "judge_protocol": "analytical-v10",
+  "system": "codex_deepseek_flash_raw"
+}

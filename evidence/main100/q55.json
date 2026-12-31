@@ -1,0 +1,81 @@
+{
+  "question_id": 55,
+  "reference": {
+    "sql": "SELECT COUNT(*) AS female_customers FROM internal.retail.DimCustomer WHERE Gender = 'F'",
+    "columns": [
+      "female_customers"
+    ],
+    "row_count": 1,
+    "rows": [
+      [
+        9344
+      ]
+    ]
+  },
+  "arms": {
+    "cappy-raw": {
+      "verdict": "pass",
+      "analytical_verdict": "pass",
+      "reason": "The response explicitly states 9,344 female customers, matching the reference, and its supporting gender breakdown confirms that value.",
+      "skipped_judge": false,
+      "outputs": [
+        {
+          "type": "text",
+          "text": "There are **9,344 female customers** in DimCustomer (<citation-number id=\"query_cfdab17345d1ac32\" column=\"customer_count\">9344</citation-number>), out of 18,869 customers total — slightly below the 9,525 male customers.\n\nLet me know if you'd like to break this down further."
+        }
+      ],
+      "results": {
+        "query_cfdab17345d1ac32": {
+          "sql": "SELECT Gender, COUNT(*) AS customer_count\nFROM internal.retail.DimCustomer\nGROUP BY Gender\nORDER BY customer_count DESC",
+          "columns": [
+            "Gender",
+            "customer_count"
+          ],
+          "row_count": 2,
+          "rows": [
+            [
+              "M",
+              9525
+            ],
+            [
+              "F",
+              9344
+            ]
+          ]
+        }
+      }
+    },
+    "cappy-sem": {
+      "verdict": "pass",
+      "analytical_verdict": "pass",
+      "reason": "The delivered answer explicitly and correctly reports 9,344 female customers, which is also supported by the female row in the linked grouped results.",
+      "skipped_judge": false,
+      "outputs": [
+        {
+          "type": "text",
+          "text": "There are **9,344 female customers** in the database (<citation-number id=\"query_aff5e1e8d3bcca7b\" column=\"customer_count\">9344</citation-number>), out of 18,869 total customers — 49.5% of the customer base, with the remaining 9,525 recorded as male.\n\nLet me know if you'd like this broken down by region, income, education, or purchase activity."
+        }
+      ],
+      "results": {
+        "query_aff5e1e8d3bcca7b": {
+          "sql": "SELECT Gender, COUNT(*) AS customer_count\nFROM internal.retail.DimCustomer\nGROUP BY Gender\nORDER BY customer_count DESC",
+          "columns": [
+            "Gender",
+            "customer_count"
+          ],
+          "row_count": 2,
+          "rows": [
+            [
+              "M",
+              9525
+            ],
+            [
+              "F",
+              9344
+            ]
+          ]
+        }
+      }
+    }
+  }
+}

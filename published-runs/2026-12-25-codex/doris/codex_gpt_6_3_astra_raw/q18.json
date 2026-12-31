@@ -1,0 +1,25 @@
+{
+  "question_id": 18,
+  "model": "gpt-6.3-astra",
+  "sql": "SELECT\n    p.PromotionType,\n    SUM(s.DiscountAmount) AS TotalDiscountAmount\nFROM internal.retail.`FactSales` AS s\nJOIN internal.retail.`DimPromotion` AS p\n    ON s.PromotionKey = p.PromotionKey\nGROUP BY p.PromotionType\nORDER BY TotalDiscountAmount DESC;",
+  "tokens_in": 18785,
+  "tokens_out": 72,
+  "latency_ms_gen": 6520,
+  "latency_ms_exec": 88,
+  "variant": "raw",
+  "rows": [
+    [
+      "Seasonal Discount",
+      204157104.08439863
+    ],
+    [
+      "No Discount",
+      0.0
+    ]
+  ],
+  "columns": [
+    "PromotionType",
+    "TotalDiscountAmount"
+  ],
+  "row_count": 2
+}

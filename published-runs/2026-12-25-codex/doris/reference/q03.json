@@ -1,0 +1,15 @@
+{
+  "question_id": 3,
+  "exec_ms": 43,
+  "error": null,
+  "sql": "SELECT COUNT(DISTINCT CustomerKey) FROM internal.retail.FactOnlineSales",
+  "rows": [
+    [
+      18869
+    ]
+  ],
+  "columns": [
+    "COUNT(DISTINCT CustomerKey)"
+  ],
+  "row_count": 1
+}

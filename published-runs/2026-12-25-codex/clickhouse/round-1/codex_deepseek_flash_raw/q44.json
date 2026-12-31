@@ -1,0 +1,41 @@
+{
+  "question_id": 44,
+  "model": "deepseek-flash",
+  "sql": "SELECT\n    year,\n    online_sales,\n    prev_year_sales,\n    round((online_sales - prev_year_sales) / nullIf(prev_year_sales, 0) * 100, 2) AS yoy_growth_pct,\n    multiIf(\n        prev_year_sales = 0, 'No prior year',\n        online_sales > prev_year_sales, 'Growing',\n        online_sales < prev_year_sales, 'Declining',\n        'Flat'\n    ) AS trend\nFROM\n(\n    SELECT\n        year,\n        online_sales,\n        lagInFrame(online_sales, 1, 0) OVER (ORDER BY year) AS prev_year_sales\n    FROM\n    (\n        SELECT\n            d.CalendarYear AS year,\n            sum(f.SalesAmount) AS online_sales\n        FROM retail.FactOnlineSales AS f\n        INNER JOIN retail.DimDate AS d ON f.DateKey = d.DateKey\n        GROUP BY d.CalendarYear\n    )\n)\nORDER BY year",
+  "tokens_in": 3399,
+  "tokens_out": 2315,
+  "latency_ms_gen": 18846,
+  "latency_ms_exec": 30,
+  "variant": "raw",
+  "rows": [
+    [
+      2007,
+      1010803395.0404816,
+      0.0,
+      null,
+      "No prior year"
+    ],
+    [
+      2008,
+      849671203.4244682,
+      1010803395.0404816,
+      -15.94,
+      "Declining"
+    ],
+    [
+      2009,
+      857728031.347297,
+      849671203.4244682,
+      0.95,
+      "Growing"
+    ]
+  ],
+  "columns": [
+    "year",
+    "online_sales",
+    "prev_year_sales",
+    "yoy_growth_pct",
+    "trend"
+  ],
+  "row_count": 3
+}

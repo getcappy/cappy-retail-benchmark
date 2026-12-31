@@ -1,0 +1,13 @@
+{
+  "question_id": 73,
+  "verdict": "fail",
+  "analytical_verdict": "fail",
+  "reason": "The candidate uses only the single global latest inventory date and absolute gaps, producing different products and values from the reference's per-store-product latest inventory and signed gaps.",
+  "skipped_judge": false,
+  "judge_tokens_in": 5838,
+  "judge_tokens_out": 147,
+  "judge_latency_ms": 2377,
+  "judge_model": "k3.2-flash",
+  "judge_protocol": "analytical-v10",
+  "system": "codex_gpt_6_3_astra_raw"
+}

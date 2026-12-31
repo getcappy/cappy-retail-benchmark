@@ -1,0 +1,13 @@
+{
+  "question_id": 86,
+  "verdict": "pass",
+  "analytical_verdict": "pass",
+  "reason": "The candidate returns all 32 subcategory correlations with values matching the reference after rounding to three decimals, plus only an extra key column.",
+  "skipped_judge": false,
+  "judge_tokens_in": 6436,
+  "judge_tokens_out": 1749,
+  "judge_latency_ms": 14361,
+  "judge_model": "k3.2-flash",
+  "judge_protocol": "analytical-v10",
+  "system": "codex_deepseek_flash_semantic"
+}

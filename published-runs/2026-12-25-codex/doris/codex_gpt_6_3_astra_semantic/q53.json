@@ -1,0 +1,19 @@
+{
+  "question_id": 53,
+  "model": "gpt-6.3-astra",
+  "sql": "SELECT COUNT(DISTINCT SalesOrderNumber) AS online_order_count\nFROM internal.retail.FactOnlineSales\nWHERE DateKey >= '2009-01-01'\n  AND DateKey < '2010-01-01';",
+  "tokens_in": 21170,
+  "tokens_out": 52,
+  "latency_ms_gen": 14360,
+  "latency_ms_exec": 89,
+  "variant": "semantic",
+  "rows": [
+    [
+      378070
+    ]
+  ],
+  "columns": [
+    "online_order_count"
+  ],
+  "row_count": 1
+}

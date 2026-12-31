@@ -1,0 +1,13 @@
+{
+  "question_id": 19,
+  "verdict": "pass",
+  "analytical_verdict": "pass",
+  "reason": "Candidate returns the same gender groups and average order values, with only negligible floating-point differences and equivalent SQL logic.",
+  "skipped_judge": false,
+  "judge_tokens_in": 5171,
+  "judge_tokens_out": 81,
+  "judge_latency_ms": 2062,
+  "judge_model": "k3.2-flash",
+  "judge_protocol": "analytical-v10",
+  "system": "codex_deepseek_flash_raw"
+}

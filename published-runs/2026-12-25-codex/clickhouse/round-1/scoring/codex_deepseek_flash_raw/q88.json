@@ -1,0 +1,13 @@
+{
+  "question_id": 88,
+  "verdict": "fail",
+  "analytical_verdict": "fail",
+  "reason": "The candidate sums sales across all years rather than restricting total spend to 2009, producing different spend values and a different top-20 ranking.",
+  "skipped_judge": false,
+  "judge_tokens_in": 4476,
+  "judge_tokens_out": 183,
+  "judge_latency_ms": 2846,
+  "judge_model": "k3.2-flash",
+  "judge_protocol": "cube-4c37310-kimi",
+  "system": "codex_deepseek_flash_raw"
+}

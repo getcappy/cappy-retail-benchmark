@@ -1,0 +1,13 @@
+{
+  "question_id": 82,
+  "verdict": "fail",
+  "analytical_verdict": "fail",
+  "reason": "Although manager headcounts match, candidate tenure is measured to CURDATE() rather than the reference snapshot date, producing values about 17 years too high and omitting manager titles.",
+  "skipped_judge": false,
+  "judge_tokens_in": 5751,
+  "judge_tokens_out": 770,
+  "judge_latency_ms": 7139,
+  "judge_model": "k3.2-flash",
+  "judge_protocol": "analytical-v10",
+  "system": "codex_deepseek_flash_raw"
+}

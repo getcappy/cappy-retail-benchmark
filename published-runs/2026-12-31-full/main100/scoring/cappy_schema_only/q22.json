@@ -1,0 +1,13 @@
+{
+  "question_id": 22,
+  "verdict": "fail",
+  "analytical_verdict": "fail",
+  "reason": "The candidate excludes anonymous customers and delivers only 30 rows across six countries, rather than the reference's 65 all-customer top-5 rows across 29 countries.",
+  "skipped_judge": false,
+  "judge_tokens_in": 9706,
+  "judge_tokens_out": 298,
+  "judge_latency_ms": 3343,
+  "judge_model": "k3.2-flash",
+  "judge_protocol": "analytical-v10",
+  "system": "cappy_schema_only"
+}

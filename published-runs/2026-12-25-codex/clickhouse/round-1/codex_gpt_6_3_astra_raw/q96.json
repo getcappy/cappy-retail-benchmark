@@ -1,0 +1,31 @@
+{
+  "question_id": 96,
+  "model": "gpt-6.3-astra",
+  "sql": "SELECT\n    cohort_year,\n    count() AS cohort_size,\n    countIf(last_purchase_year > cohort_year) AS returning_customers,\n    countIf(last_purchase_year > cohort_year) / count() AS retention_fraction\nFROM\n(\n    SELECT\n        CustomerKey,\n        toYear(min(DateKey)) AS cohort_year,\n        toYear(max(DateKey)) AS last_purchase_year\n    FROM retail.FactOnlineSales\n    WHERE SalesQuantity > 0\n    GROUP BY CustomerKey\n)\nGROUP BY cohort_year\nORDER BY cohort_year;",
+  "tokens_in": 13086,
+  "tokens_out": 115,
+  "latency_ms_gen": 7912,
+  "latency_ms_exec": 32,
+  "variant": "raw",
+  "rows": [
+    [
+      2007,
+      18868,
+      18861,
+      0.999629001483994
+    ],
+    [
+      2009,
+      1,
+      0,
+      0.0
+    ]
+  ],
+  "columns": [
+    "cohort_year",
+    "cohort_size",
+    "returning_customers",
+    "retention_fraction"
+  ],
+  "row_count": 2
+}

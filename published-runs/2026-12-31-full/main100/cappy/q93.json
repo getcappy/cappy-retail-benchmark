@@ -1,0 +1,455 @@
+{
+  "question_id": 93,
+  "model": "deepseek-flash",
+  "context": "cappy",
+  "delivery": {
+    "outputs": [
+      {
+        "type": "text",
+        "text": "I'll start by consulting the project playbooks, then the relevant metrics and tables."
+      },
+      {
+        "type": "table",
+        "result_id": "query_63b09600e61fa57b",
+        "config": {
+          "query_id": "query_63b09600e61fa57b",
+          "chart_type": "table",
+          "title": "Units, revenue and margin per product-promo-day by discount tier (2007–2009)",
+          "conditional_formats": {
+            "margin_pct": {
+              "type": "color-scale",
+              "color": "#2e7d32"
+            },
+            "units_per_day": {
+              "type": "color-scale",
+              "color": "#1e88e5"
+            }
+          }
+        }
+      },
+      {
+        "type": "chart",
+        "result_id": "query_9006090a9b65db9f",
+        "config": {
+          "query_id": "query_9006090a9b65db9f",
+          "chart_type": "bar",
+          "x_axis_key": "disc",
+          "x_axis_type": "category",
+          "x_axis_label": "Discount tier",
+          "series": [
+            {
+              "data_key": "adj_units_index_vs_avg",
+              "label": "Adjusted units index",
+              "value_format": {
+                "d3_format": ",.3f"
+              }
+            }
+          ],
+          "y_axis_label": "Adjusted units index (1.00 = product average)",
+          "show_data_labels": true,
+          "title": "Season- and product-adjusted units index by discount depth"
+        }
+      },
+      {
+        "type": "table",
+        "result_id": "query_23f18497837419d7",
+        "config": {
+          "query_id": "query_23f18497837419d7",
+          "chart_type": "table",
+          "title": "Head-to-head on the same product and same day: deeper vs shallower discount tier",
+          "conditional_formats": {
+            "pct_deeper_more": {
+              "type": "color-scale",
+              "color": "#1e88e5",
+              "min": 0,
+              "max": 100
+            },
+            "avg_ratio_deeper_shallower": {
+              "type": "color-scale",
+              "color": "#6a1b9a",
+              "min": 0.8,
+              "max": 1.6
+            }
+          }
+        }
+      },
+      {
+        "type": "chart",
+        "result_id": "query_45505e11b58e876a",
+        "config": {
+          "query_id": "query_45505e11b58e876a",
+          "chart_type": "bar",
+          "x_axis_key": "PromotionName",
+          "x_axis_type": "category",
+          "series": [
+            {
+              "data_key": "adj_units_index",
+              "label": "Adjusted units index",
+              "value_format": {
+                "d3_format": ",.3f"
+              }
+            }
+          ],
+          "y_axis_label": "Adjusted units index (1.00 = product average)",
+          "show_data_labels": true,
+          "title": "Adjusted units index by individual promotion (discount depth in brackets)"
+        }
+      },
+      {
+        "type": "chart",
+        "result_id": "query_45505e11b58e876a",
+        "config": {
+          "query_id": "query_45505e11b58e876a",
+          "chart_type": "bar",
+          "x_axis_key": "promo_label",
+          "x_axis_type": "category",
+          "series": [
+            {
+              "data_key": "adj_units_index",
+              "label": "Adjusted units index",
+              "value_format": {
+                "d3_format": ",.3f"
+              }
+            }
+          ],
+          "y_axis_label": "Adjusted units index (1.00 = product average)",
+          "show_data_labels": true,
+          "title": "Adjusted units index by individual promotion and discount depth"
+        }
+      },
+      {
+        "type": "text",
+        "text": "## Short answer: no — bigger discount percentages do not sell more units here\n\nUsing `FactOnlineSales` (the default sales fact; 12.6M lines, 2007-01-01 → 2009-12-31) and measuring demand as **units per active product-promotion-day** (promotions run 61–154 days and cover different product counts, so raw totals aren't comparable), the discount depth–volume relationship is flat and non-monotonic. The discount rate in `DimPromotion` matches the realized price cut exactly (5/7/10/15/20%), so depth really is a price cut.\n\n**1. Unadjusted, the tier profile is flat**\n\nUnits per product-promo-day: 23.0 at 0%, 21.3 at 5%, 25.1 at 7%, 24.3 at 10%, 26.7 at 15%, 20.7 at 20% — the deepest tier is the *lowest* of the discounted tiers (see the first table above).\n\n**2. After controlling for product and month, there is no dose-response**\n\nProduct + year-month adjusted units index: 0.995 (no discount), 0.935 (5%), 1.170 (7%), 1.027 (10%), 1.180 (15%), 0.910 (20%). The correlation between depth and the adjusted index is essentially zero at <citation-number id=\"query_d59d8ddeedee1c5e\" column=\"corr_unweighted\">-0.006</citation-number>, and the weighted slope is <citation-number id=\"query_d59d8ddeedee1c5e\" column=\"slope_weighted\">-0.24</citation-number> — i.e. each extra point of discount goes with slightly *fewer* units, not more.\n\n**3. The cleanest test — same product, same day, two different discount tiers — contradicts elasticity**\n\nWhere a product was sold under two tiers on the same day (~37k product-days), the deeper tier had more units in only <citation-number id=\"query_23f18497837419d7\" column=\"pct_deeper_more\">23.3</citation-number>% of 4,075 paired days (20% vs 0%) and <citation-number id=\"query_23f18497837419d7\" column=\"pct_deeper_more\">27.1</citation-number>% for 20% vs 7%. Only two contrasts lean the expected way (7% vs 5% at 72.6%, 15% vs 5% at 69.2%) and they don't scale — 15% → 20% flips back to 36.1%. Regression fits land with the wrong sign: <citation-number id=\"query_27e4520c81f0693c\" column=\"elasticity_units_within_prod_month\">0.469</citation-number> with product-month fixed effects (463k product-days) and <citation-number id=\"query_c941b190d59f5c72\" column=\"elasticity_units\">0.856</citation-number> within product-day.\n\n**4. What looks like elasticity is the promotion, not the price**\n\nSame depth behaves very differently by promotion (last chart): at 10%, index ranges <citation-number id=\"query_45505e11b58e876a\" column=\"adj_units_index\">0.877</citation-number> (European Back-to-School) to <citation-number id=\"query_45505e11b58e876a\" column=\"adj_units_index\">1.115</citation-number> (North America Back-to-School); at 20%, <citation-number id=\"query_45505e11b58e876a\" column=\"adj_units_index\">0.800</citation-number> (European Holiday) to <citation-number id=\"query_45505e11b58e876a\" column=\"adj_units_index\">1.163</citation-number> (North America Holiday). North America Holiday at 20% (<citation-number id=\"query_45505e11b58e876a\" column=\"adj_units_index\">1.163</citation-number>) is no better than Asian Holiday at 15% (<citation-number id=\"query_45505e11b58e876a\" column=\"adj_units_index\">1.164</citation-number>) — five extra discount points bought nothing.\n\n**5. And the discounts cost real margin**\n\nBecause volume doesn't respond, price cuts flow straight to the P&L: margin per product-promo-day falls from <citation-number id=\"query_63b09600e61fa57b\" column=\"margin_per_day\">3078</citation-number> at full price to <citation-number id=\"query_63b09600e61fa57b\" column=\"margin_per_day\">1747</citation-number> at 20% off, with margin rate down from <citation-number id=\"query_63b09600e61fa57b\" column=\"margin_pct\">55.3</citation-number>% to <citation-number id=\"query_63b09600e61fa57b\" column=\"margin_pct\">44.0</citation-number>% (revenue per day 5,570 → <citation-number id=\"query_63b09600e61fa57b\" column=\"revenue_per_day\">3971</citation-number>).\n\n**Caveats.** This is observational, not a price test: promotion assignment is tied to season (every Nov–Jan sale is discounted, so no full-price baseline exists in peak months), which is why the same-product/same-day and same-product/same-month contrasts carry the weight. Per product-day volume is also small (~23 units), so sub-10% effects can't be ruled out — but a genuine elasticity would have to show up with the right sign in the head-to-head contrasts, and it doesn't.\n\nSuggested next step: if you want, I can score each promotion on incremental margin (volume lift needed to break even vs the discount given) so you can see which of the 28 promotions are worth keeping."
+      }
+    ],
+    "linked_data": {
+      "query_63b09600e61fa57b": {
+        "sql": "WITH pd AS (\n  SELECT f.DateKey, f.ProductKey, p.DiscountPercent AS disc,\n         SUM(f.SalesQuantity) AS units,\n         SUM(f.SalesAmount) AS revenue,\n         SUM(f.TotalCost) AS cost\n  FROM `internal`.`retail`.`FactOnlineSales` f\n  JOIN `internal`.`retail`.`DimPromotion` p ON f.PromotionKey = p.PromotionKey\n  GROUP BY f.DateKey, f.ProductKey, p.DiscountPercent\n  HAVING SUM(f.SalesQuantity) > 0\n)\nSELECT disc,\n       COUNT(*) AS prod_promo_days,\n       ROUND(SUM(units) / COUNT(*), 1) AS units_per_day,\n       ROUND(SUM(revenue) / COUNT(*), 0) AS revenue_per_day,\n       ROUND((SUM(revenue) - SUM(cost)) / COUNT(*), 0) AS margin_per_day,\n       ROUND(100 * (SUM(revenue) - SUM(cost)) / NULLIF(SUM(revenue), 0), 1) AS margin_pct\nFROM pd\nGROUP BY disc\nORDER BY disc",
+        "rows": [
+          [
+            0,
+            167991,
+            23,
+            5570,
+            3078,
+            55.3
+          ],
+          [
+            0.05,
+            45471,
+            21.3,
+            4878,
+            2468,
+            50.6
+          ],
+          [
+            0.07,
+            43192,
+            25.1,
+            5577,
+            2809,
+            50.4
+          ],
+          [
+            0.1,
+            107501,
+            24.3,
+            5181,
+            2602,
+            50.2
+          ],
+          [
+            0.15,
+            44200,
+            26.7,
+            5040,
+            2398,
+            47.6
+          ],
+          [
+            0.2,
+            135986,
+            20.7,
+            3971,
+            1747,
+            44
+          ]
+        ],
+        "columns": [
+          "disc",
+          "prod_promo_days",
+          "units_per_day",
+          "revenue_per_day",
+          "margin_per_day",
+          "margin_pct"
+        ],
+        "row_count": 6
+      },
+      "query_9006090a9b65db9f": {
+        "sql": "WITH pd AS (\n  SELECT f.DateKey, f.ProductKey,\n         CONCAT(CAST(YEAR(f.DateKey) AS VARCHAR), '-', LPAD(CAST(MONTH(f.DateKey) AS VARCHAR), 2, '0')) AS ym,\n         MIN(p.DiscountPercent) AS disc,\n         SUM(f.SalesQuantity) AS units\n  FROM `internal`.`retail`.`FactOnlineSales` f\n  JOIN `internal`.`retail`.`DimPromotion` p ON f.PromotionKey = p.PromotionKey\n  GROUP BY f.DateKey, f.ProductKey, CONCAT(CAST(YEAR(f.DateKey) AS VARCHAR), '-', LPAD(CAST(MONTH(f.DateKey) AS VARCHAR), 2, '0'))\n  HAVING COUNT(DISTINCT f.PromotionKey) = 1 AND SUM(f.SalesQuantity) > 0\n),\nfe AS (\n  SELECT pd.*, LN(units) AS ly,\n         AVG(LN(units)) OVER (PARTITION BY ProductKey) AS prod_mean,\n         AVG(LN(units)) OVER (PARTITION BY ym) AS ym_mean,\n         AVG(LN(units)) OVER () AS grand_mean\n  FROM pd\n),\nadj AS (\n  SELECT disc, ly - prod_mean - ym_mean + grand_mean AS resid FROM fe\n)\nSELECT disc,\n       COUNT(*) AS product_days,\n       ROUND(AVG(resid), 3) AS adj_log_units,\n       ROUND(EXP(AVG(resid)), 3) AS adj_units_index_vs_avg\nFROM adj\nGROUP BY disc\nORDER BY disc",
+        "rows": [
+          [
+            0,
+            148769,
+            -0.005,
+            0.995
+          ],
+          [
+            0.05,
+            37417,
+            -0.067,
+            0.935
+          ],
+          [
+            0.07,
+            35119,
+            0.157,
+            1.17
+          ],
+          [
+            0.1,
+            91513,
+            0.027,
+            1.027
+          ],
+          [
+            0.15,
+            36396,
+            0.165,
+            1.18
+          ],
+          [
+            0.2,
+            114791,
+            -0.094,
+            0.91
+          ]
+        ],
+        "columns": [
+          "disc",
+          "product_days",
+          "adj_log_units",
+          "adj_units_index_vs_avg"
+        ],
+        "row_count": 6
+      },
+      "query_23f18497837419d7": {
+        "sql": "WITH d AS (\n  SELECT f.DateKey, f.ProductKey, p.DiscountPercent AS disc,\n         SUM(f.SalesQuantity) AS units\n  FROM `internal`.`retail`.`FactOnlineSales` f\n  JOIN `internal`.`retail`.`DimPromotion` p ON f.PromotionKey = p.PromotionKey\n  GROUP BY f.DateKey, f.ProductKey, p.DiscountPercent\n  HAVING SUM(f.SalesQuantity) > 0\n),\nr AS (\n  SELECT DateKey, ProductKey, disc, units,\n         ROW_NUMBER() OVER (PARTITION BY DateKey, ProductKey ORDER BY disc) AS rn,\n         COUNT(*) OVER (PARTITION BY DateKey, ProductKey) AS n\n  FROM d\n)\nSELECT a.disc AS deeper_disc, b.disc AS shallower_disc,\n       COUNT(*) AS prod_days,\n       ROUND(100.0 * SUM(CASE WHEN a.units > b.units THEN 1 ELSE 0 END) / COUNT(*), 1) AS pct_deeper_more,\n       ROUND(100.0 * SUM(CASE WHEN a.units = b.units THEN 1 ELSE 0 END) / COUNT(*), 1) AS pct_tie,\n       ROUND(AVG(a.units / b.units), 3) AS avg_ratio_deeper_shallower\nFROM r a JOIN r b ON a.DateKey = b.DateKey AND a.ProductKey = b.ProductKey\nWHERE a.n = 2 AND a.rn = 2 AND b.rn = 1\nGROUP BY a.disc, b.disc\nORDER BY prod_days DESC",
+        "rows": [
+          [
+            0.1,
+            0,
+            13534,
+            "57.0",
+            "4.3",
+            1.385
+          ],
+          [
+            0.2,
+            0.15,
+            6279,
+            "36.1",
+            "17.3",
+            1.204
+          ],
+          [
+            0.2,
+            0,
+            4075,
+            "23.3",
+            "1.5",
+            0.94
+          ],
+          [
+            0.2,
+            0.05,
+            3420,
+            "26.2",
+            "33.4",
+            1.135
+          ],
+          [
+            0.2,
+            0.07,
+            3351,
+            "27.1",
+            "0.4",
+            0.909
+          ],
+          [
+            0.07,
+            0.05,
+            2281,
+            "72.6",
+            "0.4",
+            1.553
+          ],
+          [
+            0.07,
+            0,
+            1198,
+            "72.3",
+            "0.0",
+            1.359
+          ],
+          [
+            0.15,
+            0.05,
+            1101,
+            "69.2",
+            "0.2",
+            1.543
+          ]
+        ],
+        "columns": [
+          "deeper_disc",
+          "shallower_disc",
+          "prod_days",
+          "pct_deeper_more",
+          "pct_tie",
+          "avg_ratio_deeper_shallower"
+        ],
+        "row_count": 8
+      },
+      "query_45505e11b58e876a": {
+        "sql": "WITH pd AS (\n  SELECT f.DateKey, f.ProductKey,\n         CONCAT(CAST(YEAR(f.DateKey) AS VARCHAR), '-', LPAD(CAST(MONTH(f.DateKey) AS VARCHAR), 2, '0')) AS ym,\n         p.PromotionName, p.DiscountPercent AS disc,\n         SUM(f.SalesQuantity) AS units\n  FROM `internal`.`retail`.`FactOnlineSales` f\n  JOIN `internal`.`retail`.`DimPromotion` p ON f.PromotionKey = p.PromotionKey\n  GROUP BY f.DateKey, f.ProductKey, CONCAT(CAST(YEAR(f.DateKey) AS VARCHAR), '-', LPAD(CAST(MONTH(f.DateKey) AS VARCHAR), 2, '0')),\n           p.PromotionName, p.DiscountPercent\n  HAVING COUNT(DISTINCT f.PromotionKey) = 1 AND SUM(f.SalesQuantity) > 0\n),\nfe AS (\n  SELECT pd.*, LN(units) AS ly,\n         AVG(LN(units)) OVER (PARTITION BY ProductKey) AS prod_mean,\n         AVG(LN(units)) OVER (PARTITION BY ym) AS ym_mean,\n         AVG(LN(units)) OVER () AS grand_mean\n  FROM pd\n)\nSELECT CONCAT(PromotionName, ' (', CAST(ROUND(disc * 100) AS VARCHAR), '%)') AS promo_label,\n       PromotionName, disc, COUNT(*) AS product_days,\n       ROUND(EXP(AVG(ly - prod_mean - ym_mean + grand_mean)), 3) AS adj_units_index\nFROM fe\nGROUP BY PromotionName, disc\nORDER BY disc, adj_units_index DESC",
+        "rows": [
+          [
+            "No Discount (0%)",
+            "No Discount",
+            0,
+            167991,
+            1.001
+          ],
+          [
+            "North America Spring Promotion (5%)",
+            "North America Spring Promotion",
+            0.05,
+            45471,
+            0.94
+          ],
+          [
+            "European Spring Promotion (7%)",
+            "European Spring Promotion",
+            0.07,
+            43192,
+            1.17
+          ],
+          [
+            "North America Back-to-School Promotion (10%)",
+            "North America Back-to-School Promotion",
+            0.1,
+            48981,
+            1.115
+          ],
+          [
+            "Asian Summer Promotion (10%)",
+            "Asian Summer Promotion",
+            0.1,
+            30417,
+            1.059
+          ],
+          [
+            "European Back-to-Scholl Promotion (10%)",
+            "European Back-to-Scholl Promotion",
+            0.1,
+            31392,
+            0.877
+          ],
+          [
+            "Asian Holiday Promotion (15%)",
+            "Asian Holiday Promotion",
+            0.15,
+            44200,
+            1.164
+          ],
+          [
+            "North America Holiday Promotion (20%)",
+            "North America Holiday Promotion",
+            0.2,
+            32600,
+            1.163
+          ],
+          [
+            "Asian Spring Promotion (20%)",
+            "Asian Spring Promotion",
+            0.2,
+            44565,
+            0.897
+          ],
+          [
+            "European Holiday Promotion (20%)",
+            "European Holiday Promotion",
+            0.2,
+            62030,
+            0.8
+          ]
+        ],
+        "columns": [
+          "promo_label",
+          "PromotionName",
+          "disc",
+          "product_days",
+          "adj_units_index"
+        ],
+        "row_count": 10
+      },
+      "query_d59d8ddeedee1c5e": {
+        "sql": "SELECT\n  ROUND(corr(disc, adj_units_index_vs_avg), 3) AS corr_unweighted,\n  ROUND(covar_pop(disc, adj_units_index_vs_avg) / var_pop(disc), 3) AS slope_unweighted,\n  ROUND(\n    (SUM(product_days * disc * adj_units_index_vs_avg) / SUM(product_days)\n      - (SUM(product_days * disc) / SUM(product_days)) * (SUM(product_days * adj_units_index_vs_avg) / SUM(product_days)))\n    / (SUM(product_days * disc * disc) / SUM(product_days)\n      - POWER(SUM(product_days * disc) / SUM(product_days), 2)), 3) AS slope_weighted,\n  SUM(product_days) AS total_product_days\nFROM query_9006090a9b65db9f",
+        "rows": [
+          [
+            -0.006,
+            -0.01,
+            -0.24,
+            464005
+          ]
+        ],
+        "columns": [
+          "corr_unweighted",
+          "slope_unweighted",
+          "slope_weighted",
+          "total_product_days"
+        ],
+        "row_count": 1
+      },
+      "query_27e4520c81f0693c": {
+        "sql": "WITH pd AS (\n  SELECT f.DateKey, f.ProductKey,\n         CONCAT(CAST(YEAR(f.DateKey) AS VARCHAR), '-', LPAD(CAST(MONTH(f.DateKey) AS VARCHAR), 2, '0')) AS ym,\n         MIN(p.DiscountPercent) AS disc,\n         SUM(f.SalesQuantity) AS units,\n         SUM(f.SalesAmount) / NULLIF(SUM(f.SalesQuantity), 0) AS net_price\n  FROM `internal`.`retail`.`FactOnlineSales` f\n  JOIN `internal`.`retail`.`DimPromotion` p ON f.PromotionKey = p.PromotionKey\n  GROUP BY f.DateKey, f.ProductKey, CONCAT(CAST(YEAR(f.DateKey) AS VARCHAR), '-', LPAD(CAST(MONTH(f.DateKey) AS VARCHAR), 2, '0'))\n  HAVING COUNT(DISTINCT f.PromotionKey) = 1 AND SUM(f.SalesQuantity) > 0 AND SUM(f.SalesAmount) > 0\n),\nw AS (\n  SELECT pd.*,\n         COUNT(*) OVER (PARTITION BY ProductKey, ym) AS n,\n         AVG(LN(net_price)) OVER (PARTITION BY ProductKey, ym) AS xbar,\n         AVG(LN(units))     OVER (PARTITION BY ProductKey, ym) AS ybar\n  FROM pd\n)\nSELECT COUNT(*) AS product_days,\n       COUNT(DISTINCT CONCAT(CAST(ProductKey AS VARCHAR), ym)) AS product_months,\n       ROUND(SUM((LN(net_price) - xbar) * (LN(units) - ybar)) / NULLIF(SUM(POWER(LN(net_price) - xbar, 2)), 0), 3) AS elasticity_units_within_prod_month\nFROM w\nWHERE n >= 2",
+        "rows": [
+          [
+            463049,
+            73939,
+            0.469
+          ]
+        ],
+        "columns": [
+          "product_days",
+          "product_months",
+          "elasticity_units_within_prod_month"
+        ],
+        "row_count": 1
+      },
+      "query_c941b190d59f5c72": {
+        "sql": "WITH d AS (\n  SELECT f.DateKey, f.ProductKey, p.DiscountPercent AS disc,\n         SUM(f.SalesQuantity) AS units,\n         SUM(f.SalesAmount) AS revenue,\n         SUM(f.SalesAmount) / NULLIF(SUM(f.SalesQuantity), 0) AS net_price\n  FROM `internal`.`retail`.`FactOnlineSales` f\n  JOIN `internal`.`retail`.`DimPromotion` p ON f.PromotionKey = p.PromotionKey\n  GROUP BY f.DateKey, f.ProductKey, p.DiscountPercent\n  HAVING SUM(f.SalesQuantity) > 0 AND SUM(f.SalesAmount) > 0\n),\nw AS (\n  SELECT d.*, COUNT(*) OVER (PARTITION BY DateKey, ProductKey) AS n_levels,\n         AVG(LN(net_price)) OVER (PARTITION BY DateKey, ProductKey) AS xbar,\n         AVG(LN(units))    OVER (PARTITION BY DateKey, ProductKey) AS ybar_u,\n         AVG(LN(revenue))  OVER (PARTITION BY DateKey, ProductKey) AS ybar_r\n  FROM d\n)\nSELECT COUNT(*) AS obs,\n       COUNT(DISTINCT CONCAT(CAST(DateKey AS VARCHAR), '|', CAST(ProductKey AS VARCHAR))) AS prod_days,\n       ROUND(AVG(n_levels), 2) AS avg_levels,\n       ROUND(SUM((LN(net_price) - xbar) * (LN(units) - ybar_u)) / SUM(POWER(LN(net_price) - xbar, 2)), 3) AS elasticity_units,\n       ROUND(SUM((LN(net_price) - xbar) * (LN(revenue) - ybar_r)) / SUM(POWER(LN(net_price) - xbar, 2)), 3) AS elasticity_revenue,\n       ROUND(SQRT(SUM(POWER(LN(net_price) - xbar, 2)) / COUNT(*)), 4) AS sd_ln_price_within\nFROM w\nWHERE n_levels >= 2",
+        "rows": [
+          [
+            75479,
+            36906,
+            2.07,
+            0.856,
+            1.856,
+            0.065
+          ]
+        ],
+        "columns": [
+          "obs",
+          "prod_days",
+          "avg_levels",
+          "elasticity_units",
+          "elasticity_revenue",
+          "sd_ln_price_within"
+        ],
+        "row_count": 1
+      }
+    }
+  }
+}

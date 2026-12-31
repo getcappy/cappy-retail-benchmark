@@ -1,0 +1,13 @@
+{
+  "question_id": 5,
+  "verdict": "pass",
+  "analytical_verdict": "pass",
+  "reason": "The candidate returns the same eight categories and product counts; only row ordering and join style differ.",
+  "skipped_judge": false,
+  "judge_tokens_in": 4092,
+  "judge_tokens_out": 111,
+  "judge_latency_ms": 1916,
+  "judge_model": "k3.2-flash",
+  "judge_protocol": "cube-4c37310-kimi",
+  "system": "codex_gpt_6_3_astra_raw"
+}

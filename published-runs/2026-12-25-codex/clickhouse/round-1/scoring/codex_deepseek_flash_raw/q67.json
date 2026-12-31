@@ -1,0 +1,13 @@
+{
+  "question_id": 67,
+  "verdict": "fail",
+  "analytical_verdict": "pass",
+  "reason": "The candidate returns only 10 of the 17 qualifying colors, but all returned rows, realized prices, ordering, and the 1000-unit threshold are correct for the same question.",
+  "skipped_judge": false,
+  "judge_tokens_in": 4289,
+  "judge_tokens_out": 3375,
+  "judge_latency_ms": 26885,
+  "judge_model": "k3.2-flash",
+  "judge_protocol": "cube-4c37310-kimi",
+  "system": "codex_deepseek_flash_raw"
+}

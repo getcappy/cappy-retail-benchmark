@@ -1,0 +1,65 @@
+{
+  "question_id": 12,
+  "model": "deepseek-flash",
+  "sql": "SELECT\n    toStartOfMonth(DateKey) AS month,\n    sum(SalesAmount) AS total_sales\nFROM retail.FactOnlineSales\nWHERE toYear(DateKey) = 2008\nGROUP BY month\nORDER BY month ASC",
+  "tokens_in": 5927,
+  "tokens_out": 201,
+  "latency_ms_gen": 1647,
+  "latency_ms_exec": 10,
+  "variant": "semantic",
+  "rows": [
+    [
+      "2008-01-01",
+      56738060.40717641
+    ],
+    [
+      "2008-02-01",
+      60673391.76629214
+    ],
+    [
+      "2008-03-01",
+      60559498.89933013
+    ],
+    [
+      "2008-04-01",
+      75567228.14838824
+    ],
+    [
+      "2008-05-01",
+      77899819.79760368
+    ],
+    [
+      "2008-06-01",
+      76515782.97916216
+    ],
+    [
+      "2008-07-01",
+      84399362.09039284
+    ],
+    [
+      "2008-08-01",
+      74672334.954395
+    ],
+    [
+      "2008-09-01",
+      72022788.04575133
+    ],
+    [
+      "2008-10-01",
+      69434585.45284376
+    ],
+    [
+      "2008-11-01",
+      69174095.22245367
+    ],
+    [
+      "2008-12-01",
+      72014255.66004941
+    ]
+  ],
+  "columns": [
+    "month",
+    "total_sales"
+  ],
+  "row_count": 12
+}

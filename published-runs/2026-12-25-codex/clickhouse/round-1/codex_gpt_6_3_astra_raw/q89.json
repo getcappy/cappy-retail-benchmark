@@ -1,0 +1,37 @@
+{
+  "question_id": 89,
+  "model": "gpt-6.3-astra",
+  "sql": "WITH\n    (SELECT max(DateKey) FROM retail.FactOnlineSales) AS reference_date,\n    customer_metrics AS\n    (\n        SELECT\n            CustomerKey,\n            dateDiff('day', max(DateKey), reference_date) AS recency_days,\n            sum(SalesAmount) AS total_spend,\n            uniqExact(ProductKey) AS product_variety\n        FROM retail.FactOnlineSales\n        GROUP BY CustomerKey\n    ),\n    customer_segments AS\n    (\n        SELECT\n            c.CustomerKey,\n            multiIf(\n                m.recency_days IS NULL, 'Churned',\n                m.recency_days <= 30, 'Active',\n                m.recency_days <= 90, 'At Risk',\n                'Churned'\n            ) AS segment,\n            ifNull(m.total_spend, 0) AS total_spend,\n            ifNull(m.product_variety, 0) AS product_variety\n        FROM retail.DimCustomer AS c\n        LEFT JOIN customer_metrics AS m\n            ON c.CustomerKey = m.CustomerKey\n    )\nSELECT\n    segment,\n    count() AS customer_count,\n    round(avg(total_spend), 2) AS average_spend,\n    round(avg(product_variety), 2) AS average_product_variety\nFROM customer_segments\nGROUP BY segment\nORDER BY multiIf(segment = 'Active', 1, segment = 'At Risk', 2, 3)\nSETTINGS join_use_nulls = 1;",
+  "tokens_in": 13106,
+  "tokens_out": 322,
+  "latency_ms_gen": 33384,
+  "latency_ms_exec": 53,
+  "variant": "raw",
+  "rows": [
+    [
+      "Active",
+      13777,
+      44740.79,
+      72.21
+    ],
+    [
+      "At Risk",
+      3038,
+      102256.8,
+      71.31
+    ],
+    [
+      "Churned",
+      2054,
+      872031.45,
+      203.36
+    ]
+  ],
+  "columns": [
+    "segment",
+    "customer_count",
+    "average_spend",
+    "average_product_variety"
+  ],
+  "row_count": 3
+}

@@ -1,0 +1,13 @@
+{
+  "question_id": 37,
+  "verdict": "fail",
+  "analytical_verdict": "fail",
+  "reason": "The candidate uses FactOnlineSales instead of FactSales, returning only three online stores with different sales totals rather than all 306 stores' total sales.",
+  "skipped_judge": false,
+  "judge_tokens_in": 7482,
+  "judge_tokens_out": 187,
+  "judge_latency_ms": 3182,
+  "judge_model": "k3.2-flash",
+  "judge_protocol": "analytical-v10",
+  "system": "codex_gpt_6_3_astra_semantic"
+}

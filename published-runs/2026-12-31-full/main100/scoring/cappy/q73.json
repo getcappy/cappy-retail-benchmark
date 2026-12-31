@@ -1,0 +1,13 @@
+{
+  "question_id": 73,
+  "verdict": "pass",
+  "analytical_verdict": "pass",
+  "reason": "The delivered top-10 table matches all reference products, on-hand and safety-stock totals, gaps, and ranking under the supplied column mapping.",
+  "skipped_judge": false,
+  "judge_tokens_in": 7588,
+  "judge_tokens_out": 163,
+  "judge_latency_ms": 2413,
+  "judge_model": "k3.2-flash",
+  "judge_protocol": "analytical-v10",
+  "system": "cappy"
+}

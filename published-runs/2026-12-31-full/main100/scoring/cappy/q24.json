@@ -1,0 +1,13 @@
+{
+  "question_id": 24,
+  "verdict": "pass",
+  "analytical_verdict": "pass",
+  "reason": "The candidate delivers all eight product categories with the same return quantities, sales quantities, and return-rate percentages as the reference; only row order and column aliases differ.",
+  "skipped_judge": false,
+  "judge_tokens_in": 6057,
+  "judge_tokens_out": 143,
+  "judge_latency_ms": 2232,
+  "judge_model": "k3.2-flash",
+  "judge_protocol": "analytical-v10",
+  "system": "cappy"
+}

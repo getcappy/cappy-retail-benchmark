@@ -1,0 +1,13 @@
+{
+  "question_id": 92,
+  "verdict": "pass",
+  "analytical_verdict": "pass",
+  "reason": "The candidate returns the same brands in the same profitability ranking with matching gross margins and percentages within negligible floating-point drift, merely omitting the reference's additional revenue metric.",
+  "skipped_judge": false,
+  "judge_tokens_in": 4659,
+  "judge_tokens_out": 411,
+  "judge_latency_ms": 4533,
+  "judge_model": "k3.2-flash",
+  "judge_protocol": "cube-4c37310-kimi",
+  "system": "codex_deepseek_flash_semantic"
+}

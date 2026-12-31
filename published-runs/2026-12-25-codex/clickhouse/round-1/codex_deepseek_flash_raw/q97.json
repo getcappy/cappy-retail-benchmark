@@ -1,0 +1,181 @@
+{
+  "question_id": 97,
+  "model": "deepseek-flash",
+  "sql": "SELECT\n    p.ProductKey,\n    p.ProductName,\n    sumIf(f.SalesAmount, toMonth(f.DateKey) <= 6) AS h1_2009_sales,\n    sumIf(f.SalesAmount, toMonth(f.DateKey) >= 7) AS h2_2009_sales,\n    h2_2009_sales - h1_2009_sales AS h2_minus_h1,\n    if(h1_2009_sales = 0, NULL, h2_2009_sales / h1_2009_sales) AS h2_to_h1_ratio\nFROM retail.FactSales AS f\nINNER JOIN retail.DimProduct AS p ON f.ProductKey = p.ProductKey\nWHERE toYear(f.DateKey) = 2009\nGROUP BY p.ProductKey, p.ProductName\nHAVING h1_2009_sales > 0\nORDER BY h2_minus_h1 DESC\nLIMIT 20",
+  "tokens_in": 3416,
+  "tokens_out": 1230,
+  "latency_ms_gen": 6217,
+  "latency_ms_exec": 33,
+  "variant": "raw",
+  "rows": [
+    [
+      399,
+      "WWI Laptop16 M0160 White",
+      477522.8,
+      3278896.0500000007,
+      2801373.250000001,
+      6.866470145509284
+    ],
+    [
+      145,
+      "Adventure Works 52\" LCD HDTV X590 Silver",
+      2067692.87,
+      4572124.233999997,
+      2504431.3639999973,
+      2.211220196353435
+    ],
+    [
+      147,
+      "Adventure Works 52\" LCD HDTV X590 White",
+      1666624.253,
+      3889176.5889999988,
+      2222552.3359999987,
+      2.333565338437445
+    ],
+    [
+      414,
+      "Proseware Laptop15.4W M518 White",
+      1634020.6,
+      3797617.8999999994,
+      2163597.2999999993,
+      2.324094261724729
+    ],
+    [
+      146,
+      "Adventure Works 52\" LCD HDTV X590 Black",
+      2521251.3059999985,
+      4318955.106999997,
+      1797703.8009999986,
+      1.713020473890039
+    ],
+    [
+      1903,
+      "Fabrikam Refrigerator 24.7CuFt X9800 Brown",
+      3010646.5916999984,
+      4709585.282499997,
+      1698938.6907999986,
+      1.5643102367058872
+    ],
+    [
+      402,
+      "WWI Laptop19W X0196 Blue",
+      3210478.5,
+      4898464.05,
+      1687985.5499999998,
+      1.5257738215658507
+    ],
+    [
+      376,
+      "Adventure Works Laptop12 M1201 Silver",
+      342012.645,
+      1864009.125,
+      1521996.48,
+      5.450117568021498
+    ],
+    [
+      148,
+      "Adventure Works 52\" LCD HDTV X590 Brown",
+      2172382.5090000005,
+      3681827.303999999,
+      1509444.7949999985,
+      1.694833800560672
+    ],
+    [
+      1933,
+      "Fabrikam Refrigerator 24.7CuFt X9800 Orange",
+      3221685.932199998,
+      4684145.361999998,
+      1462459.4298,
+      1.4539422713999088
+    ],
+    [
+      2499,
+      "Contoso Phone Tough Skin Case E140 White",
+      726643.224,
+      2132882.238,
+      1406239.014,
+      2.9352537360205257
+    ],
+    [
+      2501,
+      "Contoso Phone Tough Skin Case E140 Pink",
+      812979.28,
+      2078880.0999999996,
+      1265900.8199999996,
+      2.55711326369843
+    ],
+    [
+      1927,
+      "Fabrikam Refrigerator 24.7CuFt X9800 Grey",
+      3640116.624599998,
+      4828144.911999998,
+      1188028.2873999998,
+      1.3263709408020818
+    ],
+    [
+      1909,
+      "Fabrikam Refrigerator 24.7CuFt X9800 Silver",
+      3827540.038899996,
+      5005744.356999998,
+      1178204.3181000021,
+      1.3078228591015886
+    ],
+    [
+      390,
+      "WWI Laptop19W X0196 Black",
+      3467031.0,
+      4580728.649999998,
+      1113697.6499999976,
+      1.321225177969276
+    ],
+    [
+      220,
+      "Litware Home Theater System 7.1 Channel X711 Silver",
+      481860.5,
+      1581933.05,
+      1100072.55,
+      3.282968929804373
+    ],
+    [
+      340,
+      "Fabrikam Laptop17 M7000 Black",
+      3997506.24,
+      5089962.15,
+      1092455.9100000001,
+      1.273284353897594
+    ],
+    [
+      2498,
+      "Contoso Phone Tough Skin Case E140 Black",
+      738005.104,
+      1825609.8000000003,
+      1087604.6960000002,
+      2.4737089081161696
+    ],
+    [
+      588,
+      "Contoso Projector 1080p X981 White",
+      2701543.9499999997,
+      3773115.1500000004,
+      1071571.2000000007,
+      1.3966514037278575
+    ],
+    [
+      236,
+      "Litware Home Theater System 7.1 Channel X711 Brown",
+      675048.3,
+      1707749.0999999999,
+      1032700.7999999998,
+      2.5298176441596842
+    ]
+  ],
+  "columns": [
+    "p.ProductKey",
+    "ProductName",
+    "h1_2009_sales",
+    "h2_2009_sales",
+    "h2_minus_h1",
+    "h2_to_h1_ratio"
+  ],
+  "row_count": 20
+}

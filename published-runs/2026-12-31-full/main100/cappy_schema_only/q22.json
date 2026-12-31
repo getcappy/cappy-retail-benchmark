@@ -1,0 +1,539 @@
+{
+  "question_id": 22,
+  "model": "deepseek-flash",
+  "context": "cappy_schema_only",
+  "delivery": {
+    "outputs": [
+      {
+        "type": "text",
+        "text": "**Assumption:** \"total spend\" = sum of `SalesAmount` on online orders (`FactOnlineSales`, the only fact table with customer keys), attributed to each customer's country via `DimCustomer.GeographyKey → DimGeography.RegionCountryName`. I ranked **identifiable (named) customers** — see the data note below for why."
+      },
+      {
+        "type": "table",
+        "result_id": "query_c84362a4d862fa8e",
+        "config": {
+          "query_id": "query_c84362a4d862fa8e",
+          "chart_type": "table",
+          "title": "Top 5 customers by total online spend per country (named customers, all periods)"
+        }
+      },
+      {
+        "type": "text",
+        "text": "**Highest spender overall:** Devin Martin (United States) at <citation-number id=\"query_c84362a4d862fa8e\" column=\"total_spend\">85363.95</citation-number>; Canada's #1 Katherine Smith at <citation-number id=\"query_c84362a4d862fa8e\" column=\"total_spend\">80874.34</citation-number>.\n\n**Data note — why anonymous records are excluded:** The customer dimension contains 385 placeholder records (`FirstName`/`LastName` = \"Not Provided\"). They carry <citation-number id=\"query_d6040805582c1b6d\" column=\"total_spend\">2032448947.75</citation-number> of <citation-number id=\"query_d6040805582c1b6d\" column=\"total_spend\">2718202629.81</citation-number> total spend (~75%) with an average of <citation-number id=\"query_d6040805582c1b6d\" column=\"avg_spend_per_customer\">9109166.16</citation-number> per record vs <citation-number id=\"query_d6040805582c1b6d\" column=\"avg_spend_per_customer\">39933.41</citation-number> for named customers — 200x larger and 53k+ units each, i.e. anonymous bulk buckets, not individual shoppers. They also are the *only* records for 23 of the 29 countries (Japan, China, India, Italy, etc.), so including them would fill every top-5 with \"Not Provided Not Provided\"."
+      },
+      {
+        "type": "table",
+        "result_id": "query_1f50b0f29fbfcd34",
+        "config": {
+          "query_id": "query_1f50b0f29fbfcd34",
+          "chart_type": "table",
+          "title": "Placeholder \"Not Provided\" records carrying spend, by country"
+        }
+      },
+      {
+        "type": "text",
+        "text": "If you want the literal all-records ranking (top 5 per country *including* the anonymous buckets, 29 countries / 65 rows), say the word and I'll show it as-is — mention it and I'll pull it up."
+      }
+    ],
+    "linked_data": {
+      "query_c84362a4d862fa8e": {
+        "sql": "WITH spend AS (\n  SELECT f.CustomerKey,\n         CONCAT(c.FirstName, ' ', c.LastName) AS customer_name,\n         IFNULL(g.RegionCountryName, 'Unknown') AS country,\n         SUM(f.SalesAmount) AS total_spend,\n         SUM(f.SalesQuantity) AS units,\n         COUNT(DISTINCT f.SalesOrderNumber) AS orders\n  FROM internal.retail.FactOnlineSales f\n  JOIN internal.retail.DimCustomer c ON f.CustomerKey = c.CustomerKey\n  LEFT JOIN internal.retail.DimGeography g ON c.GeographyKey = g.GeographyKey\n  WHERE c.FirstName <> 'Not Provided' AND c.LastName <> 'Not Provided'\n  GROUP BY f.CustomerKey, CONCAT(c.FirstName, ' ', c.LastName), IFNULL(g.RegionCountryName, 'Unknown')\n),\nranked AS (\n  SELECT spend.*, ROW_NUMBER() OVER (PARTITION BY country ORDER BY total_spend DESC, CustomerKey) AS rn\n  FROM spend\n)\nSELECT country, rn AS country_rank, CustomerKey, customer_name,\n       ROUND(total_spend, 2) AS total_spend, units, orders\nFROM ranked\nWHERE rn <= 5\nORDER BY country, country_rank",
+        "rows": [
+          [
+            "Australia",
+            1,
+            2652,
+            "Jerry Sharma",
+            64115.14,
+            243,
+            113
+          ],
+          [
+            "Australia",
+            2,
+            14830,
+            "Toni Patel",
+            63813.09,
+            232,
+            112
+          ],
+          [
+            "Australia",
+            3,
+            7497,
+            "Vincent Zheng",
+            63528.75,
+            236,
+            115
+          ],
+          [
+            "Australia",
+            4,
+            7496,
+            "Jeremy Phillips",
+            63155.08,
+            240,
+            115
+          ],
+          [
+            "Australia",
+            5,
+            6251,
+            "Alicia She",
+            63092.79,
+            246,
+            110
+          ],
+          [
+            "Canada",
+            1,
+            2198,
+            "Katherine Smith",
+            80874.34,
+            235,
+            128
+          ],
+          [
+            "Canada",
+            2,
+            2351,
+            "Isaac Sandberg",
+            78748.34,
+            222,
+            127
+          ],
+          [
+            "Canada",
+            3,
+            331,
+            "Ryan Thompson",
+            78584.74,
+            228,
+            130
+          ],
+          [
+            "Canada",
+            4,
+            1062,
+            "Bryce Brooks",
+            78271.88,
+            218,
+            127
+          ],
+          [
+            "Canada",
+            5,
+            1057,
+            "Ian Ward",
+            78221.58,
+            222,
+            129
+          ],
+          [
+            "France",
+            1,
+            8034,
+            "Omar Lin",
+            72572.52,
+            225,
+            118
+          ],
+          [
+            "France",
+            2,
+            8900,
+            "Marcus Richardson",
+            72413.3,
+            220,
+            117
+          ],
+          [
+            "France",
+            3,
+            4926,
+            "Stanley Subram",
+            72340.08,
+            215,
+            119
+          ],
+          [
+            "France",
+            4,
+            7133,
+            "Adrienne Blanco",
+            71629.56,
+            234,
+            119
+          ],
+          [
+            "France",
+            5,
+            4932,
+            "Micah Xu",
+            71452.41,
+            219,
+            121
+          ],
+          [
+            "Germany",
+            1,
+            1130,
+            "Wendy Alvarez",
+            78842.94,
+            242,
+            122
+          ],
+          [
+            "Germany",
+            2,
+            15393,
+            "Kelli Rai",
+            76179.63,
+            283,
+            120
+          ],
+          [
+            "Germany",
+            3,
+            10817,
+            "Jackson Roberts",
+            74850.18,
+            235,
+            120
+          ],
+          [
+            "Germany",
+            4,
+            8926,
+            "Madison Jenkins",
+            74088.74,
+            223,
+            121
+          ],
+          [
+            "Germany",
+            5,
+            2259,
+            "Anne Dominguez",
+            74051.63,
+            214,
+            121
+          ],
+          [
+            "United Kingdom",
+            1,
+            2577,
+            "Tamara Lal",
+            78636.8,
+            237,
+            122
+          ],
+          [
+            "United Kingdom",
+            2,
+            3428,
+            "Emmanuel Patel",
+            75580.85,
+            234,
+            121
+          ],
+          [
+            "United Kingdom",
+            3,
+            5585,
+            "Devin Gray",
+            75360.76,
+            226,
+            122
+          ],
+          [
+            "United Kingdom",
+            4,
+            1659,
+            "Joy Gomez",
+            75144.07,
+            218,
+            122
+          ],
+          [
+            "United Kingdom",
+            5,
+            4107,
+            "Shannon Navarro",
+            75113.19,
+            226,
+            121
+          ],
+          [
+            "United States",
+            1,
+            182,
+            "Devin Martin",
+            85363.95,
+            236,
+            128
+          ],
+          [
+            "United States",
+            2,
+            291,
+            "Katelyn Sanchez",
+            84066.56,
+            237,
+            127
+          ],
+          [
+            "United States",
+            3,
+            3436,
+            "Jennifer Wilson",
+            83470.95,
+            240,
+            124
+          ],
+          [
+            "United States",
+            4,
+            2430,
+            "Gabrielle Washington",
+            83331.29,
+            228,
+            129
+          ],
+          [
+            "United States",
+            5,
+            1170,
+            "Abigail Howard",
+            83247.39,
+            243,
+            128
+          ]
+        ],
+        "columns": [
+          "country",
+          "country_rank",
+          "CustomerKey",
+          "customer_name",
+          "total_spend",
+          "units",
+          "orders"
+        ],
+        "row_count": 30
+      },
+      "query_d6040805582c1b6d": {
+        "sql": "SELECT CASE WHEN c.FirstName = 'Not Provided' THEN 'Not Provided (anonymous)' ELSE 'Named customer' END AS customer_type,\n       COUNT(DISTINCT c.CustomerKey) AS customers,\n       SUM(f.SalesAmount) AS total_spend,\n       SUM(f.SalesQuantity) AS units,\n       ROUND(AVG(x.cust_spend), 2) AS avg_spend_per_customer\nFROM internal.retail.FactOnlineSales f\nJOIN internal.retail.DimCustomer c ON f.CustomerKey = c.CustomerKey\nJOIN (SELECT CustomerKey, SUM(SalesAmount) AS cust_spend FROM internal.retail.FactOnlineSales GROUP BY CustomerKey) x\n  ON x.CustomerKey = f.CustomerKey\nGROUP BY 1",
+        "rows": [
+          [
+            "Named customer",
+            18484,
+            685753682.0580999,
+            2816054,
+            39933.41
+          ],
+          [
+            "Not Provided (anonymous)",
+            385,
+            2032448947.7502234,
+            9711388,
+            9109166.16
+          ]
+        ],
+        "columns": [
+          "customer_type",
+          "customers",
+          "total_spend",
+          "units",
+          "avg_spend_per_customer"
+        ],
+        "row_count": 2
+      },
+      "query_1f50b0f29fbfcd34": {
+        "sql": "SELECT g.RegionCountryName AS country,\n       COUNT(DISTINCT CASE WHEN c.FirstName = 'Not Provided' THEN c.CustomerKey END) AS anonymous_customers,\n       COUNT(DISTINCT CASE WHEN c.FirstName <> 'Not Provided' THEN c.CustomerKey END) AS named_customers,\n       ROUND(SUM(CASE WHEN c.FirstName = 'Not Provided' THEN f.SalesAmount ELSE 0 END), 2) AS anonymous_spend\nFROM internal.retail.FactOnlineSales f\nJOIN internal.retail.DimCustomer c ON f.CustomerKey = c.CustomerKey\nLEFT JOIN internal.retail.DimGeography g ON c.GeographyKey = g.GeographyKey\nGROUP BY g.RegionCountryName\nHAVING anonymous_customers > 0\nORDER BY anonymous_spend DESC",
+        "rows": [
+          [
+            "United States",
+            268,
+            7818,
+            656429847.03
+          ],
+          [
+            "Australia",
+            40,
+            3591,
+            471744058.68
+          ],
+          [
+            "United Kingdom",
+            17,
+            1914,
+            267368172.55
+          ],
+          [
+            "Germany",
+            11,
+            1780,
+            178968313.85
+          ],
+          [
+            "Japan",
+            7,
+            0,
+            65383370.29
+          ],
+          [
+            "France",
+            4,
+            1810,
+            58534251.5
+          ],
+          [
+            "China",
+            5,
+            0,
+            46976106.78
+          ],
+          [
+            "India",
+            3,
+            0,
+            29501320.35
+          ],
+          [
+            "Russia",
+            2,
+            0,
+            23635814.67
+          ],
+          [
+            "Canada",
+            8,
+            1571,
+            21580708.55
+          ],
+          [
+            "South Korea",
+            2,
+            0,
+            21359978.45
+          ],
+          [
+            "Spain",
+            1,
+            0,
+            13624008.94
+          ],
+          [
+            "Switzerland",
+            1,
+            0,
+            13504432.46
+          ],
+          [
+            "Greece",
+            1,
+            0,
+            13096318.1
+          ],
+          [
+            "Portugal",
+            1,
+            0,
+            13020482.36
+          ],
+          [
+            "Italy",
+            1,
+            0,
+            12933040.4
+          ],
+          [
+            "Ireland",
+            1,
+            0,
+            12886836.46
+          ],
+          [
+            "the Netherlands",
+            1,
+            0,
+            11803685.8
+          ],
+          [
+            "Poland",
+            1,
+            0,
+            11575240.71
+          ],
+          [
+            "Singapore",
+            1,
+            0,
+            11235199.7
+          ],
+          [
+            "Pakistan",
+            1,
+            0,
+            9423419.86
+          ],
+          [
+            "Taiwan",
+            1,
+            0,
+            8921717.03
+          ],
+          [
+            "Turkmenistan",
+            1,
+            0,
+            8808346.21
+          ],
+          [
+            "Kyrgyzstan",
+            1,
+            0,
+            8787155.09
+          ],
+          [
+            "Thailand",
+            1,
+            0,
+            8554068.06
+          ],
+          [
+            "Bhutan",
+            1,
+            0,
+            8522927.5
+          ],
+          [
+            "Syria",
+            1,
+            0,
+            8432194.83
+          ],
+          [
+            "Iran",
+            1,
+            0,
+            8356473.27
+          ],
+          [
+            "Armenia",
+            1,
+            0,
+            7481458.27
+          ]
+        ],
+        "columns": [
+          "country",
+          "anonymous_customers",
+          "named_customers",
+          "anonymous_spend"
+        ],
+        "row_count": 29
+      }
+    }
+  }
+}

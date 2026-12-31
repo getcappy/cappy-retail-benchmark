@@ -1,0 +1,13 @@
+{
+  "question_id": 47,
+  "verdict": "fail",
+  "analytical_verdict": "fail",
+  "reason": "Candidate averages per-store downtime totals and returns a single scalar instead of the per-store average DownTime values, so it answers a different measure and cannot aggregate to the reference rows.",
+  "skipped_judge": false,
+  "judge_tokens_in": 4078,
+  "judge_tokens_out": 206,
+  "judge_latency_ms": 2789,
+  "judge_model": "k3.2-flash",
+  "judge_protocol": "cube-4c37310-kimi",
+  "system": "codex_deepseek_flash_semantic"
+}

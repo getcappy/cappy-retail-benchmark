@@ -1,0 +1,13 @@
+{
+  "question_id": 92,
+  "verdict": "fail",
+  "analytical_verdict": "fail",
+  "reason": "The candidate uses FactSales and a relative current-quarter filter, returning no rows instead of the reference's 2009 Q4 FactOnlineSales brand profitability breakdown.",
+  "skipped_judge": false,
+  "judge_tokens_in": 4369,
+  "judge_tokens_out": 109,
+  "judge_latency_ms": 2092,
+  "judge_model": "k3.2-flash",
+  "judge_protocol": "cube-4c37310-kimi",
+  "system": "codex_gpt_6_3_astra_raw"
+}

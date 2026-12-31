@@ -1,0 +1,821 @@
+{
+  "question_id": 49,
+  "model": "gpt-6.3-astra",
+  "sql": "WITH RECURSIVE entity_hierarchy AS\n(\n    SELECT\n        EntityKey AS descendant_key,\n        EntityKey AS ancestor_key,\n        EntityName,\n        EntityType,\n        toInt32(ParentEntityKey) AS parent_key,\n        [EntityKey] AS path\n    FROM retail.DimEntity\n\n    UNION ALL\n\n    SELECT\n        h.descendant_key,\n        e.EntityKey AS ancestor_key,\n        e.EntityName,\n        e.EntityType,\n        toInt32(e.ParentEntityKey) AS parent_key,\n        arrayPushBack(h.path, e.EntityKey) AS path\n    FROM entity_hierarchy AS h\n    INNER JOIN retail.DimEntity AS e\n        ON h.parent_key = e.EntityKey\n    WHERE NOT has(h.path, e.EntityKey)\n),\nentity_sales AS\n(\n    SELECT\n        toInt32(s.EntityKey) AS entity_key,\n        sum(f.SalesAmount) AS sales_amount,\n        sum(f.SalesQuantity) AS sales_quantity\n    FROM retail.FactSales AS f\n    INNER JOIN retail.DimStore AS s\n        ON f.StoreKey = s.StoreKey\n    GROUP BY entity_key\n)\nSELECT\n    h.ancestor_key AS EntityKey,\n    h.EntityName,\n    h.EntityType,\n    h.parent_key AS ParentEntityKey,\n    sum(es.sales_amount) AS TotalSalesAmount,\n    sum(es.sales_quantity) AS TotalSalesQuantity\nFROM entity_hierarchy AS h\nINNER JOIN entity_sales AS es\n    ON h.descendant_key = es.entity_key\nGROUP BY\n    h.ancestor_key,\n    h.EntityName,\n    h.EntityType,\n    h.parent_key\nORDER BY\n    ParentEntityKey NULLS FIRST,\n    EntityKey;",
+  "tokens_in": 13081,
+  "tokens_out": 380,
+  "latency_ms_gen": 13386,
+  "latency_ms_exec": 30,
+  "variant": "raw",
+  "rows": [
+    [
+      1,
+      "Contoso North America",
+      "Group",
+      1,
+      7309491105.089892,
+      30841870
+    ],
+    [
+      4,
+      "Contoso United States",
+      "Country/Region",
+      1,
+      7081080470.554892,
+      29900939
+    ],
+    [
+      15,
+      "Contoso Canada",
+      "Country/Region",
+      1,
+      228410634.53499985,
+      940931
+    ],
+    [
+      2,
+      "Contoso Europe",
+      "Group",
+      2,
+      2403962517.644701,
+      10177021
+    ],
+    [
+      5,
+      "Contoso UK",
+      "Country/Region",
+      2,
+      291869567.78649956,
+      1184462
+    ],
+    [
+      6,
+      "Contoso France",
+      "Country/Region",
+      2,
+      658922522.1686941,
+      2762303
+    ],
+    [
+      7,
+      "Contoso Italy",
+      "Country/Region",
+      2,
+      78490594.52009991,
+      323965
+    ],
+    [
+      8,
+      "Contoso Germany",
+      "Country/Region",
+      2,
+      1017318431.4228082,
+      4442618
+    ],
+    [
+      9,
+      "Contoso the Netherlands",
+      "Country/Region",
+      2,
+      21398002.455799967,
+      82194
+    ],
+    [
+      10,
+      "Contoso Denmark",
+      "Country/Region",
+      2,
+      21535956.85869996,
+      87649
+    ],
+    [
+      11,
+      "Contoso Sweden",
+      "Country/Region",
+      2,
+      21017382.482299965,
+      84798
+    ],
+    [
+      12,
+      "Contoso Spain",
+      "Country/Region",
+      2,
+      21386046.722899973,
+      87245
+    ],
+    [
+      13,
+      "Contoso Slovenia",
+      "Country/Region",
+      2,
+      21116855.583499964,
+      84207
+    ],
+    [
+      14,
+      "Contoso Romania",
+      "Country/Region",
+      2,
+      21677572.089499954,
+      83941
+    ],
+    [
+      16,
+      "Contoso Poland",
+      "Country/Region",
+      2,
+      21450381.88069997,
+      88781
+    ],
+    [
+      17,
+      "Contoso Malta",
+      "Country/Region",
+      2,
+      21276135.024499964,
+      89503
+    ],
+    [
+      18,
+      "Contoso Ireland",
+      "Country/Region",
+      2,
+      21449079.047799956,
+      83548
+    ],
+    [
+      19,
+      "Contoso Greece",
+      "Country/Region",
+      2,
+      21456075.941999972,
+      86461
+    ],
+    [
+      27,
+      "Contoso Russia",
+      "Country/Region",
+      2,
+      101349233.33079985,
+      428931
+    ],
+    [
+      53,
+      "Contoso Switzerland",
+      "Country/Region",
+      2,
+      20797430.745399963,
+      88807
+    ],
+    [
+      939,
+      "Contoso Portugal",
+      "Country/Region",
+      2,
+      21451249.582699966,
+      87608
+    ],
+    [
+      3,
+      "Contoso Asia",
+      "Group",
+      3,
+      2700203986.1530027,
+      12301563
+    ],
+    [
+      20,
+      "Contoso Singapore",
+      "Country/Region",
+      3,
+      36263091.30349996,
+      167800
+    ],
+    [
+      21,
+      "Contoso India",
+      "Country/Region",
+      3,
+      111919078.78649989,
+      493336
+    ],
+    [
+      22,
+      "Contoso Bhutan",
+      "Country/Region",
+      3,
+      43873813.31149997,
+      201194
+    ],
+    [
+      23,
+      "Contoso China",
+      "Country/Region",
+      3,
+      1660605327.2705035,
+      7640703
+    ],
+    [
+      24,
+      "Contoso Iran",
+      "Country/Region",
+      3,
+      75216959.31549993,
+      322388
+    ],
+    [
+      25,
+      "Contoso Syria",
+      "Country/Region",
+      3,
+      66716074.08549994,
+      303861
+    ],
+    [
+      26,
+      "Contoso Thailand",
+      "Country/Region",
+      3,
+      52876127.61049993,
+      245037
+    ],
+    [
+      28,
+      "Contoso Turkmenistan",
+      "Country/Region",
+      3,
+      73812484.66649994,
+      324122
+    ],
+    [
+      29,
+      "Contoso Pakistan",
+      "Country/Region",
+      3,
+      64315958.197999984,
+      285244
+    ],
+    [
+      30,
+      "Contoso Japan",
+      "Country/Region",
+      3,
+      236424498.10599983,
+      1069900
+    ],
+    [
+      31,
+      "Contoso South Korea",
+      "Country/Region",
+      3,
+      53140847.62149996,
+      252178
+    ],
+    [
+      32,
+      "Contoso Kyrgyzstan",
+      "Country/Region",
+      3,
+      37599400.74299997,
+      160189
+    ],
+    [
+      52,
+      "Contoso Australia",
+      "Country/Region",
+      3,
+      149830268.75599986,
+      669260
+    ],
+    [
+      937,
+      "Contoso Taiwan",
+      "Country/Region",
+      3,
+      37610056.37849996,
+      166351
+    ],
+    [
+      33,
+      "Contoso Washington",
+      "State",
+      4,
+      430179755.39649975,
+      1789865
+    ],
+    [
+      34,
+      "Contoso Colorado",
+      "State",
+      4,
+      501582079.91699976,
+      2072376
+    ],
+    [
+      35,
+      "Contoso Wisconsin",
+      "State",
+      4,
+      465269258.84599984,
+      1918398
+    ],
+    [
+      36,
+      "Contoso Texas",
+      "State",
+      4,
+      769424994.6639997,
+      3186682
+    ],
+    [
+      37,
+      "Contoso Florida",
+      "State",
+      4,
+      291138194.37199986,
+      1202724
+    ],
+    [
+      38,
+      "Contoso New York",
+      "State",
+      4,
+      317099887.74799985,
+      1304556
+    ],
+    [
+      39,
+      "Contoso New Jersey",
+      "State",
+      4,
+      391396628.1819998,
+      1612494
+    ],
+    [
+      40,
+      "Contoso Massachusetts",
+      "State",
+      4,
+      454137649.63899976,
+      1871067
+    ],
+    [
+      41,
+      "Contoso Maine",
+      "State",
+      4,
+      136784555.29299992,
+      557715
+    ],
+    [
+      42,
+      "Contoso Connecticut",
+      "State",
+      4,
+      179553290.0649999,
+      753627
+    ],
+    [
+      43,
+      "Contoso Virginia",
+      "State",
+      4,
+      178943325.51199993,
+      749198
+    ],
+    [
+      44,
+      "Contoso South Carolina",
+      "State",
+      4,
+      46289981.99849998,
+      188934
+    ],
+    [
+      45,
+      "Contoso Maryland",
+      "State",
+      4,
+      206068272.4779999,
+      853904
+    ],
+    [
+      54,
+      "Contoso Alaska",
+      "State",
+      4,
+      22786936.440499987,
+      96089
+    ],
+    [
+      58,
+      "Contoso Catalog Store",
+      "Store",
+      4,
+      1078007547.2267032,
+      4454373
+    ],
+    [
+      59,
+      "Contoso North America Online Store",
+      "Store",
+      4,
+      984249404.2533982,
+      4681642
+    ],
+    [
+      947,
+      "Contoso North America Reseller",
+      "Store",
+      4,
+      628168708.5232916,
+      2607295
+    ],
+    [
+      46,
+      "Contoso England",
+      "State",
+      5,
+      256899954.31669956,
+      1042169
+    ],
+    [
+      47,
+      "Contoso Scotland",
+      "State",
+      5,
+      34969613.46979996,
+      142293
+    ],
+    [
+      571,
+      "Contoso Ile-del-France",
+      "State",
+      6,
+      21207333.263799958,
+      85273
+    ],
+    [
+      572,
+      "Contoso Provence-Alpes-Cote d'Azur",
+      "State",
+      6,
+      7514886.243099999,
+      32946
+    ],
+    [
+      573,
+      "Contoso Rhone-Alpes",
+      "State",
+      6,
+      21253119.689999964,
+      86938
+    ],
+    [
+      574,
+      "Contoso Midi-Pyrenees",
+      "State",
+      6,
+      21377469.398799974,
+      85785
+    ],
+    [
+      575,
+      "Contoso Provence-Alpes-Côte d'Azur",
+      "State",
+      6,
+      21484387.72849997,
+      87918
+    ],
+    [
+      576,
+      "Contoso Pays de la Loire",
+      "State",
+      6,
+      21409974.01629996,
+      86443
+    ],
+    [
+      577,
+      "Contoso Alsace",
+      "State",
+      6,
+      21587408.599399965,
+      85922
+    ],
+    [
+      948,
+      "Contoso Europe Reseller",
+      "Store",
+      6,
+      523087943.2287944,
+      2211078
+    ],
+    [
+      578,
+      "Contoso Roma",
+      "State",
+      7,
+      12264100.260399995,
+      51220
+    ],
+    [
+      579,
+      "Contoso Venice",
+      "State",
+      7,
+      1773000.1829999997,
+      11065
+    ],
+    [
+      580,
+      "Contoso Province of Florence",
+      "State",
+      7,
+      21694875.852099963,
+      87049
+    ],
+    [
+      581,
+      "Contoso Province of Turin",
+      "State",
+      7,
+      21583682.324999977,
+      87856
+    ],
+    [
+      582,
+      "Contoso Lombardy",
+      "State",
+      7,
+      21174935.899599966,
+      86775
+    ],
+    [
+      584,
+      "Contoso Berlin",
+      "State",
+      8,
+      5084164.1214999985,
+      25057
+    ],
+    [
+      587,
+      "Contoso Hesse",
+      "State",
+      8,
+      21161395.26449996,
+      86159
+    ],
+    [
+      590,
+      "Contoso North Rhine-Westphalia",
+      "State",
+      8,
+      55643732.56019992,
+      224923
+    ],
+    [
+      592,
+      "Contoso Rhineland-Palatinate",
+      "State",
+      8,
+      64824810.29959989,
+      258548
+    ],
+    [
+      594,
+      "Contoso Bavaria",
+      "State",
+      8,
+      64303872.789099894,
+      256487
+    ],
+    [
+      945,
+      "Contoso Europe Online Store",
+      "Store",
+      8,
+      806300456.3879085,
+      3591444
+    ],
+    [
+      596,
+      "Contoso North Holland",
+      "State",
+      9,
+      21398002.455799967,
+      82194
+    ],
+    [
+      597,
+      "Contoso Copenhagen",
+      "State",
+      10,
+      21535956.85869996,
+      87649
+    ],
+    [
+      598,
+      "Contoso Stockholm",
+      "State",
+      11,
+      21017382.482299965,
+      84798
+    ],
+    [
+      599,
+      "Contoso Madrid",
+      "State",
+      12,
+      21386046.722899973,
+      87245
+    ],
+    [
+      600,
+      "Contoso Ljubljana",
+      "State",
+      13,
+      21116855.583499964,
+      84207
+    ],
+    [
+      601,
+      "Contoso Bucharest",
+      "State",
+      14,
+      21677572.089499954,
+      83941
+    ],
+    [
+      60,
+      "Contoso Ontario",
+      "State",
+      15,
+      113325266.1319999,
+      464758
+    ],
+    [
+      61,
+      "Contoso Quebec",
+      "State",
+      15,
+      45093522.85349998,
+      191593
+    ],
+    [
+      62,
+      "Contoso British Columbia",
+      "State",
+      15,
+      46498731.11649998,
+      187403
+    ],
+    [
+      63,
+      "Contoso Alberta",
+      "State",
+      15,
+      23493114.432999995,
+      97177
+    ],
+    [
+      603,
+      "Contoso Warszawa",
+      "State",
+      16,
+      21450381.88069997,
+      88781
+    ],
+    [
+      604,
+      "Contoso Valletta",
+      "State",
+      17,
+      21276135.024499964,
+      89503
+    ],
+    [
+      605,
+      "Contoso Leinster",
+      "State",
+      18,
+      21449079.047799956,
+      83548
+    ],
+    [
+      606,
+      "Contoso Central Greece and Evvoia",
+      "State",
+      19,
+      21456075.941999972,
+      86461
+    ],
+    [
+      607,
+      "Contoso Singapore",
+      "State",
+      20,
+      36263091.30349996,
+      167800
+    ],
+    [
+      608,
+      "Contoso India Capital Territory",
+      "State",
+      21,
+      37417079.49099997,
+      165303
+    ],
+    [
+      609,
+      "Contoso Maharashtra",
+      "State",
+      21,
+      36852710.283499956,
+      167028
+    ],
+    [
+      610,
+      "Contoso West Bengal",
+      "State",
+      21,
+      37649289.01199997,
+      161005
+    ],
+    [
+      611,
+      "Contoso Thimphu District",
+      "State",
+      22,
+      43873813.31149997,
+      201194
+    ],
+    [
+      48,
+      "Contoso Xinjiang",
+      "State",
+      23,
+      37523589.589499965,
+      163896
+    ],
+    [
+      49,
+      "Contoso Shanghai",
+      "State",
+      23,
+      73616965.32349995,
+      334190
+    ],
+    [
+      50,
+      "Contoso Beijing",
+      "State",
+      23,
+      19431783.94349998,
+      96633
+    ],
+    [
+      51,
+      "Contoso Guangdong",
+      "State",
+      23,
+      6460684.531000001,
+      31762
+    ],
+    [
+      612,
+      "Contoso Hong Kong",
+      "State",
+      23,
+      72581949.75949995,
+      329048
+    ],
+    [
+      946,
+      "Contoso Asia Online Store",
+      "Store",
+      23,
+      887049174.4335037,
+      4232977
+    ],
+    [
+      949,
+      "Contoso Asia Reseller",
+      "Store",
+      23,
+      563941179.6899998,
+      2452197
+    ]
+  ],
+  "columns": [
+    "EntityKey",
+    "EntityName",
+    "EntityType",
+    "ParentEntityKey",
+    "TotalSalesAmount",
+    "TotalSalesQuantity"
+  ],
+  "row_count": 100
+}

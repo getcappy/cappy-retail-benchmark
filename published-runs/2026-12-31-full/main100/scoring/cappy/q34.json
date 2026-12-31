@@ -1,0 +1,13 @@
+{
+  "question_id": 34,
+  "verdict": "fail",
+  "analytical_verdict": "fail",
+  "reason": "The candidate uses all-channel sales and a different store-level inventory aggregation, producing turnover ratios and values that do not match the reference.",
+  "skipped_judge": false,
+  "judge_tokens_in": 14139,
+  "judge_tokens_out": 568,
+  "judge_latency_ms": 5133,
+  "judge_model": "k3.2-flash",
+  "judge_protocol": "analytical-v10",
+  "system": "cappy"
+}

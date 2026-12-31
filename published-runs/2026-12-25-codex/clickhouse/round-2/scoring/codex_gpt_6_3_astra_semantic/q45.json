@@ -1,0 +1,13 @@
+{
+  "question_id": 45,
+  "verdict": "fail",
+  "analytical_verdict": "fail",
+  "reason": "Candidate uses only online sales and returns three online stores, so its stores and sales-per-square-foot values do not match or aggregate to the reference top 10.",
+  "skipped_judge": false,
+  "judge_tokens_in": 4420,
+  "judge_tokens_out": 170,
+  "judge_latency_ms": 2221,
+  "judge_model": "k3.2-flash",
+  "judge_protocol": "cube-4c37310-kimi",
+  "system": "codex_gpt_6_3_astra_semantic"
+}

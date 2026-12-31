@@ -1,0 +1,13 @@
+{
+  "question_id": 40,
+  "verdict": "fail",
+  "analytical_verdict": "pass",
+  "reason": "Although it leads with a partial-period figure, it explicitly delivers the full-period end-of-day conversion of €1,935,245,135.51 using last-rate carryforward, which matches the reference.",
+  "skipped_judge": false,
+  "judge_tokens_in": 7924,
+  "judge_tokens_out": 2321,
+  "judge_latency_ms": 12885,
+  "judge_model": "k3.2-flash",
+  "judge_protocol": "analytical-v10",
+  "system": "cappy"
+}

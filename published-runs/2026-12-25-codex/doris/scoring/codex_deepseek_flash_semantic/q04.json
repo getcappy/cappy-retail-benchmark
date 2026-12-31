@@ -1,0 +1,13 @@
+{
+  "question_id": 4,
+  "verdict": "pass",
+  "analytical_verdict": "pass",
+  "reason": "The candidate returns the same 710 Contoso products; the extra ProductKey column and different row order do not affect the match.",
+  "skipped_judge": false,
+  "judge_tokens_in": 8391,
+  "judge_tokens_out": 177,
+  "judge_latency_ms": 2928,
+  "judge_model": "k3.2-flash",
+  "judge_protocol": "analytical-v10",
+  "system": "codex_deepseek_flash_semantic"
+}

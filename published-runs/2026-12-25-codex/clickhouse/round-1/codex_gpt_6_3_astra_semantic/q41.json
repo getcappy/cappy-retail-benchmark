@@ -1,0 +1,19 @@
+{
+  "question_id": 41,
+  "model": "gpt-6.3-astra",
+  "sql": "SELECT sum(SalesAmount) AS total_sales\nFROM retail.FactOnlineSales\nWHERE DateKey >= toDate('2009-10-01')\n  AND DateKey < toDate('2010-01-01');",
+  "tokens_in": 15535,
+  "tokens_out": 50,
+  "latency_ms_gen": 8166,
+  "latency_ms_exec": 7,
+  "variant": "semantic",
+  "rows": [
+    [
+      210717984.69820154
+    ]
+  ],
+  "columns": [
+    "total_sales"
+  ],
+  "row_count": 1
+}

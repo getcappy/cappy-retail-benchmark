@@ -1,0 +1,13 @@
+{
+  "question_id": 40,
+  "verdict": "pass",
+  "analytical_verdict": "pass",
+  "reason": "The stated total of €1,935,245,136 matches the reference after rounding, and the yearly EUR values also sum to the reference total.",
+  "skipped_judge": false,
+  "judge_tokens_in": 6231,
+  "judge_tokens_out": 3191,
+  "judge_latency_ms": 17146,
+  "judge_model": "k3.2-flash",
+  "judge_protocol": "analytical-v10",
+  "system": "cappy_schema_only"
+}

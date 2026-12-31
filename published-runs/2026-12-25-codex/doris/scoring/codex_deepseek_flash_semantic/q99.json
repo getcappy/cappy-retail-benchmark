@@ -1,0 +1,13 @@
+{
+  "question_id": 99,
+  "verdict": "pass",
+  "analytical_verdict": "pass",
+  "reason": "The candidate returns the same eight categories with matching weekend, weekday, and percentage-lift values; only extra absolute differences and row order differ.",
+  "skipped_judge": false,
+  "judge_tokens_in": 6273,
+  "judge_tokens_out": 263,
+  "judge_latency_ms": 3477,
+  "judge_model": "k3.2-flash",
+  "judge_protocol": "analytical-v10",
+  "system": "codex_deepseek_flash_semantic"
+}

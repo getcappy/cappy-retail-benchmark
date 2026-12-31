@@ -1,0 +1,147 @@
+{
+  "question_id": 26,
+  "reference": {
+    "sql": "WITH quarters AS (\n  SELECT DISTINCT QUARTER(DateKey) AS quarter\n  FROM internal.retail.DimDate\n  WHERE CalendarYear = 2007\n), first_purchase AS (\n  SELECT CustomerKey, min(DateKey) AS first_date\n  FROM internal.retail.FactOnlineSales\n  GROUP BY CustomerKey\n), counts AS (\n  SELECT QUARTER(first_date) AS quarter, COUNT(*) AS new_customers\n  FROM first_purchase\n  WHERE YEAR(first_date) = 2007\n  GROUP BY quarter\n)\nSELECT q.quarter AS quarter, coalesce(c.new_customers, 0) AS new_customers\nFROM quarters AS q\nLEFT JOIN counts AS c ON q.quarter = c.quarter\nORDER BY q.quarter",
+    "columns": [
+      "quarter",
+      "new_customers"
+    ],
+    "row_count": 4,
+    "rows": [
+      [
+        1,
+        18015
+      ],
+      [
+        2,
+        853
+      ],
+      [
+        3,
+        0
+      ],
+      [
+        4,
+        0
+      ]
+    ]
+  },
+  "arms": {
+    "cappy-raw": {
+      "verdict": "fail",
+      "analytical_verdict": "pass",
+      "reason": "The primary table differs from the reference, but the response explicitly states the alternative any-row interpretation with the exact reference counts for Q1 and Q2 and zero first purchases in Q3 and Q4.",
+      "skipped_judge": false,
+      "outputs": [
+        {
+          "type": "table",
+          "result_id": "query_fff65b13512be331",
+          "config": {
+            "query_id": "query_fff65b13512be331",
+            "chart_type": "table",
+            "title": "2007 年各季度首次购买客户数"
+          }
+        },
+        {
+          "type": "text",
+          "text": "**Q1 2007: 18,007 new customers; Q2 2007: 861.** There were no customers whose first purchase happened in Q3 or Q4 of 2007.\n\nTwo important caveats:\n\n- **Q1 is effectively a day-one cohort.** The online sales fact table starts on 2007-01-01, so every customer whose first order falls in Q1 was already present on the very first day of data. Treat Q1 as \"customers already on the books at data start,\" not as a quarter's acquisition.\n- **Basis of \"purchase\".** I counted a customer's first order line with a positive quantity (SalesQuantity > 0). If instead you count any row in FactOnlineSales (including return-only lines), the split shifts by 8 customers: Q1 18,015 and Q2 853.\n\nNotes on method: customer-level history only exists in FactOnlineSales (individual online order lines) — FactSales is pre-aggregated by date/store/product/channel and carries no customer key. First purchase date = MIN(DateKey) per CustomerKey, then binned with DimDate's calendar quarters (CalendarYear = 2007). The dataset holds 18,869 distinct customers in total, one of whom has a first purchase after 2007 (latest first purchase is 2009-12-31), which is why the 2007 quarters sum to 18,868.\n\nWant me to break the new-customer cohorts down by product category or geography, or extend this to the full 2007–2009 trend?"
+        }
+      ],
+      "results": {
+        "query_fff65b13512be331": {
+          "sql": "WITH first_purchase AS (\n  SELECT CustomerKey, MIN(DateKey) AS first_purchase_date\n  FROM internal.retail.FactOnlineSales\n  WHERE SalesQuantity > 0\n  GROUP BY CustomerKey\n)\nSELECT d.CalendarQuarterLabel AS quarter, COUNT(*) AS new_customers\nFROM first_purchase f\nJOIN internal.retail.DimDate d ON f.first_purchase_date = d.DateKey\nWHERE d.CalendarYear = 2007\nGROUP BY d.CalendarQuarterLabel\nORDER BY d.CalendarQuarterLabel",
+          "columns": [
+            "quarter",
+            "new_customers"
+          ],
+          "row_count": 2,
+          "rows": [
+            [
+              "Q1",
+              18007
+            ],
+            [
+              "Q2",
+              861
+            ]
+          ]
+        }
+      }
+    },
+    "cappy-sem": {
+      "verdict": "fail",
+      "analytical_verdict": "pass",
+      "reason": "The candidate reports the same four quarterly counts with equivalent labels such as '2007-Q1' instead of numeric quarter 1.",
+      "skipped_judge": false,
+      "outputs": [
+        {
+          "type": "table",
+          "result_id": "query_7d9c58fc44d9aea6",
+          "config": {
+            "query_id": "query_7d9c58fc44d9aea6",
+            "chart_type": "table",
+            "title": "2007 年各季度首次购买客户数"
+          }
+        },
+        {
+          "type": "text",
+          "text": "**Answer:** Nearly all new customers belonged to the first quarter of 2007: <citation-number id=\"query_7d9c58fc44d9aea6\" column=\"new_customers\">18015</citation-number> customers made their first purchase in Q1 2007, against <citation-number id=\"query_7d9c58fc44d9aea6\" column=\"new_customers\">853</citation-number> in Q2, and none in Q3 or Q4.\n\nBased on the Contoso conventions: unqualified \"customers / purchases\" defaults to `FactOnlineSales`, and a \"first purchase\" is `MIN(DateKey)` per `CustomerKey` (calendar quarters from `DateKey`, no fiscal calendar).\n\nThe table is displayed above. Some context on the shape of the result:\n\n- **2007 is the first year of data** — online sales begin 2007-01-01, so the Q1 figure is effectively the opening cohort, not a comparison against a prior year.\n- **The cohort tapers sharply by month** — <citation-number id=\"query_c4b3ff677fd97953\" column=\"new_customers\">13140</citation-number> in January, 2,770 in February, 2,105 in March, 853 in April, and no customer's first purchase occurs after 2007-04-10 (the only later cohort in the whole dataset is a single customer on 2009-12-31).\n\nLet me know if you'd like this broken out by product category, promotion, or customer geography."
+        }
+      ],
+      "results": {
+        "query_7d9c58fc44d9aea6": {
+          "sql": "WITH q AS (\n  SELECT CustomerKey, MIN(DateKey) AS fpd\n  FROM internal.retail.FactOnlineSales\n  GROUP BY CustomerKey\n),\nqtrs AS (\n  SELECT 'Q1' AS quarter, 1 AS q ORDER BY 1\n)\nSELECT\n  CONCAT('2007-Q', CAST(t.q AS VARCHAR)) AS quarter,\n  IFNULL(c.new_customers, 0) AS new_customers\nFROM (SELECT 1 AS q UNION ALL SELECT 2 UNION ALL SELECT 3 UNION ALL SELECT 4) t\nLEFT JOIN (\n  SELECT QUARTER(fpd) AS q, COUNT(*) AS new_customers\n  FROM q\n  WHERE YEAR(fpd) = 2007\n  GROUP BY QUARTER(fpd)\n) c ON c.q = t.q\nORDER BY t.q",
+          "columns": [
+            "quarter",
+            "new_customers"
+          ],
+          "row_count": 4,
+          "rows": [
+            [
+              "2007-Q1",
+              18015
+            ],
+            [
+              "2007-Q2",
+              853
+            ],
+            [
+              "2007-Q3",
+              0
+            ],
+            [
+              "2007-Q4",
+              0
+            ]
+          ]
+        },
+        "query_c4b3ff677fd97953": {
+          "sql": "WITH q AS (\n  SELECT CustomerKey, MIN(DateKey) AS fpd\n  FROM internal.retail.FactOnlineSales\n  GROUP BY CustomerKey\n)\nSELECT CONCAT(CAST(YEAR(fpd) AS VARCHAR), '-', LPAD(CAST(MONTH(fpd) AS VARCHAR), 2, '0')) AS first_purchase_month,\n       COUNT(*) AS new_customers\nFROM q\nWHERE YEAR(fpd) = 2007\nGROUP BY CONCAT(CAST(YEAR(fpd) AS VARCHAR), '-', LPAD(CAST(MONTH(fpd) AS VARCHAR), 2, '0'))\nORDER BY 1",
+          "columns": [
+            "first_purchase_month",
+            "new_customers"
+          ],
+          "row_count": 4,
+          "rows": [
+            [
+              "2007-01",
+              13140
+            ],
+            [
+              "2007-02",
+              2770
+            ],
+            [
+              "2007-03",
+              2105
+            ],
+            [
+              "2007-04",
+              853
+            ]
+          ]
+        }
+      }
+    }
+  }
+}

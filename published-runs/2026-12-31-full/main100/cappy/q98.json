@@ -1,0 +1,120 @@
+{
+  "question_id": 98,
+  "model": "deepseek-flash",
+  "context": "cappy",
+  "delivery": {
+    "outputs": [
+      {
+        "type": "table",
+        "result_id": "query_4687e0daefd9a450",
+        "config": {
+          "query_id": "query_4687e0daefd9a450",
+          "chart_type": "table",
+          "title": "2009 年各产品类别单季销售依赖度（线上销售）"
+        }
+      },
+      {
+        "type": "text",
+        "text": "**TV and Video** relied most heavily on a single quarter: its Q3 brought <citation-number id=\"query_4687e0daefd9a450\" column=\"q3_sales\">30,679,646</citation-number>, i.e. <citation-number id=\"query_4687e0daefd9a450\" column=\"peak_quarter_share_pct\">28.3</citation-number>% of its 2009 sales. Audio (28.2%, Q3) and Games and Toys (28.1%, Q3) follow closely.\n\nThe bigger finding is how **even** the year is: every category spreads its 2009 revenue almost perfectly evenly across the four quarters, with the peak quarter never exceeding 28.3% and never below 26.7%. Q1 is consistently the trough (roughly 21–23% of the year) in every category, but no category is genuinely \"dependent\" on one quarter — Q3 is the peak for six of the eight categories, Q2 for the other two.\n\n**Assumptions:** unqualified \"sales\" → `FactOnlineSales` (online channel, per the project's sales-table convention), measured by `SalesAmount`, calendar quarters from `DimDate`.\n\nNote: all 8 categories are shown above — the ranking is complete, and the spread between first and last is only 1.6 percentage points, so treat this as a very weak signal.\n\nIf you want, I can also do the all-channel view (`FactSales`) to see whether store sales have sharper seasonal concentration."
+      }
+    ],
+    "linked_data": {
+      "query_4687e0daefd9a450": {
+        "sql": "WITH q AS (\n  SELECT\n    c.ProductCategoryName AS category,\n    d.CalendarQuarterLabel AS quarter,\n    SUM(f.SalesAmount) AS sales\n  FROM internal.retail.FactOnlineSales f\n  JOIN internal.retail.DimDate d ON f.DateKey = d.DateKey\n  JOIN internal.retail.DimProduct p ON f.ProductKey = p.ProductKey\n  JOIN internal.retail.DimProductSubcategory s ON p.ProductSubcategoryKey = s.ProductSubcategoryKey\n  JOIN internal.retail.DimProductCategory c ON s.ProductCategoryKey = c.ProductCategoryKey\n  WHERE d.CalendarYear = 2009\n  GROUP BY 1, 2\n),\ntot AS (\n  SELECT category, SUM(sales) AS annual_sales,\n         MAX(sales) AS peak_sales,\n         SUM(CASE WHEN quarter = 'Q1' THEN sales ELSE 0 END) AS q1,\n         SUM(CASE WHEN quarter = 'Q2' THEN sales ELSE 0 END) AS q2,\n         SUM(CASE WHEN quarter = 'Q3' THEN sales ELSE 0 END) AS q3,\n         SUM(CASE WHEN quarter = 'Q4' THEN sales ELSE 0 END) AS q4\n  FROM q GROUP BY 1\n)\nSELECT t.category,\n       ROUND(t.annual_sales, 0) AS annual_sales,\n       ROUND(t.q1, 0) AS q1_sales, ROUND(t.q2, 0) AS q2_sales,\n       ROUND(t.q3, 0) AS q3_sales, ROUND(t.q4, 0) AS q4_sales,\n       CASE GREATEST(t.q1, t.q2, t.q3, t.q4)\n            WHEN t.q1 THEN 'Q1' WHEN t.q2 THEN 'Q2' WHEN t.q3 THEN 'Q3' ELSE 'Q4' END AS peak_quarter,\n       ROUND(100.0 * t.peak_sales / t.annual_sales, 1) AS peak_quarter_share_pct\nFROM tot t\nORDER BY peak_quarter_share_pct DESC",
+        "rows": [
+          [
+            "TV and Video",
+            108528146,
+            21284083,
+            28997833,
+            30679646,
+            27566583,
+            "Q3",
+            28.3
+          ],
+          [
+            "Audio",
+            16095707,
+            3106412,
+            4285410,
+            4540255,
+            4163630,
+            "Q3",
+            28.2
+          ],
+          [
+            "Games and Toys",
+            16602252,
+            3649437,
+            4164481,
+            4670498,
+            4117836,
+            "Q3",
+            28.1
+          ],
+          [
+            "Cell phones",
+            63592597,
+            12776303,
+            17394066,
+            17714627,
+            15707601,
+            "Q3",
+            27.9
+          ],
+          [
+            "Computers",
+            211260278,
+            44823409,
+            58464380,
+            56755286,
+            51217203,
+            "Q2",
+            27.7
+          ],
+          [
+            "Home Appliances",
+            282211448,
+            58730901,
+            77128369,
+            77195914,
+            69156264,
+            "Q3",
+            27.4
+          ],
+          [
+            "Cameras and camcorders",
+            150579693,
+            31757684,
+            40990293,
+            41231542,
+            36600173,
+            "Q3",
+            27.4
+          ],
+          [
+            "Music, Movies and Audio Books",
+            8857911,
+            2023953,
+            2369005,
+            2276258,
+            2188694,
+            "Q2",
+            26.7
+          ]
+        ],
+        "columns": [
+          "category",
+          "annual_sales",
+          "q1_sales",
+          "q2_sales",
+          "q3_sales",
+          "q4_sales",
+          "peak_quarter",
+          "peak_quarter_share_pct"
+        ],
+        "row_count": 8
+      }
+    }
+  }
+}

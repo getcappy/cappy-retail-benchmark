@@ -1,0 +1,13 @@
+{
+  "question_id": 13,
+  "verdict": "fail",
+  "analytical_verdict": "fail",
+  "reason": "The candidate aggregates FactOnlineSales for only three online stores instead of FactSales for all 306 stores, producing different totals and omitting most stores.",
+  "skipped_judge": false,
+  "judge_tokens_in": 8298,
+  "judge_tokens_out": 161,
+  "judge_latency_ms": 2314,
+  "judge_model": "k3.2-flash",
+  "judge_protocol": "analytical-v10",
+  "system": "codex_gpt_6_3_astra_semantic"
+}

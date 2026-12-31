@@ -1,0 +1,13 @@
+{
+  "question_id": 77,
+  "verdict": "pass",
+  "analytical_verdict": "pass",
+  "reason": "The delivered table contains all 12 months with sales, prior-month sales, and growth rates matching the reference within rounding, despite extra columns.",
+  "skipped_judge": false,
+  "judge_tokens_in": 7136,
+  "judge_tokens_out": 541,
+  "judge_latency_ms": 3727,
+  "judge_model": "k3.2-flash",
+  "judge_protocol": "analytical-v10",
+  "system": "cappy_schema_only"
+}

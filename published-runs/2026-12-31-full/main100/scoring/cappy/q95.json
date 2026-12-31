@@ -1,0 +1,13 @@
+{
+  "question_id": 95,
+  "verdict": "pass",
+  "analytical_verdict": "pass",
+  "reason": "All eight categories and measures match the reference within display rounding, and full-price discounts are zero so the discount totals also align.",
+  "skipped_judge": false,
+  "judge_tokens_in": 6601,
+  "judge_tokens_out": 334,
+  "judge_latency_ms": 3404,
+  "judge_model": "k3.2-flash",
+  "judge_protocol": "analytical-v10",
+  "system": "cappy"
+}

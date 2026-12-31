@@ -1,0 +1,80 @@
+{
+  "question_id": 70,
+  "model": "deepseek-flash",
+  "context": "cappy_schema_only",
+  "delivery": {
+    "outputs": [
+      {
+        "type": "table",
+        "result_id": "query_ac857c6f23d2cd1d",
+        "config": {
+          "query_id": "query_ac857c6f23d2cd1d",
+          "chart_type": "table",
+          "title": "按门店类型的全渠道销售额与平均营业面积",
+          "conditional_formats": {
+            "total_sales": {
+              "type": "color-scale",
+              "color": "#4C78A8"
+            }
+          }
+        }
+      },
+      {
+        "type": "text",
+        "text": "All-channel sales by store type (FactSales, all channelKey aggregated; each store type maps to exactly one channel in the data):\n\n| StoreType | Stores | Total sales | Avg selling area |\n|---|---|---|---|\n| Store | 299 | 6,942,853,195 | 602.2 |\n| Online | 3 | 2,677,599,035 | 29,372.7 |\n| Reseller | 3 | 1,715,197,831 | 30,329.8 |\n| Catalog | 1 | 1,078,007,547 | 462.0 |\n\nKey points:\n- Physical **Store** outlets dominate with <citation-number id=\"query_ac857c6f23d2cd1d\" column=\"total_sales\">6942853195</citation-number> of the <citation-number id=\"query_795c2549092a6d00\" column=\"grand_total_sales\">12413657609</citation-number> total sales across all channels (≈56%).\n- Selling area is inverted vs. sales: the three Online and three Reseller sites average ~29–30k in area versus 602 for stores and 462 for the single catalog site.\n- Net of returns, company-wide sales are <citation-number id=\"query_795c2549092a6d00\" column=\"net_sales\">12256818233</citation-number>.\n\nAssumption: \"all-channel sales\" = gross SalesAmount summed across every channelKey in FactSales; since each StoreType only appears in its own channel (Store/Online/Reseller/Catalog), the all-channel figure equals that channel's total.\n\nWant me to break this down by year or territory next?"
+      }
+    ],
+    "linked_data": {
+      "query_ac857c6f23d2cd1d": {
+        "sql": "SELECT s.StoreType,\n       COUNT(DISTINCT s.StoreKey) AS store_count,\n       SUM(f.SalesAmount) AS total_sales,\n       AVG(s.SellingAreaSize) AS avg_selling_area\nFROM internal.retail.DimStore s\nLEFT JOIN internal.retail.FactSales f ON f.StoreKey = s.StoreKey\nGROUP BY s.StoreType\nORDER BY total_sales DESC",
+        "rows": [
+          [
+            "Store",
+            299,
+            6942853195.143955,
+            602.1765826138798
+          ],
+          [
+            "Online",
+            3,
+            2677599035.074476,
+            29372.659613523345
+          ],
+          [
+            "Reseller",
+            3,
+            1715197831.4419453,
+            30329.76526770878
+          ],
+          [
+            "Catalog",
+            1,
+            1078007547.2265704,
+            462
+          ]
+        ],
+        "columns": [
+          "StoreType",
+          "store_count",
+          "total_sales",
+          "avg_selling_area"
+        ],
+        "row_count": 4
+      },
+      "query_795c2549092a6d00": {
+        "sql": "SELECT SUM(f.SalesAmount) AS grand_total_sales,\n       SUM(f.SalesAmount) - SUM(f.ReturnAmount) AS net_sales\nFROM internal.retail.FactSales f",
+        "rows": [
+          [
+            12413657608.876638,
+            12256818233.008644
+          ]
+        ],
+        "columns": [
+          "grand_total_sales",
+          "net_sales"
+        ],
+        "row_count": 1
+      }
+    }
+  }
+}

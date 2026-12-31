@@ -1,0 +1,21 @@
+{
+  "question_id": 18,
+  "model": "gpt-6.3-astra",
+  "sql": "SELECT\n    p.PromotionCategory,\n    sum(s.DiscountAmount) AS TotalDiscountAmount\nFROM retail.FactOnlineSales AS s\nINNER JOIN retail.DimPromotion AS p ON s.PromotionKey = p.PromotionKey\nWHERE s.PromotionKey != 1\nGROUP BY p.PromotionCategory\nORDER BY TotalDiscountAmount DESC;",
+  "tokens_in": 15543,
+  "tokens_out": 75,
+  "latency_ms_gen": 8258,
+  "latency_ms_exec": 31,
+  "variant": "semantic",
+  "rows": [
+    [
+      "Store",
+      268904117.3913027
+    ]
+  ],
+  "columns": [
+    "PromotionCategory",
+    "TotalDiscountAmount"
+  ],
+  "row_count": 1
+}

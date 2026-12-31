@@ -1,0 +1,13 @@
+{
+  "question_id": 43,
+  "verdict": "pass",
+  "analytical_verdict": "pass",
+  "reason": "The candidate matches all three regions and gross margin values, with only negligible floating-point differences and permissible extra columns.",
+  "skipped_judge": false,
+  "judge_tokens_in": 7222,
+  "judge_tokens_out": 229,
+  "judge_latency_ms": 2625,
+  "judge_model": "k3.2-flash",
+  "judge_protocol": "analytical-v10",
+  "system": "cappy"
+}

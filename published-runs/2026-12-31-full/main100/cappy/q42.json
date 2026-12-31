@@ -1,0 +1,360 @@
+{
+  "question_id": 42,
+  "model": "deepseek-flash",
+  "context": "cappy",
+  "delivery": {
+    "outputs": [
+      {
+        "type": "text",
+        "text": "I'll start with the project playbooks to pick the right fact table and conventions."
+      },
+      {
+        "type": "chart",
+        "result_id": "query_b54d060f4939df70",
+        "config": {
+          "query_id": "query_b54d060f4939df70",
+          "chart_type": "mixed",
+          "x_axis_key": "year",
+          "x_axis_type": "category",
+          "x_axis_label": "Year",
+          "series": [
+            {
+              "data_key": "revenue",
+              "label": "Online revenue",
+              "value_format": {
+                "d3_format": ",.1f",
+                "compact": "financial",
+                "prefix": "$",
+                "suffix": "M"
+              },
+              "series_type": "bar",
+              "y_axis": "left"
+            },
+            {
+              "data_key": "gross_margin_pct",
+              "label": "Gross margin %",
+              "value_format": {
+                "d3_format": ".1f",
+                "suffix": "%"
+              },
+              "series_type": "line",
+              "y_axis": "right"
+            }
+          ],
+          "y_axis_label": "Revenue (USD)",
+          "y_axis_right_label": "Gross margin %",
+          "title": "Cameras and camcorders: online revenue and gross margin % by year"
+        }
+      },
+      {
+        "type": "table",
+        "result_id": "query_63cd8081c1defe20",
+        "config": {
+          "query_id": "query_63cd8081c1defe20",
+          "chart_type": "table",
+          "title": "Cameras subcategory online revenue by year (2007-2009)"
+        }
+      },
+      {
+        "type": "text",
+        "text": "## Cameras and camcorders — the short answer\n\nIt's still the #2 category online, at the highest gross margin of any category, but it is **shrinking fast**: online revenue fell 47.8% from 2007 to 2009 while total online revenue was roughly flat.\n\n*Scope: default sales fact `FactOnlineSales` (online channel), 2007–2009, category \"Cameras and camcorders\" (`ProductCategoryKey 4`).*\n\n### Revenue and margin by year\n\nOnline revenue dropped from <citation-number id=\"query_b54d060f4939df70\" column=\"revenue\">288.3</citation-number>M in 2007 to <citation-number id=\"query_b54d060f4939df70\" column=\"cam_revenue\">150.6</citation-number>M in 2009 — **-43.4%** in 2008 and **-7.7%** in 2009, against total online sales of **-15.9%** and **+0.9%**. Category share of online revenue slid from <citation-number id=\"query_3fb13f73b774020b\" column=\"share_of_online_pct\">28.5</citation-number>% to <citation-number id=\"query_3fb13f73b774020b\" column=\"share_of_online_pct\">17.6</citation-number>%.\n\nWhat held up: **gross margin**. Margin dollars fell from <citation-number id=\"query_b54d060f4939df70\" column=\"gross_margin\">171.5</citation-number>M to <citation-number id=\"query_b54d060f4939df70\" column=\"gross_margin\">82.3</citation-number>M but margin rate only eased from <citation-number id=\"query_b54d060f4939df70\" column=\"gross_margin_pct\">59.5</citation-number>% to <citation-number id=\"query_b54d060f4939df70\" column=\"gross_margin_pct\">54.7</citation-number>%, and the 2007–2009 average of <citation-number id=\"query_a348e6d0432da19c\" column=\"gross_margin_pct\">57.3</citation-number>% is the **highest of all 8 categories** (Computers 52.3%, Home Appliances 50.9%). Return rate is a healthy <citation-number id=\"query_a348e6d0432da19c\" column=\"return_rate_pct\">0.97</citation-number>%. Discounting is stable at ~10% of revenue, so this isn't a price-promotion problem.\n\n### Why it's declining: two discontinued hero products, and a collapsed buyer base\n\n- **Product concentration:** the top two SKUs — *A. Datum SLR Camera X137 Grey* (<citation-number id=\"query_c5b6df3a2a541547\" column=\"total_revenue\">67.1</citation-number>M) and *Contoso Telephoto Conversion Lens X400 Silver* (<citation-number id=\"query_c5b6df3a2a541547\" column=\"total_revenue\">61.6</citation-number>M) — are 21% of category revenue and essentially all of it came in 2007; on 2008–2009 they deliver almost nothing. Accessories revenue collapsed from 64.1M to 2.6M, Digital SLR from 116.7M to 48.0M.\n- **Buyer base:** distinct online customers buying cameras fell from <citation-number id=\"query_4bc3b74570fb6783\" column=\"active_customers\">18,734</citation-number> in 2007 to 2,440 (2008) and <citation-number id=\"query_4bc3b74570fb6783\" column=\"active_customers\">1,482</citation-number> (2009), while total online customers stayed ~18k. Units recovered in 2009 (500,830 vs 432,160) but average realized price per unit fell from $424 to $301, so revenue kept sliding.\n\nCamcorders is the only subcategory still at scale — 41% of category revenue and the only one that grew in 2008.\n\n### Two caveats on the data\n\nOrder-level measures aren't comparable across years here: camera order numbers in 2007 were near-individual (196,427) and in 2008–2009 became bulk batches (3,905 / 2,758), so order count and AOV are distorted. Everything above is built from revenue, units, cost and return quantity instead.\n\n**Bottom line:** a high-margin, still-#2 category in structural decline — growth depends on rebuilding the SLR/accessory range that carried 2007, not on margin or pricing.\n\nWant me to compare this against the all-channel view (`FactSales`) or check current inventory/safety stock for the category?"
+      }
+    ],
+    "linked_data": {
+      "query_b54d060f4939df70": {
+        "sql": "SELECT d.CalendarYear AS year,\n  SUM(s.SalesAmount) AS revenue,\n  SUM(s.SalesQuantity) AS units,\n  COUNT(DISTINCT s.SalesOrderNumber) AS orders,\n  SUM(s.SalesAmount) / NULLIF(COUNT(DISTINCT s.SalesOrderNumber), 0) AS aov,\n  SUM(s.SalesAmount) - SUM(s.TotalCost) AS gross_margin,\n  (SUM(s.SalesAmount) - SUM(s.TotalCost)) / NULLIF(SUM(s.SalesAmount), 0) * 100 AS gross_margin_pct,\n  SUM(s.ReturnQuantity) / NULLIF(SUM(s.SalesQuantity), 0) * 100 AS return_rate_pct,\n  SUM(s.DiscountAmount) AS discount_amount\nFROM `internal`.`retail`.`FactOnlineSales` s\nJOIN `internal`.`retail`.`DimProduct` p ON p.ProductKey = s.ProductKey\nJOIN `internal`.`retail`.`DimProductSubcategory` sc ON sc.ProductSubcategoryKey = p.ProductSubcategoryKey\nJOIN `internal`.`retail`.`DimProductCategory` c ON c.ProductCategoryKey = sc.ProductCategoryKey\nJOIN `internal`.`retail`.`DimDate` d ON d.DateKey = s.DateKey\nWHERE c.ProductCategoryName = 'Cameras and camcorders'\nGROUP BY d.CalendarYear\nORDER BY d.CalendarYear",
+        "rows": [
+          [
+            2007,
+            288272579.6011196,
+            679990,
+            196427,
+            1467.5812368010486,
+            171527192.92138612,
+            59.50173726503121,
+            0.8404535360814129,
+            28071577.2427941
+          ],
+          [
+            2008,
+            163097876.39028314,
+            432160,
+            3905,
+            41766.42161082795,
+            90875876.80025025,
+            55.71861437532755,
+            1.1967789707515735,
+            16639208.621295977
+          ],
+          [
+            2009,
+            150579692.86315495,
+            500830,
+            2758,
+            54597.423083087364,
+            82292350.65310912,
+            54.65036426119918,
+            0.9402392029231476,
+            14890591.84769931
+          ]
+        ],
+        "columns": [
+          "year",
+          "revenue",
+          "units",
+          "orders",
+          "aov",
+          "gross_margin",
+          "gross_margin_pct",
+          "return_rate_pct",
+          "discount_amount"
+        ],
+        "row_count": 3
+      },
+      "query_63cd8081c1defe20": {
+        "sql": "SELECT sc.ProductSubcategoryName AS subcategory,\n  SUM(CASE WHEN d.CalendarYear = 2007 THEN s.SalesAmount ELSE 0 END) AS y2007,\n  SUM(CASE WHEN d.CalendarYear = 2008 THEN s.SalesAmount ELSE 0 END) AS y2008,\n  SUM(CASE WHEN d.CalendarYear = 2009 THEN s.SalesAmount ELSE 0 END) AS y2009,\n  SUM(s.SalesAmount) AS total_revenue\nFROM `internal`.`retail`.`FactOnlineSales` s\nJOIN `internal`.`retail`.`DimProduct` p ON p.ProductKey = s.ProductKey\nJOIN `internal`.`retail`.`DimProductSubcategory` sc ON sc.ProductSubcategoryKey = p.ProductSubcategoryKey\nJOIN `internal`.`retail`.`DimProductCategory` c ON c.ProductCategoryKey = sc.ProductCategoryKey\nJOIN `internal`.`retail`.`DimDate` d ON d.DateKey = s.DateKey\nWHERE c.ProductCategoryName = 'Cameras and camcorders'\nGROUP BY sc.ProductSubcategoryName\nORDER BY total_revenue DESC",
+        "rows": [
+          [
+            "Camcorders",
+            83677411.58,
+            90985532.0300001,
+            73068729.83,
+            247731673.4399996
+          ],
+          [
+            "Digital SLR Cameras",
+            116693730.32499976,
+            47999078.35200003,
+            48962745.829,
+            213655554.50599965
+          ],
+          [
+            "Cameras & Camcorders Accessories",
+            64050946.526100084,
+            2620296.7622000016,
+            6548591.204200013,
+            73219834.49250004
+          ],
+          [
+            "Digital Cameras",
+            23850491.169999994,
+            21492969.24599999,
+            21999625.999999993,
+            67343086.41600001
+          ]
+        ],
+        "columns": [
+          "subcategory",
+          "y2007",
+          "y2008",
+          "y2009",
+          "total_revenue"
+        ],
+        "row_count": 4
+      },
+      "query_3fb13f73b774020b": {
+        "sql": "WITH cat AS (\n  SELECT d.CalendarYear AS year, SUM(s.SalesAmount) AS cam_revenue, SUM(s.SalesQuantity) AS cam_units\n  FROM `internal`.`retail`.`FactOnlineSales` s\n  JOIN `internal`.`retail`.`DimProduct` p ON p.ProductKey = s.ProductKey\n  JOIN `internal`.`retail`.`DimProductSubcategory` sc ON sc.ProductSubcategoryKey = p.ProductSubcategoryKey\n  JOIN `internal`.`retail`.`DimProductCategory` c ON c.ProductCategoryKey = sc.ProductCategoryKey\n  JOIN `internal`.`retail`.`DimDate` d ON d.DateKey = s.DateKey\n  WHERE c.ProductCategoryName = 'Cameras and camcorders'\n  GROUP BY d.CalendarYear\n), tot AS (\n  SELECT d.CalendarYear AS year, SUM(s.SalesAmount) AS total_revenue\n  FROM `internal`.`retail`.`FactOnlineSales` s\n  JOIN `internal`.`retail`.`DimDate` d ON d.DateKey = s.DateKey\n  GROUP BY d.CalendarYear\n)\nSELECT cat.year, cat.cam_revenue, cat.cam_units, tot.total_revenue,\n  cat.cam_revenue / tot.total_revenue * 100 AS share_of_online_pct,\n  (cat.cam_revenue - LAG(cat.cam_revenue) OVER (ORDER BY cat.year)) / LAG(cat.cam_revenue) OVER (ORDER BY cat.year) * 100 AS cam_yoy_pct,\n  (tot.total_revenue - LAG(tot.total_revenue) OVER (ORDER BY cat.year)) / LAG(tot.total_revenue) OVER (ORDER BY cat.year) * 100 AS total_yoy_pct\nFROM cat JOIN tot ON tot.year = cat.year\nORDER BY cat.year",
+        "rows": [
+          [
+            2007,
+            288272579.60104454,
+            679990,
+            1010803395.0537156,
+            28.519154269928553,
+            null,
+            null
+          ],
+          [
+            2008,
+            163097876.3902637,
+            432160,
+            849671203.4266069,
+            19.195410616778872,
+            -43.422341238287956,
+            -15.941002218195546
+          ],
+          [
+            2009,
+            150579692.8631912,
+            500830,
+            857728031.3549595,
+            17.555645537819174,
+            -7.675258442432916,
+            0.9482289026461668
+          ]
+        ],
+        "columns": [
+          "year",
+          "cam_revenue",
+          "cam_units",
+          "total_revenue",
+          "share_of_online_pct",
+          "cam_yoy_pct",
+          "total_yoy_pct"
+        ],
+        "row_count": 3
+      },
+      "query_a348e6d0432da19c": {
+        "sql": "SELECT c.ProductCategoryName AS category,\n  SUM(s.SalesAmount) AS revenue,\n  SUM(s.SalesAmount) * 100.0 / SUM(SUM(s.SalesAmount)) OVER () AS revenue_share_pct,\n  (SUM(s.SalesAmount) - SUM(s.TotalCost)) / NULLIF(SUM(s.SalesAmount), 0) * 100 AS gross_margin_pct,\n  SUM(s.ReturnQuantity) / NULLIF(SUM(s.SalesQuantity), 0) * 100 AS return_rate_pct\nFROM `internal`.`retail`.`FactOnlineSales` s\nJOIN `internal`.`retail`.`DimProduct` p ON p.ProductKey = s.ProductKey\nJOIN `internal`.`retail`.`DimProductSubcategory` sc ON sc.ProductSubcategoryKey = p.ProductSubcategoryKey\nJOIN `internal`.`retail`.`DimProductCategory` c ON c.ProductCategoryKey = sc.ProductCategoryKey\nGROUP BY c.ProductCategoryName\nORDER BY revenue DESC",
+        "rows": [
+          [
+            "Home Appliances",
+            833911778.5423918,
+            30.678793751355222,
+            50.93575221647362,
+            1.2012533808004038
+          ],
+          [
+            "Cameras and camcorders",
+            601950148.8549229,
+            22.14515364874293,
+            57.263117391195514,
+            0.9669059752755769
+          ],
+          [
+            "Computers",
+            601874530.7259636,
+            22.142371732187847,
+            52.28775937844401,
+            0.9855093911682862
+          ],
+          [
+            "TV and Video",
+            412304199.8195377,
+            15.168265798080627,
+            36.85573896073966,
+            0.6652930083117972
+          ],
+          [
+            "Cell phones",
+            167534502.8814121,
+            6.163429504639608,
+            51.01133466925487,
+            0.39565347242962423
+          ],
+          [
+            "Audio",
+            36856719.46168777,
+            1.3559224414518798,
+            51.33053901165358,
+            0.7708451135482343
+          ],
+          [
+            "Games and Toys",
+            33424983.217693523,
+            1.2296722419132986,
+            48.66440590787937,
+            0.5106606391017245
+          ],
+          [
+            "Music, Movies and Audio Books",
+            30345766.30335358,
+            1.116390881628594,
+            56.62137545511641,
+            1.2172438496979894
+          ]
+        ],
+        "columns": [
+          "category",
+          "revenue",
+          "revenue_share_pct",
+          "gross_margin_pct",
+          "return_rate_pct"
+        ],
+        "row_count": 8
+      },
+      "query_c5b6df3a2a541547": {
+        "sql": "SELECT p.ProductName AS product, sc.ProductSubcategoryName AS subcategory,\n  SUM(CASE WHEN d.CalendarYear = 2007 THEN s.SalesAmount ELSE 0 END) AS y2007,\n  SUM(CASE WHEN d.CalendarYear = 2008 THEN s.SalesAmount ELSE 0 END) AS y2008,\n  SUM(CASE WHEN d.CalendarYear = 2009 THEN s.SalesAmount ELSE 0 END) AS y2009,\n  SUM(s.SalesAmount) AS total_revenue\nFROM `internal`.`retail`.`FactOnlineSales` s\nJOIN `internal`.`retail`.`DimProduct` p ON p.ProductKey = s.ProductKey\nJOIN `internal`.`retail`.`DimProductSubcategory` sc ON sc.ProductSubcategoryKey = p.ProductSubcategoryKey\nJOIN `internal`.`retail`.`DimProductCategory` c ON c.ProductCategoryKey = sc.ProductCategoryKey\nJOIN `internal`.`retail`.`DimDate` d ON d.DateKey = s.DateKey\nWHERE c.ProductCategoryName = 'Cameras and camcorders'\nGROUP BY p.ProductName, sc.ProductSubcategoryName\nORDER BY total_revenue DESC\nLIMIT 5",
+        "rows": [
+          [
+            "A. Datum SLR Camera X137 Grey",
+            "Digital SLR Cameras",
+            65634334.91999988,
+            836468.1599999997,
+            616698.39,
+            67087501.46999993
+          ],
+          [
+            "Contoso Telephoto Conversion Lens X400 Silver",
+            "Cameras & Camcorders Accessories",
+            61297709.20000005,
+            0,
+            331819.6,
+            61629528.80000005
+          ],
+          [
+            "Fabrikam Independent Filmmaker 1/2'' 3mm X300 Black",
+            "Camcorders",
+            2264683.2,
+            1951497.6000000003,
+            1259450.4000000001,
+            5475631.2
+          ],
+          [
+            "Fabrikam Independent Filmmaker 1\" 25mm X400 Blue",
+            "Camcorders",
+            2519164.8,
+            1767112.1999999995,
+            1136964.6,
+            5423241.600000002
+          ],
+          [
+            "Fabrikam Independent Filmmaker 1/2\" 3mm X300 Orange",
+            "Camcorders",
+            1078113,
+            2243694.8000000003,
+            1195586.0000000002,
+            4517393.799999997
+          ]
+        ],
+        "columns": [
+          "product",
+          "subcategory",
+          "y2007",
+          "y2008",
+          "y2009",
+          "total_revenue"
+        ],
+        "row_count": 5
+      },
+      "query_4bc3b74570fb6783": {
+        "sql": "SELECT d.CalendarYear AS year,\n  COUNT(DISTINCT s.ProductKey) AS active_products,\n  COUNT(DISTINCT s.CustomerKey) AS active_customers,\n  SUM(s.DiscountAmount) / NULLIF(SUM(s.SalesAmount), 0) * 100 AS discount_pct_of_revenue,\n  SUM(s.SalesAmount) / NULLIF(SUM(s.SalesQuantity), 0) AS avg_realized_price,\n  SUM(s.ReturnAmount) AS return_amount\nFROM `internal`.`retail`.`FactOnlineSales` s\nJOIN `internal`.`retail`.`DimProduct` p ON p.ProductKey = s.ProductKey\nJOIN `internal`.`retail`.`DimProductSubcategory` sc ON sc.ProductSubcategoryKey = p.ProductSubcategoryKey\nJOIN `internal`.`retail`.`DimProductCategory` c ON c.ProductCategoryKey = sc.ProductCategoryKey\nJOIN `internal`.`retail`.`DimDate` d ON d.DateKey = s.DateKey\nWHERE c.ProductCategoryName = 'Cameras and camcorders'\nGROUP BY d.CalendarYear\nORDER BY d.CalendarYear",
+        "rows": [
+          [
+            2007,
+            316,
+            18734,
+            9.737858967255363,
+            423.9364984792962,
+            2024413.386099975
+          ],
+          [
+            2008,
+            342,
+            2440,
+            10.201977480973705,
+            377.40160216212024,
+            1973074.368499984
+          ],
+          [
+            2009,
+            371,
+            1482,
+            9.888844614151502,
+            300.6602896454861,
+            1740916.6890999926
+          ]
+        ],
+        "columns": [
+          "year",
+          "active_products",
+          "active_customers",
+          "discount_pct_of_revenue",
+          "avg_realized_price",
+          "return_amount"
+        ],
+        "row_count": 3
+      }
+    }
+  }
+}

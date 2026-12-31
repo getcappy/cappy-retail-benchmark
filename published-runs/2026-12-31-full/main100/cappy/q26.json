@@ -1,0 +1,76 @@
+{
+  "question_id": 26,
+  "model": "deepseek-flash",
+  "context": "cappy",
+  "delivery": {
+    "outputs": [
+      {
+        "type": "table",
+        "result_id": "query_7d9c58fc44d9aea6",
+        "config": {
+          "query_id": "query_7d9c58fc44d9aea6",
+          "chart_type": "table",
+          "title": "2007 年各季度首次购买客户数"
+        }
+      },
+      {
+        "type": "text",
+        "text": "**Answer:** Nearly all new customers belonged to the first quarter of 2007: <citation-number id=\"query_7d9c58fc44d9aea6\" column=\"new_customers\">18015</citation-number> customers made their first purchase in Q1 2007, against <citation-number id=\"query_7d9c58fc44d9aea6\" column=\"new_customers\">853</citation-number> in Q2, and none in Q3 or Q4.\n\nBased on the Contoso conventions: unqualified \"customers / purchases\" defaults to `FactOnlineSales`, and a \"first purchase\" is `MIN(DateKey)` per `CustomerKey` (calendar quarters from `DateKey`, no fiscal calendar).\n\nThe table is displayed above. Some context on the shape of the result:\n\n- **2007 is the first year of data** — online sales begin 2007-01-01, so the Q1 figure is effectively the opening cohort, not a comparison against a prior year.\n- **The cohort tapers sharply by month** — <citation-number id=\"query_c4b3ff677fd97953\" column=\"new_customers\">13140</citation-number> in January, 2,770 in February, 2,105 in March, 853 in April, and no customer's first purchase occurs after 2007-04-10 (the only later cohort in the whole dataset is a single customer on 2009-12-31).\n\nLet me know if you'd like this broken out by product category, promotion, or customer geography."
+      }
+    ],
+    "linked_data": {
+      "query_7d9c58fc44d9aea6": {
+        "sql": "WITH q AS (\n  SELECT CustomerKey, MIN(DateKey) AS fpd\n  FROM internal.retail.FactOnlineSales\n  GROUP BY CustomerKey\n),\nqtrs AS (\n  SELECT 'Q1' AS quarter, 1 AS q ORDER BY 1\n)\nSELECT\n  CONCAT('2007-Q', CAST(t.q AS VARCHAR)) AS quarter,\n  IFNULL(c.new_customers, 0) AS new_customers\nFROM (SELECT 1 AS q UNION ALL SELECT 2 UNION ALL SELECT 3 UNION ALL SELECT 4) t\nLEFT JOIN (\n  SELECT QUARTER(fpd) AS q, COUNT(*) AS new_customers\n  FROM q\n  WHERE YEAR(fpd) = 2007\n  GROUP BY QUARTER(fpd)\n) c ON c.q = t.q\nORDER BY t.q",
+        "rows": [
+          [
+            "2007-Q1",
+            18015
+          ],
+          [
+            "2007-Q2",
+            853
+          ],
+          [
+            "2007-Q3",
+            0
+          ],
+          [
+            "2007-Q4",
+            0
+          ]
+        ],
+        "columns": [
+          "quarter",
+          "new_customers"
+        ],
+        "row_count": 4
+      },
+      "query_c4b3ff677fd97953": {
+        "sql": "WITH q AS (\n  SELECT CustomerKey, MIN(DateKey) AS fpd\n  FROM internal.retail.FactOnlineSales\n  GROUP BY CustomerKey\n)\nSELECT CONCAT(CAST(YEAR(fpd) AS VARCHAR), '-', LPAD(CAST(MONTH(fpd) AS VARCHAR), 2, '0')) AS first_purchase_month,\n       COUNT(*) AS new_customers\nFROM q\nWHERE YEAR(fpd) = 2007\nGROUP BY CONCAT(CAST(YEAR(fpd) AS VARCHAR), '-', LPAD(CAST(MONTH(fpd) AS VARCHAR), 2, '0'))\nORDER BY 1",
+        "rows": [
+          [
+            "2007-01",
+            13140
+          ],
+          [
+            "2007-02",
+            2770
+          ],
+          [
+            "2007-03",
+            2105
+          ],
+          [
+            "2007-04",
+            853
+          ]
+        ],
+        "columns": [
+          "first_purchase_month",
+          "new_customers"
+        ],
+        "row_count": 4
+      }
+    }
+  }
+}

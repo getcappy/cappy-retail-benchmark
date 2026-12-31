@@ -1,0 +1,19 @@
+{
+  "question_id": 29,
+  "model": "deepseek-flash",
+  "sql": "WITH daily AS\n(\n    SELECT\n        d.DateKey AS DateKey,\n        if(lower(d.IsHoliday) IN ('1', 'true', 'yes', 'y', 'holiday'), 1, 0) AS is_holiday,\n        sum(f.SalesAmount) AS DailySalesAmount\n    FROM retail.FactSales AS f\n    INNER JOIN retail.DimDate AS d ON f.DateKey = d.DateKey\n    GROUP BY d.DateKey, is_holiday\n)\nSELECT\n    round(\n        (avgIf(DailySalesAmount, is_holiday = 1) - avgIf(DailySalesAmount, is_holiday = 0))\n        / nullIf(avgIf(DailySalesAmount, is_holiday = 0), 0) * 100,\n        2\n    ) AS HolidaySalesPercentageDifference\nFROM daily",
+  "tokens_in": 3409,
+  "tokens_out": 2068,
+  "latency_ms_gen": 17382,
+  "latency_ms_exec": 18,
+  "variant": "raw",
+  "rows": [
+    [
+      0.17
+    ]
+  ],
+  "columns": [
+    "HolidaySalesPercentageDifference"
+  ],
+  "row_count": 1
+}

@@ -1,0 +1,278 @@
+{
+  "question_id": 105,
+  "model": "deepseek-flash",
+  "context": "cappy_schema_only",
+  "delivery": {
+    "outputs": [
+      {
+        "type": "table",
+        "result_id": "query_8c3dc4f3a0c3cb0d",
+        "config": {
+          "query_id": "query_8c3dc4f3a0c3cb0d",
+          "chart_type": "table",
+          "title": "Top 10 At Risk online customers by lifetime gross revenue, per home continent (data as of 2009-12-31)"
+        }
+      },
+      {
+        "type": "text",
+        "text": "**Assumptions** (no “At Risk” metric is defined in this project, so I applied the standard lifecycle segmentation against the data's end date of 2009-12-31):\n\n- **Online customer** = has at least one FactOnlineSales order (all 18,869 customers qualify).\n- **At Risk** = last online purchase 91–365 days before the reference date (i.e. 2008-12-31 to 2009-10-01): they bought within the year but have gone quiet for the last quarter — Active = ≤90 days, Lost = >365 days.\n- **Gross lifetime revenue** = SUM(SalesAmount) over all online order lines, before returns (return amounts not netted out).\n- **Home continent** = continent of the customer's DimGeography record (no null geographies in the At Risk population).\n- Ties broken by ascending CustomerKey; rows ordered by continent, then revenue rank.\n\nAt Risk population: Asia 868, North America 107, Europe 21 — so every continent has a full top 10.\n\nHighest-revenue At Risk customers are heavily concentrated in Europe: <citation-number id=\"query_8c3dc4f3a0c3cb0d\" column=\"lifetime_gross_revenue\">19130453.28</citation-number> for customer 19053, roughly six times the top North American At Risk customer (<citation-number id=\"query_8c3dc4f3a0c3cb0d\" column=\"lifetime_gross_revenue\">3181720.97</citation-number>, key 18880), and Europe has only 21 At Risk customers to lose in total.\n\nIf you'd prefer a different churn window (e.g. 181–365 days = 938 customers, or 366–545 days = 992 customers), say so and I'll re-rank.\n\nWant me to re-rank with a different At Risk window, or break the At Risk list down by recency band?"
+      }
+    ],
+    "linked_data": {
+      "query_8c3dc4f3a0c3cb0d": {
+        "sql": "WITH cust AS (\n  SELECT f.CustomerKey, MAX(f.DateKey) AS last_purchase_date, SUM(f.SalesAmount) AS lifetime_gross_revenue,\n         SUM(f.SalesQuantity) AS units, SUM(f.ReturnAmount) AS return_amount\n  FROM internal.retail.FactOnlineSales f\n  GROUP BY f.CustomerKey\n),\nat_risk AS (\n  SELECT c.CustomerKey, dc.MaritalStatus, g.ContinentName, c.last_purchase_date, c.lifetime_gross_revenue,\n         ROW_NUMBER() OVER (PARTITION BY g.ContinentName ORDER BY c.lifetime_gross_revenue DESC, c.CustomerKey ASC) AS revenue_rank\n  FROM cust c\n  JOIN internal.retail.DimCustomer dc ON dc.CustomerKey = c.CustomerKey\n  LEFT JOIN internal.retail.DimGeography g ON g.GeographyKey = dc.GeographyKey\n  WHERE DATEDIFF('2009-12-31', c.last_purchase_date) BETWEEN 91 AND 365\n)\nSELECT ContinentName, revenue_rank, CustomerKey, MaritalStatus, last_purchase_date, lifetime_gross_revenue\nFROM at_risk\nWHERE revenue_rank <= 10\nORDER BY ContinentName, revenue_rank",
+        "rows": [
+          [
+            "Asia",
+            1,
+            19106,
+            "M",
+            "2009-01-22",
+            13586963.35600391
+          ],
+          [
+            "Asia",
+            2,
+            19105,
+            "S",
+            "2009-01-12",
+            13315140.47000414
+          ],
+          [
+            "Asia",
+            3,
+            19107,
+            "M",
+            "2009-02-01",
+            13289240.325003874
+          ],
+          [
+            "Asia",
+            4,
+            19110,
+            "M",
+            "2009-03-04",
+            12476223.644497883
+          ],
+          [
+            "Asia",
+            5,
+            19111,
+            "M",
+            "2009-03-15",
+            12340123.72149626
+          ],
+          [
+            "Asia",
+            6,
+            19108,
+            "S",
+            "2009-02-12",
+            12328626.196496934
+          ],
+          [
+            "Asia",
+            7,
+            19109,
+            "M",
+            "2009-02-21",
+            11807407.53199547
+          ],
+          [
+            "Asia",
+            8,
+            19133,
+            "M",
+            "2009-09-24",
+            10933021.155004079
+          ],
+          [
+            "Asia",
+            9,
+            19132,
+            "S",
+            "2009-09-16",
+            10169541.871505292
+          ],
+          [
+            "Asia",
+            10,
+            19130,
+            "M",
+            "2009-08-29",
+            9865556.668003833
+          ],
+          [
+            "Europe",
+            1,
+            19053,
+            "M",
+            "2009-02-18",
+            19130453.27650512
+          ],
+          [
+            "Europe",
+            2,
+            19051,
+            "S",
+            "2009-01-26",
+            18268990.10799815
+          ],
+          [
+            "Europe",
+            3,
+            19052,
+            "M",
+            "2009-02-04",
+            17962159.95700085
+          ],
+          [
+            "Europe",
+            4,
+            19050,
+            "M",
+            "2009-01-14",
+            17957139.497600522
+          ],
+          [
+            "Europe",
+            5,
+            19055,
+            "M",
+            "2009-03-08",
+            17745174.911402825
+          ],
+          [
+            "Europe",
+            6,
+            19054,
+            "M",
+            "2009-02-26",
+            17614406.71350566
+          ],
+          [
+            "Europe",
+            7,
+            19056,
+            "M",
+            "2009-03-23",
+            16089048.937802522
+          ],
+          [
+            "Europe",
+            8,
+            19057,
+            "M",
+            "2009-04-04",
+            15681626.498902306
+          ],
+          [
+            "Europe",
+            9,
+            19058,
+            "M",
+            "2009-04-18",
+            15051374.339001011
+          ],
+          [
+            "Europe",
+            10,
+            19069,
+            "M",
+            "2009-09-10",
+            14927983.82600576
+          ],
+          [
+            "North America",
+            1,
+            18880,
+            "S",
+            "2009-01-11",
+            3181720.9680002155
+          ],
+          [
+            "North America",
+            2,
+            18881,
+            "M",
+            "2009-01-17",
+            3159635.4740002826
+          ],
+          [
+            "North America",
+            3,
+            18879,
+            "S",
+            "2009-01-08",
+            3094024.099500371
+          ],
+          [
+            "North America",
+            4,
+            18876,
+            "S",
+            "2008-12-31",
+            2922830.5215004007
+          ],
+          [
+            "North America",
+            5,
+            18878,
+            "S",
+            "2009-01-03",
+            2908542.1760001923
+          ],
+          [
+            "North America",
+            6,
+            18956,
+            "M",
+            "2009-08-02",
+            2811234.297000071
+          ],
+          [
+            "North America",
+            7,
+            18899,
+            "S",
+            "2009-03-02",
+            2742255.6414998993
+          ],
+          [
+            "North America",
+            8,
+            18932,
+            "S",
+            "2009-06-03",
+            2695722.8435000223
+          ],
+          [
+            "North America",
+            9,
+            18947,
+            "S",
+            "2009-07-17",
+            2664423.57350016
+          ],
+          [
+            "North America",
+            10,
+            18893,
+            "S",
+            "2009-02-12",
+            2660460.684000071
+          ]
+        ],
+        "columns": [
+          "ContinentName",
+          "revenue_rank",
+          "CustomerKey",
+          "MaritalStatus",
+          "last_purchase_date",
+          "lifetime_gross_revenue"
+        ],
+        "row_count": 30
+      }
+    }
+  }
+}

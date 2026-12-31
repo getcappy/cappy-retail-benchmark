@@ -1,0 +1,87 @@
+{
+  "question_id": 77,
+  "exec_ms": 55,
+  "error": null,
+  "sql": "WITH monthly AS (\n  SELECT DATE_TRUNC(DateKey,'month') AS month_start, sum(SalesAmount) AS sales_amount\n  FROM internal.retail.FactOnlineSales\n  WHERE DateKey >= '2008-12-01' AND DateKey < '2010-01-01'\n  GROUP BY month_start\n), with_prior AS (\n  SELECT month_start, sales_amount,\n         LAG(sales_amount,1,NULL) OVER (ORDER BY month_start) AS prior_sales\n  FROM monthly\n)\nSELECT MONTH(month_start) AS month, round(sales_amount, 2) AS sales,\n       round(prior_sales, 2) AS prev_month_sales,\n       round((sales_amount - prior_sales) * 100.0 / nullIf(prior_sales, 0), 2) AS mom_growth_pct\nFROM with_prior\nWHERE month_start >= '2009-01-01'\nORDER BY month_start",
+  "rows": [
+    [
+      1,
+      57453262.78,
+      72014255.66,
+      -20.22
+    ],
+    [
+      2,
+      59891424.71,
+      57453262.78,
+      4.24
+    ],
+    [
+      3,
+      60807494.1,
+      59891424.71,
+      1.53
+    ],
+    [
+      4,
+      69888328.74,
+      60807494.1,
+      14.93
+    ],
+    [
+      5,
+      82082708.71,
+      69888328.74,
+      17.45
+    ],
+    [
+      6,
+      81822800.06,
+      82082708.71,
+      -0.32
+    ],
+    [
+      7,
+      82779485.69,
+      81822800.06,
+      1.17
+    ],
+    [
+      8,
+      77599793.9,
+      82779485.69,
+      -6.26
+    ],
+    [
+      9,
+      74684747.96,
+      77599793.9,
+      -3.76
+    ],
+    [
+      10,
+      75213262.41,
+      74684747.96,
+      0.71
+    ],
+    [
+      11,
+      67175159.95,
+      75213262.41,
+      -10.69
+    ],
+    [
+      12,
+      68329562.34,
+      67175159.95,
+      1.72
+    ]
+  ],
+  "columns": [
+    "month",
+    "sales",
+    "prev_month_sales",
+    "mom_growth_pct"
+  ],
+  "row_count": 12
+}

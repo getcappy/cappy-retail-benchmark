@@ -1,0 +1,13 @@
+{
+  "question_id": 16,
+  "verdict": "fail",
+  "analytical_verdict": "pass",
+  "reason": "The candidate returns the same 2008 and 2009 online sales totals within negligible numeric drift, just pivoted into one row without year labels.",
+  "skipped_judge": false,
+  "judge_tokens_in": 3971,
+  "judge_tokens_out": 383,
+  "judge_latency_ms": 4337,
+  "judge_model": "k3.2-flash",
+  "judge_protocol": "cube-4c37310-kimi",
+  "system": "codex_deepseek_flash_raw"
+}

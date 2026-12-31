@@ -1,0 +1,19 @@
+{
+  "question_id": 3,
+  "model": "deepseek-flash",
+  "sql": "SELECT count(DISTINCT CustomerKey) FROM retail.FactOnlineSales",
+  "tokens_in": 3403,
+  "tokens_out": 15,
+  "latency_ms_gen": 2354,
+  "latency_ms_exec": 11,
+  "variant": "raw",
+  "rows": [
+    [
+      18869
+    ]
+  ],
+  "columns": [
+    "countDistinct(CustomerKey)"
+  ],
+  "row_count": 1
+}

@@ -1,0 +1,139 @@
+{
+  "question_id": 88,
+  "model": "gpt-6.3-astra",
+  "sql": "SELECT\n    c.CustomerKey,\n    c.FirstName,\n    c.LastName,\n    sum(s.SalesAmount) AS total_spend\nFROM retail.FactOnlineSales AS s\nINNER JOIN retail.DimCustomer AS c\n    ON s.CustomerKey = c.CustomerKey\nWHERE s.DateKey >= toDate('2009-01-01')\n  AND s.DateKey < toDate('2010-01-01')\nGROUP BY\n    c.CustomerKey,\n    c.FirstName,\n    c.LastName\nHAVING uniqExact(toQuarter(s.DateKey)) = 4\nORDER BY total_spend DESC, c.CustomerKey ASC\nLIMIT 20;",
+  "tokens_in": 15562,
+  "tokens_out": 140,
+  "latency_ms_gen": 32080,
+  "latency_ms_exec": 60,
+  "variant": "semantic",
+  "rows": [
+    [
+      19036,
+      "Not Provided",
+      "Not Provided",
+      3755230.341000109
+    ],
+    [
+      2453,
+      "Kaitlyn",
+      "Evans",
+      22980.8765
+    ],
+    [
+      2429,
+      "Marcus",
+      "Ramirez",
+      22724.466500000002
+    ],
+    [
+      2445,
+      "Abby",
+      "Lopez",
+      22724.466500000002
+    ],
+    [
+      2446,
+      "Logan",
+      "Davis",
+      22724.466500000002
+    ],
+    [
+      2447,
+      "Katelyn",
+      "Scott",
+      22724.466500000002
+    ],
+    [
+      2448,
+      "Destiny",
+      "Cox",
+      22724.466500000002
+    ],
+    [
+      2449,
+      "Catherine",
+      "Ward",
+      22724.466500000002
+    ],
+    [
+      2430,
+      "Gabrielle",
+      "Washington",
+      22723.7465
+    ],
+    [
+      2431,
+      "Edward",
+      "Griffin",
+      22723.7465
+    ],
+    [
+      2440,
+      "Arturo",
+      "Lin",
+      22723.7465
+    ],
+    [
+      2351,
+      "Isaac",
+      "Sandberg",
+      22689.466500000002
+    ],
+    [
+      2418,
+      "Ian",
+      "Cox",
+      22689.466500000002
+    ],
+    [
+      2427,
+      "Taylor",
+      "Williams",
+      22689.466500000002
+    ],
+    [
+      2428,
+      "Connor",
+      "Winston",
+      22689.466500000002
+    ],
+    [
+      2349,
+      "Noah",
+      "Young",
+      22688.7465
+    ],
+    [
+      2421,
+      "Jordan",
+      "Turner",
+      22688.7465
+    ],
+    [
+      2423,
+      "Jacqueline",
+      "Washington",
+      22688.7465
+    ],
+    [
+      2347,
+      "Gregory",
+      "Chande",
+      22678.7465
+    ],
+    [
+      2486,
+      "Thomas",
+      "Allen",
+      22447.494
+    ]
+  ],
+  "columns": [
+    "c.CustomerKey",
+    "FirstName",
+    "LastName",
+    "total_spend"
+  ],
+  "row_count": 20
+}

@@ -1,0 +1,13 @@
+{
+  "question_id": 18,
+  "verdict": "fail",
+  "analytical_verdict": "fail",
+  "reason": "The candidate uses FactSales instead of FactOnlineSales and returns a different Seasonal Discount total, so the extra No Discount row cannot be treated as a valid supplemental category.",
+  "skipped_judge": false,
+  "judge_tokens_in": 5130,
+  "judge_tokens_out": 150,
+  "judge_latency_ms": 2281,
+  "judge_model": "k3.2-flash",
+  "judge_protocol": "analytical-v10",
+  "system": "codex_deepseek_flash_raw"
+}

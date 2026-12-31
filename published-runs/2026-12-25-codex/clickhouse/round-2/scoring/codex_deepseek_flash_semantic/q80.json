@@ -1,0 +1,13 @@
+{
+  "question_id": 80,
+  "verdict": "fail",
+  "analytical_verdict": "pass",
+  "reason": "The candidate's matching country averages agree with the reference, but it returns all 29 countries instead of only the reference's top 20, forming an acceptable superset analytically.",
+  "skipped_judge": false,
+  "judge_tokens_in": 4344,
+  "judge_tokens_out": 1968,
+  "judge_latency_ms": 15143,
+  "judge_model": "k3.2-flash",
+  "judge_protocol": "cube-4c37310-kimi",
+  "system": "codex_deepseek_flash_semantic"
+}

@@ -1,0 +1,100 @@
+{
+  "question_id": 46,
+  "model": "deepseek-flash",
+  "context": "cappy",
+  "delivery": {
+    "outputs": [
+      {
+        "type": "text",
+        "text": "I'll start with the project playbooks, then the metrics and tables."
+      },
+      {
+        "type": "table",
+        "result_id": "query_0f93c1e1e25b952e",
+        "config": {
+          "query_id": "query_0f93c1e1e25b952e",
+          "chart_type": "table",
+          "title": "Gross margin by customer education level (online sales, all periods)",
+          "conditional_formats": {
+            "gross_margin": {
+              "type": "color-scale",
+              "color": "#2e7d32"
+            }
+          }
+        }
+      },
+      {
+        "type": "text",
+        "text": "**Partial College is the most profitable education segment** — it generates the largest gross margin, about <citation-number id=\"query_0f93c1e1e25b952e\" column=\"gross_margin\">326,940,024</citation-number> on <citation-number id=\"query_0f93c1e1e25b952e\" column=\"revenue\">648,469,821</citation-number> of revenue, at a <citation-number id=\"query_0f93c1e1e25b952e\" column=\"margin_pct\">50.4</citation-number>% margin.\n\nTwo caveats on \"most profitable\", since the segments rank differently depending on the lens:\n\n- **By total gross margin dollars:** Partial College ($327.0M) > Bachelors ($290.3M) > Graduate Degree ($266.3M) > High School ($250.9M) > Partial High School ($239.6M).\n- **By margin rate:** Partial High School is highest at <citation-number id=\"query_0f93c1e1e25b952e\" column=\"margin_pct\">51.8</citation-number>%, and it is also by far the strongest per customer — <citation-number id=\"query_0f93c1e1e25b952e\" column=\"margin_per_customer\">144,244</citation-number> per customer from just <citation-number id=\"query_0f93c1e1e25b952e\" column=\"customers\">1,661</citation-number> customers, roughly 2.3× Partial College's per-customer margin.\n\nSo Partial College wins on scale (it has the most customers), while Partial High School is the most efficient segment. Margin rates are tightly clustered across all five segments (49.8%–51.8%), so the ranking by dollars is essentially driven by customer count and spend volume.\n\nAssumptions: default online-sales fact (`FactOnlineSales`, USD), full dataset with no period filter, gross margin = `SalesAmount − TotalCost` (returns not netted separately).\n\nWant me to check whether this ranking holds within a specific period or on the all-channel `FactSales` view?"
+      }
+    ],
+    "linked_data": {
+      "query_0f93c1e1e25b952e": {
+        "sql": "SELECT c.Education,\n       COUNT(DISTINCT c.CustomerKey) AS customers,\n       SUM(f.SalesQuantity) AS units_sold,\n       SUM(f.SalesAmount) AS revenue,\n       SUM(f.TotalCost) AS total_cost,\n       SUM(f.SalesAmount) - SUM(f.TotalCost) AS gross_margin,\n       (SUM(f.SalesAmount) - SUM(f.TotalCost)) / NULLIF(SUM(f.SalesAmount), 0) * 100 AS margin_pct,\n       (SUM(f.SalesAmount) - SUM(f.TotalCost)) / NULLIF(COUNT(DISTINCT c.CustomerKey), 0) AS margin_per_customer\nFROM internal.retail.FactOnlineSales f\nJOIN internal.retail.DimCustomer c ON c.CustomerKey = f.CustomerKey\nGROUP BY c.Education\nORDER BY gross_margin DESC",
+        "rows": [
+          [
+            "Partial College",
+            5138,
+            2950064,
+            648469821.25263,
+            321529797.00998986,
+            326940024.24264014,
+            50.41715335512449,
+            63631.76805033868
+          ],
+          [
+            "Bachelors",
+            5448,
+            2629860,
+            583131757.0403115,
+            292842861.24999577,
+            290288895.7903157,
+            49.78101300187776,
+            53283.571180307576
+          ],
+          [
+            "Graduate Degree",
+            3260,
+            2349858,
+            525850532.69501996,
+            259593884.59999743,
+            266256648.09502253,
+            50.63352255829028,
+            81673.818434056
+          ],
+          [
+            "High School",
+            3362,
+            2321238,
+            498075326.12623507,
+            247201772.62999618,
+            250873553.4962389,
+            50.3685969444421,
+            74620.33120054696
+          ],
+          [
+            "Partial High School",
+            1661,
+            2276422,
+            462675192.6941229,
+            223086592.22999263,
+            239588600.46413028,
+            51.78332537541592,
+            144243.58847930783
+          ]
+        ],
+        "columns": [
+          "Education",
+          "customers",
+          "units_sold",
+          "revenue",
+          "total_cost",
+          "gross_margin",
+          "margin_pct",
+          "margin_per_customer"
+        ],
+        "row_count": 5
+      }
+    }
+  }
+}

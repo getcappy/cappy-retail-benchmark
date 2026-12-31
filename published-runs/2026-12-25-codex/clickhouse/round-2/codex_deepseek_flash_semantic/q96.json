@@ -1,0 +1,31 @@
+{
+  "question_id": 96,
+  "model": "deepseek-flash",
+  "sql": "WITH customer_cohort AS (\n    SELECT\n        CustomerKey,\n        toYear(MIN(DateKey)) AS cohort_year,\n        toYear(MAX(DateKey)) AS last_year\n    FROM retail.FactOnlineSales\n    GROUP BY CustomerKey\n)\nSELECT\n    cohort_year,\n    count() AS cohort_customers,\n    countIf(last_year > cohort_year) AS returning_customers,\n    round(countIf(last_year > cohort_year) / count(), 4) AS repeat_purchase_fraction\nFROM customer_cohort\nGROUP BY cohort_year\nORDER BY cohort_year",
+  "tokens_in": 5935,
+  "tokens_out": 712,
+  "latency_ms_gen": 3304,
+  "latency_ms_exec": 25,
+  "variant": "semantic",
+  "rows": [
+    [
+      2007,
+      18868,
+      18861,
+      0.9996
+    ],
+    [
+      2009,
+      1,
+      0,
+      0.0
+    ]
+  ],
+  "columns": [
+    "cohort_year",
+    "cohort_customers",
+    "returning_customers",
+    "repeat_purchase_fraction"
+  ],
+  "row_count": 2
+}

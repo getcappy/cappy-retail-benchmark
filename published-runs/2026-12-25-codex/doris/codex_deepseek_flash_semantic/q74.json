@@ -1,0 +1,113 @@
+{
+  "question_id": 74,
+  "model": "deepseek-flash",
+  "sql": "WITH store_product_sales AS (\n    SELECT\n        f.StoreKey,\n        s.StoreName,\n        f.ProductKey,\n        p.ProductName,\n        SUM(f.SalesAmount) AS product_sales\n    FROM internal.retail.FactOnlineSales f\n    JOIN internal.retail.DimStore s\n        ON f.StoreKey = s.StoreKey\n    JOIN internal.retail.DimProduct p\n        ON f.ProductKey = p.ProductKey\n    WHERE YEAR(f.DateKey) = 2009\n    GROUP BY f.StoreKey, s.StoreName, f.ProductKey, p.ProductName\n),\nranked AS (\n    SELECT\n        StoreKey,\n        StoreName,\n        ProductKey,\n        ProductName,\n        product_sales,\n        SUM(product_sales) OVER (PARTITION BY StoreKey) AS store_total_sales,\n        ROW_NUMBER() OVER (\n            PARTITION BY StoreKey\n            ORDER BY product_sales DESC, ProductKey\n        ) AS sales_rank\n    FROM store_product_sales\n)\nSELECT\n    StoreKey,\n    StoreName,\n    ProductKey,\n    ProductName,\n    product_sales,\n    store_total_sales,\n    product_sales * 100.0 / NULLIF(store_total_sales, 0) AS share_of_store_total_pct,\n    sales_rank\nFROM ranked\nWHERE sales_rank <= 3\nORDER BY StoreKey, sales_rank;",
+  "tokens_in": 68020,
+  "tokens_out": 1102,
+  "latency_ms_gen": 8264,
+  "latency_ms_exec": 851,
+  "variant": "semantic",
+  "rows": [
+    [
+      199,
+      "Contoso North America Online Store",
+      1945,
+      "Litware Refrigerator 24.7CuFt X980 Brown",
+      1336795.822499999,
+      308086229.16850036,
+      0.43390314007474534,
+      1
+    ],
+    [
+      199,
+      "Contoso North America Online Store",
+      1969,
+      "Litware Refrigerator 24.7CuFt X980 Grey",
+      1133436.4580000003,
+      308086229.16850036,
+      0.3678958520992817,
+      2
+    ],
+    [
+      199,
+      "Contoso North America Online Store",
+      1963,
+      "Litware Refrigerator 24.7CuFt X980 Blue",
+      951837.0255000002,
+      308086229.16850036,
+      0.3089514997372427,
+      3
+    ],
+    [
+      306,
+      "Contoso Europe Online Store",
+      1951,
+      "Litware Refrigerator 24.7CuFt X980 Silver",
+      882941.2407999974,
+      248148102.5080999,
+      0.35581220725682433,
+      1
+    ],
+    [
+      306,
+      "Contoso Europe Online Store",
+      1969,
+      "Litware Refrigerator 24.7CuFt X980 Grey",
+      880253.2492,
+      248148102.5080999,
+      0.35472898656207424,
+      2
+    ],
+    [
+      306,
+      "Contoso Europe Online Store",
+      1945,
+      "Litware Refrigerator 24.7CuFt X980 Brown",
+      869373.2831999996,
+      248148102.5080999,
+      0.3503445218452243,
+      3
+    ],
+    [
+      307,
+      "Contoso Asia Online Store",
+      1927,
+      "Fabrikam Refrigerator 24.7CuFt X9800 Grey",
+      1079996.6249999974,
+      301493699.6693001,
+      0.35821532131006895,
+      1
+    ],
+    [
+      307,
+      "Contoso Asia Online Store",
+      1957,
+      "Litware Refrigerator 24.7CuFt X980 Green",
+      1075196.6400000001,
+      301493699.6693001,
+      0.35662325321535837,
+      2
+    ],
+    [
+      307,
+      "Contoso Asia Online Store",
+      1975,
+      "Litware Refrigerator L1200 Orange",
+      1047996.7249999989,
+      301493699.6693001,
+      0.34760153401199323,
+      3
+    ]
+  ],
+  "columns": [
+    "StoreKey",
+    "StoreName",
+    "ProductKey",
+    "ProductName",
+    "product_sales",
+    "store_total_sales",
+    "share_of_store_total_pct",
+    "sales_rank"
+  ],
+  "row_count": 9
+}

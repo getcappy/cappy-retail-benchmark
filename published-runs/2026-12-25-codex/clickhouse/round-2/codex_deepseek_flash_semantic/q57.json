@@ -1,0 +1,19 @@
+{
+  "question_id": 57,
+  "model": "deepseek-flash",
+  "sql": "SELECT countDistinct(BrandName) AS distinct_brand_count\nFROM retail.DimProduct\nWHERE BrandName IS NOT NULL AND BrandName != ''",
+  "tokens_in": 5925,
+  "tokens_out": 47,
+  "latency_ms_gen": 2300,
+  "latency_ms_exec": 7,
+  "variant": "semantic",
+  "rows": [
+    [
+      11
+    ]
+  ],
+  "columns": [
+    "distinct_brand_count"
+  ],
+  "row_count": 1
+}

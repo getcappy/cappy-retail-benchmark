@@ -1,0 +1,13 @@
+{
+  "question_id": 76,
+  "verdict": "pass",
+  "analytical_verdict": "pass",
+  "reason": "The candidate returns the same eight categories with identical 100% values, ignoring row order.",
+  "skipped_judge": false,
+  "judge_tokens_in": 5601,
+  "judge_tokens_out": 91,
+  "judge_latency_ms": 2081,
+  "judge_model": "k3.2-flash",
+  "judge_protocol": "analytical-v10",
+  "system": "codex_deepseek_flash_semantic"
+}

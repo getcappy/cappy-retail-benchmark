@@ -1,0 +1,33 @@
+{
+  "question_id": 66,
+  "model": "deepseek-flash",
+  "sql": "SELECT\n    toQuarter(DateKey) AS Quarter,\n    sum(DiscountAmount) AS TotalDiscountAmount\nFROM retail.FactSales\nWHERE toYear(DateKey) = 2009\n  AND DiscountAmount > 0\nGROUP BY Quarter\nORDER BY Quarter;",
+  "tokens_in": 3415,
+  "tokens_out": 364,
+  "latency_ms_gen": 2795,
+  "latency_ms_exec": 6,
+  "variant": "raw",
+  "rows": [
+    [
+      1,
+      16776782.6336999
+    ],
+    [
+      2,
+      6641271.996300006
+    ],
+    [
+      3,
+      12556983.158799913
+    ],
+    [
+      4,
+      26263429.848899834
+    ]
+  ],
+  "columns": [
+    "Quarter",
+    "TotalDiscountAmount"
+  ],
+  "row_count": 4
+}

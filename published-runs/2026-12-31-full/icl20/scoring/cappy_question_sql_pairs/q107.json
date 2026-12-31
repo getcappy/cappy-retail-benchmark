@@ -1,0 +1,13 @@
+{
+  "question_id": 107,
+  "verdict": "pass",
+  "analytical_verdict": "pass",
+  "reason": "The category table returns the single expected Store row with identical orders and revenue and only allowable rounding on margin and average order value; extra columns and clearly labeled supplementary detail do not affect the requested result.",
+  "skipped_judge": false,
+  "judge_tokens_in": 7087,
+  "judge_tokens_out": 496,
+  "judge_latency_ms": 4323,
+  "judge_model": "k3.2-flash",
+  "judge_protocol": "analytical-v10",
+  "system": "cappy_question_sql_pairs"
+}

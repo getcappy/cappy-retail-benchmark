@@ -1,0 +1,13 @@
+{
+  "question_id": 21,
+  "verdict": "fail",
+  "analytical_verdict": "fail",
+  "reason": "The candidate filters to one global snapshot date and returns only 27,425 rows, whereas the reference returns the latest available inventory per store–product pair and produces 600,241 rows.",
+  "skipped_judge": false,
+  "judge_tokens_in": 12255,
+  "judge_tokens_out": 844,
+  "judge_latency_ms": 7242,
+  "judge_model": "k3.2-flash",
+  "judge_protocol": "analytical-v10",
+  "system": "cappy_schema_only"
+}

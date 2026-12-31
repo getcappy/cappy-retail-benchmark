@@ -1,0 +1,65 @@
+{
+  "question_id": 77,
+  "model": "deepseek-flash",
+  "sql": "SELECT\n  sales_month AS month,\n  ROUND(\n    (monthly_sales - previous_month_sales) / previous_month_sales * 100,\n    2\n  ) AS mom_growth_rate_pct\nFROM (\n  SELECT\n    YEAR(DateKey) AS sales_year,\n    MONTH(DateKey) AS sales_month,\n    SUM(SalesAmount) AS monthly_sales,\n    LAG(SUM(SalesAmount)) OVER (\n      ORDER BY YEAR(DateKey), MONTH(DateKey)\n    ) AS previous_month_sales\n  FROM internal.retail.FactOnlineSales\n  GROUP BY YEAR(DateKey), MONTH(DateKey)\n) monthly_sales\nWHERE sales_year = 2009\nORDER BY sales_month;",
+  "tokens_in": 65008,
+  "tokens_out": 640,
+  "latency_ms_gen": 6359,
+  "latency_ms_exec": 110,
+  "variant": "raw",
+  "rows": [
+    [
+      1,
+      -20.22
+    ],
+    [
+      2,
+      4.24
+    ],
+    [
+      3,
+      1.53
+    ],
+    [
+      4,
+      14.93
+    ],
+    [
+      5,
+      17.45
+    ],
+    [
+      6,
+      -0.32
+    ],
+    [
+      7,
+      1.17
+    ],
+    [
+      8,
+      -6.26
+    ],
+    [
+      9,
+      -3.76
+    ],
+    [
+      10,
+      0.71
+    ],
+    [
+      11,
+      -10.69
+    ],
+    [
+      12,
+      1.72
+    ]
+  ],
+  "columns": [
+    "month",
+    "mom_growth_rate_pct"
+  ],
+  "row_count": 12
+}

@@ -1,0 +1,135 @@
+{
+  "question_id": 52,
+  "model": "deepseek-flash",
+  "context": "cappy",
+  "delivery": {
+    "outputs": [
+      {
+        "type": "table",
+        "result_id": "query_02273b9bc3056c62",
+        "config": {
+          "query_id": "query_02273b9bc3056c62",
+          "chart_type": "table",
+          "title": "Products at the highest catalog unit price ($3,199.99)"
+        }
+      },
+      {
+        "type": "text",
+        "text": "The highest catalog list unit price is **$3,199.99**, and it is not unique — 14 products share that top price, all refrigerators from the Fabrikam X9800 / Litware X980 lines, each with a unit cost of $1,060.22.\n\nSince the maximum is a tie, here is the full set of products at that price:"
+      }
+    ],
+    "linked_data": {
+      "query_02273b9bc3056c62": {
+        "sql": "SELECT ProductKey, ProductName, BrandName, UnitPrice, UnitCost FROM `internal`.`retail`.`DimProduct` WHERE UnitPrice = (SELECT MAX(UnitPrice) FROM `internal`.`retail`.`DimProduct`) ORDER BY ProductKey",
+        "rows": [
+          [
+            1897,
+            "Fabrikam Refrigerator 24.7CuFt X9800 White",
+            "Fabrikam",
+            3199.99,
+            1060.22
+          ],
+          [
+            1903,
+            "Fabrikam Refrigerator 24.7CuFt X9800 Brown",
+            "Fabrikam",
+            3199.99,
+            1060.22
+          ],
+          [
+            1909,
+            "Fabrikam Refrigerator 24.7CuFt X9800 Silver",
+            "Fabrikam",
+            3199.99,
+            1060.22
+          ],
+          [
+            1915,
+            "Fabrikam Refrigerator 24.7CuFt X9800 Green",
+            "Fabrikam",
+            3199.99,
+            1060.22
+          ],
+          [
+            1921,
+            "Fabrikam Refrigerator 24.7CuFt X9800 Blue",
+            "Fabrikam",
+            3199.99,
+            1060.22
+          ],
+          [
+            1927,
+            "Fabrikam Refrigerator 24.7CuFt X9800 Grey",
+            "Fabrikam",
+            3199.99,
+            1060.22
+          ],
+          [
+            1933,
+            "Fabrikam Refrigerator 24.7CuFt X9800 Orange",
+            "Fabrikam",
+            3199.99,
+            1060.22
+          ],
+          [
+            1939,
+            "Litware Refrigerator 24.7CuFt X980 White",
+            "Litware",
+            3199.99,
+            1060.22
+          ],
+          [
+            1945,
+            "Litware Refrigerator 24.7CuFt X980 Brown",
+            "Litware",
+            3199.99,
+            1060.22
+          ],
+          [
+            1951,
+            "Litware Refrigerator 24.7CuFt X980 Silver",
+            "Litware",
+            3199.99,
+            1060.22
+          ],
+          [
+            1957,
+            "Litware Refrigerator 24.7CuFt X980 Green",
+            "Litware",
+            3199.99,
+            1060.22
+          ],
+          [
+            1963,
+            "Litware Refrigerator 24.7CuFt X980 Blue",
+            "Litware",
+            3199.99,
+            1060.22
+          ],
+          [
+            1969,
+            "Litware Refrigerator 24.7CuFt X980 Grey",
+            "Litware",
+            3199.99,
+            1060.22
+          ],
+          [
+            1975,
+            "Litware Refrigerator L1200 Orange",
+            "Litware",
+            3199.99,
+            1060.22
+          ]
+        ],
+        "columns": [
+          "ProductKey",
+          "ProductName",
+          "BrandName",
+          "UnitPrice",
+          "UnitCost"
+        ],
+        "row_count": 14
+      }
+    }
+  }
+}

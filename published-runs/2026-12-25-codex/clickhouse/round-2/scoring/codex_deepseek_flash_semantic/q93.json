@@ -1,0 +1,13 @@
+{
+  "question_id": 93,
+  "verdict": "fail",
+  "analytical_verdict": "pass",
+  "reason": "The candidate provides a valid per-promotion breakdown and includes the same total-units correlation (rounded to -0.004), directly answering the elasticity question despite omitting the reference's revenue correlation.",
+  "skipped_judge": false,
+  "judge_tokens_in": 4609,
+  "judge_tokens_out": 917,
+  "judge_latency_ms": 8810,
+  "judge_model": "k3.2-flash",
+  "judge_protocol": "cube-4c37310-kimi",
+  "system": "codex_deepseek_flash_semantic"
+}

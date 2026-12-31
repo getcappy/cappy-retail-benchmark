@@ -1,0 +1,25 @@
+{
+  "question_id": 28,
+  "model": "deepseek-flash",
+  "sql": "SELECT\n    c.ChannelName AS channel,\n    sum(f.SalesAmount) / nullif(count(DISTINCT f.SalesKey), 0) AS avg_transaction_value\nFROM retail.FactSales AS f\nINNER JOIN retail.DimChannel AS c ON f.channelKey = c.ChannelKey\nWHERE c.ChannelName IN ('Store', 'Online')\nGROUP BY c.ChannelName\nORDER BY c.ChannelName",
+  "tokens_in": 5925,
+  "tokens_out": 852,
+  "latency_ms_gen": 4308,
+  "latency_ms_exec": 57,
+  "variant": "semantic",
+  "rows": [
+    [
+      "Online",
+      4255.405532020931
+    ],
+    [
+      "Store",
+      3193.772768196747
+    ]
+  ],
+  "columns": [
+    "channel",
+    "avg_transaction_value"
+  ],
+  "row_count": 2
+}

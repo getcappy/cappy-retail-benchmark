@@ -1,0 +1,13 @@
+{
+  "question_id": 30,
+  "verdict": "fail",
+  "analytical_verdict": "pass",
+  "reason": "Candidate answers the same moving-average question with a valid full 7-day window using pre-December history, differing from the reference only in boundary handling for the first six days.",
+  "skipped_judge": false,
+  "judge_tokens_in": 4623,
+  "judge_tokens_out": 605,
+  "judge_latency_ms": 6473,
+  "judge_model": "k3.2-flash",
+  "judge_protocol": "cube-4c37310-kimi",
+  "system": "codex_gpt_6_3_astra_semantic"
+}

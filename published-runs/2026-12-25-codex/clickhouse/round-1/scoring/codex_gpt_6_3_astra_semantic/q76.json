@@ -1,0 +1,13 @@
+{
+  "question_id": 76,
+  "verdict": "pass",
+  "analytical_verdict": "pass",
+  "reason": "Both queries return the same eight categories with 100% repeat-customer sales, differing only in rounding and tied row order.",
+  "skipped_judge": false,
+  "judge_tokens_in": 4348,
+  "judge_tokens_out": 121,
+  "judge_latency_ms": 2152,
+  "judge_model": "k3.2-flash",
+  "judge_protocol": "cube-4c37310-kimi",
+  "system": "codex_gpt_6_3_astra_semantic"
+}

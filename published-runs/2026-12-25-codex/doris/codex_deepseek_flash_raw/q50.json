@@ -1,0 +1,19 @@
+{
+  "question_id": 50,
+  "model": "deepseek-flash",
+  "sql": "WITH store_year_sales AS (\n    SELECT\n        f.StoreKey,\n        d.CalendarYear,\n        SUM(f.SalesAmount) AS SalesAmount\n    FROM internal.retail.FactSales f\n    JOIN internal.retail.DimDate d\n        ON f.DateKey = d.DateKey\n    WHERE d.CalendarYear IN (2008, 2009)\n    GROUP BY f.StoreKey, d.CalendarYear\n),\nsame_store AS (\n    SELECT StoreKey\n    FROM store_year_sales\n    GROUP BY StoreKey\n    HAVING COUNT(DISTINCT CalendarYear) = 2\n)\nSELECT\n    ROUND(\n        (\n            SUM(CASE WHEN s.CalendarYear = 2009 THEN s.SalesAmount ELSE 0 END)\n            - SUM(CASE WHEN s.CalendarYear = 2008 THEN s.SalesAmount ELSE 0 END)\n        )\n        / NULLIF(\n            SUM(CASE WHEN s.CalendarYear = 2008 THEN s.SalesAmount ELSE 0 END),\n            0\n        ) * 100,\n        2\n    ) AS SameStoreSalesGrowthPct\nFROM store_year_sales s\nJOIN same_store ss\n    ON s.StoreKey = ss.StoreKey;",
+  "tokens_in": 65002,
+  "tokens_out": 1550,
+  "latency_ms_gen": 9166,
+  "latency_ms_exec": 59,
+  "variant": "raw",
+  "rows": [
+    [
+      -9.54
+    ]
+  ],
+  "columns": [
+    "SameStoreSalesGrowthPct"
+  ],
+  "row_count": 1
+}

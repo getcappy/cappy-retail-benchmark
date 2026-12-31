@@ -1,0 +1,23 @@
+{
+  "question_id": 83,
+  "model": "deepseek-flash",
+  "sql": "WITH first_purchase AS (\n    SELECT\n        CustomerKey,\n        MIN(DateKey) AS first_purchase_date\n    FROM internal.retail.FactOnlineSales\n    GROUP BY CustomerKey\n),\ncohort_2007 AS (\n    SELECT CustomerKey\n    FROM first_purchase\n    WHERE YEAR(first_purchase_date) = 2007\n),\ncohort_activity AS (\n    SELECT\n        c.CustomerKey,\n        MAX(CASE WHEN YEAR(f.DateKey) = 2008 THEN 1 ELSE 0 END) AS active_2008,\n        MAX(CASE WHEN YEAR(f.DateKey) = 2009 THEN 1 ELSE 0 END) AS active_2009\n    FROM cohort_2007 c\n    LEFT JOIN internal.retail.FactOnlineSales f\n        ON f.CustomerKey = c.CustomerKey\n    GROUP BY c.CustomerKey\n)\nSELECT\n    COUNT(*) AS cohort_2007_customers,\n    COALESCE(SUM(active_2008), 0) AS returned_in_2008,\n    COALESCE(SUM(CASE WHEN active_2008 = 1 AND active_2009 = 1 THEN 1 ELSE 0 END), 0) AS returned_again_in_2009\nFROM cohort_activity;",
+  "tokens_in": 67600,
+  "tokens_out": 2549,
+  "latency_ms_gen": 13580,
+  "latency_ms_exec": 1017,
+  "variant": "semantic",
+  "rows": [
+    [
+      18868,
+      18723,
+      17671
+    ]
+  ],
+  "columns": [
+    "cohort_2007_customers",
+    "returned_in_2008",
+    "returned_again_in_2009"
+  ],
+  "row_count": 1
+}

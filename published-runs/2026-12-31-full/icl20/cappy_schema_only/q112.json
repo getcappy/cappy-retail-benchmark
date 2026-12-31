@@ -1,0 +1,86 @@
+{
+  "question_id": 112,
+  "model": "deepseek-flash",
+  "context": "cappy_schema_only",
+  "delivery": {
+    "outputs": [
+      {
+        "type": "table",
+        "result_id": "query_d64bc3b9fcd2854c",
+        "config": {
+          "query_id": "query_d64bc3b9fcd2854c",
+          "chart_type": "table",
+          "title": "2009 Actual: leading product category per parent account"
+        }
+      },
+      {
+        "type": "text",
+        "text": "**Result — 2009 Actual, FactStrategyPlan (Scenario = Actual), Account hierarchy in DimAccount**\n\nSix parent accounts have direct children carrying 2009 Actual facts (parents with only roll-up children — e.g. \"Profit and Loss before tax\", \"Profit and Loss after tax\", \"Income\", \"Expense\" — have no direct-child facts and are excluded). Home Appliances is the leading category for every one of them.\n\n| Parent account | Leading category | Amount | % of parent's direct-child Actual total |\n|---|---|---|---|\n| Expense | Home Appliances | 492,965,510.82 | 30.34% |\n| Holiday Ad Cost | Home Appliances | 77,030,587.20 | 31.60% |\n| Income | Home Appliances | 1,120,727,501.92 | 29.96% |\n| Marketing Cost | Home Appliances | 33,966,876.77 | 31.60% |\n| Profit and Loss after tax | Home Appliances | 110,915,323.31 | 31.60% |\n| Selling, General & Administrative Expenses | Home Appliances | 260,395,705.88 | 31.60% |\n\nNotes and assumptions:\n- \"Direct-child\" = accounts whose `ParentAccountKey` equals the parent (grandchildren such as the Spring/Back-to-School ad lines under Marketing Cost's child \"Holiday Ad Cost\" are excluded).\n- Denominator = sum of the parent's direct-child Actual amounts in 2009 across all categories (shown per parent: Expense 1,624,640,793.35; Income 3,740,483,119.18; SG&A 824,032,636.93; etc.).\n- Facts exist only at Store-level entities (306 stores), so no double counting across the DimEntity hierarchy; periods run Jan–Dec 2009.\n\nWant me to show the full category breakdown behind any of these parents?"
+      }
+    ],
+    "linked_data": {
+      "query_d64bc3b9fcd2854c": {
+        "sql": "WITH child_facts AS (\n  SELECT CAST(a.ParentAccountKey AS INT) AS parent_key,\n         a.AccountKey AS child_key,\n         f.ProductCategoryKey,\n         SUM(f.Amount) AS amt\n  FROM `internal`.`retail`.`FactStrategyPlan` f\n  JOIN `internal`.`retail`.`DimAccount` a ON a.AccountKey = f.AccountKey\n  JOIN `internal`.`retail`.`DimScenario` s ON s.ScenarioKey = f.ScenarioKey\n  WHERE f.DateKey >= '2009-01-01' AND f.DateKey < '2010-01-01'\n    AND s.ScenarioName = 'Actual'\n    AND a.ParentAccountKey IS NOT NULL\n  GROUP BY 1, 2, 3\n),\ncat_tot AS (\n  SELECT parent_key, ProductCategoryKey, SUM(amt) AS category_amount\n  FROM child_facts\n  GROUP BY 1, 2\n),\nparent_tot AS (\n  SELECT parent_key, SUM(category_amount) AS parent_total\n  FROM cat_tot\n  GROUP BY 1\n),\nranked AS (\n  SELECT c.parent_key, p.AccountName AS parent_account, pc.ProductCategoryName AS leading_category,\n         c.category_amount, t.parent_total,\n         c.category_amount / t.parent_total * 100 AS pct_of_parent_total,\n         ROW_NUMBER() OVER (PARTITION BY c.parent_key ORDER BY c.category_amount DESC, c.ProductCategoryKey) AS rn\n  FROM cat_tot c\n  JOIN parent_tot t ON t.parent_key = c.parent_key\n  JOIN `internal`.`retail`.`DimAccount` p ON p.AccountKey = c.parent_key\n  JOIN `internal`.`retail`.`DimProductCategory` pc ON pc.ProductCategoryKey = c.ProductCategoryKey\n)\nSELECT parent_key, parent_account, leading_category,\n       ROUND(category_amount, 2) AS amount,\n       ROUND(parent_total, 2) AS parent_direct_child_total,\n       ROUND(pct_of_parent_total, 2) AS pct_of_parent_total\nFROM ranked\nWHERE rn = 1\nORDER BY parent_account",
+        "rows": [
+          [
+            3,
+            "Expense",
+            "Home Appliances",
+            492965510.82,
+            1624640793.35,
+            30.34
+          ],
+          [
+            14,
+            "Holiday Ad Cost",
+            "Home Appliances",
+            77030587.2,
+            243766376.97,
+            31.6
+          ],
+          [
+            2,
+            "Income",
+            "Home Appliances",
+            1120727501.92,
+            3740483119.18,
+            29.96
+          ],
+          [
+            13,
+            "Marketing Cost",
+            "Home Appliances",
+            33966876.77,
+            107489541.57,
+            31.6
+          ],
+          [
+            1,
+            "Profit and Loss after tax",
+            "Home Appliances",
+            110915323.31,
+            350995981.43,
+            31.6
+          ],
+          [
+            6,
+            "Selling, General & Administrative Expenses",
+            "Home Appliances",
+            260395705.88,
+            824032636.93,
+            31.6
+          ]
+        ],
+        "columns": [
+          "parent_key",
+          "parent_account",
+          "leading_category",
+          "amount",
+          "parent_direct_child_total",
+          "pct_of_parent_total"
+        ],
+        "row_count": 6
+      }
+    }
+  }
+}

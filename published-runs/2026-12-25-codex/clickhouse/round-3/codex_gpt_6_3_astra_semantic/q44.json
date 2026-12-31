@@ -1,0 +1,37 @@
+{
+  "question_id": 44,
+  "model": "gpt-6.3-astra",
+  "sql": "WITH annual_sales AS\n(\n    SELECT\n        toYear(DateKey) AS sales_year,\n        sum(SalesAmount) AS total_sales\n    FROM retail.FactOnlineSales\n    GROUP BY sales_year\n),\nsales_trend AS\n(\n    SELECT\n        sales_year,\n        total_sales,\n        lagInFrame(toNullable(total_sales), 1) OVER (\n            ORDER BY sales_year\n            ROWS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW\n        ) AS previous_year_sales\n    FROM annual_sales\n)\nSELECT\n    sales_year,\n    round(total_sales, 2) AS online_sales,\n    round(total_sales - previous_year_sales, 2) AS yoy_sales_change,\n    round((total_sales - previous_year_sales) * 100.0 / nullIf(previous_year_sales, 0), 2) AS yoy_growth_pct\nFROM sales_trend\nORDER BY sales_year;",
+  "tokens_in": 15533,
+  "tokens_out": 191,
+  "latency_ms_gen": 10233,
+  "latency_ms_exec": 23,
+  "variant": "semantic",
+  "rows": [
+    [
+      2007,
+      1010803395.04,
+      null,
+      null
+    ],
+    [
+      2008,
+      849671203.42,
+      -161132191.62,
+      -15.94
+    ],
+    [
+      2009,
+      857728031.35,
+      8056827.92,
+      0.95
+    ]
+  ],
+  "columns": [
+    "sales_year",
+    "online_sales",
+    "yoy_sales_change",
+    "yoy_growth_pct"
+  ],
+  "row_count": 3
+}

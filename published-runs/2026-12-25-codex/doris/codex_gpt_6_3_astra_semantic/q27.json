@@ -1,0 +1,68 @@
+{
+  "question_id": 27,
+  "model": "gpt-6.3-astra",
+  "sql": "SELECT\n    ProductKey,\n    ProductName,\n    (UnitPrice - UnitCost) * 100.0 / NULLIF(UnitPrice, 0) AS ProfitMarginPercentage\nFROM internal.retail.DimProduct\nWHERE UnitPrice <> 0\n  AND UnitCost IS NOT NULL\nORDER BY ProfitMarginPercentage DESC, ProductKey ASC\nLIMIT 10;",
+  "tokens_in": 21517,
+  "tokens_out": 79,
+  "latency_ms_gen": 14623,
+  "latency_ms_exec": 15,
+  "variant": "semantic",
+  "rows": [
+    [
+      1585,
+      "SV DVD 60 DVD Storage Binder L20 Black",
+      66.88510266491919
+    ],
+    [
+      1590,
+      "SV DVD 60 DVD Storage Binder L20 Silver",
+      66.88510266491919
+    ],
+    [
+      1595,
+      "SV DVD 60 DVD Storage Binder L20 Red",
+      66.88510266491919
+    ],
+    [
+      1630,
+      "Contoso DVD 60 DVD Storage Binder L20 Black",
+      66.88510266491919
+    ],
+    [
+      1635,
+      "Contoso DVD 60 DVD Storage Binder L20 Silver",
+      66.88510266491919
+    ],
+    [
+      1640,
+      "Contoso DVD 60 DVD Storage Binder L20 Red",
+      66.88510266491919
+    ],
+    [
+      1326,
+      "Contoso Centrex Phone System L10 Black",
+      66.87601767852989
+    ],
+    [
+      1359,
+      "Contoso Centrex Phone System L10 White",
+      66.87601767852989
+    ],
+    [
+      1392,
+      "Contoso Centrex Phone System L10 Grey",
+      66.87601767852989
+    ],
+    [
+      1328,
+      "Contoso behind Centrex X15 Black",
+      66.873374674935
+    ]
+  ],
+  "columns": [
+    "ProductKey",
+    "ProductName",
+    "ProfitMarginPercentage"
+  ],
+  "row_count": 10
+}

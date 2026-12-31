@@ -1,0 +1,24 @@
+{
+  "question_id": 68,
+  "exec_ms": 159,
+  "error": null,
+  "sql": "SELECT d.IsHoliday, COUNT(DISTINCT f.SalesOrderNumber) AS orders, SUM(f.SalesAmount) AS revenue FROM internal.retail.FactOnlineSales AS f JOIN internal.retail.DimDate AS d ON f.DateKey = d.DateKey WHERE YEAR(f.DateKey) = 2009 GROUP BY d.IsHoliday",
+  "rows": [
+    [
+      "No",
+      271499,
+      613852166.0406296
+    ],
+    [
+      "Yes",
+      106571,
+      243875865.30936953
+    ]
+  ],
+  "columns": [
+    "IsHoliday",
+    "orders",
+    "revenue"
+  ],
+  "row_count": 2
+}

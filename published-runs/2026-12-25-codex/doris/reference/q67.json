@@ -1,0 +1,99 @@
+{
+  "question_id": 67,
+  "exec_ms": 137,
+  "error": null,
+  "sql": "SELECT p.ColorName, SUM(f.SalesAmount) / NULLIF(SUM(f.SalesQuantity), 0) AS avg_realized_price, SUM(f.SalesQuantity) AS units FROM internal.retail.FactOnlineSales AS f JOIN internal.retail.DimProduct AS p ON f.ProductKey = p.ProductKey GROUP BY p.ColorName HAVING units >= 1000 ORDER BY avg_realized_price DESC",
+  "rows": [
+    [
+      "Green",
+      502.40670865246506,
+      243214
+    ],
+    [
+      "Brown",
+      416.568570966053,
+      269612
+    ],
+    [
+      "Silver Grey",
+      386.38566849171366,
+      55341
+    ],
+    [
+      "Orange",
+      351.0414658619847,
+      200328
+    ],
+    [
+      "Blue",
+      285.1458322355213,
+      777425
+    ],
+    [
+      "Grey",
+      270.6029172856987,
+      1102430
+    ],
+    [
+      "Gold",
+      259.1612998438618,
+      153712
+    ],
+    [
+      "Silver",
+      235.05039854357588,
+      2594563
+    ],
+    [
+      "White",
+      200.02625065848687,
+      2528832
+    ],
+    [
+      "Azure",
+      185.65512043142178,
+      50809
+    ],
+    [
+      "Black",
+      177.58288188511597,
+      3068611
+    ],
+    [
+      "Pink",
+      143.44800956756373,
+      407251
+    ],
+    [
+      "Red",
+      138.07638562512057,
+      681244
+    ],
+    [
+      "Purple",
+      60.933976974959826,
+      14975
+    ],
+    [
+      "blue",
+      30.590023753400384,
+      9927
+    ],
+    [
+      "Yellow",
+      29.259178341123107,
+      279008
+    ],
+    [
+      "Transparent",
+      2.6750347826121077,
+      90160
+    ]
+  ],
+  "columns": [
+    "ColorName",
+    "avg_realized_price",
+    "units"
+  ],
+  "row_count": 17
+}

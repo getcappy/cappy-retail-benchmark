@@ -1,0 +1,49 @@
+{
+  "question_id": 51,
+  "model": "deepseek-flash",
+  "context": "cappy_schema_only",
+  "delivery": {
+    "outputs": [
+      {
+        "type": "text",
+        "text": "There are **306 stores** in total in `DimStore` (306 distinct `StoreKey` values, so no duplicates): <citation-number id=\"query_4980a845f2fcd580\" column=\"store_count\">306</citation-number>\n\nOf these, <citation-number id=\"query_4980a845f2fcd580\" column=\"open_stores\">294</citation-number> have status “On” and <citation-number id=\"query_9c413ae5be699f66\" column=\"store_count\">12</citation-number> are “Off” (closed).\n\nLet me know if you'd like this split by store type, geography, or entity."
+      }
+    ],
+    "linked_data": {
+      "query_4980a845f2fcd580": {
+        "sql": "SELECT COUNT(*) AS store_count, COUNT(DISTINCT StoreKey) AS distinct_store_key, SUM(CASE WHEN Status = 'On' THEN 1 ELSE 0 END) AS open_stores FROM internal.retail.DimStore",
+        "rows": [
+          [
+            306,
+            306,
+            294
+          ]
+        ],
+        "columns": [
+          "store_count",
+          "distinct_store_key",
+          "open_stores"
+        ],
+        "row_count": 1
+      },
+      "query_9c413ae5be699f66": {
+        "sql": "SELECT Status, COUNT(*) AS store_count FROM internal.retail.DimStore GROUP BY Status ORDER BY store_count DESC",
+        "rows": [
+          [
+            "On",
+            294
+          ],
+          [
+            "Off",
+            12
+          ]
+        ],
+        "columns": [
+          "Status",
+          "store_count"
+        ],
+        "row_count": 2
+      }
+    }
+  }
+}

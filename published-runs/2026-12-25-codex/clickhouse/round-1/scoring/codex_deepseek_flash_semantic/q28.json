@@ -1,0 +1,13 @@
+{
+  "question_id": 28,
+  "verdict": "fail",
+  "analytical_verdict": "pass",
+  "reason": "Candidate uses a different Online sales source and averaging basis, producing an Online average that does not match the reference.",
+  "skipped_judge": false,
+  "judge_tokens_in": 3983,
+  "judge_tokens_out": 219,
+  "judge_latency_ms": 2751,
+  "judge_model": "k3.2-flash",
+  "judge_protocol": "cube-4c37310-kimi",
+  "system": "codex_deepseek_flash_semantic"
+}

@@ -1,0 +1,13 @@
+{
+  "question_id": 38,
+  "verdict": "fail",
+  "analytical_verdict": "fail",
+  "reason": "The candidate filters on the wrong account (50 instead of 4) and returns only NULL values rather than the category-level forecast accuracy results.",
+  "skipped_judge": false,
+  "judge_tokens_in": 5646,
+  "judge_tokens_out": 103,
+  "judge_latency_ms": 2198,
+  "judge_model": "k3.2-flash",
+  "judge_protocol": "analytical-v10",
+  "system": "codex_deepseek_flash_semantic"
+}

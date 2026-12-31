@@ -1,0 +1,74 @@
+{
+  "question_id": 23,
+  "exec_ms": 65,
+  "error": null,
+  "sql": "SELECT MONTH(DateKey) AS month, SUM(SalesAmount) AS monthly_sales, SUM(SUM(SalesAmount)) OVER (ORDER BY CASE WHEN MONTH(DateKey) IS NULL THEN 1 ELSE 0 END, MONTH(DateKey)) AS cumulative_sales FROM internal.retail.FactOnlineSales WHERE YEAR(DateKey) = 2009 GROUP BY month ORDER BY CASE WHEN month IS NULL THEN 1 ELSE 0 END, month",
+  "rows": [
+    [
+      1,
+      57453262.781154424,
+      57453262.781154424
+    ],
+    [
+      2,
+      59891424.71164506,
+      117344687.49279949
+    ],
+    [
+      3,
+      60807494.09501168,
+      178152181.58781117
+    ],
+    [
+      4,
+      69888328.73796664,
+      248040510.32577783
+    ],
+    [
+      5,
+      82082708.71228632,
+      330123219.0380641
+    ],
+    [
+      6,
+      81822800.06191623,
+      411946019.09998035
+    ],
+    [
+      7,
+      82779485.68629484,
+      494725504.7862752
+    ],
+    [
+      8,
+      77599793.89808954,
+      572325298.6843648
+    ],
+    [
+      9,
+      74684747.9629281,
+      647010046.6472929
+    ],
+    [
+      10,
+      75213262.40722078,
+      722223309.0545137
+    ],
+    [
+      11,
+      67175159.95182696,
+      789398469.0063406
+    ],
+    [
+      12,
+      68329562.33902736,
+      857728031.345368
+    ]
+  ],
+  "columns": [
+    "month",
+    "monthly_sales",
+    "cumulative_sales"
+  ],
+  "row_count": 12
+}

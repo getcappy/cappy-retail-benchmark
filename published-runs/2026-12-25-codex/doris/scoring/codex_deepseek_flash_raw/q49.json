@@ -1,0 +1,13 @@
+{
+  "question_id": 49,
+  "verdict": "fail",
+  "analytical_verdict": "fail",
+  "reason": "Doris: EntityHierarchy recursive child's 4 column's datatype in select list SMALLINT is different from anchor child's output datatype TINYINT, please add cast manually",
+  "skipped_judge": true,
+  "judge_tokens_in": 0,
+  "judge_tokens_out": 0,
+  "judge_latency_ms": 0,
+  "judge_model": "k3.2-flash",
+  "judge_protocol": "analytical-v10",
+  "system": "codex_deepseek_flash_raw"
+}

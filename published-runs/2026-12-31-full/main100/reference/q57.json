@@ -1,0 +1,15 @@
+{
+  "question_id": 57,
+  "exec_ms": 9,
+  "error": null,
+  "sql": "SELECT COUNT(DISTINCT BrandName) AS total_brands FROM internal.retail.DimProduct",
+  "rows": [
+    [
+      11
+    ]
+  ],
+  "columns": [
+    "total_brands"
+  ],
+  "row_count": 1
+}

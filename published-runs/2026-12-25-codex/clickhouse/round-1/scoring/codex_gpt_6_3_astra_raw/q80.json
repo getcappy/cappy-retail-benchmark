@@ -1,0 +1,13 @@
+{
+  "question_id": 80,
+  "verdict": "fail",
+  "analytical_verdict": "fail",
+  "reason": "The candidate includes single-purchase customers (adding zero-day spans), omits the reference’s filter, top-20 limit, and ordering, and returns a different country set and averages.",
+  "skipped_judge": false,
+  "judge_tokens_in": 4321,
+  "judge_tokens_out": 339,
+  "judge_latency_ms": 4202,
+  "judge_model": "k3.2-flash",
+  "judge_protocol": "cube-4c37310-kimi",
+  "system": "codex_gpt_6_3_astra_raw"
+}

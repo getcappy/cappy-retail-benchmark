@@ -1,0 +1,41 @@
+{
+  "question_id": 13,
+  "model": "deepseek-flash",
+  "sql": "SELECT\n  s.StoreKey,\n  s.StoreName,\n  SUM(f.SalesAmount) AS total_sales,\n  SUM(f.SalesQuantity) AS total_sales_quantity,\n  SUM(f.TotalCost) AS total_cost\nFROM internal.retail.FactOnlineSales f\nJOIN internal.retail.DimStore s\n  ON f.StoreKey = s.StoreKey\nGROUP BY s.StoreKey, s.StoreName\nORDER BY s.StoreKey;",
+  "tokens_in": 68009,
+  "tokens_out": 280,
+  "latency_ms_gen": 4984,
+  "latency_ms_exec": 135,
+  "variant": "semantic",
+  "rows": [
+    [
+      199,
+      "Contoso North America Online Store",
+      1031261452.8079078,
+      4610507,
+      507242521.2570347
+    ],
+    [
+      306,
+      "Contoso Europe Online Store",
+      837356228.1935886,
+      3814230,
+      417122309.0482951
+    ],
+    [
+      307,
+      "Contoso Asia Online Store",
+      849584948.8415109,
+      4102705,
+      419890077.40784985
+    ]
+  ],
+  "columns": [
+    "StoreKey",
+    "StoreName",
+    "total_sales",
+    "total_sales_quantity",
+    "total_cost"
+  ],
+  "row_count": 3
+}

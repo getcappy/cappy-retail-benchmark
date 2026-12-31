@@ -1,0 +1,13 @@
+{
+  "question_id": 19,
+  "verdict": "fail",
+  "analytical_verdict": "fail",
+  "reason": "The candidate divides total sales by distinct order numbers, producing values about seven times the reference average of SalesAmount per row and does not aggregate to the expected results.",
+  "skipped_judge": false,
+  "judge_tokens_in": 3962,
+  "judge_tokens_out": 194,
+  "judge_latency_ms": 2636,
+  "judge_model": "k3.2-flash",
+  "judge_protocol": "cube-4c37310-kimi",
+  "system": "codex_gpt_6_3_astra_semantic"
+}

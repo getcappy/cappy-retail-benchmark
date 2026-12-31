@@ -1,0 +1,19 @@
+{
+  "question_id": 40,
+  "model": "gpt-6.3-astra",
+  "sql": "SELECT\n    sum(s.SalesAmount * e.EndOfDayRate) AS total_online_sales_eur\nFROM retail.FactOnlineSales AS s\nINNER JOIN retail.FactExchangeRate AS e\n    ON s.DateKey = e.DateKey\nINNER JOIN retail.DimCurrency AS c\n    ON e.CurrencyKey = c.CurrencyKey\nWHERE c.CurrencyName = 'EUR'\n  AND s.CurrencyKey = 1;",
+  "tokens_in": 15543,
+  "tokens_out": 130,
+  "latency_ms_gen": 25983,
+  "latency_ms_exec": 33,
+  "variant": "semantic",
+  "rows": [
+    [
+      53934387.927811585
+    ]
+  ],
+  "columns": [
+    "total_online_sales_eur"
+  ],
+  "row_count": 1
+}

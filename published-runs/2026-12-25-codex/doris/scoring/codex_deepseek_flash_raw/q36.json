@@ -1,0 +1,13 @@
+{
+  "question_id": 36,
+  "verdict": "fail",
+  "analytical_verdict": "fail",
+  "reason": "Doris: MaxDate not in aggregate's output",
+  "skipped_judge": true,
+  "judge_tokens_in": 0,
+  "judge_tokens_out": 0,
+  "judge_latency_ms": 0,
+  "judge_model": "k3.2-flash",
+  "judge_protocol": "analytical-v10",
+  "system": "codex_deepseek_flash_raw"
+}

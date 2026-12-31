@@ -1,0 +1,25 @@
+{
+  "question_id": 78,
+  "model": "gpt-6.3-astra",
+  "sql": "SELECT\n    rank() OVER (ORDER BY sum(s.DiscountAmount) DESC) AS discount_rank,\n    p.PromotionCategory,\n    sum(s.DiscountAmount) AS total_discount_amount,\n    100.0 * sum(s.DiscountAmount) / nullIf(sum(sum(s.DiscountAmount)) OVER (), 0) AS discount_share_pct\nFROM retail.FactOnlineSales AS s\nINNER JOIN retail.DimPromotion AS p ON s.PromotionKey = p.PromotionKey\nWHERE s.DateKey >= toDate('2009-01-01')\n  AND s.DateKey < toDate('2010-01-01')\n  AND s.PromotionKey != 1\nGROUP BY p.PromotionCategory\nORDER BY total_discount_amount DESC;",
+  "tokens_in": 15547,
+  "tokens_out": 158,
+  "latency_ms_gen": 33489,
+  "latency_ms_exec": 30,
+  "variant": "semantic",
+  "rows": [
+    [
+      1,
+      "Store",
+      84164891.87021556,
+      100.0
+    ]
+  ],
+  "columns": [
+    "discount_rank",
+    "PromotionCategory",
+    "total_discount_amount",
+    "discount_share_pct"
+  ],
+  "row_count": 1
+}

@@ -1,0 +1,49 @@
+{
+  "question_id": 98,
+  "model": "deepseek-flash",
+  "sql": "WITH cat_quarter AS (\n  SELECT\n    pc.ProductCategoryName AS CategoryName,\n    toYear(f.DateKey) AS Year,\n    toQuarter(f.DateKey) AS Quarter,\n    sum(f.SalesAmount) AS QSales\n  FROM retail.FactOnlineSales f\n  JOIN retail.DimProduct p ON f.ProductKey = p.ProductKey\n  JOIN retail.DimProductSubcategory ps ON p.ProductSubcategoryKey = ps.ProductSubcategoryKey\n  JOIN retail.DimProductCategory pc ON ps.ProductCategoryKey = pc.ProductCategoryKey\n  GROUP BY 1, 2, 3\n),\ncat_year AS (\n  SELECT CategoryName, Year, sum(QSales) AS YSales\n  FROM cat_quarter\n  GROUP BY 1, 2\n)\nSELECT\n  cq.CategoryName,\n  round(max(cq.QSales / nullif(cy.YSales, 0)) * 100, 2) AS max_quarter_share_pct\nFROM cat_quarter cq\nJOIN cat_year cy ON cq.CategoryName = cy.CategoryName AND cq.Year = cy.Year\nGROUP BY cq.CategoryName\nORDER BY max_quarter_share_pct DESC",
+  "tokens_in": 5931,
+  "tokens_out": 883,
+  "latency_ms_gen": 4289,
+  "latency_ms_exec": 182,
+  "variant": "semantic",
+  "rows": [
+    [
+      "Audio",
+      32.34
+    ],
+    [
+      "TV and Video",
+      31.0
+    ],
+    [
+      "Games and Toys",
+      30.31
+    ],
+    [
+      "Home Appliances",
+      28.26
+    ],
+    [
+      "Music, Movies and Audio Books",
+      28.18
+    ],
+    [
+      "Cell phones",
+      27.99
+    ],
+    [
+      "Computers",
+      27.65
+    ],
+    [
+      "Cameras and camcorders",
+      27.32
+    ]
+  ],
+  "columns": [
+    "CategoryName",
+    "max_quarter_share_pct"
+  ],
+  "row_count": 8
+}

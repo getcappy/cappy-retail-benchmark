@@ -1,0 +1,27 @@
+{
+  "question_id": 96,
+  "exec_ms": 126,
+  "error": null,
+  "sql": "WITH first_year AS (SELECT CustomerKey, YEAR(MIN(DateKey)) AS first_year FROM internal.retail.FactOnlineSales GROUP BY CustomerKey), years_active AS (SELECT CustomerKey, COUNT(DISTINCT YEAR(DateKey)) AS years_with_activity FROM internal.retail.FactOnlineSales GROUP BY CustomerKey) SELECT fy.first_year AS cohort_year, COUNT() AS cohort_size, COUNT(CASE WHEN ya.years_with_activity > 1 THEN 1 ELSE NULL END) AS returning_customers, COUNT(CASE WHEN ya.years_with_activity > 1 THEN 1 ELSE NULL END) * 100.0 / COUNT() AS retention_pct FROM first_year AS fy JOIN years_active AS ya ON ya.CustomerKey = fy.CustomerKey GROUP BY fy.first_year ORDER BY CASE WHEN cohort_year IS NULL THEN 1 ELSE 0 END, cohort_year",
+  "rows": [
+    [
+      2007,
+      18868,
+      18861,
+      "99.96290"
+    ],
+    [
+      2009,
+      1,
+      0,
+      "0.00000"
+    ]
+  ],
+  "columns": [
+    "cohort_year",
+    "cohort_size",
+    "returning_customers",
+    "retention_pct"
+  ],
+  "row_count": 2
+}

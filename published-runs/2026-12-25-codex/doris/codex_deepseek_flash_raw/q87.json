@@ -1,0 +1,118 @@
+{
+  "question_id": 87,
+  "model": "deepseek-flash",
+  "sql": "WITH latest_inventory AS (\n    SELECT\n        i.ProductKey,\n        SUM(i.OnHandQuantity) AS CurrentOnHandQuantity\n    FROM internal.retail.FactInventory i\n    INNER JOIN (\n        SELECT\n            ProductKey,\n            MAX(DateKey) AS LatestDateKey\n        FROM internal.retail.FactInventory\n        GROUP BY ProductKey\n    ) latest\n        ON i.ProductKey = latest.ProductKey\n       AND i.DateKey = latest.LatestDateKey\n    GROUP BY i.ProductKey\n),\nsales_last_90_days AS (\n    SELECT\n        ProductKey,\n        SUM(SalesQuantity) AS TotalSalesQuantity\n    FROM internal.retail.FactSales\n    WHERE DateKey BETWEEN DATE_SUB('2009-12-31', INTERVAL 89 DAY) AND '2009-12-31'\n    GROUP BY ProductKey\n    HAVING SUM(SalesQuantity) > 0\n)\nSELECT\n    p.ProductKey,\n    p.ProductName,\n    ROUND(\n        li.CurrentOnHandQuantity / (s.TotalSalesQuantity / 90.0),\n        2\n    ) AS DaysOfInventoryCoverage\nFROM latest_inventory li\nINNER JOIN sales_last_90_days s\n    ON li.ProductKey = s.ProductKey\nINNER JOIN internal.retail.DimProduct p\n    ON li.ProductKey = p.ProductKey\nORDER BY li.CurrentOnHandQuantity / (s.TotalSalesQuantity / 90.0) ASC\nLIMIT 20;",
+  "tokens_in": 65027,
+  "tokens_out": 2552,
+  "latency_ms_gen": 14657,
+  "latency_ms_exec": 97,
+  "variant": "raw",
+  "rows": [
+    [
+      1756,
+      "MGS Age of Empires II Gold Edition E122",
+      "0.58"
+    ],
+    [
+      1809,
+      "MGS Bicycle Board Games2009 E165",
+      "1.08"
+    ],
+    [
+      1741,
+      "MGS MechWarrior 4: Mercenaries E117",
+      "1.08"
+    ],
+    [
+      188,
+      "SV 16xDVD M350 Silver",
+      "1.29"
+    ],
+    [
+      1732,
+      "MGS Age of Mythology: The Titans Expansion M350",
+      "1.64"
+    ],
+    [
+      1805,
+      "MGS MechWarrior 4 Mach Paks2009 E161",
+      "1.65"
+    ],
+    [
+      1738,
+      "MGS Impossible Creatures E114",
+      "2.02"
+    ],
+    [
+      1715,
+      "MGS Shadow-run M230",
+      "2.04"
+    ],
+    [
+      1774,
+      "MGS Halo 2 for Windows Vista 2009 E130",
+      "2.07"
+    ],
+    [
+      1798,
+      "MGS Impossible Creatures2009 E154",
+      "2.10"
+    ],
+    [
+      1807,
+      "MGS Dungeon Siege 2009 E163",
+      "2.12"
+    ],
+    [
+      1758,
+      "MGS Train Simulator E124",
+      "2.16"
+    ],
+    [
+      1813,
+      "MGS Racing Madness 2009 E169",
+      "2.25"
+    ],
+    [
+      1747,
+      "MGS Dungeon Siege X300",
+      "2.42"
+    ],
+    [
+      1764,
+      "MGS Age of Empires II: The Age of Kings E126",
+      "2.44"
+    ],
+    [
+      1781,
+      "MGS Rise of Nations: Rise of Legends 2008 E137",
+      "2.50"
+    ],
+    [
+      1821,
+      "MGS Combat Flight Simulator 2009 E177",
+      "2.55"
+    ],
+    [
+      1782,
+      "MGS Zoo Tycoon 2: End Range Species Expansion Pack 2008 E138",
+      "2.62"
+    ],
+    [
+      1820,
+      "MGS Return of Arcade Anniversary Edition 2009 E176",
+      "2.66"
+    ],
+    [
+      1814,
+      "MGS Zoo Tycoon2009 E170",
+      "2.70"
+    ]
+  ],
+  "columns": [
+    "ProductKey",
+    "ProductName",
+    "DaysOfInventoryCoverage"
+  ],
+  "row_count": 20
+}

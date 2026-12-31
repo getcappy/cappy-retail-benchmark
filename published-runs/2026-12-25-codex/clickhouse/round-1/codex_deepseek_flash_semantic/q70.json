@@ -1,0 +1,11 @@
+{
+  "question_id": 70,
+  "model": "deepseek-flash",
+  "sql": "SELECT\n    a.StoreType AS StoreType,\n    coalesce(s.TotalSales, 0) AS TotalSales,\n    a.AvgSellingAreaSize AS AvgSellingAreaSize\nFROM (\n    SELECT coalesce(StoreType, 'Unknown') AS StoreType,\n           avg(SellingAreaSize) AS AvgSellingAreaSize\n    FROM retail.DimStore\n    GROUP BY coalesce(StoreType, 'Unknown')\n) AS a\nLEFT JOIN (\n    SELECT coalesce(st.StoreType, 'Unknown') AS StoreType,\n           sum(f.SalesAmount) AS TotalSales\n    FROM retail.FactSales AS f\n    INNER JOIN retail.DimStore AS st ON f.StoreKey = st.StoreKey\n    GROUP BY coalesce(st.StoreType, 'Unknown')\n) AS s ON a.StoreType = s.StoreType\nORDER BY TotalSales DESC",
+  "tokens_in": 5934,
+  "tokens_out": 651,
+  "latency_ms_gen": 3255,
+  "latency_ms_exec": 3,
+  "variant": "semantic",
+  "sql_error": "ClickHouse 215 (NOT_AN_AGGREGATE)"
+}

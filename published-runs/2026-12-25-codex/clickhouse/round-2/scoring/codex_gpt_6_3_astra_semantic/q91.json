@@ -1,0 +1,13 @@
+{
+  "question_id": 91,
+  "verdict": "pass",
+  "analytical_verdict": "pass",
+  "reason": "Candidate returns the same correlation value using equivalent SQL, omitting only the extra customer-count column.",
+  "skipped_judge": false,
+  "judge_tokens_in": 4011,
+  "judge_tokens_out": 101,
+  "judge_latency_ms": 1601,
+  "judge_model": "k3.2-flash",
+  "judge_protocol": "cube-4c37310-kimi",
+  "system": "codex_gpt_6_3_astra_semantic"
+}

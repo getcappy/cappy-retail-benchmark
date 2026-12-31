@@ -1,0 +1,13 @@
+{
+  "question_id": 69,
+  "verdict": "fail",
+  "analytical_verdict": "fail",
+  "reason": "The candidate reports total discount amount instead of sales revenue and omits the reference revenue value, so it answers with a different measure set rather than an acceptable superset or equivalent result.",
+  "skipped_judge": false,
+  "judge_tokens_in": 4071,
+  "judge_tokens_out": 1416,
+  "judge_latency_ms": 11948,
+  "judge_model": "k3.2-flash",
+  "judge_protocol": "cube-4c37310-kimi",
+  "system": "codex_deepseek_flash_semantic"
+}

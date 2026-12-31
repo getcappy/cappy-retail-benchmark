@@ -1,0 +1,13 @@
+{
+  "question_id": 6,
+  "verdict": "pass",
+  "analytical_verdict": "pass",
+  "reason": "The candidate computes the same 2009 online sales total, with only negligible floating-point difference.",
+  "skipped_judge": false,
+  "judge_tokens_in": 5059,
+  "judge_tokens_out": 108,
+  "judge_latency_ms": 2799,
+  "judge_model": "k3.2-flash",
+  "judge_protocol": "analytical-v10",
+  "system": "codex_gpt_6_3_astra_semantic"
+}

@@ -1,0 +1,13 @@
+{
+  "question_id": 84,
+  "verdict": "pass",
+  "analytical_verdict": "pass",
+  "reason": "The candidate matches every expected product class and count, omitting only the reference's extra revenue detail columns.",
+  "skipped_judge": false,
+  "judge_tokens_in": 4328,
+  "judge_tokens_out": 118,
+  "judge_latency_ms": 1842,
+  "judge_model": "k3.2-flash",
+  "judge_protocol": "cube-4c37310-kimi",
+  "system": "codex_deepseek_flash_semantic"
+}

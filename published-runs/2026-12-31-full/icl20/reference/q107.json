@@ -1,0 +1,23 @@
+{
+  "question_id": 107,
+  "exec_ms": 141,
+  "error": null,
+  "sql": "SELECT p.PromotionCategory AS category, COUNT(DISTINCT f.SalesOrderNumber) AS orders, ROUND(SUM(f.SalesAmount), 2) AS gross_revenue, ROUND((SUM(f.SalesAmount) - SUM(f.TotalCost)) * 100.0 / NULLIF(SUM(f.SalesAmount), 0), 4) AS sales_gross_margin_pct, ROUND(SUM(f.SalesAmount) / NULLIF(COUNT(DISTINCT f.SalesOrderNumber), 0), 4) AS average_order_value FROM internal.retail.FactOnlineSales AS f JOIN internal.retail.DimPromotion AS p ON f.PromotionKey = p.PromotionKey WHERE f.DateKey BETWEEN '2009-01-01' AND '2009-12-31' AND f.PromotionKey <> 1 GROUP BY category ORDER BY gross_revenue DESC, CASE WHEN category IS NULL THEN 1 ELSE 0 END, category",
+  "rows": [
+    [
+      "Store",
+      264379,
+      546194604.92,
+      49.4973,
+      2065.9531
+    ]
+  ],
+  "columns": [
+    "category",
+    "orders",
+    "gross_revenue",
+    "sales_gross_margin_pct",
+    "average_order_value"
+  ],
+  "row_count": 1
+}

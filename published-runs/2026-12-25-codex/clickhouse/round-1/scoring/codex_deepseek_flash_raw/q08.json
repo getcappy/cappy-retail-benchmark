@@ -1,0 +1,13 @@
+{
+  "question_id": 8,
+  "verdict": "pass",
+  "analytical_verdict": "pass",
+  "reason": "The candidate returns the same 17 sales employees as the reference, and its extra columns are ignored under the matching rules.",
+  "skipped_judge": false,
+  "judge_tokens_in": 5027,
+  "judge_tokens_out": 151,
+  "judge_latency_ms": 2394,
+  "judge_model": "k3.2-flash",
+  "judge_protocol": "cube-4c37310-kimi",
+  "system": "codex_deepseek_flash_raw"
+}

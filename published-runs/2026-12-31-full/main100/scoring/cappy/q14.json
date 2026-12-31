@@ -1,0 +1,13 @@
+{
+  "question_id": 14,
+  "verdict": "pass",
+  "analytical_verdict": "pass",
+  "reason": "The complete main table uses the same online-sales aggregation and $10,000 filter, returning all 18,869 qualifying customers with equivalent names and spend totals, aside from extra columns, concatenated names, and harmless rounding.",
+  "skipped_judge": false,
+  "judge_tokens_in": 11428,
+  "judge_tokens_out": 861,
+  "judge_latency_ms": 7382,
+  "judge_model": "k3.2-flash",
+  "judge_protocol": "analytical-v10",
+  "system": "cappy"
+}

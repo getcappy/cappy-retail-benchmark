@@ -1,0 +1,19 @@
+{
+  "question_id": 52,
+  "model": "deepseek-flash",
+  "sql": "SELECT max(UnitPrice) AS HighestUnitPrice FROM retail.DimProduct",
+  "tokens_in": 3405,
+  "tokens_out": 30,
+  "latency_ms_gen": 1205,
+  "latency_ms_exec": 4,
+  "variant": "raw",
+  "rows": [
+    [
+      3199.99
+    ]
+  ],
+  "columns": [
+    "HighestUnitPrice"
+  ],
+  "row_count": 1
+}

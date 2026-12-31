@@ -1,0 +1,193 @@
+{
+  "question_id": 69,
+  "model": "deepseek-flash",
+  "context": "cappy_schema_only",
+  "delivery": {
+    "outputs": [
+      {
+        "type": "table",
+        "result_id": "query_7fdafedd0dd6dfc8",
+        "config": {
+          "query_id": "query_7fdafedd0dd6dfc8",
+          "chart_type": "table",
+          "x_axis_key": "PromotionName",
+          "series": [
+            {
+              "data_key": "discount_amount",
+              "label": "Discount amount",
+              "value_format": {
+                "d3_format": ",.0f",
+                "compact": "financial",
+                "prefix": "$"
+              }
+            },
+            {
+              "data_key": "realized_discount_pct",
+              "label": "Realized discount %",
+              "value_format": {
+                "d3_format": ".2f",
+                "suffix": "%"
+              }
+            },
+            {
+              "data_key": "nominal_discount_pct",
+              "label": "Nominal discount %",
+              "value_format": {
+                "d3_format": ".0f",
+                "suffix": "%"
+              }
+            },
+            {
+              "data_key": "net_sales",
+              "label": "Net online sales",
+              "value_format": {
+                "d3_format": ",.0f",
+                "compact": "financial",
+                "prefix": "$"
+              }
+            }
+          ],
+          "title": "Discounted online revenue by promotion (Store category)"
+        }
+      },
+      {
+        "type": "text",
+        "text": "**Short answer: only one promotion category carries discount — \"Store\" (the 27 Store-category promotion keys).** DimPromotion's `PromotionCategory` has just two values: `Store` and `No Discount`, so all discounted online revenue sits in `Store`.\n\nFor that category across all online order lines:\n\n| PromotionCategory | Discount amount | Net online sales | Gross sales | Realized discount % | Avg nominal discount % |\n|---|---|---|---|---|---|\n| Store | $268.9M | $1.78B | $2.05B | 13.11% | 13.00% |\n| No Discount | $0 | $935.8M | $935.8M | 0.00% | 0.00% |\n\nSo the Store category gave away <citation-number id=\"query_9aea9f68009e5217\" column=\"discount_amount\">268,904,117</citation-number> in discounts on 8.66M discounted units, an effective (realized) discount of <citation-number id=\"query_9aea9f68009e5217\" column=\"realized_discount_pct\">13.11</citation-number>% of gross online sales — close to the <citation-number id=\"query_9aea9f68009e5217\" column=\"avg_nominal_discount_pct\">13.00</citation-number>% simple average of the promotions' configured `DiscountPercent`. Discounted lines account for roughly 66% of online net revenue.\n\nSince the category field is nearly binary, the more useful cut is the promotion itself (grouped by name, as each promotion program repeats across 3 promotion keys):\n\n- **Top drivers by discount dollars:** European Holiday (<citation-number id=\"query_7fdafedd0dd6dfc8\" column=\"discount_amount\">53,810,637</citation-number>), North America Holiday (<citation-number id=\"query_7fdafedd0dd6dfc8\" column=\"discount_amount\">43,058,830</citation-number>) and Asian Spring (<citation-number id=\"query_7fdafedd0dd6dfc8\" column=\"discount_amount\">39,712,372</citation-number>) — all configured at 20%, and all realized at ~20.1–20.2%, i.e. slightly above face value.\n- **Deepest realized discount:** the three 20% Holiday/Spring programs (~20.2%); shallowest is North America Spring at <citation-number id=\"query_7fdafedd0dd6dfc8\" column=\"realized_discount_pct\">5.05</citation-number>%.\n- Realized rates track nominal rates within ~0.1 pt in every promotion, so discounts are applied to the full unit price rather than to already-marked-down items.\n\nAssumption: \"discounted online revenue\" = the discount dollars granted (`DiscountAmount`) on FactOnlineSales lines joined to DimPromotion; \"average discount percent\" = realized rate, DiscountAmount ÷ (SalesAmount + DiscountAmount). If you instead want the plain average of each promotion's configured discount percent, that's the 13.00% figure above."
+      }
+    ],
+    "linked_data": {
+      "query_7fdafedd0dd6dfc8": {
+        "sql": "SELECT p.PromotionName,\n       p.DiscountPercent * 100 AS nominal_discount_pct,\n       SUM(f.DiscountAmount) AS discount_amount,\n       SUM(f.SalesAmount) AS net_sales,\n       100 * SUM(f.DiscountAmount) / NULLIF(SUM(f.SalesAmount) + SUM(f.DiscountAmount), 0) AS realized_discount_pct,\n       SUM(f.SalesQuantity) AS units,\n       COUNT(*) AS order_lines\nFROM `internal`.`retail`.`FactOnlineSales` f\nJOIN `internal`.`retail`.`DimPromotion` p ON f.PromotionKey = p.PromotionKey\nWHERE p.PromotionCategory = 'Store'\nGROUP BY p.PromotionName, p.DiscountPercent\nORDER BY discount_amount DESC",
+        "rows": [
+          [
+            "European Holiday Promotion",
+            20,
+            53810637.10033587,
+            212452641.88616884,
+            20.209559990832688,
+            1098471,
+            1109586
+          ],
+          [
+            "North America Holiday Promotion",
+            20,
+            43058829.9500316,
+            170661412.89452314,
+            20.14728664768999,
+            890723,
+            896719
+          ],
+          [
+            "Asian Spring Promotion",
+            20,
+            39712371.852022745,
+            156855247.58888617,
+            20.20290623907203,
+            822869,
+            830799
+          ],
+          [
+            "Asian Holiday Promotion",
+            15,
+            39685686.852882996,
+            222746886.7240225,
+            15.122241233995734,
+            1179919,
+            1187622
+          ],
+          [
+            "North America Back-to-School Promotion",
+            10,
+            30386924.146024473,
+            270850648.5893951,
+            10.08736190180156,
+            1267127,
+            1276069
+          ],
+          [
+            "European Spring Promotion",
+            7.000000000000001,
+            18294374.327005476,
+            240892539.68137622,
+            7.058371136134545,
+            1084791,
+            1092318
+          ],
+          [
+            "Asian Summer Promotion",
+            10,
+            17166609.08360145,
+            152920879.9594956,
+            10.092811164524713,
+            746926,
+            752307
+          ],
+          [
+            "European Back-to-Scholl Promotion",
+            10,
+            14990041.279790455,
+            133233659.75518255,
+            10.113120354654749,
+            600464,
+            606227
+          ],
+          [
+            "North America Spring Promotion",
+            5,
+            11798642.799318388,
+            221816063.4587309,
+            5.0504709178221345,
+            967948,
+            976069
+          ]
+        ],
+        "columns": [
+          "PromotionName",
+          "nominal_discount_pct",
+          "discount_amount",
+          "net_sales",
+          "realized_discount_pct",
+          "units",
+          "order_lines"
+        ],
+        "row_count": 9
+      },
+      "query_9aea9f68009e5217": {
+        "sql": "SELECT p.PromotionCategory,\n       COUNT(DISTINCT p.PromotionKey) AS promotions,\n       SUM(f.DiscountAmount) AS discount_amount,\n       SUM(f.SalesAmount) AS net_sales,\n       SUM(f.SalesAmount) + SUM(f.DiscountAmount) AS gross_sales,\n       100 * SUM(f.DiscountAmount) / NULLIF(SUM(f.SalesAmount) + SUM(f.DiscountAmount), 0) AS realized_discount_pct,\n       AVG(p.DiscountPercent) * 100 AS avg_nominal_discount_pct,\n       SUM(f.DiscountAmount) / NULLIF(SUM(f.SalesQuantity),0) AS discount_per_unit\nFROM `internal`.`retail`.`FactOnlineSales` f\nJOIN `internal`.`retail`.`DimPromotion` p ON f.PromotionKey = p.PromotionKey\nGROUP BY p.PromotionCategory\nORDER BY discount_amount DESC",
+        "rows": [
+          [
+            "Store",
+            27,
+            268904117.391005,
+            1782429980.5377057,
+            2051334097.9287107,
+            13.1087431180774,
+            12.996414067507537,
+            31.0540162299506
+          ],
+          [
+            "No Discount",
+            1,
+            0,
+            935772649.2811992,
+            935772649.2811992,
+            0,
+            0,
+            0
+          ]
+        ],
+        "columns": [
+          "PromotionCategory",
+          "promotions",
+          "discount_amount",
+          "net_sales",
+          "gross_sales",
+          "realized_discount_pct",
+          "avg_nominal_discount_pct",
+          "discount_per_unit"
+        ],
+        "row_count": 2
+      }
+    }
+  }
+}

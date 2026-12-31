@@ -1,0 +1,27 @@
+{
+  "question_id": 48,
+  "model": "gpt-6.3-astra",
+  "sql": "WITH daily_sales AS (\n    SELECT\n        DateKey,\n        StoreKey,\n        sum(SalesAmount) AS daily_sales_amount\n    FROM retail.FactOnlineSales\n    GROUP BY DateKey, StoreKey\n),\ndaily_outages AS (\n    SELECT\n        DateKey,\n        StoreKey,\n        count() AS outage_count,\n        sum(ifNull(DownTime, 0)) AS downtime_minutes\n    FROM retail.FactITSLA\n    GROUP BY DateKey, StoreKey\n)\nSELECT\n    corr(ifNull(o.outage_count, 0), s.daily_sales_amount) AS outage_count_sales_correlation,\n    corr(ifNull(o.downtime_minutes, 0), s.daily_sales_amount) AS downtime_sales_correlation,\n    avgIf(s.daily_sales_amount, ifNull(o.outage_count, 0) > 0) AS avg_daily_sales_with_outages,\n    avgIf(s.daily_sales_amount, ifNull(o.outage_count, 0) = 0) AS avg_daily_sales_without_outages,\n    count() AS store_day_observations\nFROM daily_sales AS s\nLEFT JOIN daily_outages AS o\n    ON s.DateKey = o.DateKey\n    AND s.StoreKey = o.StoreKey;",
+  "tokens_in": 15539,
+  "tokens_out": 307,
+  "latency_ms_gen": 30874,
+  "latency_ms_exec": 27,
+  "variant": "semantic",
+  "rows": [
+    [
+      0.028802961024754627,
+      0.028678231102358367,
+      841544.6154626132,
+      824435.1954651093,
+      3288
+    ]
+  ],
+  "columns": [
+    "outage_count_sales_correlation",
+    "downtime_sales_correlation",
+    "avg_daily_sales_with_outages",
+    "avg_daily_sales_without_outages",
+    "store_day_observations"
+  ],
+  "row_count": 1
+}

@@ -1,0 +1,29 @@
+{
+  "question_id": 26,
+  "exec_ms": 121,
+  "error": null,
+  "sql": "WITH quarters AS (\n  SELECT DISTINCT QUARTER(DateKey) AS quarter\n  FROM internal.retail.DimDate\n  WHERE CalendarYear = 2007\n), first_purchase AS (\n  SELECT CustomerKey, min(DateKey) AS first_date\n  FROM internal.retail.FactOnlineSales\n  GROUP BY CustomerKey\n), counts AS (\n  SELECT QUARTER(first_date) AS quarter, COUNT(*) AS new_customers\n  FROM first_purchase\n  WHERE YEAR(first_date) = 2007\n  GROUP BY quarter\n)\nSELECT q.quarter AS quarter, coalesce(c.new_customers, 0) AS new_customers\nFROM quarters AS q\nLEFT JOIN counts AS c ON q.quarter = c.quarter\nORDER BY q.quarter",
+  "rows": [
+    [
+      1,
+      18015
+    ],
+    [
+      2,
+      853
+    ],
+    [
+      3,
+      0
+    ],
+    [
+      4,
+      0
+    ]
+  ],
+  "columns": [
+    "quarter",
+    "new_customers"
+  ],
+  "row_count": 4
+}

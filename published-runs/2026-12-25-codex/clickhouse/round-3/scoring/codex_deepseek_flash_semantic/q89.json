@@ -1,0 +1,13 @@
+{
+  "question_id": 89,
+  "verdict": "pass",
+  "analytical_verdict": "pass",
+  "reason": "The candidate computes the same customer segments and metrics, with only negligible rounding differences in average product variety.",
+  "skipped_judge": false,
+  "judge_tokens_in": 4352,
+  "judge_tokens_out": 163,
+  "judge_latency_ms": 3085,
+  "judge_model": "k3.2-flash",
+  "judge_protocol": "cube-4c37310-kimi",
+  "system": "codex_deepseek_flash_semantic"
+}

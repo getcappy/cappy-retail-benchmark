@@ -1,0 +1,19 @@
+{
+  "question_id": 59,
+  "model": "gpt-6.3-astra",
+  "sql": "SELECT count() AS holiday_count\nFROM retail.DimDate\nWHERE IsHoliday = 'Yes';",
+  "tokens_in": 15533,
+  "tokens_out": 24,
+  "latency_ms_gen": 6967,
+  "latency_ms_exec": 3,
+  "variant": "semantic",
+  "rows": [
+    [
+      731
+    ]
+  ],
+  "columns": [
+    "holiday_count"
+  ],
+  "row_count": 1
+}

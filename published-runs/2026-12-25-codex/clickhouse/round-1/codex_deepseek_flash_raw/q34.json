@@ -1,0 +1,518 @@
+{
+  "question_id": 34,
+  "model": "deepseek-flash",
+  "sql": "SELECT\n    p.ProductKey,\n    p.ProductName,\n    round(s.cogs / nullIf(inv.avg_inventory_value, 0), 2) AS InventoryTurnoverRatio\nFROM retail.DimProduct AS p\nINNER JOIN (\n    SELECT\n        ProductKey,\n        sum(TotalCost - ReturnQuantity * UnitCost) AS cogs\n    FROM retail.FactSales\n    WHERE toYear(DateKey) = 2009\n    GROUP BY ProductKey\n) AS s ON p.ProductKey = s.ProductKey\nINNER JOIN (\n    SELECT\n        ProductKey,\n        avg(OnHandQuantity * UnitCost) AS avg_inventory_value\n    FROM retail.FactInventory\n    WHERE toYear(DateKey) = 2009\n    GROUP BY ProductKey\n) AS inv ON p.ProductKey = inv.ProductKey\nORDER BY InventoryTurnoverRatio DESC",
+  "tokens_in": 3404,
+  "tokens_out": 581,
+  "latency_ms_gen": 2865,
+  "latency_ms_exec": 24,
+  "variant": "raw",
+  "rows": [
+    [
+      401,
+      "WWI Laptop8.9 E0089 White",
+      764.13
+    ],
+    [
+      379,
+      "Adventure Works Laptop8.9 E0890 Silver",
+      752.41
+    ],
+    [
+      373,
+      "Adventure Works Laptop8.9 E0890 White",
+      740.42
+    ],
+    [
+      385,
+      "Adventure Works Laptop8.9 E0890 Red",
+      723.81
+    ],
+    [
+      367,
+      "Adventure Works Laptop8.9 E0890 Black",
+      723.79
+    ],
+    [
+      415,
+      "Proseware Laptop8.9 E089 White",
+      720.99
+    ],
+    [
+      358,
+      "Fabrikam Laptop8.9 E8002 Red",
+      712.64
+    ],
+    [
+      357,
+      "Fabrikam Laptop14.1 E4101 Red",
+      705.26
+    ],
+    [
+      409,
+      "Proseware Laptop8.9 E089 Black",
+      697.85
+    ],
+    [
+      395,
+      "WWI Laptop8.9 E0089 Black",
+      631.07
+    ],
+    [
+      377,
+      "Adventure Works Laptop16 M1601 Silver",
+      599.76
+    ],
+    [
+      343,
+      "Fabrikam Laptop19 M9000 Black",
+      593.29
+    ],
+    [
+      347,
+      "Fabrikam Laptop14.1 M4100 White",
+      593.16
+    ],
+    [
+      398,
+      "WWI Laptop12 M0120 White",
+      573.12
+    ],
+    [
+      344,
+      "Fabrikam Laptop12 M2000 White",
+      568.16
+    ],
+    [
+      356,
+      "Fabrikam Laptop14.1W M4180 Red",
+      563.27
+    ],
+    [
+      348,
+      "Fabrikam Laptop15.4W M5480 White",
+      562.78
+    ],
+    [
+      405,
+      "Proseware Laptop15 M510 Black",
+      560.74
+    ],
+    [
+      381,
+      "Adventure Works Laptop15 M1501 Red",
+      559.5
+    ],
+    [
+      393,
+      "WWI Laptop16 M0160 Black",
+      557.96
+    ],
+    [
+      388,
+      "Adventure Works Laptop12 M1201 Blue",
+      557.28
+    ],
+    [
+      341,
+      "Fabrikam Laptop16W M6080 Black",
+      556.31
+    ],
+    [
+      361,
+      "Fabrikam Laptop13.3W M3080 Red",
+      556.09
+    ],
+    [
+      345,
+      "Fabrikam Laptop15 M5000 White",
+      555.4
+    ],
+    [
+      354,
+      "Fabrikam Laptop12 M2001 Silver",
+      554.56
+    ],
+    [
+      349,
+      "Fabrikam Laptop10.1 M0100 White",
+      554.2
+    ],
+    [
+      407,
+      "Proseware Laptop16 M610 Black",
+      553.26
+    ],
+    [
+      370,
+      "Adventure Works Laptop12 M1201 White",
+      548.54
+    ],
+    [
+      412,
+      "Proseware Laptop12 M210 White",
+      547.04
+    ],
+    [
+      394,
+      "WWI Laptop15.4W M0156 Black",
+      546.14
+    ],
+    [
+      371,
+      "Adventure Works Laptop16 M1601 White",
+      543.94
+    ],
+    [
+      406,
+      "Proseware Laptop12 M210 Black",
+      543.72
+    ],
+    [
+      384,
+      "Adventure Works Laptop15.4W M1548 Red",
+      543.33
+    ],
+    [
+      400,
+      "WWI Laptop15.4W M0156 White",
+      542.41
+    ],
+    [
+      369,
+      "Adventure Works Laptop15 M1501 White",
+      541.76
+    ],
+    [
+      338,
+      "Fabrikam Laptop19W M9800 Black",
+      541.29
+    ],
+    [
+      359,
+      "Fabrikam Laptop12 M2002 Red",
+      541.15
+    ],
+    [
+      378,
+      "Adventure Works Laptop15.4W M1548 Silver",
+      540.58
+    ],
+    [
+      389,
+      "Adventure Works Laptop16 M1601 Blue",
+      540.03
+    ],
+    [
+      340,
+      "Fabrikam Laptop17 M7000 Black",
+      538.45
+    ],
+    [
+      366,
+      "Adventure Works Laptop15.4W M1548 Black",
+      538.4
+    ],
+    [
+      397,
+      "WWI Laptop15 M0150 White",
+      535.36
+    ],
+    [
+      346,
+      "Fabrikam Laptop15.4 M5400 White",
+      531.81
+    ],
+    [
+      363,
+      "Adventure Works Laptop15 M1500 Black",
+      528.89
+    ],
+    [
+      413,
+      "Proseware Laptop16 M610 White",
+      528.1
+    ],
+    [
+      383,
+      "Adventure Works Laptop16 M1601 Red",
+      526.64
+    ],
+    [
+      391,
+      "WWI Laptop15 M0150 Black",
+      526.62
+    ],
+    [
+      342,
+      "Fabrikam Laptop16 M6000 Black",
+      525.31
+    ],
+    [
+      360,
+      "Fabrikam Laptop13.3 M3000 Red",
+      516.0
+    ],
+    [
+      387,
+      "Adventure Works Laptop15 M1501 Blue",
+      515.14
+    ],
+    [
+      382,
+      "Adventure Works Laptop12 M1201 Red",
+      510.14
+    ],
+    [
+      374,
+      "Adventure Works Laptop19W X1980 Silver",
+      500.64
+    ],
+    [
+      368,
+      "Adventure Works Laptop19W X1980 White",
+      499.99
+    ],
+    [
+      375,
+      "Adventure Works Laptop15 M1501 Silver",
+      499.08
+    ],
+    [
+      392,
+      "WWI Laptop12 M0120 Black",
+      494.37
+    ],
+    [
+      403,
+      "WWI Laptop15 M0150 Blue",
+      491.5
+    ],
+    [
+      386,
+      "Adventure Works Laptop19W X1980 Blue",
+      488.64
+    ],
+    [
+      372,
+      "Adventure Works Laptop15.4W M1548 White",
+      465.67
+    ],
+    [
+      380,
+      "Adventure Works Laptop19W X1980 Red",
+      463.38
+    ],
+    [
+      2511,
+      "Contoso Original K1m Li-Ion Standard Battery E170 Silver",
+      411.44
+    ],
+    [
+      2510,
+      "Contoso Original K1m Li-Ion Standard Battery E170 White",
+      410.75
+    ],
+    [
+      2494,
+      "Reusable Phone Screen Protector E120",
+      409.45
+    ],
+    [
+      2508,
+      "Contoso Rubberized Snap-On Cover Hard Case Cell Phone Protector E160 Silver",
+      405.59
+    ],
+    [
+      2516,
+      "Contoso In-Line Coupler E180 Black",
+      401.71
+    ],
+    [
+      2489,
+      "Contoso Rubberized Skin BlackBerry E100 Silver",
+      400.22
+    ],
+    [
+      2509,
+      "Contoso Original K1m Li-Ion Standard Battery E170 Black",
+      394.74
+    ],
+    [
+      2491,
+      "Cigarette Lighter Adapter for Contoso Phones E110 Black",
+      392.89
+    ],
+    [
+      1662,
+      "MGS Hand Games for students E400 Yellow",
+      389.42
+    ],
+    [
+      2502,
+      "Contoso Touch Stylus Pen E150 Black",
+      386.98
+    ],
+    [
+      2506,
+      "Contoso Rubberized Snap-On Cover Hard Case Cell Phone Protector E160 Pink",
+      383.8
+    ],
+    [
+      2515,
+      "Contoso In-Line Coupler E180 White",
+      383.69
+    ],
+    [
+      2517,
+      "Contoso In-Line Coupler E180 Silver",
+      378.57
+    ],
+    [
+      2503,
+      "Contoso Touch Stylus Pen E150 Silver",
+      378.43
+    ],
+    [
+      1677,
+      "MGS Hand Games for 12-16 boys E600 Red",
+      375.44
+    ],
+    [
+      1686,
+      "SV Hand Games for students E40 Yellow",
+      374.51
+    ],
+    [
+      1691,
+      "SV Hand Games for kids E30 Black",
+      370.45
+    ],
+    [
+      1000,
+      "A. Datum Compact Digital Camera M200 Orange",
+      366.88
+    ],
+    [
+      1671,
+      "MGS Hand Games for 12-16 boys E600 Black",
+      363.23
+    ],
+    [
+      2490,
+      "Contoso Rubberized Skin BlackBerry E100 White",
+      362.74
+    ],
+    [
+      1685,
+      "SV Hand Games for kids E30 Yellow",
+      360.54
+    ],
+    [
+      1661,
+      "MGS Hand Games for kids E300 Yellow",
+      359.89
+    ],
+    [
+      1704,
+      "SV Hand Games for students E40 Silver",
+      358.64
+    ],
+    [
+      1683,
+      "MGS Hand Games for 12-16 boys E600 Silver",
+      358.08
+    ],
+    [
+      2507,
+      "Contoso Rubberized Snap-On Cover Hard Case Cell Phone Protector E160 White",
+      357.93
+    ],
+    [
+      396,
+      "WWI Laptop19W X0196 White",
+      357.56
+    ],
+    [
+      560,
+      "Proseware Screen 100in M1609 White",
+      357.15
+    ],
+    [
+      2284,
+      "Proseware Desk Lamp E0130 White",
+      356.65
+    ],
+    [
+      2204,
+      "Adventure Works Desk Lamp E1300 White",
+      356.62
+    ],
+    [
+      1697,
+      "SV Hand Games for kids E30 Red",
+      354.13
+    ],
+    [
+      773,
+      "Contoso USB Wave Multi-media Keyboard E280 Blue",
+      354.13
+    ],
+    [
+      1667,
+      "MGS Hand Games for kids E300 Black",
+      353.89
+    ],
+    [
+      2211,
+      "Adventure Works Wall Lamp E3150 Silver",
+      352.84
+    ],
+    [
+      1698,
+      "SV Hand Games for students E40 Red",
+      352.65
+    ],
+    [
+      2322,
+      "Litware Wall Lamp E2015 White",
+      352.32
+    ],
+    [
+      1694,
+      "SV Hand Games women M40 Black",
+      351.73
+    ],
+    [
+      2457,
+      "Litware USB Foam Fan E1301 Black",
+      351.38
+    ],
+    [
+      402,
+      "WWI Laptop19W X0196 Blue",
+      350.61
+    ],
+    [
+      2504,
+      "Contoso Touch Stylus Pen E150 White",
+      350.42
+    ],
+    [
+      2492,
+      "Cigarette Lighter Adapter for Contoso Phones E110 White",
+      350.31
+    ],
+    [
+      1674,
+      "MGS Hand Games for students E400 Red",
+      350.19
+    ]
+  ],
+  "columns": [
+    "p.ProductKey",
+    "ProductName",
+    "InventoryTurnoverRatio"
+  ],
+  "row_count": 100
+}

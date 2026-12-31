@@ -1,0 +1,49 @@
+{
+  "question_id": 76,
+  "model": "deepseek-flash",
+  "sql": "WITH category_sales AS (\n    SELECT\n        pc.ProductCategoryKey,\n        pc.ProductCategoryName,\n        f.CustomerKey,\n        f.SalesAmount\n    FROM internal.retail.FactOnlineSales f\n    JOIN internal.retail.DimProduct p\n        ON f.ProductKey = p.ProductKey\n    JOIN internal.retail.DimProductSubcategory ps\n        ON p.ProductSubcategoryKey = ps.ProductSubcategoryKey\n    JOIN internal.retail.DimProductCategory pc\n        ON ps.ProductCategoryKey = pc.ProductCategoryKey\n),\ncustomer_orders AS (\n    SELECT\n        CustomerKey,\n        COUNT(DISTINCT SalesOrderNumber) AS order_count\n    FROM internal.retail.FactOnlineSales\n    GROUP BY CustomerKey\n)\nSELECT\n    cs.ProductCategoryName,\n    SUM(CASE WHEN co.order_count >= 2 THEN cs.SalesAmount ELSE 0 END) * 100.0\n        / NULLIF(SUM(cs.SalesAmount), 0) AS repeat_customer_sales_pct\nFROM category_sales cs\nJOIN customer_orders co\n    ON cs.CustomerKey = co.CustomerKey\nGROUP BY\n    cs.ProductCategoryKey,\n    cs.ProductCategoryName\nORDER BY repeat_customer_sales_pct DESC;",
+  "tokens_in": 67587,
+  "tokens_out": 764,
+  "latency_ms_gen": 6168,
+  "latency_ms_exec": 2496,
+  "variant": "semantic",
+  "rows": [
+    [
+      "Music, Movies and Audio Books",
+      100.0
+    ],
+    [
+      "Games and Toys",
+      100.0
+    ],
+    [
+      "Home Appliances",
+      100.0
+    ],
+    [
+      "Audio",
+      100.0
+    ],
+    [
+      "Computers",
+      100.0
+    ],
+    [
+      "Cell phones",
+      100.0
+    ],
+    [
+      "Cameras and camcorders",
+      100.0
+    ],
+    [
+      "TV and Video",
+      100.0
+    ]
+  ],
+  "columns": [
+    "ProductCategoryName",
+    "repeat_customer_sales_pct"
+  ],
+  "row_count": 8
+}

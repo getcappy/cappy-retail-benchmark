@@ -1,0 +1,176 @@
+{
+  "question_id": 58,
+  "reference": {
+    "sql": "SELECT MAX(SalesAmount) AS max_line_sales_amount FROM internal.retail.FactOnlineSales",
+    "columns": [
+      "max_line_sales_amount"
+    ],
+    "row_count": 1,
+    "rows": [
+      [
+        3199.99
+      ]
+    ]
+  },
+  "arms": {
+    "cappy-raw": {
+      "verdict": "pass",
+      "analytical_verdict": "pass",
+      "reason": "The candidate explicitly reports the correct maximum of $3,199.99, and its supporting query results confirm that value.",
+      "skipped_judge": false,
+      "outputs": [
+        {
+          "type": "table",
+          "result_id": "query_095c3c35987a5045",
+          "config": {
+            "query_id": "query_095c3c35987a5045",
+            "chart_type": "table",
+            "title": "Highest-value online order lines (top 5 by SalesAmount)"
+          }
+        },
+        {
+          "type": "text",
+          "text": "**The largest amount on a single online order line was $3,199.99.**\n\nDetails of the top line, from FactOnlineSales (one row per sales order line):\n\n- Order **200906048CS748**, line 214, dated **2009-06-04**\n- Product: **Fabrikam Refrigerator 24.7CuFt X9800 Grey** (ProductKey 1927)\n- Quantity 1 × unit price $3,199.99, no discount, unit cost $1,060.22\n\nThat amount is the table ceiling, not a single occurrence: <citation-number id=\"query_91668f7e9a383fbb\" column=\"line_count_at_max\">8,096</citation-number> order lines across 14 refrigerator models (Litware X980 / L1200 and Fabrikam X9800 variants) hit exactly $3,199.99, each with quantity 1 — so the maximum is set by the product price list. The first rows shown above are the top of the tie, ordered by SalesAmount descending."
+        }
+      ],
+      "results": {
+        "query_095c3c35987a5045": {
+          "sql": "SELECT o.SalesOrderNumber, o.SalesOrderLineNumber, o.DateKey, o.SalesQuantity, o.UnitPrice, o.SalesAmount, o.DiscountAmount, o.TotalCost, o.ProductKey, p.ProductName\nFROM `internal`.`retail`.`FactOnlineSales` o\nLEFT JOIN `internal`.`retail`.`DimProduct` p ON o.ProductKey = p.ProductKey\nORDER BY o.SalesAmount DESC\nLIMIT 5",
+          "columns": [
+            "SalesOrderNumber",
+            "SalesOrderLineNumber",
+            "DateKey",
+            "SalesQuantity",
+            "UnitPrice",
+            "SalesAmount",
+            "DiscountAmount",
+            "TotalCost",
+            "ProductKey",
+            "ProductName"
+          ],
+          "row_count": 5,
+          "rows": [
+            [
+              "200906048CS748",
+              214,
+              "2009-06-04",
+              1,
+              3199.99,
+              3199.99,
+              0,
+              1060.22,
+              1927,
+              "Fabrikam Refrigerator 24.7CuFt X9800 Grey"
+            ],
+            [
+              "200906048CS748",
+              301,
+              "2009-06-04",
+              1,
+              3199.99,
+              3199.99,
+              0,
+              1060.22,
+              1927,
+              "Fabrikam Refrigerator 24.7CuFt X9800 Grey"
+            ],
+            [
+              "200906048CS748",
+              299,
+              "2009-06-04",
+              1,
+              3199.99,
+              3199.99,
+              0,
+              1060.22,
+              1927,
+              "Fabrikam Refrigerator 24.7CuFt X9800 Grey"
+            ],
+            [
+              "200906048CS748",
+              206,
+              "2009-06-04",
+              1,
+              3199.99,
+              3199.99,
+              0,
+              1060.22,
+              1927,
+              "Fabrikam Refrigerator 24.7CuFt X9800 Grey"
+            ],
+            [
+              "200906048CS748",
+              207,
+              "2009-06-04",
+              1,
+              3199.99,
+              3199.99,
+              0,
+              1060.22,
+              1927,
+              "Fabrikam Refrigerator 24.7CuFt X9800 Grey"
+            ]
+          ]
+        },
+        "query_91668f7e9a383fbb": {
+          "sql": "SELECT MAX(SalesAmount) AS max_sales_amount, COUNT(*) AS line_count_at_max, MIN(SalesQuantity) AS min_qty, MAX(SalesQuantity) AS max_qty\nFROM `internal`.`retail`.`FactOnlineSales`\nWHERE SalesAmount = (SELECT MAX(SalesAmount) FROM `internal`.`retail`.`FactOnlineSales`)",
+          "columns": [
+            "max_sales_amount",
+            "line_count_at_max",
+            "min_qty",
+            "max_qty"
+          ],
+          "row_count": 1,
+          "rows": [
+            [
+              3199.99,
+              8096,
+              1,
+              1
+            ]
+          ]
+        }
+      }
+    },
+    "cappy-sem": {
+      "verdict": "pass",
+      "analytical_verdict": "pass",
+      "reason": "The candidate's stated maximum online line sales amount, 3199.99, matches the reference value exactly.",
+      "skipped_judge": false,
+      "outputs": [
+        {
+          "type": "text",
+          "text": "I'll check the playbooks and the FactOnlineSales table schema first."
+        },
+        {
+          "type": "text",
+          "text": "**$3,199.99** is the largest SalesAmount ever recorded on a single online order line <citation-number id=\"query_c9e8e2b76c64cb49\" column=\"max_line_amount\">3199.99</citation-number>.\n\nThat value is effectively a price ceiling rather than a one-off outlier: <citation-number id=\"query_c9e8e2b76c64cb49\" column=\"distinct_lines_at_max\">8096</citation-number> distinct order lines (across 1,025 orders, Aug 2007 – Oct 2009) hit exactly that amount, and each is a single unit at unit price $3,199.99 with no discount or return. They are all high-end 24.7 cu ft refrigerators (Litware X980 / Fabrikam X9800 series, plus Litware L1200).\n\nExample line: order **200910298CS729**, line 663, dated 2009-10-29, ProductKey 1897, quantity 1.\n\nNote: this uses `FactOnlineSales`, the default table for online/sales questions. Happy to extend the same check to all channels via `FactSales` if you want a cross-channel view."
+        }
+      ],
+      "results": {
+        "query_c9e8e2b76c64cb49": {
+          "sql": "SELECT MAX(SalesAmount) AS max_line_amount,\n       COUNT(*) AS lines_at_max,\n       COUNT(DISTINCT CONCAT(SalesOrderNumber,'-',CAST(SalesOrderLineNumber AS VARCHAR))) AS distinct_lines_at_max,\n       COUNT(DISTINCT SalesOrderNumber) AS distinct_orders_at_max,\n       MIN(DateKey) AS first_date, MAX(DateKey) AS last_date\nFROM `internal`.`retail`.`FactOnlineSales`\nWHERE SalesAmount = (SELECT MAX(SalesAmount) FROM `internal`.`retail`.`FactOnlineSales`)",
+          "columns": [
+            "max_line_amount",
+            "lines_at_max",
+            "distinct_lines_at_max",
+            "distinct_orders_at_max",
+            "first_date",
+            "last_date"
+          ],
+          "row_count": 1,
+          "rows": [
+            [
+              3199.99,
+              8096,
+              8096,
+              1025,
+              "2007-08-01",
+              "2009-10-31"
+            ]
+          ]
+        }
+      }
+    }
+  }
+}

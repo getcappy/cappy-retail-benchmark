@@ -1,0 +1,13 @@
+{
+  "question_id": 69,
+  "verdict": "fail",
+  "analytical_verdict": "pass",
+  "reason": "The text explicitly delivers the matching Store category result with rounded revenue, discount, and 13.1% realized discount, while the additional campaign-level breakdown is clearly distinguished.",
+  "skipped_judge": false,
+  "judge_tokens_in": 6920,
+  "judge_tokens_out": 1686,
+  "judge_latency_ms": 12059,
+  "judge_model": "k3.2-flash",
+  "judge_protocol": "analytical-v10",
+  "system": "cappy"
+}

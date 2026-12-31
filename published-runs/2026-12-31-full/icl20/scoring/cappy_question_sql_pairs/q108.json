@@ -1,0 +1,13 @@
+{
+  "question_id": 108,
+  "verdict": "pass",
+  "analytical_verdict": "pass",
+  "reason": "Candidate rows match the reference values and required continent ordering, with only equivalent zero formatting differences.",
+  "skipped_judge": false,
+  "judge_tokens_in": 5985,
+  "judge_tokens_out": 107,
+  "judge_latency_ms": 1889,
+  "judge_model": "k3.2-flash",
+  "judge_protocol": "analytical-v10",
+  "system": "cappy_question_sql_pairs"
+}

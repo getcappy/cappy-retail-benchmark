@@ -1,0 +1,14 @@
+{
+  "question_id": 59,
+  "model": "deepseek-flash",
+  "context": "cappy_schema_only",
+  "delivery": {
+    "outputs": [
+      {
+        "type": "text",
+        "text": "The DimDate calendar has **731 holiday days** marked `IsHoliday = 'Yes'` — roughly 104–105 per year, out of 2,556 total calendar days spanning 2005-01-01 to 2011-12-31 (the remaining 1,825 days are marked `No`).\n\nHoliday days by calendar year:\n\n<table><caption>Holiday days in DimDate by calendar year</caption><thead><tr><th>Calendar year</th><th>Holiday days</th></tr></thead><tbody><tr><td>2005</td><td>105</td></tr><tr><td>2006</td><td>105</td></tr><tr><td>2007</td><td>104</td></tr><tr><td>2008</td><td>104</td></tr><tr><td>2009</td><td>104</td></tr><tr><td>2010</td><td>104</td></tr><tr><td>2011</td><td>105</td></tr></tbody></table>\n\nNote the calendar only carries a Yes/No holiday flag, so this counts holiday *days*, not named holidays.\n\nIf you'd like, I can also break these holiday days down by weekday or check how sales behave on holidays."
+      }
+    ],
+    "linked_data": {}
+  }
+}

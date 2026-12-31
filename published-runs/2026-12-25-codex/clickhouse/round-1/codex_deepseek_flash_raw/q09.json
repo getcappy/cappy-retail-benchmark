@@ -1,0 +1,19 @@
+{
+  "question_id": 9,
+  "model": "deepseek-flash",
+  "sql": "SELECT avg(UnitCost) AS AverageUnitCost FROM retail.DimProduct WHERE UnitCost IS NOT NULL",
+  "tokens_in": 3404,
+  "tokens_out": 35,
+  "latency_ms_gen": 1327,
+  "latency_ms_exec": 3,
+  "variant": "raw",
+  "rows": [
+    [
+      159.24048813255706
+    ]
+  ],
+  "columns": [
+    "AverageUnitCost"
+  ],
+  "row_count": 1
+}

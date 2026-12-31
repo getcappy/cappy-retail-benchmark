@@ -1,0 +1,27 @@
+{
+  "question_id": 81,
+  "exec_ms": 209,
+  "error": null,
+  "sql": "WITH first_purchase AS (SELECT CustomerKey, YEAR(MIN(DateKey)) AS cohort_year FROM internal.retail.FactOnlineSales GROUP BY CustomerKey), customer_spend AS (SELECT CustomerKey, SUM(SalesAmount) AS lifetime_spend FROM internal.retail.FactOnlineSales GROUP BY CustomerKey), joined AS (SELECT f.cohort_year, c.lifetime_spend FROM first_purchase AS f JOIN customer_spend AS c USING (CustomerKey)) SELECT cohort_year, COUNT() AS customers_in_cohort, ROUND(AVG(lifetime_spend), 2) AS avg_ltv, ROUND(SUM(lifetime_spend), 2) AS total_ltv FROM joined GROUP BY cohort_year ORDER BY CASE WHEN cohort_year IS NULL THEN 1 ELSE 0 END, cohort_year",
+  "rows": [
+    [
+      2007,
+      18868,
+      144060.93,
+      2718141697.93
+    ],
+    [
+      2009,
+      1,
+      60931.88,
+      60931.88
+    ]
+  ],
+  "columns": [
+    "cohort_year",
+    "customers_in_cohort",
+    "avg_ltv",
+    "total_ltv"
+  ],
+  "row_count": 2
+}

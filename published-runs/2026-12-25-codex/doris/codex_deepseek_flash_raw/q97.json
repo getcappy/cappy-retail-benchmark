@@ -1,0 +1,125 @@
+{
+  "question_id": 97,
+  "model": "deepseek-flash",
+  "sql": "WITH ProductOnlineSales AS (\n  SELECT\n    p.ProductKey,\n    p.ProductName,\n    SUM(CASE\n      WHEN f.DateKey >= '2009-01-01' AND f.DateKey < '2009-07-01'\n      THEN f.SalesAmount ELSE 0\n    END) AS H1Sales,\n    SUM(CASE\n      WHEN f.DateKey >= '2009-07-01' AND f.DateKey < '2010-01-01'\n      THEN f.SalesAmount ELSE 0\n    END) AS H2Sales\n  FROM internal.retail.FactOnlineSales f\n  JOIN internal.retail.DimProduct p\n    ON p.ProductKey = f.ProductKey\n  WHERE f.DateKey >= '2009-01-01'\n    AND f.DateKey < '2010-01-01'\n  GROUP BY p.ProductKey, p.ProductName\n)\nSELECT\n  ProductKey,\n  ProductName,\n  H1Sales,\n  H2Sales,\n  ROUND((H2Sales - H1Sales) * 100.0 / H1Sales, 2) AS PercentageIncrease\nFROM ProductOnlineSales\nWHERE H1Sales >= 1000\n  AND H2Sales > H1Sales\nORDER BY (H2Sales - H1Sales) / H1Sales DESC, ProductKey\nLIMIT 15;",
+  "tokens_in": 65036,
+  "tokens_out": 1960,
+  "latency_ms_gen": 10891,
+  "latency_ms_exec": 67,
+  "variant": "raw",
+  "rows": [
+    [
+      1312,
+      "Contoso Conversion Lens M550 Blue",
+      2050.0,
+      112647.5,
+      5395.0
+    ],
+    [
+      875,
+      "Contoso Wireless Notebook Optical Mouse X205 White",
+      2598.9999999999995,
+      44027.060000000005,
+      1594.0
+    ],
+    [
+      1313,
+      "Contoso Conversion Lens M550 Black",
+      8200.0,
+      130708.0,
+      1494.0
+    ],
+    [
+      878,
+      "Contoso Wireless Notebook Optical Mouse X205 Orange",
+      4106.419999999999,
+      50472.58,
+      1129.11
+    ],
+    [
+      874,
+      "Contoso Wireless Notebook Optical Mouse X205 Black",
+      4704.19,
+      47873.58000000001,
+      917.68
+    ],
+    [
+      1291,
+      "Contoso Macro Zoom Lens X300 White",
+      18913.980000000003,
+      176750.40999999995,
+      834.5
+    ],
+    [
+      1314,
+      "Contoso Conversion Lens M550 Silver",
+      12628.0,
+      103535.25,
+      719.89
+    ],
+    [
+      376,
+      "Adventure Works Laptop12 M1201 Silver",
+      35078.22000000001,
+      254776.63499999998,
+      626.31
+    ],
+    [
+      220,
+      "Litware Home Theater System 7.1 Channel X711 Silver",
+      72528.6,
+      522560.8,
+      620.49
+    ],
+    [
+      877,
+      "Contoso Wireless Notebook Optical Mouse X205 Silver",
+      5899.729999999998,
+      41181.155000000006,
+      598.02
+    ],
+    [
+      1315,
+      "Contoso Conversion Lens M550 Pink",
+      21484.0,
+      131251.25,
+      510.93
+    ],
+    [
+      1556,
+      "The Phone Company PDA Wifi 3.5-inch M200 White",
+      22848.0,
+      136416.0,
+      497.06
+    ],
+    [
+      1476,
+      "The Phone Company Smart phones -320 x 320 M86 Black",
+      34790.4,
+      177033.59999999992,
+      408.86
+    ],
+    [
+      876,
+      "Contoso Wireless Notebook Optical Mouse X205 Blue",
+      7900.959999999997,
+      39192.92,
+      396.05
+    ],
+    [
+      399,
+      "WWI Laptop16 M0160 White",
+      103267.6,
+      502890.45000000007,
+      386.98
+    ]
+  ],
+  "columns": [
+    "ProductKey",
+    "ProductName",
+    "H1Sales",
+    "H2Sales",
+    "PercentageIncrease"
+  ],
+  "row_count": 15
+}

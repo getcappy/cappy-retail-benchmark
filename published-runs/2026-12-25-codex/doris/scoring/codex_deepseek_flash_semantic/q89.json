@@ -1,0 +1,13 @@
+{
+  "question_id": 89,
+  "verdict": "pass",
+  "analytical_verdict": "pass",
+  "reason": "The candidate returns the same three segments with matching average spend and product variety, differing only by rounding, and omits only the unrequested customer counts.",
+  "skipped_judge": false,
+  "judge_tokens_in": 5638,
+  "judge_tokens_out": 241,
+  "judge_latency_ms": 3094,
+  "judge_model": "k3.2-flash",
+  "judge_protocol": "analytical-v10",
+  "system": "codex_deepseek_flash_semantic"
+}

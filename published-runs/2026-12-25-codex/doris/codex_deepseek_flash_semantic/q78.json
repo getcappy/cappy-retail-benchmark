@@ -1,0 +1,25 @@
+{
+  "question_id": 78,
+  "model": "deepseek-flash",
+  "sql": "WITH category_discounts AS (\n  SELECT\n    p.PromotionCategory,\n    SUM(f.DiscountAmount) AS total_discount_amount\n  FROM internal.retail.FactOnlineSales f\n  JOIN internal.retail.DimPromotion p\n    ON f.PromotionKey = p.PromotionKey\n  WHERE YEAR(f.DateKey) = 2009\n    AND f.PromotionKey <> 1\n  GROUP BY p.PromotionCategory\n)\nSELECT\n  PromotionCategory,\n  total_discount_amount,\n  ROUND(\n    total_discount_amount * 100.0\n      / NULLIF(SUM(total_discount_amount) OVER (), 0),\n    2\n  ) AS discount_share_pct,\n  RANK() OVER (ORDER BY total_discount_amount DESC) AS discount_rank\nFROM category_discounts\nORDER BY discount_rank, PromotionCategory;",
+  "tokens_in": 67584,
+  "tokens_out": 1487,
+  "latency_ms_gen": 9995,
+  "latency_ms_exec": 55,
+  "variant": "semantic",
+  "rows": [
+    [
+      "Store",
+      84164891.8701887,
+      100.0,
+      1
+    ]
+  ],
+  "columns": [
+    "PromotionCategory",
+    "total_discount_amount",
+    "discount_share_pct",
+    "discount_rank"
+  ],
+  "row_count": 1
+}

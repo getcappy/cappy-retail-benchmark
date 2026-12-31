@@ -1,0 +1,11 @@
+{
+  "question_id": 70,
+  "model": "deepseek-flash",
+  "sql": "SELECT\n  s.`StoreType`,\n  COALESCE(SUM(sales.`TotalSalesAmount`), 0) AS `TotalAllChannelSales`,\n  AVG(s.`SellingAreaSize`) AS `AverageSellingAreaSize`\nFROM `internal.retail`.`DimStore` s\nLEFT JOIN (\n  SELECT\n    `StoreKey`,\n    SUM(`SalesAmount`) AS `TotalSalesAmount`\n  FROM `internal.retail`.`FactSales`\n  GROUP BY `StoreKey`\n) sales\n  ON sales.`StoreKey` = s.`StoreKey`\nGROUP BY s.`StoreType`;",
+  "tokens_in": 65431,
+  "tokens_out": 762,
+  "latency_ms_gen": 6138,
+  "latency_ms_exec": 8,
+  "variant": "raw",
+  "sql_error": "Doris: Database [internal.retail] does not exist.(line 5, pos 5)"
+}

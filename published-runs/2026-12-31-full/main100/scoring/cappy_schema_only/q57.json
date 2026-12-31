@@ -1,0 +1,13 @@
+{
+  "question_id": 57,
+  "verdict": "pass",
+  "analytical_verdict": "pass",
+  "reason": "The candidate explicitly delivers the correct count of 11 distinct brands, supported by both its aggregate query and an 11-brand breakdown.",
+  "skipped_judge": false,
+  "judge_tokens_in": 5488,
+  "judge_tokens_out": 547,
+  "judge_latency_ms": 4654,
+  "judge_model": "k3.2-flash",
+  "judge_protocol": "analytical-v10",
+  "system": "cappy_schema_only"
+}

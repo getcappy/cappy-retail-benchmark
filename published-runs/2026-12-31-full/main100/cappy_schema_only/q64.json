@@ -1,0 +1,225 @@
+{
+  "question_id": 64,
+  "model": "deepseek-flash",
+  "context": "cappy_schema_only",
+  "delivery": {
+    "outputs": [
+      {
+        "type": "text",
+        "text": "I'll start by reviewing the relevant knowledge for online sales and margin definitions."
+      },
+      {
+        "type": "table",
+        "result_id": "query_0bd7c8f8b7be93ee",
+        "config": {
+          "query_id": "query_0bd7c8f8b7be93ee",
+          "chart_type": "table",
+          "title": "2009年线上月度毛利（美元与毛利率）",
+          "conditional_formats": {
+            "gross_margin_dollars": {
+              "type": "color-scale",
+              "color": "#2E7D32"
+            },
+            "gross_margin_pct": {
+              "type": "color-scale",
+              "color": "#1565C0"
+            }
+          }
+        }
+      },
+      {
+        "type": "chart",
+        "result_id": "query_0bd7c8f8b7be93ee",
+        "config": {
+          "query_id": "query_0bd7c8f8b7be93ee",
+          "chart_type": "mixed",
+          "x_axis_key": "month_label",
+          "x_axis_type": "category",
+          "series": [
+            {
+              "data_key": "gross_margin_dollars",
+              "label": "Gross margin $",
+              "value_format": {
+                "d3_format": ",.0f",
+                "compact": "financial",
+                "prefix": "$"
+              },
+              "series_type": "bar",
+              "y_axis": "left"
+            },
+            {
+              "data_key": "gross_margin_pct",
+              "label": "Gross margin %",
+              "value_format": {
+                "d3_format": ".1f",
+                "suffix": "%"
+              },
+              "series_type": "line",
+              "y_axis": "right"
+            }
+          ],
+          "y_axis_label": "Gross margin $",
+          "y_axis_right_label": "Gross margin %",
+          "title": "2009年线上月度毛利金额与毛利率"
+        }
+      },
+      {
+        "type": "text",
+        "text": "Online gross margin for 2009 totaled <citation-number id=\"query_8b62be8482f5199f\" column=\"gross_margin_dollars\">448,283,323</citation-number> dollars on <citation-number id=\"query_8b62be8482f5199f\" column=\"gross_margin_pct\">52.3</citation-number>% — the table and chart above show the monthly split.\n\n**Definition used:** gross margin $ = `SalesAmount` − `TotalCost` (COGS) and margin % = margin ÷ `SalesAmount`, aggregated over all FactOnlineSales order lines dated in calendar year 2009 (5,001,060 rows, Jan 1 – Dec 31 2009). Returns in `ReturnAmount` are not deducted in the primary figures.\n\n**What stands out:**\n- Margin rate climbs from <citation-number id=\"query_0bd7c8f8b7be93ee\" column=\"gross_margin_pct\">49.1</citation-number>% in January to a peak of <citation-number id=\"query_0bd7c8f8b7be93ee\" column=\"gross_margin_pct\">55.4</citation-number>% in June, holding above 53% through October.\n- It drops sharply to <citation-number id=\"query_0bd7c8f8b7be93ee\" column=\"gross_margin_pct\">46.4</citation-number>% in November and <citation-number id=\"query_0bd7c8f8b7be93ee\" column=\"gross_margin_pct\">46.3</citation-number>% in December: revenue falls back to ~$67–68M while COGS stays near $36–37M, consistent with holiday discounting.\n- Margin dollars peak in May–July (~$45M each) and are lowest in January (~$28M).\n\n**Alternative (net of returns):** deducting `ReturnAmount` from revenue gives FY2009 margin of <citation-number id=\"query_26c55c812ec54170\" column=\"net_gross_margin_dollars\">437,912,523</citation-number> dollars and <citation-number id=\"query_26c55c812ec54170\" column=\"net_margin_pct\">51.7</citation-number>% — returns (~$10.4M, 1.2% of revenue) shift the picture by about 0.6 points.\n\nLet me know if you'd like the same view for in-store sales or a comparison against plan."
+      }
+    ],
+    "linked_data": {
+      "query_0bd7c8f8b7be93ee": {
+        "sql": "SELECT d.MonthNumber AS month_number,\n       d.CalendarMonthLabel AS month_label,\n       SUM(f.SalesAmount) AS online_revenue,\n       SUM(f.TotalCost) AS cogs,\n       SUM(f.SalesAmount) - SUM(f.TotalCost) AS gross_margin_dollars,\n       (SUM(f.SalesAmount) - SUM(f.TotalCost)) / SUM(f.SalesAmount) * 100 AS gross_margin_pct,\n       SUM(f.ReturnAmount) AS return_amount\nFROM internal.retail.FactOnlineSales f\nJOIN internal.retail.DimDate d ON f.DateKey = d.DateKey\nWHERE d.CalendarYear = 2009\nGROUP BY d.MonthNumber, d.CalendarMonthLabel\nORDER BY d.MonthNumber",
+        "rows": [
+          [
+            1,
+            "January",
+            57453262.78120049,
+            29246305.299999528,
+            28206957.481200963,
+            49.0954840782875,
+            710443.6832
+          ],
+          [
+            2,
+            "February",
+            59891424.711601295,
+            29347086.19000021,
+            30544338.521601085,
+            50.999518994051385,
+            759638.4784999999
+          ],
+          [
+            3,
+            "March",
+            60807494.09500132,
+            29687447.549999494,
+            31120046.545001823,
+            51.17797897802213,
+            764390.1374999998
+          ],
+          [
+            4,
+            "April",
+            69888328.73790088,
+            33199651.289999403,
+            36688677.44790148,
+            52.49614364866759,
+            852673.4323000002
+          ],
+          [
+            5,
+            "May",
+            82082708.71240406,
+            36797067.90000008,
+            45285640.81240398,
+            55.1707436593897,
+            960040.5332000003
+          ],
+          [
+            6,
+            "June",
+            81822800.06200187,
+            36471163.830000035,
+            45351636.23200183,
+            55.42664904847582,
+            971454.5510000006
+          ],
+          [
+            7,
+            "July",
+            82779485.68640308,
+            37478530.90000004,
+            45300954.78640304,
+            54.724856539962694,
+            961906.8640000002
+          ],
+          [
+            8,
+            "August",
+            77599793.89820126,
+            35947257.50999963,
+            41652536.388201624,
+            53.676091514937795,
+            949264.1492000002
+          ],
+          [
+            9,
+            "September",
+            74684747.96300064,
+            34596460.67999959,
+            40088287.28300105,
+            53.67667211364371,
+            914541.2660000003
+          ],
+          [
+            10,
+            "October",
+            75213262.40720126,
+            33946533.65000006,
+            41266728.7572012,
+            54.86629277398575,
+            959564.8520000002
+          ],
+          [
+            11,
+            "November",
+            67175159.95189965,
+            36008689.510000154,
+            31166470.441899493,
+            46.39582617178143,
+            777625.9140000003
+          ],
+          [
+            12,
+            "December",
+            68329562.33910067,
+            36718514.44000054,
+            31611047.899100132,
+            46.26262311212132,
+            789255.7730000002
+          ]
+        ],
+        "columns": [
+          "month_number",
+          "month_label",
+          "online_revenue",
+          "cogs",
+          "gross_margin_dollars",
+          "gross_margin_pct",
+          "return_amount"
+        ],
+        "row_count": 12
+      },
+      "query_8b62be8482f5199f": {
+        "sql": "SELECT SUM(SalesAmount) - SUM(TotalCost) AS gross_margin_dollars,\n       (SUM(SalesAmount) - SUM(TotalCost)) / SUM(SalesAmount) * 100 AS gross_margin_pct\nFROM internal.retail.FactOnlineSales f\nJOIN internal.retail.DimDate d ON f.DateKey = d.DateKey\nWHERE d.CalendarYear = 2009",
+        "rows": [
+          [
+            448283322.60032463,
+            52.26404014045782
+          ]
+        ],
+        "columns": [
+          "gross_margin_dollars",
+          "gross_margin_pct"
+        ],
+        "row_count": 1
+      },
+      "query_26c55c812ec54170": {
+        "sql": "SELECT (SUM(SalesAmount) - SUM(ReturnAmount) - SUM(TotalCost)) / (SUM(SalesAmount) - SUM(ReturnAmount)) * 100 AS net_margin_pct,\n       SUM(SalesAmount) - SUM(ReturnAmount) - SUM(TotalCost) AS net_gross_margin_dollars\nFROM internal.retail.FactOnlineSales f\nJOIN internal.retail.DimDate d ON f.DateKey = d.DateKey\nWHERE d.CalendarYear = 2009",
+        "rows": [
+          [
+            51.67980003900632,
+            437912522.966656
+          ]
+        ],
+        "columns": [
+          "net_margin_pct",
+          "net_gross_margin_dollars"
+        ],
+        "row_count": 1
+      }
+    }
+  }
+}

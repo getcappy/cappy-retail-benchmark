@@ -1,0 +1,13 @@
+{
+  "question_id": 3,
+  "verdict": "pass",
+  "analytical_verdict": "pass",
+  "reason": "The candidate computes the same distinct online customer count and returns the expected value of 18869.",
+  "skipped_judge": false,
+  "judge_tokens_in": 5016,
+  "judge_tokens_out": 82,
+  "judge_latency_ms": 3558,
+  "judge_model": "k3.2-flash",
+  "judge_protocol": "analytical-v10",
+  "system": "codex_deepseek_flash_raw"
+}

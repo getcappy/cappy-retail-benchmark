@@ -1,0 +1,13 @@
+{
+  "question_id": 66,
+  "verdict": "fail",
+  "analytical_verdict": "pass",
+  "reason": "The candidate’s quarterly discount totals match the reference within tiny precision drift and use the correct filters, omitting only the reference’s additional discounted_orders column, which the question did not request.",
+  "skipped_judge": false,
+  "judge_tokens_in": 5284,
+  "judge_tokens_out": 815,
+  "judge_latency_ms": 6107,
+  "judge_model": "k3.2-flash",
+  "judge_protocol": "analytical-v10",
+  "system": "codex_gpt_6_3_astra_semantic"
+}

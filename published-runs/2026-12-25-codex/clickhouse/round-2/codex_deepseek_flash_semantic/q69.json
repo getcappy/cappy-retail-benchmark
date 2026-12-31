@@ -1,0 +1,23 @@
+{
+  "question_id": 69,
+  "model": "deepseek-flash",
+  "sql": "SELECT\n  p.PromotionCategory AS PromotionCategory,\n  sum(f.DiscountAmount) AS DiscountedOnlineRevenue,\n  round(\n    sum(f.SalesAmount * p.DiscountPercent) / nullif(sum(f.SalesAmount), 0),\n    2\n  ) AS AvgDiscountPercent\nFROM retail.FactOnlineSales AS f\nINNER JOIN retail.DimPromotion AS p ON f.PromotionKey = p.PromotionKey\nWHERE f.PromotionKey != 1\nGROUP BY p.PromotionCategory\nORDER BY DiscountedOnlineRevenue DESC",
+  "tokens_in": 5935,
+  "tokens_out": 1516,
+  "latency_ms_gen": 11846,
+  "latency_ms_exec": 37,
+  "variant": "semantic",
+  "rows": [
+    [
+      "Store",
+      268904117.3913884,
+      0.13
+    ]
+  ],
+  "columns": [
+    "PromotionCategory",
+    "DiscountedOnlineRevenue",
+    "AvgDiscountPercent"
+  ],
+  "row_count": 1
+}

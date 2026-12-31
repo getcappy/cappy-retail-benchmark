@@ -1,0 +1,76 @@
+{
+  "question_id": 99,
+  "model": "deepseek-flash",
+  "sql": "WITH daily AS (\n    SELECT\n        pc.ProductCategoryName AS ProductCategoryName,\n        fs.DateKey AS DateKey,\n        sum(fs.SalesAmount) AS DailySalesAmount,\n        if(d.CalendarDayOfWeekLabel IN ('Saturday', 'Sunday'), 1, 0) AS IsWeekend\n    FROM retail.FactSales AS fs\n    INNER JOIN retail.DimDate AS d\n        ON fs.DateKey = d.DateKey\n    INNER JOIN retail.DimProduct AS p\n        ON fs.ProductKey = p.ProductKey\n    INNER JOIN retail.DimProductSubcategory AS ps\n        ON toInt32(p.ProductSubcategoryKey) = ps.ProductSubcategoryKey\n    INNER JOIN retail.DimProductCategory AS pc\n        ON ps.ProductCategoryKey = pc.ProductCategoryKey\n    GROUP BY\n        pc.ProductCategoryName,\n        fs.DateKey,\n        IsWeekend\n)\nSELECT\n    ProductCategoryName,\n    avgIf(DailySalesAmount, IsWeekend = 1) AS AvgWeekendDaySales,\n    avgIf(DailySalesAmount, IsWeekend = 0) AS AvgWeekdaySales,\n    avgIf(DailySalesAmount, IsWeekend = 1) - avgIf(DailySalesAmount, IsWeekend = 0) AS WeekendMinusWeekday,\n    (avgIf(DailySalesAmount, IsWeekend = 1) - avgIf(DailySalesAmount, IsWeekend = 0))\n        / nullIf(avgIf(DailySalesAmount, IsWeekend = 0), 0) AS WeekendPctBigger\nFROM daily\nGROUP BY ProductCategoryName\nORDER BY ProductCategoryName;",
+  "tokens_in": 3413,
+  "tokens_out": 2535,
+  "latency_ms_gen": 12343,
+  "latency_ms_exec": 54,
+  "variant": "raw",
+  "rows": [
+    [
+      "Audio",
+      140382.27746730766,
+      137519.25222079078,
+      2863.0252465168887,
+      0.020819086784446925
+    ],
+    [
+      "Cameras and camcorders",
+      2339538.3414205126,
+      2320258.1745751277,
+      19280.166845384985,
+      0.008309492045606286
+    ],
+    [
+      "Cell phones",
+      811189.4620227567,
+      805178.3708506381,
+      6011.091172118555,
+      0.007465539798055035
+    ],
+    [
+      "Computers",
+      2390431.750280449,
+      2392378.144014668,
+      -1946.3937342190184,
+      -0.0008135811385372214
+    ],
+    [
+      "Games and Toys",
+      29718.43206730769,
+      29553.80131198979,
+      164.63075531789946,
+      0.0055705441604599875
+    ],
+    [
+      "Home Appliances",
+      3584275.1867439053,
+      3577095.5726108355,
+      7179.614133069757,
+      0.0020071071592391173
+    ],
+    [
+      "Music, Movies and Audio Books",
+      149159.35709166666,
+      152126.25837818877,
+      -2966.901286522101,
+      -0.01950288739203937
+    ],
+    [
+      "TV and Video",
+      1240549.6608535259,
+      1241160.230328954,
+      -610.5694754282013,
+      -0.0004919344501284717
+    ]
+  ],
+  "columns": [
+    "ProductCategoryName",
+    "AvgWeekendDaySales",
+    "AvgWeekdaySales",
+    "WeekendMinusWeekday",
+    "WeekendPctBigger"
+  ],
+  "row_count": 8
+}

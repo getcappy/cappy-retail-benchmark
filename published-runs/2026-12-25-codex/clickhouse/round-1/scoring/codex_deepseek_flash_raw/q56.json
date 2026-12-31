@@ -1,0 +1,13 @@
+{
+  "question_id": 56,
+  "verdict": "pass",
+  "analytical_verdict": "pass",
+  "reason": "Both queries compute the same average yearly income, as AVG ignores NULL values and the candidate's filter is equivalent.",
+  "skipped_judge": false,
+  "judge_tokens_in": 3862,
+  "judge_tokens_out": 91,
+  "judge_latency_ms": 3393,
+  "judge_model": "k3.2-flash",
+  "judge_protocol": "cube-4c37310-kimi",
+  "system": "codex_deepseek_flash_raw"
+}

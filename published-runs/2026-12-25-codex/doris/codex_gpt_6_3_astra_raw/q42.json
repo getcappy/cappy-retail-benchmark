@@ -1,0 +1,57 @@
+{
+  "question_id": 42,
+  "model": "gpt-6.3-astra",
+  "sql": "SELECT\n    c.ProductCategoryName,\n    YEAR(f.DateKey) AS SalesYear,\n    SUM(f.SalesAmount) AS TotalSales,\n    SUM(f.SalesQuantity) AS UnitsSold,\n    SUM(f.TotalCost) AS TotalCost,\n    SUM(f.SalesAmount) - SUM(f.TotalCost) AS GrossProfit,\n    ROUND(100.0 * (SUM(f.SalesAmount) - SUM(f.TotalCost)) / NULLIF(SUM(f.SalesAmount), 0), 2) AS GrossMarginPct,\n    SUM(f.ReturnAmount) AS TotalReturns,\n    ROUND(100.0 * SUM(f.ReturnQuantity) / NULLIF(SUM(f.SalesQuantity), 0), 2) AS ReturnRatePct\nFROM internal.retail.FactSales f\nJOIN internal.retail.DimProduct p ON f.ProductKey = p.ProductKey\nJOIN internal.retail.DimProductSubcategory s ON p.ProductSubcategoryKey = s.ProductSubcategoryKey\nJOIN internal.retail.DimProductCategory c ON s.ProductCategoryKey = c.ProductCategoryKey\nWHERE c.ProductCategoryName LIKE '%Cameras%'\nGROUP BY c.ProductCategoryName, YEAR(f.DateKey)\nORDER BY SalesYear;",
+  "tokens_in": 18778,
+  "tokens_out": 251,
+  "latency_ms_gen": 11145,
+  "latency_ms_exec": 87,
+  "variant": "raw",
+  "rows": [
+    [
+      "Cameras and camcorders",
+      2007,
+      1102693917.4784,
+      2584479,
+      435704173.8999999,
+      666989743.5784001,
+      60.49,
+      13742372.800000003,
+      "1.37"
+    ],
+    [
+      "Cameras and camcorders",
+      2008,
+      817903832.1731,
+      1992198,
+      325679320.5200001,
+      492224511.6530999,
+      60.18,
+      9889451.919999998,
+      "1.18"
+    ],
+    [
+      "Cameras and camcorders",
+      2009,
+      641426024.4091,
+      1974512,
+      263685069.88999996,
+      377740954.51910007,
+      58.89,
+      7409761.879999993,
+      "0.94"
+    ]
+  ],
+  "columns": [
+    "ProductCategoryName",
+    "SalesYear",
+    "TotalSales",
+    "UnitsSold",
+    "TotalCost",
+    "GrossProfit",
+    "GrossMarginPct",
+    "TotalReturns",
+    "ReturnRatePct"
+  ],
+  "row_count": 3
+}

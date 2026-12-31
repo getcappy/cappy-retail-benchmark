@@ -1,0 +1,19 @@
+{
+  "question_id": 50,
+  "model": "deepseek-flash",
+  "sql": "WITH cy AS (\n  SELECT toYear(MAX(DateKey)) AS y FROM retail.FactSales\n),\npy AS (\n  SELECT y - 1 AS y FROM cy\n),\nsame_stores AS (\n  SELECT StoreKey FROM retail.FactSales WHERE toYear(DateKey) = (SELECT y FROM cy)\n  INTERSECT\n  SELECT StoreKey FROM retail.FactSales WHERE toYear(DateKey) = (SELECT y FROM py)\n)\nSELECT (\n  sumIf(SalesAmount, toYear(DateKey) = (SELECT y FROM cy) AND StoreKey IN same_stores)\n  - sumIf(SalesAmount, toYear(DateKey) = (SELECT y FROM py) AND StoreKey IN same_stores)\n) * 100.0 / nullif(sumIf(SalesAmount, toYear(DateKey) = (SELECT y FROM py) AND StoreKey IN same_stores), 0) AS same_store_sales_growth_pct\nFROM retail.FactSales",
+  "tokens_in": 5932,
+  "tokens_out": 219,
+  "latency_ms_gen": 1809,
+  "latency_ms_exec": 17,
+  "variant": "semantic",
+  "rows": [
+    [
+      -9.536613090465812
+    ]
+  ],
+  "columns": [
+    "same_store_sales_growth_pct"
+  ],
+  "row_count": 1
+}

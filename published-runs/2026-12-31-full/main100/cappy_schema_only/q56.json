@@ -1,0 +1,144 @@
+{
+  "question_id": 56,
+  "model": "deepseek-flash",
+  "context": "cappy_schema_only",
+  "delivery": {
+    "outputs": [
+      {
+        "type": "table",
+        "result_id": "query_81d1a9d9b5039cdf",
+        "config": {
+          "query_id": "query_81d1a9d9b5039cdf",
+          "chart_type": "table",
+          "title": "Customer distribution by yearly income band"
+        }
+      },
+      {
+        "type": "text",
+        "text": "**The average yearly income of our customers is 260,174.89** across all <citation-number id=\"query_9ea7fa7b4d30e426\" column=\"customer_count\">18869</citation-number> customers in DimCustomer. That headline figure is heavily skewed, so the median is the more representative number.\n\n| Measure | Value |\n|---|---|\n| Mean yearly income | 260,174.89 |\n| Median yearly income | 60,000 |\n| 25th / 75th percentile | 30,000 / 80,000 |\n| Mean excluding the $10M band | 57,305.78 |\n\nWhy the gap: income is stored in 17 discrete bands, and 385 customers (2.0% of the base) sit in a $10,000,000 band, which alone lifts the mean by roughly $200K. Excluding them, the average of the other 18,484 customers is 57,305.78, very close to the median of 60,000 — the typical customer earns $30K–$80K.\n\nBy education, medians are consistent with that picture (Graduate Degree, Bachelors and Partial College all at 60,000; High School 40,000; Partial High School 20,000), while their means range from 198,441.03 to 519,205.30 purely because of where the $10M band concentrates.\n\nNote the income bands make the mean sensitive to how you treat the top band — if you'd prefer a band-midpoint or capped estimate, I can compute that.\n\nAnything else you'd like me to dig into — for example income by gender, occupation, or country?"
+      }
+    ],
+    "linked_data": {
+      "query_81d1a9d9b5039cdf": {
+        "sql": "SELECT YearlyIncome, COUNT(*) AS customer_count,\n       ROUND(100 * COUNT(*) / SUM(COUNT(*)) OVER (), 1) AS pct_of_customers\nFROM internal.retail.DimCustomer\nGROUP BY YearlyIncome\nORDER BY YearlyIncome",
+        "rows": [
+          [
+            10000,
+            1155,
+            6.1
+          ],
+          [
+            20000,
+            1767,
+            9.4
+          ],
+          [
+            30000,
+            2287,
+            12.1
+          ],
+          [
+            40000,
+            2747,
+            14.6
+          ],
+          [
+            50000,
+            670,
+            3.6
+          ],
+          [
+            60000,
+            3127,
+            16.6
+          ],
+          [
+            70000,
+            2349,
+            12.4
+          ],
+          [
+            80000,
+            1342,
+            7.1
+          ],
+          [
+            90000,
+            842,
+            4.5
+          ],
+          [
+            100000,
+            571,
+            3
+          ],
+          [
+            110000,
+            474,
+            2.5
+          ],
+          [
+            120000,
+            332,
+            1.8
+          ],
+          [
+            130000,
+            512,
+            2.7
+          ],
+          [
+            150000,
+            103,
+            0.5
+          ],
+          [
+            160000,
+            94,
+            0.5
+          ],
+          [
+            170000,
+            112,
+            0.6
+          ],
+          [
+            10000000,
+            385,
+            2
+          ]
+        ],
+        "columns": [
+          "YearlyIncome",
+          "customer_count",
+          "pct_of_customers"
+        ],
+        "row_count": 17
+      },
+      "query_9ea7fa7b4d30e426": {
+        "sql": "SELECT COUNT(*) AS customer_count,\n       COUNT(YearlyIncome) AS customers_with_income,\n       ROUND(AVG(YearlyIncome), 2) AS avg_yearly_income,\n       ROUND(MIN(YearlyIncome), 2) AS min_income,\n       ROUND(MAX(YearlyIncome), 2) AS max_income,\n       ROUND(STDDEV_SAMP(YearlyIncome), 2) AS sd_income,\n       COUNT(DISTINCT YearlyIncome) AS distinct_income_values\nFROM internal.retail.DimCustomer",
+        "rows": [
+          [
+            18869,
+            18869,
+            260174.89,
+            10000,
+            10000000,
+            1406070.94,
+            17
+          ]
+        ],
+        "columns": [
+          "customer_count",
+          "customers_with_income",
+          "avg_yearly_income",
+          "min_income",
+          "max_income",
+          "sd_income",
+          "distinct_income_values"
+        ],
+        "row_count": 1
+      }
+    }
+  }
+}

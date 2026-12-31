@@ -1,0 +1,33 @@
+{
+  "question_id": 89,
+  "model": "gpt-6.3-astra",
+  "sql": "WITH customer_metrics AS\n(\n    SELECT\n        CustomerKey,\n        dateDiff('month', max(DateKey), toDate('2009-12-31')) AS months_since_last_purchase,\n        sum(SalesAmount) AS total_spend,\n        uniqExact(ProductKey) AS product_variety\n    FROM retail.FactOnlineSales\n    GROUP BY CustomerKey\n)\nSELECT\n    multiIf(\n        months_since_last_purchase <= 6, 'Active',\n        months_since_last_purchase <= 12, 'At Risk',\n        'Churned'\n    ) AS recency_segment,\n    avg(total_spend) AS average_spend,\n    avg(product_variety) AS average_product_variety\nFROM customer_metrics\nGROUP BY recency_segment\nORDER BY min(months_since_last_purchase);",
+  "tokens_in": 15567,
+  "tokens_out": 166,
+  "latency_ms_gen": 26997,
+  "latency_ms_exec": 61,
+  "variant": "semantic",
+  "rows": [
+    [
+      "Active",
+      76861.78514268639,
+      74.97377146240379
+    ],
+    [
+      "At Risk",
+      344026.72974015516,
+      138.58229223248236
+    ],
+    [
+      "Churned",
+      5700390.357222725,
+      780.3623188405797
+    ]
+  ],
+  "columns": [
+    "recency_segment",
+    "average_spend",
+    "average_product_variety"
+  ],
+  "row_count": 3
+}

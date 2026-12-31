@@ -1,0 +1,17 @@
+{
+  "question_id": 18,
+  "exec_ms": 175,
+  "error": null,
+  "sql": "SELECT p.PromotionType, SUM(s.DiscountAmount) AS total_discount FROM internal.retail.FactOnlineSales AS s JOIN internal.retail.DimPromotion AS p ON s.PromotionKey = p.PromotionKey WHERE p.PromotionKey <> 1 GROUP BY p.PromotionType",
+  "rows": [
+    [
+      "Seasonal Discount",
+      268904117.39348817
+    ]
+  ],
+  "columns": [
+    "PromotionType",
+    "total_discount"
+  ],
+  "row_count": 1
+}

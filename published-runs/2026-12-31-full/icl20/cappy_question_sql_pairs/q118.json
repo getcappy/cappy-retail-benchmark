@@ -1,0 +1,65 @@
+{
+  "question_id": 118,
+  "model": "deepseek-flash",
+  "context": "cappy_question_sql_pairs",
+  "delivery": {
+    "outputs": [
+      {
+        "type": "table",
+        "result_id": "query_878bfcec52f66561",
+        "config": {
+          "query_id": "query_878bfcec52f66561",
+          "chart_type": "table",
+          "title": "2009 online sales — daily revenue dispersion by North America season"
+        }
+      },
+      {
+        "type": "text",
+        "text": "All 365 calendar days of 2009 are included, with days that had no online sales counted as $0 revenue (every day in 2009 had at least one online sale, so no zeros actually appeared).\n\n**Results (sorted by CV descending):**\n\n- **No Season** (122 days) has the highest relative volatility: CV <citation-number id=\"query_878bfcec52f66561\" column=\"cv_pop\">0.0829</citation-number> (0.0829), average daily revenue <citation-number id=\"query_878bfcec52f66561\" column=\"avg_daily_revenue\">2532845.08</citation-number>, std dev <citation-number id=\"query_878bfcec52f66561\" column=\"stddev_daily_revenue_pop\">209967.34</citation-number>.\n- **Spring/Back to Business** (90 days): CV 0.0757, avg $1,979,468.68, std dev $149,904.18.\n- **Back to School** (92 days): CV 0.0576, avg $2,555,043.78, std dev $147,119.13 — highest average daily revenue, but more stable than \"No Season\".\n- **Holiday** (61 days): lowest relative volatility, CV 0.0456, avg $2,221,388.89, std dev $101,185.37.\n\nSo despite the Holiday season being the most \"peaky\" in absolute terms of marketing attention, it has the steadiest day-to-day online revenue of the four periods; the unlabeled off-season days are the most erratic relative to their mean.\n\nWant me to break this down further — for example, actual daily series with a volatility chart, or the same comparison for Store-channel sales?"
+      }
+    ],
+    "linked_data": {
+      "query_878bfcec52f66561": {
+        "sql": "WITH days AS (\n  SELECT d.DateKey, d.NorthAmericaSeason AS season\n  FROM internal.retail.DimDate AS d\n  WHERE d.CalendarYear = 2009\n), sales AS (\n  SELECT f.DateKey, SUM(f.SalesAmount) AS revenue\n  FROM internal.retail.FactOnlineSales AS f\n  WHERE f.DateKey >= '2009-01-01' AND f.DateKey <= '2009-12-31'\n  GROUP BY f.DateKey\n), daily AS (\n  SELECT d.season, d.DateKey, COALESCE(s.revenue, 0) AS daily_revenue\n  FROM days AS d\n  LEFT JOIN sales AS s ON s.DateKey = d.DateKey\n)\nSELECT season AS NorthAmericaSeason,\n       COUNT(*) AS calendar_days,\n       ROUND(AVG(daily_revenue), 2) AS avg_daily_revenue,\n       ROUND(STDDEV_POP(daily_revenue), 2) AS stddev_daily_revenue_pop,\n       ROUND(STDDEV_POP(daily_revenue) / NULLIF(AVG(daily_revenue), 0), 4) AS cv_pop\nFROM daily\nGROUP BY season\nORDER BY cv_pop DESC, season",
+        "rows": [
+          [
+            "No Season",
+            122,
+            2532845.08,
+            209967.34,
+            0.0829
+          ],
+          [
+            "Spring/Back to Business",
+            90,
+            1979468.68,
+            149904.18,
+            0.0757
+          ],
+          [
+            "Back to School",
+            92,
+            2555043.78,
+            147119.13,
+            0.0576
+          ],
+          [
+            "Holiday",
+            61,
+            2221388.89,
+            101185.37,
+            0.0456
+          ]
+        ],
+        "columns": [
+          "NorthAmericaSeason",
+          "calendar_days",
+          "avg_daily_revenue",
+          "stddev_daily_revenue_pop",
+          "cv_pop"
+        ],
+        "row_count": 4
+      }
+    }
+  }
+}

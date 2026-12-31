@@ -1,0 +1,13 @@
+{
+  "question_id": 87,
+  "verdict": "fail",
+  "analytical_verdict": "fail",
+  "reason": "The candidate sums inventory across all seven stores and sales across all stores without restricting to online stores as the reference does, producing an entirely different set of 20 products and coverage values.",
+  "skipped_judge": false,
+  "judge_tokens_in": 8110,
+  "judge_tokens_out": 307,
+  "judge_latency_ms": 3310,
+  "judge_model": "k3.2-flash",
+  "judge_protocol": "analytical-v10",
+  "system": "cappy"
+}

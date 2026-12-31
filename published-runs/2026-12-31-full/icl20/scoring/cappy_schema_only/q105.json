@@ -1,0 +1,13 @@
+{
+  "question_id": 105,
+  "verdict": "fail",
+  "analytical_verdict": "fail",
+  "reason": "The candidate applies a different At Risk recency filter (91–365 days versus 7–12 months), producing different customers and rankings rather than a valid equivalent result.",
+  "skipped_judge": false,
+  "judge_tokens_in": 7934,
+  "judge_tokens_out": 443,
+  "judge_latency_ms": 2775,
+  "judge_model": "k3.2-flash",
+  "judge_protocol": "analytical-v10",
+  "system": "cappy_schema_only"
+}

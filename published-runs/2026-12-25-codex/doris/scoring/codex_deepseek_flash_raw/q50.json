@@ -1,0 +1,13 @@
+{
+  "question_id": 50,
+  "verdict": "pass",
+  "analytical_verdict": "pass",
+  "reason": "The candidate correctly computes the same-store 2009-versus-2008 sales growth as -9.54%, matching the reference growth value.",
+  "skipped_judge": false,
+  "judge_tokens_in": 5489,
+  "judge_tokens_out": 252,
+  "judge_latency_ms": 3897,
+  "judge_model": "k3.2-flash",
+  "judge_protocol": "analytical-v10",
+  "system": "codex_deepseek_flash_raw"
+}

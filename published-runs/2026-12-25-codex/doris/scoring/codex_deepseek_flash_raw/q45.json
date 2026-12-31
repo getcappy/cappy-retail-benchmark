@@ -1,0 +1,13 @@
+{
+  "question_id": 45,
+  "verdict": "fail",
+  "analytical_verdict": "fail",
+  "reason": "The candidate subtracts returns (changing the measure and ratios), omits the reference’s top-10 limit, and produces a different top-10 order.",
+  "skipped_judge": false,
+  "judge_tokens_in": 7505,
+  "judge_tokens_out": 700,
+  "judge_latency_ms": 6476,
+  "judge_model": "k3.2-flash",
+  "judge_protocol": "analytical-v10",
+  "system": "codex_deepseek_flash_raw"
+}

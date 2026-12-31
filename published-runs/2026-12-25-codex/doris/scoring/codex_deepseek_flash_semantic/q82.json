@@ -1,0 +1,13 @@
+{
+  "question_id": 82,
+  "verdict": "pass",
+  "analytical_verdict": "pass",
+  "reason": "The candidate returns all 11 managers with matching direct-report counts and average team tenure values; the extra manager key and omitted title do not affect the requested measures.",
+  "skipped_judge": false,
+  "judge_tokens_in": 5735,
+  "judge_tokens_out": 155,
+  "judge_latency_ms": 2702,
+  "judge_model": "k3.2-flash",
+  "judge_protocol": "analytical-v10",
+  "system": "codex_deepseek_flash_semantic"
+}

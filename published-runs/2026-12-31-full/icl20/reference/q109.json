@@ -1,0 +1,37 @@
+{
+  "question_id": 109,
+  "exec_ms": 15,
+  "error": null,
+  "sql": "WITH assigned AS (SELECT DISTINCT t.SalesTerritoryGroup AS territory_group, e.EmployeeKey, e.IsSalesPerson, COALESCE(e.VacationHours, 0) AS vacation_hours FROM internal.retail.DimSalesTerritory AS t JOIN internal.retail.DimEmployee AS e ON t.EmployeeKey = e.EmployeeKey) SELECT territory_group, COUNT(CASE WHEN IsSalesPerson = 'Yes' THEN 1 ELSE NULL END) AS salespeople, ROUND(SUM(CASE WHEN IsSalesPerson = 'Yes' THEN vacation_hours ELSE 0 END), 2) AS salesperson_vacation_hours, ROUND(SUM(CASE WHEN IsSalesPerson = 'Yes' THEN vacation_hours ELSE 0 END) * 100.0 / NULLIF(SUM(vacation_hours), 0), 4) AS salesperson_vacation_share_pct, ROUND(SUM(CASE WHEN IsSalesPerson = 'Yes' THEN vacation_hours ELSE 0 END) / NULLIF(COUNT(CASE WHEN IsSalesPerson = 'Yes' THEN 1 ELSE NULL END), 0), 4) AS avg_vacation_hours_per_salesperson FROM assigned GROUP BY territory_group ORDER BY CASE WHEN territory_group IS NULL THEN 1 ELSE 0 END, territory_group",
+  "rows": [
+    [
+      "Asia",
+      17,
+      489.0,
+      52.9221,
+      28.7647
+    ],
+    [
+      "Europe",
+      0,
+      0.0,
+      0.0,
+      null
+    ],
+    [
+      "North America",
+      0,
+      0.0,
+      0.0,
+      null
+    ]
+  ],
+  "columns": [
+    "territory_group",
+    "salespeople",
+    "salesperson_vacation_hours",
+    "salesperson_vacation_share_pct",
+    "avg_vacation_hours_per_salesperson"
+  ],
+  "row_count": 3
+}

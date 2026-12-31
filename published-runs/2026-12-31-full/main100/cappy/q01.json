@@ -1,0 +1,14 @@
+{
+  "question_id": 1,
+  "model": "deepseek-flash",
+  "context": "cappy",
+  "delivery": {
+    "outputs": [
+      {
+        "type": "text",
+        "text": "There are **2,517 products** in the catalog (DimProduct, one row per ProductKey, all names unique).\n\nBy status: 2,222 are **On** sale and 295 are **Off**.\n\n<table><caption>Catalog products by status</caption><thead><tr><th>Status</th><th>Products</th></tr></thead><tbody><tr><td>On</td><td>2,222</td></tr><tr><td>Off</td><td>295</td></tr><tr><td><b>Total</b></td><td><b>2,517</b></td></tr></tbody></table>\n\nWant me to break the catalog down by category, subcategory, or brand next?"
+      }
+    ],
+    "linked_data": {}
+  }
+}

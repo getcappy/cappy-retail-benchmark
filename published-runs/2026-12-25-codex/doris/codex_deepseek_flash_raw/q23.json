@@ -1,0 +1,78 @@
+{
+  "question_id": 23,
+  "model": "deepseek-flash",
+  "sql": "SELECT\n    MONTH(d.DateKey) AS Month,\n    SUM(f.SalesAmount) AS MonthlySales,\n    SUM(SUM(f.SalesAmount)) OVER (\n        ORDER BY MONTH(d.DateKey)\n        ROWS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW\n    ) AS CumulativeSales\nFROM internal.retail.FactSales f\nJOIN internal.retail.DimDate d\n    ON f.DateKey = d.DateKey\nWHERE YEAR(d.DateKey) = 2009\nGROUP BY MONTH(d.DateKey)\nORDER BY Month;",
+  "tokens_in": 65423,
+  "tokens_out": 352,
+  "latency_ms_gen": 8261,
+  "latency_ms_exec": 41,
+  "variant": "raw",
+  "rows": [
+    [
+      1,
+      269770345.0611984,
+      269770345.0611984
+    ],
+    [
+      2,
+      266002676.1623981,
+      535773021.2235965
+    ],
+    [
+      3,
+      270769957.9146968,
+      806542979.1382933
+    ],
+    [
+      4,
+      309157751.2146921,
+      1115700730.3529854
+    ],
+    [
+      5,
+      341560286.1457936,
+      1457261016.498779
+    ],
+    [
+      6,
+      331299978.9771924,
+      1788560995.4759715
+    ],
+    [
+      7,
+      333374435.15859854,
+      2121935430.6345701
+    ],
+    [
+      8,
+      325030342.9581945,
+      2446965773.592765
+    ],
+    [
+      9,
+      313780340.4323947,
+      2760746114.0251594
+    ],
+    [
+      10,
+      326836387.92519194,
+      3087582501.950351
+    ],
+    [
+      11,
+      322166203.7722,
+      3409748705.7225513
+    ],
+    [
+      12,
+      330734413.45970166,
+      3740483119.182253
+    ]
+  ],
+  "columns": [
+    "Month",
+    "MonthlySales",
+    "CumulativeSales"
+  ],
+  "row_count": 12
+}

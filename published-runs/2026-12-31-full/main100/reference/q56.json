@@ -1,0 +1,15 @@
+{
+  "question_id": 56,
+  "exec_ms": 10,
+  "error": null,
+  "sql": "SELECT AVG(YearlyIncome) AS avg_yearly_income FROM internal.retail.DimCustomer",
+  "rows": [
+    [
+      260174.8900312682
+    ]
+  ],
+  "columns": [
+    "avg_yearly_income"
+  ],
+  "row_count": 1
+}

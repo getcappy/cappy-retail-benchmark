@@ -1,0 +1,118 @@
+{
+  "question_id": 88,
+  "model": "deepseek-flash",
+  "sql": "WITH q2009 AS (\n    SELECT f.CustomerKey AS CustomerKey\n    FROM retail.FactOnlineSales AS f\n    INNER JOIN retail.DimDate AS d ON f.DateKey = d.DateKey\n    WHERE d.CalendarYear = 2009\n    GROUP BY f.CustomerKey\n    HAVING countDistinct(d.CalendarQuarterLabel) = 4\n),\nspend AS (\n    SELECT CustomerKey, sum(SalesAmount) AS total_spend\n    FROM retail.FactOnlineSales\n    GROUP BY CustomerKey\n)\nSELECT\n    c.CustomerKey AS CustomerKey,\n    concat(c.FirstName, ' ', c.LastName) AS CustomerName,\n    round(s.total_spend, 2) AS TotalSpend\nFROM q2009 AS q\nINNER JOIN spend AS s ON q.CustomerKey = s.CustomerKey\nINNER JOIN retail.DimCustomer AS c ON q.CustomerKey = c.CustomerKey\nORDER BY TotalSpend DESC\nLIMIT 20",
+  "tokens_in": 5947,
+  "tokens_out": 631,
+  "latency_ms_gen": 3822,
+  "latency_ms_exec": 69,
+  "variant": "semantic",
+  "rows": [
+    [
+      19036,
+      "Not Provided Not Provided",
+      5093392.12
+    ],
+    [
+      182,
+      "Devin Martin",
+      85363.95
+    ],
+    [
+      291,
+      "Katelyn Sanchez",
+      84066.56
+    ],
+    [
+      3436,
+      "Jennifer Wilson",
+      83470.95
+    ],
+    [
+      2430,
+      "Gabrielle Washington",
+      83331.29
+    ],
+    [
+      1170,
+      "Abigail Howard",
+      83247.39
+    ],
+    [
+      3445,
+      "Patrick Sanders",
+      82919.89
+    ],
+    [
+      2327,
+      "Bob Fernandez",
+      82767.62
+    ],
+    [
+      16665,
+      "Luis Roberts",
+      82655.78
+    ],
+    [
+      2288,
+      "Brandon Rodriguez",
+      82256.56
+    ],
+    [
+      286,
+      "Jeremy Anderson",
+      82241.21
+    ],
+    [
+      1210,
+      "Mindy Jai",
+      81785.4
+    ],
+    [
+      979,
+      "Jackson Washington",
+      81391.02
+    ],
+    [
+      1060,
+      "Jason Jenkins",
+      81229.98
+    ],
+    [
+      1172,
+      "Alyssa Cooper",
+      81110.9
+    ],
+    [
+      2198,
+      "Katherine Smith",
+      80874.34
+    ],
+    [
+      262,
+      "Stephanie Collins",
+      80747.98
+    ],
+    [
+      4413,
+      "Ryan Griffin",
+      80734.23
+    ],
+    [
+      2177,
+      "Kurt Chander",
+      80465.28
+    ],
+    [
+      2294,
+      "Barbara Lu",
+      80315.82
+    ]
+  ],
+  "columns": [
+    "CustomerKey",
+    "CustomerName",
+    "TotalSpend"
+  ],
+  "row_count": 20
+}

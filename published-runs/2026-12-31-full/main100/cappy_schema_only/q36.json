@@ -1,0 +1,70 @@
+{
+  "question_id": 36,
+  "model": "deepseek-flash",
+  "context": "cappy_schema_only",
+  "delivery": {
+    "outputs": [
+      {
+        "type": "text",
+        "text": "I'll start by checking for any relevant playbooks and metrics on customer segmentation."
+      },
+      {
+        "type": "text",
+        "text": "No playbooks or metrics exist. Let me read the relevant table docs to identify the customer and transaction data."
+      },
+      {
+        "type": "text",
+        "text": "Let me check the data's date range and customer coverage to anchor the recency calculation."
+      },
+      {
+        "type": "text",
+        "text": "All 18,869 customers have order history, spanning 2007-01-01 to 2009-12-31. I'll anchor recency to the data's latest date (2009-12-31) rather than today's calendar date, since the dataset is historical. Segmenting with standard recency thresholds:\n\n- **Active**: last purchase ≤ 90 days ago\n- **At Risk**: 91–180 days ago\n- **Churned**: > 180 days ago"
+      },
+      {
+        "type": "text",
+        "text": "Segmentation complete across all 18,869 customers."
+      },
+      {
+        "type": "table",
+        "result_id": "query_3295603cc92f74c2",
+        "config": {
+          "query_id": "query_3295603cc92f74c2",
+          "chart_type": "table",
+          "title": "Customer segments by recency (as of 2009-12-31)"
+        }
+      },
+      {
+        "type": "text",
+        "text": "Based on recency (days since each customer's last online purchase), anchored to the latest date in the data (**2009-12-31**):\n\n- **Active** (last purchase ≤ 90 days ago): <citation-number id=\"query_3295603cc92f74c2\" column=\"customer_count\">16815</citation-number> customers — 89.1%\n- **Churned** (last purchase > 180 days ago): <citation-number id=\"query_3295603cc92f74c2\" column=\"customer_count\">1996</citation-number> customers — 10.6%\n- **At Risk** (last purchase 91–180 days ago): <citation-number id=\"query_3295603cc92f74c2\" column=\"customer_count\">58</citation-number> customers — 0.3%\n\nA few notes on the assumptions:\n- **Reference date**: The dataset is historical (2007–2009), so I measured recency against the last date present (2009-12-31), not today's calendar date. Using today's date would mark every customer as churned.\n- **Thresholds**: I used standard 90 / 180 day cutoffs. If you prefer different boundaries (e.g., 60/120 days) or a value-tiered RFM segmentation, I can rerun it.\n- **Population**: All 18,869 customers in DimCustomer have order history in FactOnlineSales, so every customer is classified.\n\nWant me to break these segments down further, e.g., by geography or purchase value?"
+      }
+    ],
+    "linked_data": {
+      "query_3295603cc92f74c2": {
+        "sql": "WITH last_purchase AS (\n  SELECT CustomerKey, MAX(DateKey) AS last_order_date\n  FROM internal.retail.FactOnlineSales\n  GROUP BY CustomerKey\n),\nrecency AS (\n  SELECT CustomerKey,\n         last_order_date,\n         DATEDIFF('2009-12-31', last_order_date) AS days_since_last_purchase\n  FROM last_purchase\n)\nSELECT CASE\n         WHEN days_since_last_purchase <= 90  THEN 'Active'\n         WHEN days_since_last_purchase <= 180 THEN 'At Risk'\n         ELSE 'Churned'\n       END AS segment,\n       COUNT(*) AS customer_count,\n       ROUND(100.0 * COUNT(*) / SUM(COUNT(*)) OVER (), 1) AS pct_of_customers\nFROM recency\nGROUP BY 1\nORDER BY customer_count DESC",
+        "rows": [
+          [
+            "Active",
+            16815,
+            "89.1"
+          ],
+          [
+            "Churned",
+            1996,
+            "10.6"
+          ],
+          [
+            "At Risk",
+            58,
+            "0.3"
+          ]
+        ],
+        "columns": [
+          "segment",
+          "customer_count",
+          "pct_of_customers"
+        ],
+        "row_count": 3
+      }
+    }
+  }
+}

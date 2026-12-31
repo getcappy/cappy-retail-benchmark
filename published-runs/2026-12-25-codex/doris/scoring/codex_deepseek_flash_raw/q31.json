@@ -1,0 +1,13 @@
+{
+  "question_id": 31,
+  "verdict": "fail",
+  "analytical_verdict": "fail",
+  "reason": "Actual revenue matches, but the candidate's budget values are substantially lower because it uses FactSalesQuota rather than the reference's strategy-plan budget scenario, so it does not reliably answer the requested comparison.",
+  "skipped_judge": false,
+  "judge_tokens_in": 6071,
+  "judge_tokens_out": 242,
+  "judge_latency_ms": 3242,
+  "judge_model": "k3.2-flash",
+  "judge_protocol": "analytical-v10",
+  "system": "codex_deepseek_flash_raw"
+}

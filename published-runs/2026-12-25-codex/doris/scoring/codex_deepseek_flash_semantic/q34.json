@@ -1,0 +1,13 @@
+{
+  "question_id": 34,
+  "verdict": "fail",
+  "analytical_verdict": "fail",
+  "reason": "The candidate computes turnover using different sales and inventory-cost sources, producing substantially different ratios and rows rather than a valid equivalent or breakdown of the reference.",
+  "skipped_judge": false,
+  "judge_tokens_in": 11404,
+  "judge_tokens_out": 284,
+  "judge_latency_ms": 4070,
+  "judge_model": "k3.2-flash",
+  "judge_protocol": "analytical-v10",
+  "system": "codex_deepseek_flash_semantic"
+}

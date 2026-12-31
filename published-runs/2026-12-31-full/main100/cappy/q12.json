@@ -1,0 +1,125 @@
+{
+  "question_id": 12,
+  "model": "deepseek-flash",
+  "context": "cappy",
+  "delivery": {
+    "outputs": [
+      {
+        "type": "text",
+        "text": "I'll start with the project playbooks to get the conventions right."
+      },
+      {
+        "type": "table",
+        "result_id": "query_5b5d708164bb4b17",
+        "config": {
+          "query_id": "query_5b5d708164bb4b17",
+          "chart_type": "table",
+          "title": "Monthly online sales, 2008"
+        }
+      },
+      {
+        "type": "text",
+        "text": "Monthly online sales for 2008, from `FactOnlineSales` (the default sales fact, all amounts USD):\n\n| Month | Sales amount | Units | Orders |\n|---|---|---|---|\n| January | 56,738,060.41 | 260,590 | 40,886 |\n| February | 60,673,391.77 | 261,756 | 40,825 |\n| March | 60,559,498.90 | 260,643 | 42,643 |\n| April | 75,567,228.15 | 313,062 | 51,325 |\n| May | 77,899,819.80 | 317,390 | 47,770 |\n| June | 76,515,782.98 | 300,666 | 47,524 |\n| July | 84,399,362.09 | 338,664 | 47,294 |\n| August | 74,672,334.95 | 299,225 | 41,507 |\n| September | 72,022,788.05 | 296,536 | 30,389 |\n| October | 69,434,585.45 | 282,018 | 31,094 |\n| November | 69,174,095.22 | 325,922 | 32,863 |\n| December | 72,014,255.66 | 336,830 | 32,829 |\n\nJuly was the strongest month at <citation-number id=\"query_5b5d708164bb4b17\" column=\"sales_amount\">84399362.09032992</citation-number>, and January the weakest at <citation-number id=\"query_5b5d708164bb4b17\" column=\"sales_amount\">56738060.40717877</citation-number>. Sales stepped up sharply in Q2 and stayed above the Q1 level all year, while order counts fell from Q3 onward even though revenue held — bigger baskets per order in the second half.\n\nAnything you'd like me to dig into next?"
+      }
+    ],
+    "linked_data": {
+      "query_5b5d708164bb4b17": {
+        "sql": "SELECT d.MonthNumber AS month_number,\n       d.CalendarMonthLabel AS month,\n       SUM(f.SalesAmount) AS sales_amount,\n       SUM(f.SalesQuantity) AS sales_quantity,\n       COUNT(DISTINCT f.SalesOrderNumber) AS orders\nFROM `internal`.`retail`.`FactOnlineSales` f\nJOIN `internal`.`retail`.`DimDate` d ON f.DateKey = d.DateKey\nWHERE d.CalendarYear = 2008\nGROUP BY d.MonthNumber, d.CalendarMonthLabel\nORDER BY d.MonthNumber",
+        "rows": [
+          [
+            1,
+            "January",
+            56738060.40717877,
+            260590,
+            40886
+          ],
+          [
+            2,
+            "February",
+            60673391.7663154,
+            261756,
+            40825
+          ],
+          [
+            3,
+            "March",
+            60559498.8993293,
+            260643,
+            42643
+          ],
+          [
+            4,
+            "April",
+            75567228.1484159,
+            313062,
+            51325
+          ],
+          [
+            5,
+            "May",
+            77899819.79756664,
+            317390,
+            47770
+          ],
+          [
+            6,
+            "June",
+            76515782.9791685,
+            300666,
+            47524
+          ],
+          [
+            7,
+            "July",
+            84399362.09032992,
+            338664,
+            47294
+          ],
+          [
+            8,
+            "August",
+            74672334.95433761,
+            299225,
+            41507
+          ],
+          [
+            9,
+            "September",
+            72022788.04575364,
+            296536,
+            30389
+          ],
+          [
+            10,
+            "October",
+            69434585.45283082,
+            282018,
+            31094
+          ],
+          [
+            11,
+            "November",
+            69174095.22245587,
+            325922,
+            32863
+          ],
+          [
+            12,
+            "December",
+            72014255.66007626,
+            336830,
+            32829
+          ]
+        ],
+        "columns": [
+          "month_number",
+          "month",
+          "sales_amount",
+          "sales_quantity",
+          "orders"
+        ],
+        "row_count": 12
+      }
+    }
+  }
+}

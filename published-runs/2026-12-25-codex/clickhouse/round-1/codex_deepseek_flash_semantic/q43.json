@@ -1,0 +1,163 @@
+{
+  "question_id": 43,
+  "model": "deepseek-flash",
+  "sql": "SELECT\n    g.RegionCountryName AS region,\n    sum(f.SalesAmount) - sum(f.TotalCost) AS gross_margin,\n    (sum(f.SalesAmount) - sum(f.TotalCost)) * 100.0 / nullif(sum(f.SalesAmount), 0) AS gross_margin_pct\nFROM retail.FactOnlineSales AS f\nJOIN retail.DimCustomer AS c ON f.CustomerKey = c.CustomerKey\nJOIN retail.DimGeography AS g ON c.GeographyKey = g.GeographyKey\nGROUP BY g.RegionCountryName\nORDER BY gross_margin DESC",
+  "tokens_in": 5923,
+  "tokens_out": 250,
+  "latency_ms_gen": 2287,
+  "latency_ms_exec": 51,
+  "variant": "semantic",
+  "rows": [
+    [
+      "United States",
+      487286320.0816273,
+      51.09862036284012
+    ],
+    [
+      "Australia",
+      297744642.39969826,
+      49.798741834799536
+    ],
+    [
+      "United Kingdom",
+      175314924.76756254,
+      50.839361775107314
+    ],
+    [
+      "Germany",
+      124880482.26620683,
+      50.85906439166252
+    ],
+    [
+      "France",
+      54227832.71230729,
+      45.08379779128883
+    ],
+    [
+      "Canada",
+      37062717.0755212,
+      47.39579231735514
+    ],
+    [
+      "Japan",
+      35541222.24195714,
+      54.35819854995961
+    ],
+    [
+      "China",
+      24065082.097513195,
+      51.228345106357125
+    ],
+    [
+      "India",
+      16618375.417959813,
+      56.33095475710773
+    ],
+    [
+      "Russia",
+      11587937.96199961,
+      49.02703005082781
+    ],
+    [
+      "South Korea",
+      11509890.900604645,
+      53.885311388406706
+    ],
+    [
+      "Spain",
+      7730718.12600629,
+      56.74334303741902
+    ],
+    [
+      "Portugal",
+      7459042.639004677,
+      57.286991628588346
+    ],
+    [
+      "Ireland",
+      7217944.252007007,
+      56.01021067728358
+    ],
+    [
+      "Switzerland",
+      6997879.370201927,
+      51.81912968815987
+    ],
+    [
+      "Italy",
+      6868263.702005945,
+      53.10633453941407
+    ],
+    [
+      "Greece",
+      6771797.824699577,
+      51.707646153384886
+    ],
+    [
+      "Singapore",
+      6451386.3820044445,
+      57.42119902731639
+    ],
+    [
+      "the Netherlands",
+      5478107.919099342,
+      46.41014690104318
+    ],
+    [
+      "Poland",
+      5346763.461999337,
+      46.19138033524285
+    ],
+    [
+      "Pakistan",
+      4859592.329003034,
+      51.569307127500814
+    ],
+    [
+      "Taiwan",
+      4688027.798098494,
+      52.5462507198342
+    ],
+    [
+      "Syria",
+      4282090.985601589,
+      50.78263814067116
+    ],
+    [
+      "Kyrgyzstan",
+      4129688.2099989792,
+      46.996874047429436
+    ],
+    [
+      "Iran",
+      4124117.8259980744,
+      49.35237264240741
+    ],
+    [
+      "Bhutan",
+      4112908.299996527,
+      48.25699033575322
+    ],
+    [
+      "Turkmenistan",
+      4080068.329198514,
+      46.3204809654052
+    ],
+    [
+      "Thailand",
+      3949977.6938985903,
+      46.176598834526054
+    ],
+    [
+      "Armenia",
+      3559919.013998855,
+      47.58322353238838
+    ]
+  ],
+  "columns": [
+    "region",
+    "gross_margin",
+    "gross_margin_pct"
+  ],
+  "row_count": 29
+}

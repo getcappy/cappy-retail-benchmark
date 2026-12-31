@@ -1,0 +1,64 @@
+{
+  "question_id": 9,
+  "reference": {
+    "sql": "SELECT AVG(UnitCost) FROM internal.retail.DimProduct",
+    "columns": [
+      "AVG(UnitCost)"
+    ],
+    "row_count": 1,
+    "rows": [
+      [
+        147.65556217719492
+      ]
+    ]
+  },
+  "arms": {
+    "cappy-raw": {
+      "verdict": "pass",
+      "analytical_verdict": "pass",
+      "reason": "The candidate reports the correct overall average unit cost, rounded to 147.66, matching the reference within rounding tolerance.",
+      "skipped_judge": false,
+      "outputs": [
+        {
+          "type": "text",
+          "text": "The average unit cost across all 2,517 products is **147.66** (min 0.48, max 1,060.22). Every product has a populated `UnitCost`, so the average covers the full catalog."
+        }
+      ],
+      "results": {}
+    },
+    "cappy-sem": {
+      "verdict": "pass",
+      "analytical_verdict": "pass",
+      "reason": "The candidate reports the same average unit cost, differing only by ordinary display rounding to two decimals.",
+      "skipped_judge": false,
+      "outputs": [
+        {
+          "type": "text",
+          "text": "Across all 2,517 products in `DimProduct`, the average unit cost is <citation-number id=\"query_904c9dde2d3bfb45\" column=\"avg_unit_cost\">147.66</citation-number> (range: 0.48 to 1,060.22). No nulls — every product has a `UnitCost`."
+        }
+      ],
+      "results": {
+        "query_904c9dde2d3bfb45": {
+          "sql": "SELECT COUNT(*) AS product_count, COUNT(`UnitCost`) AS cost_non_null, MIN(`UnitCost`) AS min_cost, MAX(`UnitCost`) AS max_cost, AVG(`UnitCost`) AS avg_unit_cost FROM `internal`.`retail`.`DimProduct`",
+          "columns": [
+            "product_count",
+            "cost_non_null",
+            "min_cost",
+            "max_cost",
+            "avg_unit_cost"
+          ],
+          "row_count": 1,
+          "rows": [
+            [
+              2517,
+              2517,
+              0.48,
+              1060.22,
+              147.65556217719492
+            ]
+          ]
+        }
+      }
+    }
+  }
+}

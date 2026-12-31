@@ -1,0 +1,13 @@
+{
+  "question_id": 55,
+  "verdict": "pass",
+  "analytical_verdict": "pass",
+  "reason": "The candidate uses an equivalent count and filter, returning the exact expected value of 9344.",
+  "skipped_judge": false,
+  "judge_tokens_in": 3845,
+  "judge_tokens_out": 77,
+  "judge_latency_ms": 3476,
+  "judge_model": "k3.2-flash",
+  "judge_protocol": "cube-4c37310-kimi",
+  "system": "codex_gpt_6_3_astra_raw"
+}

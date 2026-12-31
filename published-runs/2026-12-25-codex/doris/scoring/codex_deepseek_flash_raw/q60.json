@@ -1,0 +1,13 @@
+{
+  "question_id": 60,
+  "verdict": "pass",
+  "analytical_verdict": "pass",
+  "reason": "Candidate returns the exact expected employee count of 176 using an equivalent query.",
+  "skipped_judge": false,
+  "judge_tokens_in": 5015,
+  "judge_tokens_out": 82,
+  "judge_latency_ms": 1792,
+  "judge_model": "k3.2-flash",
+  "judge_protocol": "analytical-v10",
+  "system": "codex_deepseek_flash_raw"
+}

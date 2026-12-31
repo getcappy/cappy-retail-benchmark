@@ -1,0 +1,13 @@
+{
+  "question_id": 88,
+  "verdict": "fail",
+  "analytical_verdict": "fail",
+  "reason": "The candidate computes total spend across all years rather than 2009 only, producing different customers and spend values.",
+  "skipped_judge": false,
+  "judge_tokens_in": 4486,
+  "judge_tokens_out": 190,
+  "judge_latency_ms": 2350,
+  "judge_model": "k3.2-flash",
+  "judge_protocol": "cube-4c37310-kimi",
+  "system": "codex_deepseek_flash_semantic"
+}

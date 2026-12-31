@@ -1,0 +1,114 @@
+{
+  "question_id": 33,
+  "exec_ms": 850,
+  "error": null,
+  "sql": "WITH order_products AS (\n  SELECT SalesOrderNumber, ProductKey FROM internal.retail.FactOnlineSales\n  GROUP BY SalesOrderNumber, ProductKey\n), top_pairs AS (\n  SELECT a.ProductKey AS k1, b.ProductKey AS k2, COUNT(*) AS times_together\n  FROM order_products a JOIN order_products b\n    ON a.SalesOrderNumber=b.SalesOrderNumber AND a.ProductKey<b.ProductKey\n  GROUP BY a.ProductKey, b.ProductKey\n  ORDER BY times_together DESC, k1, k2 LIMIT 20\n)\nSELECT p1.ProductName AS product1, p2.ProductName AS product2,t.times_together\nFROM top_pairs t JOIN internal.retail.DimProduct p1 ON p1.ProductKey=t.k1\nJOIN internal.retail.DimProduct p2 ON p2.ProductKey=t.k2\nORDER BY t.times_together DESC,t.k1,t.k2",
+  "rows": [
+    [
+      "Adventure Works 26\" 720p LCD HDTV M140 Silver",
+      "SV 16xDVD M360 Black",
+      269201
+    ],
+    [
+      "A. Datum SLR Camera X137 Grey",
+      "Contoso Telephoto Conversion Lens X400 Silver",
+      112247
+    ],
+    [
+      "SV 16xDVD M360 Black",
+      "Contoso Optical USB Mouse M45 White",
+      89887
+    ],
+    [
+      "Adventure Works 26\" 720p LCD HDTV M140 Silver",
+      "Contoso Optical USB Mouse M45 White",
+      89883
+    ],
+    [
+      "Contoso Optical USB Mouse M45 White",
+      "SV Keyboard E90 White",
+      89882
+    ],
+    [
+      "SV 16xDVD M360 Black",
+      "SV Keyboard E90 White",
+      89819
+    ],
+    [
+      "Adventure Works 26\" 720p LCD HDTV M140 Silver",
+      "SV Keyboard E90 White",
+      89815
+    ],
+    [
+      "NT Bluetooth Stereo Headphones E52 Blue",
+      "A. Datum SLR Camera X137 Grey",
+      73566
+    ],
+    [
+      "Contoso 4G MP3 Player E400 Silver",
+      "A. Datum SLR Camera X137 Grey",
+      73550
+    ],
+    [
+      "NT Bluetooth Stereo Headphones E52 Blue",
+      "Contoso Telephoto Conversion Lens X400 Silver",
+      73535
+    ],
+    [
+      "Contoso 4G MP3 Player E400 Silver",
+      "Contoso Telephoto Conversion Lens X400 Silver",
+      73519
+    ],
+    [
+      "Contoso 4G MP3 Player E400 Silver",
+      "NT Bluetooth Stereo Headphones E52 Blue",
+      73505
+    ],
+    [
+      "SV 40GB USB2.0 Portable Hard Disk E400 Silver",
+      "Contoso USB Cable M250 White",
+      47543
+    ],
+    [
+      "SV 16xDVD M360 Black",
+      "A. Datum SLR Camera X137 Grey",
+      37572
+    ],
+    [
+      "Adventure Works 26\" 720p LCD HDTV M140 Silver",
+      "A. Datum SLR Camera X137 Grey",
+      37569
+    ],
+    [
+      "SV 16xDVD M360 Black",
+      "Contoso Telephoto Conversion Lens X400 Silver",
+      37455
+    ],
+    [
+      "Adventure Works 26\" 720p LCD HDTV M140 Silver",
+      "Contoso Telephoto Conversion Lens X400 Silver",
+      37452
+    ],
+    [
+      "NT Bluetooth Stereo Headphones E52 Blue",
+      "Adventure Works 26\" 720p LCD HDTV M140 Silver",
+      24678
+    ],
+    [
+      "NT Bluetooth Stereo Headphones E52 Blue",
+      "SV 16xDVD M360 Black",
+      24677
+    ],
+    [
+      "Contoso 4G MP3 Player E400 Silver",
+      "Adventure Works 26\" 720p LCD HDTV M140 Silver",
+      24615
+    ]
+  ],
+  "columns": [
+    "product1",
+    "product2",
+    "times_together"
+  ],
+  "row_count": 20
+}

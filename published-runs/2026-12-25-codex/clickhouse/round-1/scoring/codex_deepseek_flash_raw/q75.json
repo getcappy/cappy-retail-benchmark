@@ -1,0 +1,13 @@
+{
+  "question_id": 75,
+  "verdict": "fail",
+  "analytical_verdict": "pass",
+  "reason": "The candidate correctly returns all customers with over 50% growth, forming a superset of the reference's limited top 25 with matching spending values, but its row set and ordering differ from the expected rows.",
+  "skipped_judge": false,
+  "judge_tokens_in": 4756,
+  "judge_tokens_out": 741,
+  "judge_latency_ms": 7688,
+  "judge_model": "k3.2-flash",
+  "judge_protocol": "cube-4c37310-kimi",
+  "system": "codex_deepseek_flash_raw"
+}

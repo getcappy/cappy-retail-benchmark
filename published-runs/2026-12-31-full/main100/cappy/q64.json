@@ -1,0 +1,154 @@
+{
+  "question_id": 64,
+  "model": "deepseek-flash",
+  "context": "cappy",
+  "delivery": {
+    "outputs": [
+      {
+        "type": "text",
+        "text": "I'll start by loading the relevant playbooks and metric definitions."
+      },
+      {
+        "type": "chart",
+        "result_id": "query_3cb02eef9aea1e95",
+        "config": {
+          "query_id": "query_3cb02eef9aea1e95",
+          "chart_type": "mixed",
+          "x_axis_key": "month_label",
+          "x_axis_type": "category",
+          "x_axis_label": "Month",
+          "series": [
+            {
+              "data_key": "gross_margin_dollars",
+              "label": "Gross margin $",
+              "value_format": {
+                "d3_format": ",.0f",
+                "compact": "financial",
+                "prefix": "$"
+              },
+              "series_type": "bar",
+              "y_axis": "left"
+            },
+            {
+              "data_key": "gross_margin_percent",
+              "label": "Gross margin %",
+              "value_format": {
+                "d3_format": ".1f",
+                "suffix": "%"
+              },
+              "series_type": "line",
+              "y_axis": "right"
+            }
+          ],
+          "y_axis_label": "Gross margin $",
+          "y_axis_right_label": "Gross margin %",
+          "title": "2009 年线上月度毛利额与毛利率"
+        }
+      },
+      {
+        "type": "text",
+        "text": "Online gross margin for 2009, by month (source: `FactOnlineSales`, gross margin = `SalesAmount − TotalCost`):\n\n- Full year: <citation-number id=\"query_48e5fed700e33ed8\" column=\"gross_margin_dollars\">448,283,322.60</citation-number> margin dollars at a <citation-number id=\"query_48e5fed700e33ed8\" column=\"gross_margin_percent\">52.26</citation-number>% margin rate.\n- Margin dollars peak mid-year: June <citation-number id=\"query_3cb02eef9aea1e95\" column=\"gross_margin_dollars\">45,351,636.23</citation-number> (highest) and May/July essentially tied, then decline to the January low of <citation-number id=\"query_3cb02eef9aea1e95\" column=\"gross_margin_dollars\">28,206,957.48</citation-number>.\n- Margin percent rises from <citation-number id=\"query_3cb02eef9aea1e95\" column=\"gross_margin_percent\">49.10</citation-number>% in January to a May–July plateau above 54%, then drops sharply in November (<citation-number id=\"query_3cb02eef9aea1e95\" column=\"gross_margin_percent\">46.40</citation-number>%) and December (<citation-number id=\"query_3cb02eef9aea1e95\" column=\"gross_margin_percent\">46.26</citation-number>%) — the Q4 holiday months ran on noticeably worse margins, with cost rising while revenue fell.\n\nThe chart above shows both series (bars = margin dollars, line = margin %). Would you like the same view split by product category or promotion to explain the Q4 margin drop?"
+      }
+    ],
+    "linked_data": {
+      "query_3cb02eef9aea1e95": {
+        "sql": "SELECT d.MonthNumber AS month_number,\n       d.CalendarMonthLabel AS month_label,\n       ROUND(SUM(f.SalesAmount) - SUM(f.TotalCost), 2) AS gross_margin_dollars,\n       ROUND(100.0 * (SUM(f.SalesAmount) - SUM(f.TotalCost)) / NULLIF(SUM(f.SalesAmount), 0), 2) AS gross_margin_percent\nFROM internal.retail.FactOnlineSales f\nJOIN internal.retail.DimDate d ON f.DateKey = d.DateKey\nWHERE d.CalendarYear = 2009\nGROUP BY d.MonthNumber, d.CalendarMonthLabel\nORDER BY month_number",
+        "rows": [
+          [
+            1,
+            "January",
+            28206957.48,
+            49.1
+          ],
+          [
+            2,
+            "February",
+            30544338.52,
+            51
+          ],
+          [
+            3,
+            "March",
+            31120046.55,
+            51.18
+          ],
+          [
+            4,
+            "April",
+            36688677.45,
+            52.5
+          ],
+          [
+            5,
+            "May",
+            45285640.81,
+            55.17
+          ],
+          [
+            6,
+            "June",
+            45351636.23,
+            55.43
+          ],
+          [
+            7,
+            "July",
+            45300954.79,
+            54.72
+          ],
+          [
+            8,
+            "August",
+            41652536.39,
+            53.68
+          ],
+          [
+            9,
+            "September",
+            40088287.28,
+            53.68
+          ],
+          [
+            10,
+            "October",
+            41266728.76,
+            54.87
+          ],
+          [
+            11,
+            "November",
+            31166470.44,
+            46.4
+          ],
+          [
+            12,
+            "December",
+            31611047.9,
+            46.26
+          ]
+        ],
+        "columns": [
+          "month_number",
+          "month_label",
+          "gross_margin_dollars",
+          "gross_margin_percent"
+        ],
+        "row_count": 12
+      },
+      "query_48e5fed700e33ed8": {
+        "sql": "SELECT ROUND(SUM(f.SalesAmount) - SUM(f.TotalCost), 2) AS gross_margin_dollars,\n       ROUND(100.0 * (SUM(f.SalesAmount) - SUM(f.TotalCost)) / NULLIF(SUM(f.SalesAmount), 0), 2) AS gross_margin_percent\nFROM internal.retail.FactOnlineSales f\nJOIN internal.retail.DimDate d ON f.DateKey = d.DateKey\nWHERE d.CalendarYear = 2009",
+        "rows": [
+          [
+            448283322.6,
+            52.26
+          ]
+        ],
+        "columns": [
+          "gross_margin_dollars",
+          "gross_margin_percent"
+        ],
+        "row_count": 1
+      }
+    }
+  }
+}

@@ -1,0 +1,13 @@
+{
+  "question_id": 64,
+  "verdict": "pass",
+  "analytical_verdict": "pass",
+  "reason": "Candidate matches all 2009 monthly online gross margin amounts and percentages within rounding tolerance, with extra columns and different month labels immaterial.",
+  "skipped_judge": false,
+  "judge_tokens_in": 4470,
+  "judge_tokens_out": 140,
+  "judge_latency_ms": 2233,
+  "judge_model": "k3.2-flash",
+  "judge_protocol": "cube-4c37310-kimi",
+  "system": "codex_deepseek_flash_semantic"
+}

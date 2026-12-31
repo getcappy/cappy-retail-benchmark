@@ -1,0 +1,329 @@
+{
+  "question_id": 43,
+  "model": "deepseek-flash",
+  "sql": "SELECT\n    st.SalesTerritoryRegion AS region,\n    sum(fs.SalesAmount - fs.TotalCost) AS gross_margin\nFROM retail.FactSales AS fs\nLEFT JOIN retail.DimStore AS s ON fs.StoreKey = s.StoreKey\nLEFT JOIN retail.DimSalesTerritory AS st ON s.GeographyKey = st.GeographyKey\nGROUP BY st.SalesTerritoryRegion\nORDER BY gross_margin DESC",
+  "tokens_in": 3401,
+  "tokens_out": 579,
+  "latency_ms_gen": 3153,
+  "latency_ms_exec": 26,
+  "variant": "raw",
+  "rows": [
+    [
+      "Maryland",
+      1287582581.97808
+    ],
+    [
+      "Beijing",
+      830021918.7269912
+    ],
+    [
+      "Washington",
+      602039545.1498064
+    ],
+    [
+      "Berlin",
+      459308086.2793993
+    ],
+    [
+      "Texas",
+      438791052.9740055
+    ],
+    [
+      "Ile-del-France",
+      307918092.7526018
+    ],
+    [
+      "Colorado",
+      285929105.7970006
+    ],
+    [
+      "Wisconsin",
+      265254105.8560002
+    ],
+    [
+      "Massachusetts",
+      258883832.2990007
+    ],
+    [
+      "New Jersey",
+      223015591.5220002
+    ],
+    [
+      "New York",
+      180813385.23799998
+    ],
+    [
+      "Florida",
+      165980223.42199984
+    ],
+    [
+      "England",
+      145641959.78670004
+    ],
+    [
+      "Connecticut",
+      102340819.3149998
+    ],
+    [
+      "Virginia",
+      101932735.91199996
+    ],
+    [
+      "Maine",
+      78006375.46299988
+    ],
+    [
+      "Ontario",
+      64521694.38199994
+    ],
+    [
+      "Kanto",
+      62724023.99650003
+    ],
+    [
+      "Kansai",
+      43270244.52899999
+    ],
+    [
+      "New South Wales",
+      42989213.64549999
+    ],
+    [
+      "Tehran",
+      42780962.84550002
+    ],
+    [
+      "Ahal Province",
+      41810107.01650003
+    ],
+    [
+      "Shanghai",
+      41618392.32350002
+    ],
+    [
+      "Hong Kong",
+      41068106.17950001
+    ],
+    [
+      "Damascus",
+      37785321.625499964
+    ],
+    [
+      "Rhineland-Palatinate",
+      36701502.7296
+    ],
+    [
+      "Bavaria",
+      36516403.24909999
+    ],
+    [
+      "Islamabad Capital Territory",
+      36411992.367999986
+    ],
+    [
+      "Moskovskaya oblast",
+      33494308.92939998
+    ],
+    [
+      "North Rhine-Westphalia",
+      31555729.340200022
+    ],
+    [
+      "Krung Thep",
+      29982593.3005
+    ],
+    [
+      "British Columbia",
+      26606634.956499998
+    ],
+    [
+      "South Carolina",
+      26414370.028500006
+    ],
+    [
+      "Quebec",
+      25630678.90349999
+    ],
+    [
+      "Thimphu District",
+      24944731.29150003
+    ],
+    [
+      "Taiwan",
+      21349878.72850001
+    ],
+    [
+      "West Bengal",
+      21338778.112000007
+    ],
+    [
+      "Chuy Province",
+      21331764.78299999
+    ],
+    [
+      "Xinjiang",
+      21263066.2795
+    ],
+    [
+      "India Capital Territory",
+      21153499.450999994
+    ],
+    [
+      "Armenia",
+      21110061.74999999
+    ],
+    [
+      "Molonglo",
+      20937268.180499997
+    ],
+    [
+      "Maharashtra",
+      20852423.07349999
+    ],
+    [
+      "Yeongnam",
+      20677619.29550001
+    ],
+    [
+      "Singapore",
+      20513652.513500005
+    ],
+    [
+      "Scotland",
+      19871039.939799998
+    ],
+    [
+      "Hokkaido",
+      17718152.318500005
+    ],
+    [
+      "Alberta",
+      13340506.353000002
+    ],
+    [
+      "Alaska",
+      13013146.24049999
+    ],
+    [
+      "Bucuresti",
+      12298929.929499999
+    ],
+    [
+      "Bas-Rhin",
+      12291993.699399995
+    ],
+    [
+      "Province of Florence",
+      12265494.7321
+    ],
+    [
+      "Province of Turin",
+      12232511.784999995
+    ],
+    [
+      "Staden Kobenhavn",
+      12212385.528700002
+    ],
+    [
+      "Alpes-Maritimes",
+      12205155.098499993
+    ],
+    [
+      "Central Greece and Evvoia",
+      12200807.191999996
+    ],
+    [
+      "Lisboa Region",
+      12151157.682699995
+    ],
+    [
+      "Madrid",
+      12148109.952899994
+    ],
+    [
+      "Midi-Pyrenees",
+      12141995.728799995
+    ],
+    [
+      "Noord-Holland",
+      12141915.665800001
+    ],
+    [
+      "Leinster",
+      12141542.207799997
+    ],
+    [
+      "Nizhny Novgorod Oblast",
+      12124126.5509
+    ],
+    [
+      "Warszawa",
+      12117512.990700003
+    ],
+    [
+      "Pays de la Loire",
+      12084791.346299998
+    ],
+    [
+      "Valletta",
+      12054658.9745
+    ],
+    [
+      "Rhone-Alpes",
+      12033055.100000001
+    ],
+    [
+      "Hesse",
+      12006444.204500005
+    ],
+    [
+      "Lombardia",
+      12005710.76959999
+    ],
+    [
+      "Northwestern",
+      11982392.980500005
+    ],
+    [
+      "Ljubljana",
+      11948953.033499995
+    ],
+    [
+      "Stockholms",
+      11857220.40229999
+    ],
+    [
+      "Bern",
+      11758377.145399999
+    ],
+    [
+      "Chubu",
+      10298856.051999997
+    ],
+    [
+      "Seoul-jikhalsi",
+      9357857.275999999
+    ],
+    [
+      "Roma",
+      6961772.250399999
+    ],
+    [
+      "Provence-Alpes-Cote d'Azur",
+      4265932.223100002
+    ],
+    [
+      "GuangDong",
+      3708319.8309999984
+    ],
+    [
+      "Venice",
+      1005745.6430000003
+    ]
+  ],
+  "columns": [
+    "region",
+    "gross_margin"
+  ],
+  "row_count": 78
+}

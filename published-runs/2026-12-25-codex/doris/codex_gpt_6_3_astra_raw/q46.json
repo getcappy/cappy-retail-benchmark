@@ -1,0 +1,21 @@
+{
+  "question_id": 46,
+  "model": "gpt-6.3-astra",
+  "sql": "SELECT\n    c.Education,\n    SUM(s.SalesAmount - s.TotalCost) AS TotalProfit\nFROM internal.retail.FactOnlineSales s\nJOIN internal.retail.DimCustomer c\n    ON s.CustomerKey = c.CustomerKey\nWHERE c.Education IS NOT NULL\nGROUP BY c.Education\nORDER BY TotalProfit DESC\nLIMIT 1;",
+  "tokens_in": 18787,
+  "tokens_out": 79,
+  "latency_ms_gen": 8203,
+  "latency_ms_exec": 173,
+  "variant": "raw",
+  "rows": [
+    [
+      "Partial College",
+      326940024.2423397
+    ]
+  ],
+  "columns": [
+    "Education",
+    "TotalProfit"
+  ],
+  "row_count": 1
+}

@@ -1,0 +1,13 @@
+{
+  "question_id": 43,
+  "verdict": "fail",
+  "analytical_verdict": "fail",
+  "reason": "The candidate uses store-based FactSales and country-level geography rather than online sales by customer continent, producing different gross-margin totals that cannot be reconciled as a breakdown of the reference.",
+  "skipped_judge": false,
+  "judge_tokens_in": 5631,
+  "judge_tokens_out": 292,
+  "judge_latency_ms": 3608,
+  "judge_model": "k3.2-flash",
+  "judge_protocol": "analytical-v10",
+  "system": "codex_gpt_6_3_astra_raw"
+}

@@ -1,0 +1,13 @@
+{
+  "question_id": 117,
+  "verdict": "pass",
+  "analytical_verdict": "pass",
+  "reason": "The candidate returns all nine machine types in the required order with matching subtype counts, dominant subtypes, downtimes, and percentages within ordinary rounding, and its extra total-downtime column is harmless.",
+  "skipped_judge": false,
+  "judge_tokens_in": 6779,
+  "judge_tokens_out": 293,
+  "judge_latency_ms": 2599,
+  "judge_model": "k3.2-flash",
+  "judge_protocol": "analytical-v10",
+  "system": "cappy_semantic"
+}

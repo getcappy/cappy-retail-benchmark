@@ -1,0 +1,13 @@
+{
+  "question_id": 25,
+  "verdict": "fail",
+  "analytical_verdict": "fail",
+  "reason": "The candidate omits the North America customer/geography filter, so it computes global daily sales and returns a different season with a non-comparable value.",
+  "skipped_judge": false,
+  "judge_tokens_in": 5289,
+  "judge_tokens_out": 130,
+  "judge_latency_ms": 2636,
+  "judge_model": "k3.2-flash",
+  "judge_protocol": "analytical-v10",
+  "system": "codex_deepseek_flash_semantic"
+}

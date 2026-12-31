@@ -1,0 +1,15 @@
+{
+  "question_id": 59,
+  "exec_ms": 9,
+  "error": null,
+  "sql": "SELECT COUNT(*) AS holiday_days FROM internal.retail.DimDate WHERE IsHoliday = 'Yes'",
+  "rows": [
+    [
+      731
+    ]
+  ],
+  "columns": [
+    "holiday_days"
+  ],
+  "row_count": 1
+}

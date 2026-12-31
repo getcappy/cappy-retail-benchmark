@@ -1,0 +1,13 @@
+{
+  "question_id": 91,
+  "verdict": "pass",
+  "analytical_verdict": "pass",
+  "reason": "The candidate computes the same income–online spending correlation and customer count, with only negligible floating-point drift.",
+  "skipped_judge": false,
+  "judge_tokens_in": 4072,
+  "judge_tokens_out": 130,
+  "judge_latency_ms": 2328,
+  "judge_model": "k3.2-flash",
+  "judge_protocol": "cube-4c37310-kimi",
+  "system": "codex_deepseek_flash_raw"
+}

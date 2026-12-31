@@ -1,0 +1,821 @@
+{
+  "question_id": 75,
+  "model": "deepseek-flash",
+  "sql": "WITH yearly AS (\n  SELECT\n    CustomerKey,\n    sumIf(SalesAmount, toYear(DateKey) = 2008) AS sales_2008,\n    sumIf(SalesAmount, toYear(DateKey) = 2009) AS sales_2009\n  FROM retail.FactOnlineSales\n  WHERE toYear(DateKey) IN (2008, 2009)\n  GROUP BY CustomerKey\n)\nSELECT\n  c.CustomerKey,\n  c.FirstName,\n  c.LastName,\n  round(y.sales_2008, 2) AS sales_2008,\n  round(y.sales_2009, 2) AS sales_2009,\n  round((y.sales_2009 - y.sales_2008) * 100.0 / y.sales_2008, 2) AS pct_increase\nFROM yearly y\nJOIN retail.DimCustomer c ON c.CustomerKey = y.CustomerKey\nWHERE y.sales_2008 > 0\n  AND y.sales_2009 > y.sales_2008 * 1.5\nORDER BY pct_increase DESC",
+  "tokens_in": 5936,
+  "tokens_out": 597,
+  "latency_ms_gen": 2763,
+  "latency_ms_exec": 29,
+  "variant": "semantic",
+  "rows": [
+    [
+      19121,
+      "Not Provided",
+      "Not Provided",
+      27319.85,
+      8758594.79,
+      31959.45
+    ],
+    [
+      18928,
+      "Not Provided",
+      "Not Provided",
+      49400.0,
+      2263563.15,
+      4482.11
+    ],
+    [
+      18932,
+      "Not Provided",
+      "Not Provided",
+      61466.4,
+      2631877.31,
+      4181.81
+    ],
+    [
+      18931,
+      "Not Provided",
+      "Not Provided",
+      60099.2,
+      2536645.21,
+      4120.76
+    ],
+    [
+      19064,
+      "Not Provided",
+      "Not Provided",
+      287457.6,
+      11690625.24,
+      3966.9
+    ],
+    [
+      18935,
+      "Not Provided",
+      "Not Provided",
+      57609.6,
+      2264671.91,
+      3831.07
+    ],
+    [
+      18929,
+      "Not Provided",
+      "Not Provided",
+      55854.4,
+      2165486.17,
+      3777.02
+    ],
+    [
+      19120,
+      "Not Provided",
+      "Not Provided",
+      241349.85,
+      9267611.83,
+      3739.91
+    ],
+    [
+      18930,
+      "Not Provided",
+      "Not Provided",
+      59491.2,
+      2265031.14,
+      3707.34
+    ],
+    [
+      18933,
+      "Not Provided",
+      "Not Provided",
+      59769.6,
+      2242271.85,
+      3651.53
+    ],
+    [
+      18934,
+      "Not Provided",
+      "Not Provided",
+      54920.0,
+      2012835.59,
+      3565.03
+    ],
+    [
+      18927,
+      "Not Provided",
+      "Not Provided",
+      57313.6,
+      2022562.45,
+      3428.94
+    ],
+    [
+      19119,
+      "Not Provided",
+      "Not Provided",
+      238262.65,
+      8314991.51,
+      3389.84
+    ],
+    [
+      19063,
+      "Not Provided",
+      "Not Provided",
+      767288.8,
+      12735447.91,
+      1559.8
+    ],
+    [
+      19118,
+      "Not Provided",
+      "Not Provided",
+      795345.0,
+      8012522.44,
+      907.43
+    ],
+    [
+      18913,
+      "Not Provided",
+      "Not Provided",
+      244850.8,
+      2108773.33,
+      761.25
+    ],
+    [
+      18925,
+      "Not Provided",
+      "Not Provided",
+      275003.2,
+      2272515.52,
+      726.36
+    ],
+    [
+      18926,
+      "Not Provided",
+      "Not Provided",
+      256425.6,
+      2093478.65,
+      716.41
+    ],
+    [
+      18910,
+      "Not Provided",
+      "Not Provided",
+      254558.8,
+      2028446.12,
+      696.85
+    ],
+    [
+      18912,
+      "Not Provided",
+      "Not Provided",
+      272946.0,
+      2154309.6,
+      689.28
+    ],
+    [
+      19117,
+      "Not Provided",
+      "Not Provided",
+      898324.65,
+      7073535.75,
+      687.41
+    ],
+    [
+      18924,
+      "Not Provided",
+      "Not Provided",
+      261499.2,
+      1987886.74,
+      660.19
+    ],
+    [
+      18920,
+      "Not Provided",
+      "Not Provided",
+      252332.8,
+      1886893.92,
+      647.78
+    ],
+    [
+      18908,
+      "Not Provided",
+      "Not Provided",
+      265602.7,
+      1960275.86,
+      638.05
+    ],
+    [
+      19062,
+      "Not Provided",
+      "Not Provided",
+      1724256.9,
+      11370388.06,
+      559.44
+    ],
+    [
+      18906,
+      "Not Provided",
+      "Not Provided",
+      319155.0,
+      2081766.01,
+      552.27
+    ],
+    [
+      18905,
+      "Not Provided",
+      "Not Provided",
+      307356.8,
+      1840408.06,
+      498.79
+    ],
+    [
+      18914,
+      "Not Provided",
+      "Not Provided",
+      333773.6,
+      1942527.47,
+      481.99
+    ],
+    [
+      19061,
+      "Not Provided",
+      "Not Provided",
+      1731534.9,
+      10069828.32,
+      481.56
+    ],
+    [
+      18923,
+      "Not Provided",
+      "Not Provided",
+      318775.2,
+      1833099.87,
+      475.04
+    ],
+    [
+      18904,
+      "Not Provided",
+      "Not Provided",
+      301673.1,
+      1726421.65,
+      472.28
+    ],
+    [
+      19115,
+      "Not Provided",
+      "Not Provided",
+      1240930.15,
+      6884905.0,
+      454.82
+    ],
+    [
+      18916,
+      "Not Provided",
+      "Not Provided",
+      383935.0,
+      2127879.82,
+      454.23
+    ],
+    [
+      1738,
+      "Brett",
+      "Chandra",
+      671.19,
+      3626.38,
+      440.29
+    ],
+    [
+      18918,
+      "Not Provided",
+      "Not Provided",
+      280705.6,
+      1511416.52,
+      438.43
+    ],
+    [
+      18915,
+      "Not Provided",
+      "Not Provided",
+      284180.8,
+      1512850.21,
+      432.35
+    ],
+    [
+      18907,
+      "Not Provided",
+      "Not Provided",
+      349195.6,
+      1812421.65,
+      419.03
+    ],
+    [
+      18903,
+      "Not Provided",
+      "Not Provided",
+      353721.5,
+      1833344.51,
+      418.3
+    ],
+    [
+      18919,
+      "Not Provided",
+      "Not Provided",
+      360033.6,
+      1808939.52,
+      402.44
+    ],
+    [
+      18909,
+      "Not Provided",
+      "Not Provided",
+      351400.5,
+      1716579.89,
+      388.5
+    ],
+    [
+      19116,
+      "Not Provided",
+      "Not Provided",
+      1460482.3,
+      7131480.64,
+      388.3
+    ],
+    [
+      18922,
+      "Not Provided",
+      "Not Provided",
+      386431.2,
+      1782262.84,
+      361.21
+    ],
+    [
+      19036,
+      "Not Provided",
+      "Not Provided",
+      815673.01,
+      3755230.34,
+      360.38
+    ],
+    [
+      1625,
+      "Jamie",
+      "Xu",
+      799.34,
+      3627.73,
+      353.84
+    ],
+    [
+      19114,
+      "Not Provided",
+      "Not Provided",
+      1456655.74,
+      6579076.51,
+      351.66
+    ],
+    [
+      1383,
+      "Tamara",
+      "Chen",
+      752.23,
+      3377.57,
+      349.01
+    ],
+    [
+      18921,
+      "Not Provided",
+      "Not Provided",
+      361832.8,
+      1589474.75,
+      339.28
+    ],
+    [
+      1567,
+      "Omar",
+      "Yang",
+      796.93,
+      3441.63,
+      331.86
+    ],
+    [
+      1473,
+      "Jeffery",
+      "Zhang",
+      804.13,
+      3406.99,
+      323.69
+    ],
+    [
+      19113,
+      "Not Provided",
+      "Not Provided",
+      1644250.21,
+      6714481.92,
+      308.36
+    ],
+    [
+      18911,
+      "Not Provided",
+      "Not Provided",
+      330928.8,
+      1346669.95,
+      306.94
+    ],
+    [
+      1257,
+      "Wendy",
+      "Ramos",
+      876.75,
+      3484.79,
+      297.47
+    ],
+    [
+      18917,
+      "Not Provided",
+      "Not Provided",
+      438300.2,
+      1674756.61,
+      282.1
+    ],
+    [
+      3171,
+      "Rebekah",
+      "Moreno",
+      665.05,
+      2503.12,
+      276.38
+    ],
+    [
+      3122,
+      "Devon",
+      "Goel",
+      6085.21,
+      21046.42,
+      245.86
+    ],
+    [
+      3997,
+      "Ross",
+      "Gill",
+      769.52,
+      2628.5,
+      241.58
+    ],
+    [
+      2696,
+      "Christian",
+      "Clark",
+      735.52,
+      2464.07,
+      235.01
+    ],
+    [
+      2488,
+      "Emily",
+      "Martin",
+      6079.61,
+      20292.97,
+      233.79
+    ],
+    [
+      1842,
+      "Yolanda",
+      "Xie",
+      792.85,
+      2640.15,
+      233.0
+    ],
+    [
+      4384,
+      "Charles",
+      "Rivera",
+      5942.53,
+      19206.99,
+      223.21
+    ],
+    [
+      3803,
+      "Audrey",
+      "Moreno",
+      795.19,
+      2516.64,
+      216.48
+    ],
+    [
+      6398,
+      "Alexandra",
+      "Cook",
+      7402.84,
+      21754.7,
+      193.87
+    ],
+    [
+      8038,
+      "Marshall",
+      "Chen",
+      6367.0,
+      18686.03,
+      193.48
+    ],
+    [
+      3452,
+      "Tyler",
+      "Moore",
+      6114.81,
+      17555.86,
+      187.1
+    ],
+    [
+      4738,
+      "Alexander",
+      "Robinson",
+      6372.82,
+      18170.4,
+      185.12
+    ],
+    [
+      12028,
+      "Fernando",
+      "Griffin",
+      7528.64,
+      20991.7,
+      178.82
+    ],
+    [
+      2423,
+      "Jacqueline",
+      "Washington",
+      8214.72,
+      22688.75,
+      176.2
+    ],
+    [
+      11072,
+      "Gabriel",
+      "Carter",
+      7744.49,
+      20950.89,
+      170.53
+    ],
+    [
+      2446,
+      "Logan",
+      "Davis",
+      8627.52,
+      22724.47,
+      163.4
+    ],
+    [
+      2453,
+      "Kaitlyn",
+      "Evans",
+      8736.42,
+      22980.88,
+      163.05
+    ],
+    [
+      2349,
+      "Noah",
+      "Young",
+      8693.93,
+      22688.75,
+      160.97
+    ],
+    [
+      2429,
+      "Marcus",
+      "Ramirez",
+      8721.92,
+      22724.47,
+      160.54
+    ],
+    [
+      2430,
+      "Gabrielle",
+      "Washington",
+      8721.92,
+      22723.75,
+      160.54
+    ],
+    [
+      2431,
+      "Edward",
+      "Griffin",
+      8721.92,
+      22723.75,
+      160.54
+    ],
+    [
+      2447,
+      "Katelyn",
+      "Scott",
+      8721.92,
+      22724.47,
+      160.54
+    ],
+    [
+      2448,
+      "Destiny",
+      "Cox",
+      8721.92,
+      22724.47,
+      160.54
+    ],
+    [
+      2445,
+      "Abby",
+      "Lopez",
+      8725.62,
+      22724.47,
+      160.43
+    ],
+    [
+      2440,
+      "Arturo",
+      "Lin",
+      8725.62,
+      22723.75,
+      160.43
+    ],
+    [
+      2428,
+      "Connor",
+      "Winston",
+      8721.92,
+      22689.47,
+      160.14
+    ],
+    [
+      2427,
+      "Taylor",
+      "Williams",
+      8721.92,
+      22689.47,
+      160.14
+    ],
+    [
+      2449,
+      "Catherine",
+      "Ward",
+      8736.42,
+      22724.47,
+      160.11
+    ],
+    [
+      2487,
+      "Rebekah",
+      "Gomez",
+      8634.41,
+      22447.49,
+      159.98
+    ],
+    [
+      1189,
+      "Ashley",
+      "Thomas",
+      8112.08,
+      21061.97,
+      159.64
+    ],
+    [
+      2421,
+      "Jordan",
+      "Turner",
+      8743.72,
+      22688.75,
+      159.49
+    ],
+    [
+      2418,
+      "Ian",
+      "Cox",
+      8743.72,
+      22689.47,
+      159.49
+    ],
+    [
+      2347,
+      "Gregory",
+      "Chande",
+      8775.14,
+      22678.75,
+      158.44
+    ],
+    [
+      2351,
+      "Isaac",
+      "Sandberg",
+      8790.02,
+      22689.47,
+      158.13
+    ],
+    [
+      2489,
+      "Laura",
+      "Guo",
+      8719.0,
+      22447.49,
+      157.45
+    ],
+    [
+      2486,
+      "Thomas",
+      "Allen",
+      8728.82,
+      22447.49,
+      157.17
+    ],
+    [
+      2491,
+      "Edward",
+      "Rodriguez",
+      8734.2,
+      22447.49,
+      157.01
+    ],
+    [
+      2492,
+      "Natalie",
+      "Howard",
+      8738.11,
+      22447.49,
+      156.89
+    ],
+    [
+      2660,
+      "Clayton",
+      "Shan",
+      8738.11,
+      22447.49,
+      156.89
+    ],
+    [
+      2658,
+      "Kaylee",
+      "Collins",
+      8738.11,
+      22447.49,
+      156.89
+    ],
+    [
+      2462,
+      "Anthony",
+      "Jones",
+      8732.51,
+      22419.07,
+      156.73
+    ],
+    [
+      2454,
+      "Amanda",
+      "Howard",
+      8649.22,
+      22202.68,
+      156.7
+    ],
+    [
+      2456,
+      "Kaitlyn",
+      "Bryant",
+      8732.51,
+      22321.68,
+      155.62
+    ],
+    [
+      2472,
+      "Eric",
+      "Bryant",
+      8711.92,
+      22157.63,
+      154.34
+    ],
+    [
+      2455,
+      "Benjamin",
+      "Griffin",
+      8736.42,
+      22189.08,
+      153.98
+    ],
+    [
+      3446,
+      "Benjamin",
+      "Henderson",
+      8767.71,
+      22196.86,
+      153.17
+    ],
+    [
+      3451,
+      "Kevin",
+      "Butler",
+      8767.71,
+      22196.86,
+      153.17
+    ]
+  ],
+  "columns": [
+    "c.CustomerKey",
+    "FirstName",
+    "LastName",
+    "sales_2008",
+    "sales_2009",
+    "pct_increase"
+  ],
+  "row_count": 100
+}

@@ -1,0 +1,13 @@
+{
+  "question_id": 36,
+  "verdict": "fail",
+  "analytical_verdict": "fail",
+  "reason": "The candidate uses 90/180-day thresholds instead of the reference’s 6/12-month thresholds, producing materially different segment counts that do not reduce to the expected rows.",
+  "skipped_judge": false,
+  "judge_tokens_in": 6031,
+  "judge_tokens_out": 572,
+  "judge_latency_ms": 3690,
+  "judge_model": "k3.2-flash",
+  "judge_protocol": "analytical-v10",
+  "system": "cappy_schema_only"
+}

@@ -1,0 +1,13 @@
+{
+  "question_id": 26,
+  "verdict": "fail",
+  "analytical_verdict": "pass",
+  "reason": "The candidate reports the same nonzero quarterly customer counts (Q1=18015, Q2=853) and merely omits the zero-count Q3 and Q4 rows while using equivalent quarter labels.",
+  "skipped_judge": false,
+  "judge_tokens_in": 5300,
+  "judge_tokens_out": 935,
+  "judge_latency_ms": 8035,
+  "judge_model": "k3.2-flash",
+  "judge_protocol": "analytical-v10",
+  "system": "codex_deepseek_flash_semantic"
+}

@@ -1,0 +1,73 @@
+{
+  "question_id": 62,
+  "model": "gpt-6.3-astra",
+  "sql": "SELECT\n    p.BrandName,\n    sum(s.SalesAmount) AS TotalOnlineRevenue,\n    sum(s.SalesQuantity) AS UnitsSold\nFROM retail.FactOnlineSales AS s\nINNER JOIN retail.DimProduct AS p ON s.ProductKey = p.ProductKey\nWHERE toYear(s.DateKey) = 2008\nGROUP BY p.BrandName\nHAVING sum(s.SalesQuantity) >= 500\nORDER BY TotalOnlineRevenue DESC;",
+  "tokens_in": 13097,
+  "tokens_out": 97,
+  "latency_ms_gen": 7145,
+  "latency_ms_exec": 23,
+  "variant": "raw",
+  "rows": [
+    [
+      "Contoso",
+      193395697.22639793,
+      1210662
+    ],
+    [
+      "Fabrikam",
+      151603963.53329232,
+      316673
+    ],
+    [
+      "Litware",
+      116908261.69230682,
+      291923
+    ],
+    [
+      "Proseware",
+      75323290.35560265,
+      280101
+    ],
+    [
+      "Adventure Works",
+      67393335.99460346,
+      192218
+    ],
+    [
+      "Wide World Importers",
+      50004618.57220246,
+      154607
+    ],
+    [
+      "Northwind Traders",
+      41398038.692101434,
+      50916
+    ],
+    [
+      "The Phone Company",
+      40131848.39000117,
+      154724
+    ],
+    [
+      "A. Datum",
+      37053899.646000296,
+      154158
+    ],
+    [
+      "Southridge Video",
+      28061126.356503956,
+      252431
+    ],
+    [
+      "Tailspin Toys",
+      1064239.3874999941,
+      133425
+    ]
+  ],
+  "columns": [
+    "BrandName",
+    "TotalOnlineRevenue",
+    "UnitsSold"
+  ],
+  "row_count": 11
+}

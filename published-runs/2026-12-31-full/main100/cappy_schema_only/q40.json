@@ -1,0 +1,54 @@
+{
+  "question_id": 40,
+  "model": "deepseek-flash",
+  "context": "cappy_schema_only",
+  "delivery": {
+    "outputs": [
+      {
+        "type": "table",
+        "result_id": "query_e7027d942eb84bf2",
+        "config": {
+          "query_id": "query_e7027d942eb84bf2",
+          "chart_type": "table",
+          "title": "Online sales by year: USD vs EUR at end-of-day rates"
+        }
+      },
+      {
+        "type": "text",
+        "text": "**Answer: about €1.935 billion** for the full online-sales history (2007-01-01 → 2009-12-31).\n\n**How it was computed**\n\n- Every `FactOnlineSales` row is booked in **USD** (CurrencyKey 1 only — no other currency appears in the fact), so EUR is a pure conversion of USD amounts.\n- `FactExchangeRate` for EUR (CurrencyKey 7) stores the rate as **EUR per 1 USD** (0.6334 – 0.7909 over the period), so EUR = `SalesAmount × EndOfDayRate`.\n- Rates exist only on the **1st of each month** (31 dates, 2007-01-01 → 2009-07-01), so each sale was converted with the latest end-of-day rate on or before its date (as-of / carry-forward).\n\n| Measure | USD | EUR @ EOD rate |\n|---|---|---|\n| Covered period 2007-01 → 2009-07 (10.45M lines, exact rate available) | 2,355,200,103 | 1,679,146,853 |\n| Aug–Dec 2009, rate carried forward from 2009-07-01 (2.18M lines) | 363,002,527 | 256,098,282 |\n| **Total 2007 → 2009 (12.63M lines)** | 2,718,202,630 | **1,935,245,136** |\n\nImplied weighted average rate: 1.4046 USD per EUR. For reference, converting with `AverageRate` instead of `EndOfDayRate` gives €1,929,051,276 — a 0.3% difference.\n\nChart: yearly split above — 2007 €734.8M, 2008 €580.2M, 2009 €620.2M (the 2009 figure includes the five carried-forward months).\n\n**Assumption to confirm:** exchange rates stop in July 2009, so Aug–Dec 2009 sales (13.4% of the USD total) are converted at the last known rate, 0.7055 EUR/USD. If you prefer to exclude that period, the answer is €1.679 billion.\n\nLet me know if you'd like this at a finer grain (monthly, by product category, or by geography) or a dashboard version."
+      }
+    ],
+    "linked_data": {
+      "query_e7027d942eb84bf2": {
+        "sql": "WITH months AS (\n  SELECT DATE_FORMAT(DateKey,'%Y-%m') AS ym,\n         YEAR(DateKey) AS yr,\n         CAST(CONCAT(DATE_FORMAT(DateKey,'%Y-%m'),'-01') AS DATE) AS month_start,\n         SUM(SalesAmount) AS usd_sales, COUNT(*) AS lines_cnt\n  FROM internal.retail.FactOnlineSales GROUP BY 1,2,3\n),\nrates AS (SELECT DateKey AS rate_date, EndOfDayRate FROM internal.retail.FactExchangeRate WHERE CurrencyKey = 7),\njoined AS (\n  SELECT m.*, r.rate_date, r.EndOfDayRate,\n         ROW_NUMBER() OVER (PARTITION BY m.ym ORDER BY r.rate_date DESC) AS rn\n  FROM months m LEFT JOIN rates r ON r.rate_date <= m.month_start\n)\nSELECT yr, SUM(lines_cnt) AS lines_cnt, SUM(usd_sales) AS usd_sales,\n       SUM(usd_sales * EndOfDayRate) AS eur_sales_eod\nFROM joined WHERE rn = 1\nGROUP BY 1 ORDER BY 1",
+        "rows": [
+          [
+            2007,
+            4000025,
+            1010803395.0381795,
+            734823791.8460225
+          ],
+          [
+            2008,
+            3626523,
+            849671203.4237602,
+            580201948.7226263
+          ],
+          [
+            2009,
+            5001060,
+            857728031.3453561,
+            620219394.9403248
+          ]
+        ],
+        "columns": [
+          "yr",
+          "lines_cnt",
+          "usd_sales",
+          "eur_sales_eod"
+        ],
+        "row_count": 3
+      }
+    }
+  }
+}

@@ -1,0 +1,87 @@
+{
+  "question_id": 111,
+  "model": "deepseek-flash",
+  "context": "cappy_semantic",
+  "delivery": {
+    "outputs": [
+      {
+        "type": "text",
+        "text": "I'll start by loading the relevant playbooks and metric definitions."
+      },
+      {
+        "type": "table",
+        "result_id": "query_c787ef95341f9cec",
+        "config": {
+          "query_id": "query_c787ef95341f9cec",
+          "chart_type": "table",
+          "title": "Recency segment composition by first-purchase year"
+        }
+      },
+      {
+        "type": "text",
+        "text": "Recency is computed against the dataset's latest date, **2009-12-31** (≤6 months = Active, 7–12 = At Risk, >12 = Churned). Gross lifetime revenue is the customer's total `SalesAmount` across all online orders (returns not netted). Only the 18,869 customers with at least one online order have a first-purchase year."
+      },
+      {
+        "type": "table",
+        "result_id": "query_c787ef95341f9cec",
+        "config": {
+          "query_id": "query_c787ef95341f9cec",
+          "chart_type": "table",
+          "title": "Recency segment composition by first-purchase year"
+        }
+      },
+      {
+        "type": "text",
+        "text": "The composition is effectively degenerate: **essentially every customer in all three segments first purchased in 2007** — online acquisition ran from 2007-01-01 to 2007-04-10, so the first-purchase year carries almost no discriminating information at year granularity.\n\n- **Active**: 16,889 of 16,890 customers (99.9941%) are 2007 cohorts, holding <citation-number id=\"query_c787ef95341f9cec\" column=\"revenue_pct_in_segment\">99.9953</citation-number>% of segment revenue. The single 2009 cohort customer (first order 2009-12-31) contributes <citation-number id=\"query_c787ef95341f9cec\" column=\"gross_lifetime_revenue\">60931.88</citation-number>.\n- **At Risk**: all <citation-number id=\"query_c787ef95341f9cec\" column=\"customers\">1841</citation-number> customers are 2007 cohorts, revenue <citation-number id=\"query_c787ef95341f9cec\" column=\"gross_lifetime_revenue\">633353209.45</citation-number>.\n- **Churned**: all <citation-number id=\"query_c787ef95341f9cec\" column=\"customers\">138</citation-number> customers are 2007 cohorts, revenue <citation-number id=\"query_c787ef95341f9cec\" column=\"gross_lifetime_revenue\">786653869.3</citation-number>.\n\nIf you want a meaningful cohort mix, first-purchase **quarter or month within 2007** separates these customers into real cohorts — say the word and I'll rerun at that grain."
+      }
+    ],
+    "linked_data": {
+      "query_c787ef95341f9cec": {
+        "sql": "WITH cust AS (\n  SELECT CustomerKey,\n         MIN(DateKey) AS first_purchase_date,\n         MAX(DateKey) AS last_purchase_date,\n         SUM(SalesAmount) AS lifetime_revenue\n  FROM internal.retail.FactOnlineSales\n  GROUP BY CustomerKey\n),\nseg AS (\n  SELECT CustomerKey,\n         YEAR(first_purchase_date) AS first_purchase_year,\n         lifetime_revenue,\n         CASE WHEN TIMESTAMPDIFF(MONTH, last_purchase_date, CAST('2009-12-31' AS DATE)) <= 6 THEN 'Active'\n              WHEN TIMESTAMPDIFF(MONTH, last_purchase_date, CAST('2009-12-31' AS DATE)) <= 12 THEN 'At Risk'\n              ELSE 'Churned' END AS cust_segment\n  FROM cust\n)\nSELECT cust_segment,\n       first_purchase_year,\n       COUNT(*) AS customers,\n       ROUND(100.0 * COUNT(*) / SUM(COUNT(*)) OVER (PARTITION BY cust_segment), 4) AS customer_pct_in_segment,\n       ROUND(SUM(lifetime_revenue), 2) AS gross_lifetime_revenue,\n       ROUND(100.0 * SUM(lifetime_revenue) / SUM(SUM(lifetime_revenue)) OVER (PARTITION BY cust_segment), 4) AS revenue_pct_in_segment\nFROM seg\nGROUP BY cust_segment, first_purchase_year\nORDER BY cust_segment, first_purchase_year",
+        "rows": [
+          [
+            "Active",
+            2007,
+            16889,
+            "99.9941",
+            1298134619.18,
+            99.9953
+          ],
+          [
+            "Active",
+            2009,
+            1,
+            "0.0059",
+            60931.88,
+            0.0047
+          ],
+          [
+            "At Risk",
+            2007,
+            1841,
+            "100.0000",
+            633353209.45,
+            100
+          ],
+          [
+            "Churned",
+            2007,
+            138,
+            "100.0000",
+            786653869.3,
+            100
+          ]
+        ],
+        "columns": [
+          "cust_segment",
+          "first_purchase_year",
+          "customers",
+          "customer_pct_in_segment",
+          "gross_lifetime_revenue",
+          "revenue_pct_in_segment"
+        ],
+        "row_count": 4
+      }
+    }
+  }
+}

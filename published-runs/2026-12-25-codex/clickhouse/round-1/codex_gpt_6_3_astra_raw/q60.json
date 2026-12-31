@@ -1,0 +1,19 @@
+{
+  "question_id": 60,
+  "model": "gpt-6.3-astra",
+  "sql": "SELECT count() AS EmployeeCount\nFROM retail.DimEmployee\nWHERE DepartmentName = 'Production';",
+  "tokens_in": 13079,
+  "tokens_out": 24,
+  "latency_ms_gen": 5758,
+  "latency_ms_exec": 4,
+  "variant": "raw",
+  "rows": [
+    [
+      176
+    ]
+  ],
+  "columns": [
+    "EmployeeCount"
+  ],
+  "row_count": 1
+}

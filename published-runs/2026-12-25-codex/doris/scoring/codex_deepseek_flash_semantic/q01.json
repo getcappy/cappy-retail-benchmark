@@ -1,0 +1,13 @@
+{
+  "question_id": 1,
+  "verdict": "pass",
+  "analytical_verdict": "pass",
+  "reason": "The candidate returns 2517 products, exactly matching the reference count.",
+  "skipped_judge": false,
+  "judge_tokens_in": 5001,
+  "judge_tokens_out": 83,
+  "judge_latency_ms": 1856,
+  "judge_model": "k3.2-flash",
+  "judge_protocol": "analytical-v10",
+  "system": "codex_deepseek_flash_semantic"
+}

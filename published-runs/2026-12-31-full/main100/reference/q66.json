@@ -1,0 +1,34 @@
+{
+  "question_id": 66,
+  "exec_ms": 94,
+  "error": null,
+  "sql": "SELECT QUARTER(DateKey) AS quarter, SUM(DiscountAmount) AS total_discount, COUNT(DISTINCT SalesOrderNumber) AS discounted_orders FROM internal.retail.FactOnlineSales WHERE YEAR(DateKey) = 2009 AND PromotionKey <> 1 GROUP BY quarter ORDER BY CASE WHEN quarter IS NULL THEN 1 ELSE 0 END, quarter",
+  "rows": [
+    [
+      1,
+      23354773.01099813,
+      92019
+    ],
+    [
+      2,
+      12629896.617195884,
+      30637
+    ],
+    [
+      3,
+      13650342.69319182,
+      61758
+    ],
+    [
+      4,
+      34529879.54884613,
+      79965
+    ]
+  ],
+  "columns": [
+    "quarter",
+    "total_discount",
+    "discounted_orders"
+  ],
+  "row_count": 4
+}

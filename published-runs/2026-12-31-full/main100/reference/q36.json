@@ -1,0 +1,25 @@
+{
+  "question_id": 36,
+  "exec_ms": 99,
+  "error": null,
+  "sql": "WITH max_date AS (SELECT MAX(DateKey) AS data_end FROM internal.retail.FactOnlineSales), customer_last AS (SELECT CustomerKey, MAX(DateKey) AS last_purchase FROM internal.retail.FactOnlineSales GROUP BY CustomerKey) SELECT CASE WHEN TIMESTAMPDIFF(MONTH, cl.last_purchase, md.data_end) <= 6 THEN 'Active' WHEN TIMESTAMPDIFF(MONTH, cl.last_purchase, md.data_end) <= 12 THEN 'At Risk' ELSE 'Churned' END AS segment, COUNT() AS customers FROM customer_last AS cl CROSS JOIN max_date AS md GROUP BY segment",
+  "rows": [
+    [
+      "Active",
+      16890
+    ],
+    [
+      "At Risk",
+      1841
+    ],
+    [
+      "Churned",
+      138
+    ]
+  ],
+  "columns": [
+    "segment",
+    "customers"
+  ],
+  "row_count": 3
+}

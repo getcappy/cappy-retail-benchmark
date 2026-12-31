@@ -1,0 +1,13 @@
+{
+  "question_id": 69,
+  "verdict": "fail",
+  "analytical_verdict": "pass",
+  "reason": "The candidate identifies the same Store category, matches discounted online revenue, and its average discount is within 1% of the reference, although it omits the reference's total_discount column.",
+  "skipped_judge": false,
+  "judge_tokens_in": 5270,
+  "judge_tokens_out": 1067,
+  "judge_latency_ms": 7800,
+  "judge_model": "k3.2-flash",
+  "judge_protocol": "analytical-v10",
+  "system": "codex_gpt_6_3_astra_semantic"
+}

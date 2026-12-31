@@ -1,0 +1,13 @@
+{
+  "question_id": 50,
+  "verdict": "fail",
+  "analytical_verdict": "fail",
+  "reason": "The candidate uses different store-eligibility filters and reports -16.20% or -10.41%, neither of which matches the reference same-store growth of -9.54%.",
+  "skipped_judge": false,
+  "judge_tokens_in": 7506,
+  "judge_tokens_out": 572,
+  "judge_latency_ms": 4605,
+  "judge_model": "k3.2-flash",
+  "judge_protocol": "analytical-v10",
+  "system": "cappy_schema_only"
+}

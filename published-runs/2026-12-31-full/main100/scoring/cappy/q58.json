@@ -1,0 +1,13 @@
+{
+  "question_id": 58,
+  "verdict": "pass",
+  "analytical_verdict": "pass",
+  "reason": "The candidate's stated maximum online line sales amount, 3199.99, matches the reference value exactly.",
+  "skipped_judge": false,
+  "judge_tokens_in": 5470,
+  "judge_tokens_out": 96,
+  "judge_latency_ms": 1837,
+  "judge_model": "k3.2-flash",
+  "judge_protocol": "analytical-v10",
+  "system": "cappy"
+}

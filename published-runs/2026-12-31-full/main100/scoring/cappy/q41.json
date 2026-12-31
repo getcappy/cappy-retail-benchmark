@@ -1,0 +1,13 @@
+{
+  "question_id": 41,
+  "verdict": "pass",
+  "analytical_verdict": "pass",
+  "reason": "The candidate’s Q4 2009 online sales total matches the reference within rounding, and its additional breakdown is consistent.",
+  "skipped_judge": false,
+  "judge_tokens_in": 6183,
+  "judge_tokens_out": 284,
+  "judge_latency_ms": 2911,
+  "judge_model": "k3.2-flash",
+  "judge_protocol": "analytical-v10",
+  "system": "cappy"
+}

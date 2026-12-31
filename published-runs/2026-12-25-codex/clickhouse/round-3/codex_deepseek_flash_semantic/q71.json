@@ -1,0 +1,11 @@
+{
+  "question_id": 71,
+  "model": "deepseek-flash",
+  "sql": "WITH sub AS (\n    SELECT\n        pc.ProductCategoryName AS CategoryName,\n        ps.ProductSubcategoryName AS SubcategoryName,\n        sum(f.SalesAmount) AS SalesAmount\n    FROM retail.FactOnlineSales AS f\n    INNER JOIN retail.DimDate AS d\n        ON f.DateKey = d.DateKey\n    INNER JOIN retail.DimProduct AS p\n        ON f.ProductKey = p.ProductKey\n    INNER JOIN retail.DimProductSubcategory AS ps\n        ON p.ProductSubcategoryKey = ps.ProductSubcategoryKey\n    INNER JOIN retail.DimProductCategory AS pc\n        ON ps.ProductCategoryKey = pc.ProductCategoryKey\n    WHERE d.CalendarYear = 2009\n    GROUP BY\n        pc.ProductCategoryName,\n        ps.ProductSubcategoryName\n)\nSELECT\n    CategoryName,\n    argMax(SubcategoryName, SalesAmount) AS SubcategoryName,\n    max(SalesAmount) AS SalesAmount\nFROM sub\nGROUP BY CategoryName\nORDER BY CategoryName",
+  "tokens_in": 5940,
+  "tokens_out": 637,
+  "latency_ms_gen": 2637,
+  "latency_ms_exec": 5,
+  "variant": "semantic",
+  "sql_error": "ClickHouse 184 (ILLEGAL_AGGREGATION)"
+}

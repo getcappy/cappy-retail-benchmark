@@ -1,0 +1,13 @@
+{
+  "question_id": 53,
+  "verdict": "pass",
+  "analytical_verdict": "pass",
+  "reason": "The candidate uses the same filter and distinct-order count as the reference and returns the exact expected value.",
+  "skipped_judge": false,
+  "judge_tokens_in": 3867,
+  "judge_tokens_out": 73,
+  "judge_latency_ms": 1574,
+  "judge_model": "k3.2-flash",
+  "judge_protocol": "cube-4c37310-kimi",
+  "system": "codex_deepseek_flash_semantic"
+}

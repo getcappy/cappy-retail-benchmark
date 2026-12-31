@@ -1,0 +1,815 @@
+{
+  "question_id": 38,
+  "reference": {
+    "sql": "WITH actuals AS (SELECT ProductCategoryKey, SUM(Amount) AS actual FROM internal.retail.FactStrategyPlan WHERE ScenarioKey = 1 AND DateKey >= '2009-10-01' AND DateKey <= '2009-12-31' AND AccountKey = 4 GROUP BY ProductCategoryKey), forecasts AS (SELECT ProductCategoryKey, SUM(Amount) AS forecast FROM internal.retail.FactStrategyPlan WHERE ScenarioKey = 3 AND DateKey >= '2009-10-01' AND DateKey <= '2009-12-31' AND AccountKey = 4 GROUP BY ProductCategoryKey) SELECT pc.ProductCategoryName, a.actual, f.forecast, ROUND(ABS(a.actual - f.forecast) * 100.0 / NULLIF(a.actual, 0), 2) AS error_pct FROM actuals AS a JOIN forecasts AS f ON a.ProductCategoryKey = f.ProductCategoryKey JOIN internal.retail.DimProductCategory AS pc ON a.ProductCategoryKey = pc.ProductCategoryKey",
+    "columns": [
+      "ProductCategoryName",
+      "actual",
+      "forecast",
+      "error_pct"
+    ],
+    "row_count": 8,
+    "rows": [
+      [
+        "Music, Movies and Audio Books",
+        9605471.937499998,
+        9678890.8436,
+        0.76
+      ],
+      [
+        "Audio",
+        18955899.801999982,
+        19052113.422300015,
+        0.51
+      ],
+      [
+        "Cameras and camcorders",
+        167792908.65349996,
+        168138998.18349996,
+        0.21
+      ],
+      [
+        "Cell phones",
+        72564974.64050014,
+        72805324.85890006,
+        0.33
+      ],
+      [
+        "Computers",
+        277376545.3195005,
+        278804660.9101,
+        0.51
+      ],
+      [
+        "TV and Video",
+        124024668.18500012,
+        124280165.86479986,
+        0.21
+      ],
+      [
+        "Games and Toys",
+        17357265.654099982,
+        17459025.16369998,
+        0.59
+      ],
+      [
+        "Home Appliances",
+        292059270.9649998,
+        295923451.96209997,
+        1.32
+      ]
+    ]
+  },
+  "arms": {
+    "cappy-raw": {
+      "verdict": "pass",
+      "analytical_verdict": "pass",
+      "reason": "The delivered category table contains all eight expected categories with matching amounts within rounding and equivalent percentage errors, while the additional monthly and overall analyses are consistent.",
+      "skipped_judge": false,
+      "outputs": [
+        {
+          "type": "text",
+          "text": "I'll check the relevant table schemas first."
+        },
+        {
+          "type": "chart",
+          "result_id": "query_532f6d5f56486322",
+          "config": {
+            "query_id": "query_532f6d5f56486322",
+            "chart_type": "mixed",
+            "x_axis_key": "month",
+            "x_axis_type": "date",
+            "series": [
+              {
+                "data_key": "forecast_amount",
+                "label": "Forecast",
+                "value_format": {
+                  "d3_format": ",.0f",
+                  "compact": "financial",
+                  "prefix": "$"
+                },
+                "series_type": "bar",
+                "y_axis": "left"
+              },
+              {
+                "data_key": "actual_amount",
+                "label": "Actual",
+                "value_format": {
+                  "d3_format": ",.0f",
+                  "compact": "financial",
+                  "prefix": "$"
+                },
+                "series_type": "bar",
+                "y_axis": "left"
+              },
+              {
+                "data_key": "variance_pct",
+                "label": "Variance %",
+                "value_format": {
+                  "d3_format": ".2f",
+                  "suffix": "%"
+                },
+                "series_type": "line",
+                "y_axis": "right"
+              }
+            ],
+            "y_axis_label": "Sale revenue (USD)",
+            "y_axis_right_label": "Variance vs actual (%)",
+            "title": "Q4 2009 月度销售预测与实际对比"
+          }
+        },
+        {
+          "type": "table",
+          "result_id": "query_e4c69c5ca3e4f47f",
+          "config": {
+            "query_id": "query_e4c69c5ca3e4f47f",
+            "chart_type": "table",
+            "title": "Q4 2009 各产品类别预测与实际偏差",
+            "conditional_formats": {
+              "variance_pct": {
+                "type": "color-scale",
+                "color": "#e8873a",
+                "min": -3,
+                "max": 3
+              }
+            }
+          }
+        },
+        {
+          "type": "chart",
+          "result_id": "query_532f6d5f56486322",
+          "config": {
+            "query_id": "query_532f6d5f56486322",
+            "chart_type": "mixed",
+            "x_axis_key": "month",
+            "x_axis_type": "date",
+            "series": [
+              {
+                "data_key": "forecast_amount",
+                "label": "Forecast",
+                "value_format": {
+                  "d3_format": ",.0f",
+                  "compact": "financial",
+                  "prefix": "$"
+                },
+                "series_type": "bar",
+                "y_axis": "left"
+              },
+              {
+                "data_key": "actual_amount",
+                "label": "Actual",
+                "value_format": {
+                  "d3_format": ",.0f",
+                  "compact": "financial",
+                  "prefix": "$"
+                },
+                "series_type": "bar",
+                "y_axis": "left"
+              },
+              {
+                "data_key": "variance_pct",
+                "label": "Variance %",
+                "value_format": {
+                  "d3_format": ".2f",
+                  "suffix": "%"
+                },
+                "series_type": "line",
+                "y_axis": "right"
+              }
+            ],
+            "y_axis_label": "Sale revenue (USD)",
+            "y_axis_right_label": "Variance vs actual (%)",
+            "title": "Q4 2009 monthly sales forecast vs actual"
+          }
+        },
+        {
+          "type": "table",
+          "result_id": "query_e4c69c5ca3e4f47f",
+          "config": {
+            "query_id": "query_e4c69c5ca3e4f47f",
+            "chart_type": "table",
+            "title": "Q4 2009 forecast vs actual by product category",
+            "conditional_formats": {
+              "variance_pct": {
+                "type": "color-scale",
+                "color": "#e8873a",
+                "min": -3,
+                "max": 3
+              }
+            }
+          }
+        },
+        {
+          "type": "text",
+          "text": "**The Q4 2009 forecast was highly accurate: 99.35% overall, with the quarter forecast coming in only $6.41M (+0.65%) above actual sale revenue.**\n\nFor the quarter, forecast sale revenue was <citation-number id=\"query_29cdf14fa9d63aed\" column=\"forecast_amount\">986,142,631</citation-number> against actuals of <citation-number id=\"query_29cdf14fa9d63aed\" column=\"plan_actual_amount\">979,737,005</citation-number>.\n\n**How I defined it (assumption):** the source of truth is `FactStrategyPlan` (monthly, store × product-category grain, AccountKey 4 = \"Sale Revenue\", ScenarioKey 3 = Forecast, 1 = Actual). I validated the \"Actual\" scenario against `FactSales` — the two match to the cent for all three months (e.g. October actual $326,836,387.93 in both), so the plan's Actual scenario equals total all-channel sales. Amounts are USD (the only currency in the plan table).\n\n| Month | Forecast | Actual | Variance | Var % | Accuracy |\n|---|---|---|---|---|---|\n| Oct 2009 | 323,930,274 | 326,836,388 | -2,906,114 | -0.89% | 99.11% |\n| Nov 2009 | 326,732,537 | 322,166,204 | +4,566,333 | +1.42% | 98.58% |\n| Dec 2009 | 335,479,820 | 330,734,413 | +4,745,406 | +1.43% | 98.57% |\n| **Q4 2009** | **986,142,631** | **979,737,005** | **+6,405,626** | **+0.65%** | **99.35%** |\n\nSupporting detail:\n- **Bias flipped mid-quarter:** October was under-forecast slightly (-0.89%), then November and December were over-forecast by ~1.4% each.\n- **Grain-level error (7,237 store × category × month cells):** mean absolute % error <citation-number id=\"query_f829b6291340be16\" column=\"mean_abs_pct_error_pct\">2.50</citation-number>%, weighted (WAPE) <citation-number id=\"query_f829b6291340be16\" column=\"wape_pct\">2.01</citation-number>%. <citation-number id=\"query_f829b6291340be16\" column=\"cells_within_5pct\">6,627</citation-number> of 7,237 cells landed within ±5% of actual, <citation-number id=\"query_f829b6291340be16\" column=\"cells_within_10pct\">7,171</citation-number> within ±10%, and only <citation-number id=\"query_f829b6291340be16\" column=\"cells_over_25pct\">1</citation-number> cell missed by more than 25%.\n- **Direction of error:** <citation-number id=\"query_7ec7ed311daf5bed\" column=\"pct_stores_over_forecast\">83.7</citation-number>% of the 306 stores were over-forecast, with store-level variance tightly bounded between -2.2% and +3.2% (average +1.14%).\n- **Forecast beat budget:** the Budget scenario landed at $953.8M, i.e. -2.64% below actual, versus the forecast's +0.65% — the forecast was ~4x more accurate than the budget at the total level.\n- **Worst category miss:** Home Appliances, over-forecast by $3.86M (+1.32%); the tightest categories were TV and Video and Cameras & camcorders (+0.21% each).\n\nLet me know if you'd like the same accuracy view broken out by store, country/region, or extended to prior quarters for a trend."
+        }
+      ],
+      "results": {
+        "query_532f6d5f56486322": {
+          "sql": "SELECT CAST(DateKey AS DATE) AS month,\n       SUM(CASE WHEN ScenarioKey = 3 THEN Amount END) AS forecast_amount,\n       SUM(CASE WHEN ScenarioKey = 1 THEN Amount END) AS actual_amount,\n       SUM(CASE WHEN ScenarioKey = 3 THEN Amount END) - SUM(CASE WHEN ScenarioKey = 1 THEN Amount END) AS variance_amount,\n       (SUM(CASE WHEN ScenarioKey = 3 THEN Amount END) - SUM(CASE WHEN ScenarioKey = 1 THEN Amount END))\n         / SUM(CASE WHEN ScenarioKey = 1 THEN Amount END) * 100 AS variance_pct,\n       (1 - ABS(SUM(CASE WHEN ScenarioKey = 3 THEN Amount END) - SUM(CASE WHEN ScenarioKey = 1 THEN Amount END))\n         / SUM(CASE WHEN ScenarioKey = 1 THEN Amount END)) * 100 AS forecast_accuracy_pct\nFROM internal.retail.FactStrategyPlan\nWHERE DateKey BETWEEN '2009-10-01' AND '2009-12-01' AND AccountKey = 4\nGROUP BY DateKey\nORDER BY DateKey",
+          "columns": [
+            "month",
+            "forecast_amount",
+            "actual_amount",
+            "variance_amount",
+            "variance_pct",
+            "forecast_accuracy_pct"
+          ],
+          "row_count": 3,
+          "rows": [
+            [
+              "2009-10-01",
+              323930274.12370014,
+              326836387.92519957,
+              -2906113.8014994264,
+              -0.8891647040734416,
+              99.11083529592656
+            ],
+            [
+              "2009-11-01",
+              326732537.25660026,
+              322166203.7721995,
+              4566333.484400749,
+              1.417384390707089,
+              98.58261560929292
+            ],
+            [
+              "2009-12-01",
+              335479819.82870054,
+              330734413.45969987,
+              4745406.369000673,
+              1.4348087697801375,
+              98.56519123021987
+            ]
+          ]
+        },
+        "query_e4c69c5ca3e4f47f": {
+          "sql": "WITH p AS (\n  SELECT ProductCategoryKey,\n         SUM(CASE WHEN ScenarioKey = 3 THEN Amount END) AS forecast,\n         SUM(CASE WHEN ScenarioKey = 2 THEN Amount END) AS budget,\n         SUM(CASE WHEN ScenarioKey = 1 THEN Amount END) AS actual\n  FROM internal.retail.FactStrategyPlan\n  WHERE DateKey BETWEEN '2009-10-01' AND '2009-12-01' AND AccountKey = 4\n  GROUP BY ProductCategoryKey\n)\nSELECT pc.ProductCategoryName,\n       ROUND(p.forecast,0) AS forecast_amount,\n       ROUND(p.actual,0) AS actual_amount,\n       ROUND(p.forecast - p.actual,0) AS variance_amount,\n       ROUND((p.forecast - p.actual)/p.actual*100,2) AS variance_pct,\n       ROUND((1 - ABS(p.forecast - p.actual)/p.actual)*100,2) AS accuracy_pct,\n       ROUND((p.budget - p.actual)/p.actual*100,2) AS budget_variance_pct\nFROM p JOIN internal.retail.DimProductCategory pc ON p.ProductCategoryKey = pc.ProductCategoryKey\nORDER BY ABS(p.forecast - p.actual) DESC",
+          "columns": [
+            "ProductCategoryName",
+            "forecast_amount",
+            "actual_amount",
+            "variance_amount",
+            "variance_pct",
+            "accuracy_pct",
+            "budget_variance_pct"
+          ],
+          "row_count": 8,
+          "rows": [
+            [
+              "Home Appliances",
+              295923452,
+              292059271,
+              3864181,
+              1.32,
+              98.68,
+              -2.01
+            ],
+            [
+              "Computers",
+              278804661,
+              277376545,
+              1428116,
+              0.51,
+              99.49,
+              -2.74
+            ],
+            [
+              "Cameras and camcorders",
+              168138998,
+              167792909,
+              346090,
+              0.21,
+              99.79,
+              -3.09
+            ],
+            [
+              "TV and Video",
+              124280166,
+              124024668,
+              255498,
+              0.21,
+              99.79,
+              -3.09
+            ],
+            [
+              "Cell phones",
+              72805325,
+              72564975,
+              240350,
+              0.33,
+              99.67,
+              -2.97
+            ],
+            [
+              "Games and Toys",
+              17459025,
+              17357266,
+              101760,
+              0.59,
+              99.41,
+              -2.83
+            ],
+            [
+              "Audio",
+              19052113,
+              18955900,
+              96214,
+              0.51,
+              99.49,
+              -2.8
+            ],
+            [
+              "Music, Movies and Audio Books",
+              9678891,
+              9605472,
+              73419,
+              0.76,
+              99.24,
+              -2.55
+            ]
+          ]
+        },
+        "query_29cdf14fa9d63aed": {
+          "sql": "WITH p AS (\n  SELECT DateKey,\n         SUM(CASE WHEN ScenarioKey = 3 THEN Amount END) AS forecast,\n         SUM(CASE WHEN ScenarioKey = 2 THEN Amount END) AS budget,\n         SUM(CASE WHEN ScenarioKey = 1 THEN Amount END) AS actual\n  FROM internal.retail.FactStrategyPlan\n  WHERE DateKey BETWEEN '2009-10-01' AND '2009-12-01' AND AccountKey = 4\n  GROUP BY DateKey\n),\nfs AS (\n  SELECT CAST(DATE_FORMAT(DateKey,'%Y-%m-01') AS DATE) AS month_start, SUM(SalesAmount) AS sales_amount\n  FROM internal.retail.FactSales\n  WHERE DateKey BETWEEN '2009-10-01' AND '2009-12-31'\n  GROUP BY DATE_FORMAT(DateKey,'%Y-%m-01')\n)\nSELECT CAST(p.DateKey AS DATE) AS month,\n       ROUND(p.forecast,2) AS forecast_amount,\n       ROUND(p.actual,2) AS plan_actual_amount,\n       ROUND(fs.sales_amount,2) AS factsales_amount,\n       ROUND(p.forecast - p.actual,2) AS variance_amount,\n       ROUND((p.forecast - p.actual) / p.actual * 100, 3) AS variance_pct,\n       ROUND((1 - ABS(p.forecast - p.actual) / p.actual) * 100, 2) AS forecast_accuracy_pct\nFROM p LEFT JOIN fs ON p.DateKey = fs.month_start\nUNION ALL\nSELECT CAST('2009-12-31' AS DATE),\n       ROUND(SUM(forecast),2), ROUND(SUM(actual),2), NULL,\n       ROUND(SUM(forecast)-SUM(actual),2),\n       ROUND((SUM(forecast)-SUM(actual))/SUM(actual)*100,3),\n       ROUND((1 - ABS(SUM(forecast)-SUM(actual))/SUM(actual))*100,2)\nFROM p\nORDER BY month",
+          "columns": [
+            "month",
+            "forecast_amount",
+            "plan_actual_amount",
+            "factsales_amount",
+            "variance_amount",
+            "variance_pct",
+            "forecast_accuracy_pct"
+          ],
+          "row_count": 4,
+          "rows": [
+            [
+              "2009-10-01",
+              323930274.12,
+              326836387.93,
+              326836387.93,
+              -2906113.8,
+              -0.889,
+              99.11
+            ],
+            [
+              "2009-11-01",
+              326732537.26,
+              322166203.77,
+              322166203.77,
+              4566333.48,
+              1.417,
+              98.58
+            ],
+            [
+              "2009-12-01",
+              335479819.83,
+              330734413.46,
+              330734413.46,
+              4745406.37,
+              1.435,
+              98.57
+            ],
+            [
+              "2009-12-31",
+              986142631.21,
+              979737005.16,
+              null,
+              6405626.05,
+              0.654,
+              99.35
+            ]
+          ]
+        },
+        "query_f829b6291340be16": {
+          "sql": "WITH p AS (\n  SELECT DateKey,\n         SUM(CASE WHEN ScenarioKey = 3 THEN Amount END) AS forecast_amount,\n         SUM(CASE WHEN ScenarioKey = 1 THEN Amount END) AS actual_amount\n  FROM internal.retail.FactStrategyPlan\n  WHERE DateKey BETWEEN '2009-10-01' AND '2009-12-01' AND AccountKey = 4\n  GROUP BY DateKey, EntityKey, ProductCategoryKey\n)\nSELECT COUNT(*) AS cell_count,\n       AVG(ABS(forecast_amount - actual_amount) / NULLIF(actual_amount,0)) * 100 AS mean_abs_pct_error_pct,\n       SUM(ABS(forecast_amount - actual_amount)) / SUM(actual_amount) * 100 AS wape_pct,\n       SUM(CASE WHEN ABS(forecast_amount - actual_amount) <= 0.05 * ABS(actual_amount) THEN 1 ELSE 0 END) AS cells_within_5pct,\n       SUM(CASE WHEN ABS(forecast_amount - actual_amount) <= 0.10 * ABS(actual_amount) THEN 1 ELSE 0 END) AS cells_within_10pct,\n       SUM(CASE WHEN ABS(forecast_amount - actual_amount) > 0.25 * ABS(actual_amount) THEN 1 ELSE 0 END) AS cells_over_25pct,\n       SUM(CASE WHEN forecast_amount > actual_amount THEN 1 ELSE 0 END) AS over_forecast_cells\nFROM p",
+          "columns": [
+            "cell_count",
+            "mean_abs_pct_error_pct",
+            "wape_pct",
+            "cells_within_5pct",
+            "cells_within_10pct",
+            "cells_over_25pct",
+            "over_forecast_cells"
+          ],
+          "row_count": 1,
+          "rows": [
+            [
+              7237,
+              2.4991891979429894,
+              2.009008453604735,
+              6627,
+              7171,
+              1,
+              5069
+            ]
+          ]
+        },
+        "query_7ec7ed311daf5bed": {
+          "sql": "WITH p AS (\n  SELECT EntityKey,\n         SUM(CASE WHEN ScenarioKey = 3 THEN Amount END) AS forecast,\n         SUM(CASE WHEN ScenarioKey = 1 THEN Amount END) AS actual\n  FROM internal.retail.FactStrategyPlan\n  WHERE DateKey BETWEEN '2009-10-01' AND '2009-12-01' AND AccountKey = 4\n  GROUP BY EntityKey\n)\nSELECT COUNT(*) AS store_count,\n       ROUND(SUM(CASE WHEN forecast > actual THEN 1 ELSE 0 END) * 100.0 / COUNT(*), 1) AS pct_stores_over_forecast,\n       ROUND(AVG((forecast - actual)/actual) * 100, 2) AS avg_store_variance_pct,\n       ROUND(MAX((forecast - actual)/actual) * 100, 1) AS max_store_variance_pct,\n       ROUND(MIN((forecast - actual)/actual) * 100, 1) AS min_store_variance_pct\nFROM p",
+          "columns": [
+            "store_count",
+            "pct_stores_over_forecast",
+            "avg_store_variance_pct",
+            "max_store_variance_pct",
+            "min_store_variance_pct"
+          ],
+          "row_count": 1,
+          "rows": [
+            [
+              306,
+              "83.7",
+              1.14,
+              3.2,
+              -2.2
+            ]
+          ]
+        }
+      }
+    },
+    "cappy-sem": {
+      "verdict": "pass",
+      "analytical_verdict": "pass",
+      "reason": "The delivered category table contains all eight reference categories with matching actuals, forecasts, and absolute percentage errors, differing only in rounding and extra columns.",
+      "skipped_judge": false,
+      "outputs": [
+        {
+          "type": "chart",
+          "result_id": "query_7f4ab9deac01f6c2",
+          "config": {
+            "query_id": "query_7f4ab9deac01f6c2",
+            "chart_type": "bar",
+            "x_axis_key": "month_start",
+            "x_axis_type": "category",
+            "series": [
+              {
+                "data_key": "actual",
+                "label": "Actual",
+                "value_format": {
+                  "d3_format": ",.0f",
+                  "compact": "financial",
+                  "prefix": "$"
+                }
+              },
+              {
+                "data_key": "forecast",
+                "label": "Forecast",
+                "value_format": {
+                  "d3_format": ",.0f",
+                  "compact": "financial",
+                  "prefix": "$"
+                }
+              }
+            ],
+            "title": "Q4 2009 sales: forecast vs actual by month"
+          }
+        },
+        {
+          "type": "table",
+          "result_id": "query_6b91d00beeb04537",
+          "config": {
+            "query_id": "query_6b91d00beeb04537",
+            "chart_type": "table",
+            "title": "Q4 2009 forecast accuracy by product category",
+            "conditional_formats": {
+              "variance_pct": {
+                "type": "color-scale",
+                "color": "#1f77b4"
+              },
+              "abs_error_pct": {
+                "type": "color-scale",
+                "color": "#d62728"
+              }
+            }
+          }
+        },
+        {
+          "type": "table",
+          "result_id": "query_4fb5b0b1613b6d85",
+          "config": {
+            "query_id": "query_4fb5b0b1613b6d85",
+            "chart_type": "table",
+            "title": "Largest Q4 2009 forecast misses by entity",
+            "conditional_formats": {
+              "abs_variance": {
+                "type": "color-scale",
+                "color": "#d62728"
+              }
+            }
+          }
+        },
+        {
+          "type": "text",
+          "text": "## Q4 2009 forecast accuracy: very tight — within 0.7% on the quarter\n\nThe Sales forecast for Q4 2009 came in at <citation-number id=\"query_933694bff96f1f2c\" column=\"forecast_q4\">986,142,631</citation-number> against actuals of <citation-number id=\"query_933694bff96f1f2c\" column=\"actual_q4\">979,737,005</citation-number>, an over-forecast of <citation-number id=\"query_933694bff96f1f2c\" column=\"variance\">6,405,626</citation-number>, or <citation-number id=\"query_933694bff96f1f2c\" column=\"variance_pct\">0.65</citation-number>% — the forecast was optimistic, but only slightly.\n\n**Setup and validation:** forecast = `FactStrategyPlan.ScenarioKey = 3`, actual = `ScenarioKey = 1`, account **Sale Revenue (AccountKey 4)** — the project doc cites AccountKey 50, which does not exist in this dataset (DimAccount holds 1–24), so I used the Sale Revenue account. Sanity check: plan actuals for Q4 2009 reconcile exactly to `FactSales.SalesAmount` (<citation-number id=\"query_76d0be9893b49531\" column=\"fact_sales_q4_2009\">979,737,005</citation-number>), so the \"Actual\" scenario is a true all-channel actual.\n\n**Patterns:**\n- **By month:** October was under-forecast by −0.89%, then November (+1.42%) and December (+1.43%) were over-forecast — mean absolute monthly error 1.25%.\n- **By entity:** across 306 entities, mean absolute error <citation-number id=\"query_c6cb3a57c2cfc3de\" column=\"mean_abs_pct_error\">1.61</citation-number>%, worst case <citation-number id=\"query_c6cb3a57c2cfc3de\" column=\"max_abs_pct_error\">3.17</citation-number>%; every entity was within ±5%. <citation-number id=\"query_c6cb3a57c2cfc3de\" column=\"over_forecast_entities\">256</citation-number> entities were over-forecast vs <citation-number id=\"query_c6cb3a57c2cfc3de\" column=\"under_forecast_entities\">50</citation-number> under — a systematic optimism bias.\n- **By category:** Home Appliances missed most in dollars (+$3.86M, +1.32%); Computers was the largest category by error dollars (+0.51%). All categories were within 1.4%.\n- **Context:** Q4 2009's +0.65% is the only meaningfully positive quarterly variance in the last three years — 2007–2009 quarters were otherwise consistently under-forecast by 0.1–2.1% (e.g., 2008 Q4 was −0.14%, 2008 Q1 −2.06%).\n\nI've laid out the monthly comparison, the category view and the ten largest entity misses above; happy to drill into a specific channel, category or store if that helps."
+        }
+      ],
+      "results": {
+        "query_7f4ab9deac01f6c2": {
+          "sql": "SELECT f.`DateKey` AS month_start,\n       SUM(CASE WHEN f.`ScenarioKey`=1 THEN f.`Amount` END) AS actual,\n       SUM(CASE WHEN f.`ScenarioKey`=3 THEN f.`Amount` END) AS forecast,\n       SUM(CASE WHEN f.`ScenarioKey`=3 THEN f.`Amount` END) - SUM(CASE WHEN f.`ScenarioKey`=1 THEN f.`Amount` END) AS variance,\n       (SUM(CASE WHEN f.`ScenarioKey`=3 THEN f.`Amount` END) - SUM(CASE WHEN f.`ScenarioKey`=1 THEN f.`Amount` END)) / SUM(CASE WHEN f.`ScenarioKey`=1 THEN f.`Amount` END) * 100 AS variance_pct,\n       ABS(SUM(CASE WHEN f.`ScenarioKey`=3 THEN f.`Amount` END) - SUM(CASE WHEN f.`ScenarioKey`=1 THEN f.`Amount` END)) / SUM(CASE WHEN f.`ScenarioKey`=1 THEN f.`Amount` END) * 100 AS abs_error_pct\nFROM `internal`.`retail`.`FactStrategyPlan` f\nWHERE f.`AccountKey` = 4 AND f.`DateKey` BETWEEN '2009-10-01' AND '2009-12-01'\nGROUP BY f.`DateKey`\nORDER BY f.`DateKey`",
+          "columns": [
+            "month_start",
+            "actual",
+            "forecast",
+            "variance",
+            "variance_pct",
+            "abs_error_pct"
+          ],
+          "row_count": 3,
+          "rows": [
+            [
+              "2009-10-01",
+              326836387.92519957,
+              323930274.12370014,
+              -2906113.8014994264,
+              -0.8891647040734416,
+              0.8891647040734416
+            ],
+            [
+              "2009-11-01",
+              322166203.7721995,
+              326732537.25660026,
+              4566333.484400749,
+              1.417384390707089,
+              1.417384390707089
+            ],
+            [
+              "2009-12-01",
+              330734413.45969987,
+              335479819.82870054,
+              4745406.369000673,
+              1.4348087697801375,
+              1.4348087697801375
+            ]
+          ]
+        },
+        "query_6b91d00beeb04537": {
+          "sql": "SELECT f.`ProductCategoryKey`, c.`ProductCategoryName`,\n       SUM(CASE WHEN f.`ScenarioKey`=1 THEN f.`Amount` END) AS actual,\n       SUM(CASE WHEN f.`ScenarioKey`=3 THEN f.`Amount` END) AS forecast,\n       SUM(CASE WHEN f.`ScenarioKey`=3 THEN f.`Amount` END) - SUM(CASE WHEN f.`ScenarioKey`=1 THEN f.`Amount` END) AS variance,\n       (SUM(CASE WHEN f.`ScenarioKey`=3 THEN f.`Amount` END) - SUM(CASE WHEN f.`ScenarioKey`=1 THEN f.`Amount` END)) / SUM(CASE WHEN f.`ScenarioKey`=1 THEN f.`Amount` END) * 100 AS variance_pct,\n       ABS(SUM(CASE WHEN f.`ScenarioKey`=3 THEN f.`Amount` END) - SUM(CASE WHEN f.`ScenarioKey`=1 THEN f.`Amount` END)) / SUM(CASE WHEN f.`ScenarioKey`=1 THEN f.`Amount` END) * 100 AS abs_error_pct\nFROM `internal`.`retail`.`FactStrategyPlan` f\nLEFT JOIN `internal`.`retail`.`DimProductCategory` c ON c.`ProductCategoryKey` = f.`ProductCategoryKey`\nWHERE f.`AccountKey` = 4 AND f.`DateKey` BETWEEN '2009-10-01' AND '2009-12-01'\nGROUP BY f.`ProductCategoryKey`, c.`ProductCategoryName`\nORDER BY ABS(SUM(CASE WHEN f.`ScenarioKey`=3 THEN f.`Amount` END) - SUM(CASE WHEN f.`ScenarioKey`=1 THEN f.`Amount` END)) DESC",
+          "columns": [
+            "ProductCategoryKey",
+            "ProductCategoryName",
+            "actual",
+            "forecast",
+            "variance",
+            "variance_pct",
+            "abs_error_pct"
+          ],
+          "row_count": 8,
+          "rows": [
+            [
+              8,
+              "Home Appliances",
+              292059270.9649998,
+              295923451.96209997,
+              3864180.9971001744,
+              1.323081093893183,
+              1.323081093893183
+            ],
+            [
+              3,
+              "Computers",
+              277376545.3195005,
+              278804660.9101,
+              1428115.5905994773,
+              0.514865303032194,
+              0.514865303032194
+            ],
+            [
+              4,
+              "Cameras and camcorders",
+              167792908.65349996,
+              168138998.18349996,
+              346089.5300000012,
+              0.20625992646369334,
+              0.20625992646369334
+            ],
+            [
+              2,
+              "TV and Video",
+              124024668.18500012,
+              124280165.86479986,
+              255497.67979973555,
+              0.20600553384962506,
+              0.20600553384962506
+            ],
+            [
+              5,
+              "Cell phones",
+              72564974.64050014,
+              72805324.85890006,
+              240350.21839991212,
+              0.33122070198556547,
+              0.33122070198556547
+            ],
+            [
+              7,
+              "Games and Toys",
+              17357265.654099982,
+              17459025.16369998,
+              101759.5095999986,
+              0.5862646319292915,
+              0.5862646319292915
+            ],
+            [
+              1,
+              "Audio",
+              18955899.801999982,
+              19052113.422300015,
+              96213.6203000322,
+              0.5075655669475578,
+              0.5075655669475578
+            ],
+            [
+              6,
+              "Music, Movies and Audio Books",
+              9605471.937499998,
+              9678890.8436,
+              73418.90610000119,
+              0.7643446004289698,
+              0.7643446004289698
+            ]
+          ]
+        },
+        "query_4fb5b0b1613b6d85": {
+          "sql": "WITH e AS (\n  SELECT f.`EntityKey`,\n         SUM(CASE WHEN f.`ScenarioKey`=1 THEN f.`Amount` END) AS actual,\n         SUM(CASE WHEN f.`ScenarioKey`=3 THEN f.`Amount` END) AS forecast\n  FROM `internal`.`retail`.`FactStrategyPlan` f\n  WHERE f.`AccountKey` = 4 AND f.`DateKey` BETWEEN '2009-10-01' AND '2009-12-01'\n  GROUP BY f.`EntityKey`\n)\nSELECT e.`EntityKey`, en.`EntityName`, en.`EntityType`,\n       e.actual, e.forecast,\n       e.forecast - e.actual AS variance,\n       (e.forecast - e.actual) / NULLIF(e.actual,0) * 100 AS variance_pct,\n       ABS(e.forecast - e.actual) AS abs_variance\nFROM e LEFT JOIN `internal`.`retail`.`DimEntity` en ON en.`EntityKey` = e.`EntityKey`\nORDER BY abs_variance DESC\nLIMIT 10",
+          "columns": [
+            "EntityKey",
+            "EntityName",
+            "EntityType",
+            "actual",
+            "forecast",
+            "variance",
+            "variance_pct",
+            "abs_variance"
+          ],
+          "row_count": 10,
+          "rows": [
+            [
+              59,
+              "Contoso North America Online Store",
+              "Store",
+              92469811.89559999,
+              94263486.99460004,
+              1793675.0990000516,
+              1.9397412649926677,
+              1793675.0990000516
+            ],
+            [
+              946,
+              "Contoso Asia Online Store",
+              "Store",
+              92482980.4004,
+              90882042.5027,
+              -1600937.8976999968,
+              -1.731062181137355,
+              1600937.8976999968
+            ],
+            [
+              58,
+              "Contoso Catalog Store",
+              "Store",
+              82879816.01960002,
+              84425760.5312,
+              1545944.5115999877,
+              1.865284680692814,
+              1545944.5115999877
+            ],
+            [
+              947,
+              "Contoso North America Reseller",
+              "Store",
+              51623439.03600001,
+              52600086.5195,
+              976647.4834999889,
+              1.891868309701173,
+              976647.4834999889
+            ],
+            [
+              949,
+              "Contoso Asia Reseller",
+              "Store",
+              50406185.563700005,
+              49562526.891200006,
+              -843658.6724999994,
+              -1.6737205227200527,
+              843658.6724999994
+            ],
+            [
+              945,
+              "Contoso Europe Online Store",
+              "Store",
+              60197939.2188,
+              60677261.12560001,
+              479321.9068000093,
+              0.7962430492144084,
+              479321.9068000093
+            ],
+            [
+              948,
+              "Contoso Europe Reseller",
+              "Store",
+              35531941.71999999,
+              35783151.4644,
+              251209.7444000095,
+              0.7069969504610838,
+              251209.7444000095
+            ],
+            [
+              933,
+              "Contoso Osaka No.2 Store",
+              "Store",
+              3700059.0020000003,
+              3620069.9667,
+              -79989.0353000001,
+              -2.1618313453045874,
+              79989.0353000001
+            ],
+            [
+              935,
+              "Contoso Taipei  Store",
+              "Store",
+              3578405.641,
+              3503090.1212999998,
+              -75315.51970000006,
+              -2.104722808310598,
+              75315.51970000006
+            ],
+            [
+              897,
+              "Contoso Tehran No.1 Store",
+              "Store",
+              3466660.6155,
+              3393209.4074999997,
+              -73451.2080000001,
+              -2.1187885445603722,
+              73451.2080000001
+            ]
+          ]
+        },
+        "query_933694bff96f1f2c": {
+          "sql": "SELECT\n  SUM(CASE WHEN `ScenarioKey`=1 THEN `Amount` END) AS actual_q4,\n  SUM(CASE WHEN `ScenarioKey`=3 THEN `Amount` END) AS forecast_q4,\n  SUM(CASE WHEN `ScenarioKey`=3 THEN `Amount` END) - SUM(CASE WHEN `ScenarioKey`=1 THEN `Amount` END) AS variance,\n  (SUM(CASE WHEN `ScenarioKey`=3 THEN `Amount` END) - SUM(CASE WHEN `ScenarioKey`=1 THEN `Amount` END)) / SUM(CASE WHEN `ScenarioKey`=1 THEN `Amount` END) * 100 AS variance_pct,\n  ABS(SUM(CASE WHEN `ScenarioKey`=3 THEN `Amount` END) - SUM(CASE WHEN `ScenarioKey`=1 THEN `Amount` END)) / SUM(CASE WHEN `ScenarioKey`=1 THEN `Amount` END) * 100 AS abs_error_pct\nFROM `internal`.`retail`.`FactStrategyPlan`\nWHERE `AccountKey` = 4 AND `DateKey` BETWEEN '2009-10-01' AND '2009-12-01'",
+          "columns": [
+            "actual_q4",
+            "forecast_q4",
+            "variance",
+            "variance_pct",
+            "abs_error_pct"
+          ],
+          "row_count": 1,
+          "rows": [
+            [
+              979737005.1571,
+              986142631.2090008,
+              6405626.051900864,
+              0.6538107694394709,
+              0.6538107694394709
+            ]
+          ]
+        },
+        "query_76d0be9893b49531": {
+          "sql": "SELECT SUM(`SalesAmount`) AS fact_sales_q4_2009, COUNT(*) AS rows_cnt\nFROM `internal`.`retail`.`FactSales`\nWHERE `DateKey` BETWEEN '2009-10-01' AND '2009-12-31'",
+          "columns": [
+            "fact_sales_q4_2009",
+            "rows_cnt"
+          ],
+          "row_count": 1,
+          "rows": [
+            [
+              979737005.157083,
+              227486
+            ]
+          ]
+        },
+        "query_c6cb3a57c2cfc3de": {
+          "sql": "WITH e AS (\n  SELECT `EntityKey`,\n         SUM(CASE WHEN `ScenarioKey`=1 THEN `Amount` END) AS actual,\n         SUM(CASE WHEN `ScenarioKey`=3 THEN `Amount` END) AS forecast\n  FROM `internal`.`retail`.`FactStrategyPlan`\n  WHERE `AccountKey` = 4 AND `DateKey` BETWEEN '2009-10-01' AND '2009-12-01'\n  GROUP BY `EntityKey`\n), m AS (\n  SELECT *,\n         forecast - actual AS variance,\n         (forecast - actual) / NULLIF(actual,0) * 100 AS variance_pct,\n         ABS(forecast - actual) / NULLIF(actual,0) * 100 AS abs_error_pct\n  FROM e\n)\nSELECT COUNT(*) AS entity_count,\n       SUM(actual) AS actual_total,\n       SUM(forecast) AS forecast_total,\n       AVG(abs_error_pct) AS mean_abs_pct_error,\n       MAX(abs_error_pct) AS max_abs_pct_error,\n       SUM(CASE WHEN forecast > actual THEN 1 ELSE 0 END) AS over_forecast_entities,\n       SUM(CASE WHEN forecast < actual THEN 1 ELSE 0 END) AS under_forecast_entities,\n       SUM(CASE WHEN abs_error_pct <= 1 THEN 1 ELSE 0 END) AS within_1pct,\n       SUM(CASE WHEN abs_error_pct <= 5 THEN 1 ELSE 0 END) AS within_5pct,\n       SUM(CASE WHEN abs_error_pct <= 10 THEN 1 ELSE 0 END) AS within_10pct\nFROM m",
+          "columns": [
+            "entity_count",
+            "actual_total",
+            "forecast_total",
+            "mean_abs_pct_error",
+            "max_abs_pct_error",
+            "over_forecast_entities",
+            "under_forecast_entities",
+            "within_1pct",
+            "within_5pct",
+            "within_10pct"
+          ],
+          "row_count": 1,
+          "rows": [
+            [
+              306,
+              979737005.1570996,
+              986142631.2090002,
+              1.6149582290444713,
+              3.1729067187005437,
+              256,
+              50,
+              46,
+              306,
+              306
+            ]
+          ]
+        }
+      }
+    }
+  }
+}

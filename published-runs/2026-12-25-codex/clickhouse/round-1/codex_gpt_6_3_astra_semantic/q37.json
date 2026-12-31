@@ -1,0 +1,37 @@
+{
+  "question_id": 37,
+  "model": "gpt-6.3-astra",
+  "sql": "SELECT\n    s.StoreKey,\n    s.StoreName,\n    sum(f.SalesAmount) AS total_sales,\n    percent_rank() OVER (ORDER BY sum(f.SalesAmount) ASC) * 100 AS percentile_rank\nFROM retail.FactOnlineSales AS f\nINNER JOIN retail.DimStore AS s ON f.StoreKey = s.StoreKey\nGROUP BY s.StoreKey, s.StoreName\nORDER BY total_sales DESC;",
+  "tokens_in": 15538,
+  "tokens_out": 102,
+  "latency_ms_gen": 7505,
+  "latency_ms_exec": 67,
+  "variant": "semantic",
+  "rows": [
+    [
+      199,
+      "Contoso North America Online Store",
+      1031261452.7917084,
+      100.0
+    ],
+    [
+      307,
+      "Contoso Asia Online Store",
+      849584948.8324965,
+      50.0
+    ],
+    [
+      306,
+      "Contoso Europe Online Store",
+      837356228.181644,
+      0.0
+    ]
+  ],
+  "columns": [
+    "s.StoreKey",
+    "StoreName",
+    "total_sales",
+    "percentile_rank"
+  ],
+  "row_count": 3
+}

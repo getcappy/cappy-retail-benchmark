@@ -1,0 +1,14 @@
+{
+  "question_id": 3,
+  "model": "deepseek-flash",
+  "context": "cappy_schema_only",
+  "delivery": {
+    "outputs": [
+      {
+        "type": "text",
+        "text": "**18,869 unique customers** have made online purchases — based on distinct `CustomerKey` in `FactOnlineSales` (query_7d1e53bb5c54428b).\n\nNotable: every single customer in `DimCustomer` (18,869 rows, 18,869 distinct keys) appears in the online sales fact table, with no unmatched or unknown (negative) customer keys. In other words, online purchase coverage is 100% of the customer base — the customer dimension contains no non-buyers."
+      }
+    ],
+    "linked_data": {}
+  }
+}

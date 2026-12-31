@@ -1,0 +1,13 @@
+{
+  "question_id": 40,
+  "verdict": "pass",
+  "analytical_verdict": "pass",
+  "reason": "The candidate returns the same single scalar value (0.0) as the reference, despite differences in its joins and currency filter.",
+  "skipped_judge": false,
+  "judge_tokens_in": 3965,
+  "judge_tokens_out": 195,
+  "judge_latency_ms": 2757,
+  "judge_model": "k3.2-flash",
+  "judge_protocol": "cube-4c37310-kimi",
+  "system": "codex_deepseek_flash_semantic"
+}

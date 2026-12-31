@@ -1,0 +1,100 @@
+{
+  "question_id": 117,
+  "model": "deepseek-flash",
+  "context": "cappy_question_sql_pairs",
+  "delivery": {
+    "outputs": [
+      {
+        "type": "table",
+        "result_id": "query_315eea18c3290698",
+        "config": {
+          "query_id": "query_315eea18c3290698",
+          "chart_type": "table",
+          "title": "Top outage subtype by machine type (downtime minutes)"
+        }
+      },
+      {
+        "type": "text",
+        "text": "Counted only rows with recorded downtime (`DownTime > 0`), aggregated per machine type × outage subtype.\n\nKey observations:\n- **POS01** and **POS02** have by far the broadest outage exposure (152 and 147 distinct subtypes with downtime); POS01's largest single contributor is \"Change Network Adapter\" with <citation-number id=\"query_315eea18c3290698\" column=\"top_subtype_downtime_min\">31664</citation-number> minutes, yet only <citation-number id=\"query_315eea18c3290698\" column=\"pct_of_machine_type_downtime\">12.49</citation-number>% of its downtime — its exposure is highly fragmented.\n- **POS03** is the most concentrated major type: \"Change new Disk\" accounts for <citation-number id=\"query_315eea18c3290698\" column=\"pct_of_machine_type_downtime\">47.74</citation-number>% of its downtime.\n- **POS04** has only <citation-number id=\"query_315eea18c3290698\" column=\"distinct_subtypes_with_downtime\">1</citation-number> subtype with any downtime (22 minutes total), so its 100% share is an artifact of a single event.\n- Across POS01, POS02 and RUT01, \"Network unavailable\" / \"Change Network Adapter\" dominate, pointing at network hardware and connectivity as the recurring root cause.\n\nWant me to break this down by store or by year next?"
+      }
+    ],
+    "linked_data": {
+      "query_315eea18c3290698": {
+        "sql": "WITH base AS (\n  SELECT m.MachineType AS machine_type,\n         o.OutageSubType AS outage_subtype,\n         SUM(f.DownTime) AS downtime\n  FROM internal.retail.FactITSLA AS f\n  JOIN internal.retail.DimMachine AS m ON f.MachineKey = m.MachineKey\n  JOIN internal.retail.DimOutage AS o ON f.OutageKey = o.OutageKey\n  WHERE f.DownTime IS NOT NULL AND f.DownTime > 0\n  GROUP BY m.MachineType, o.OutageSubType\n),\nranked AS (\n  SELECT machine_type, outage_subtype, downtime,\n         COUNT(*) OVER (PARTITION BY machine_type) AS subtype_count,\n         SUM(downtime) OVER (PARTITION BY machine_type) AS machine_type_downtime,\n         ROW_NUMBER() OVER (PARTITION BY machine_type ORDER BY downtime DESC, outage_subtype) AS rn\n  FROM base\n)\nSELECT machine_type,\n       subtype_count AS distinct_subtypes_with_downtime,\n       outage_subtype AS top_subtype,\n       ROUND(downtime, 2) AS top_subtype_downtime_min,\n       ROUND(downtime * 100.0 / NULLIF(machine_type_downtime, 0), 2) AS pct_of_machine_type_downtime\nFROM ranked\nWHERE rn = 1\nORDER BY machine_type",
+        "rows": [
+          [
+            "HUB01",
+            5,
+            "Change Hub",
+            16330,
+            33.89
+          ],
+          [
+            "MSR01",
+            54,
+            "Change Network Adapter",
+            660,
+            18.61
+          ],
+          [
+            "POS01",
+            152,
+            "Change Network Adapter",
+            31664,
+            12.49
+          ],
+          [
+            "POS02",
+            147,
+            "Network unavailable",
+            6603,
+            10.6
+          ],
+          [
+            "POS03",
+            29,
+            "Change new Disk",
+            2223,
+            47.74
+          ],
+          [
+            "POS04",
+            1,
+            "Compatability",
+            22,
+            100
+          ],
+          [
+            "RUT01",
+            66,
+            "Network unavailable",
+            1283,
+            18.81
+          ],
+          [
+            "WSR01",
+            89,
+            "Virus",
+            1756,
+            19.04
+          ],
+          [
+            "WSR02",
+            86,
+            "Change new Server",
+            1698,
+            20.13
+          ]
+        ],
+        "columns": [
+          "machine_type",
+          "distinct_subtypes_with_downtime",
+          "top_subtype",
+          "top_subtype_downtime_min",
+          "pct_of_machine_type_downtime"
+        ],
+        "row_count": 9
+      }
+    }
+  }
+}

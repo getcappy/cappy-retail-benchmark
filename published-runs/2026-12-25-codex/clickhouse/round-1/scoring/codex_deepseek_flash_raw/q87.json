@@ -1,0 +1,13 @@
+{
+  "question_id": 87,
+  "verdict": "fail",
+  "analytical_verdict": "fail",
+  "reason": "The candidate uses FactSales instead of FactOnlineSales and a different current-inventory definition, producing unrelated products and coverage values rather than an acceptable aggregation or breakdown of the reference.",
+  "skipped_judge": false,
+  "judge_tokens_in": 4775,
+  "judge_tokens_out": 153,
+  "judge_latency_ms": 2578,
+  "judge_model": "k3.2-flash",
+  "judge_protocol": "cube-4c37310-kimi",
+  "system": "codex_deepseek_flash_raw"
+}

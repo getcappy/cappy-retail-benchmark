@@ -1,0 +1,51 @@
+{
+  "question_id": 59,
+  "model": "deepseek-flash",
+  "context": "cappy",
+  "delivery": {
+    "outputs": [
+      {
+        "type": "text",
+        "text": "There are **731 holiday dates** in the calendar (`DimDate.IsHoliday = 'Yes'`), covering <citation-number id=\"query_0023ca5b71ab187e\" column=\"first_holiday\">2005-01-01</citation-number> through <citation-number id=\"query_0023ca5b71ab187e\" column=\"last_holiday\">2011-12-31</citation-number> — 7 calendar years.\n\n<display_chart\">\n<query_id>query_86355b539a837f07</query_id>\n<chart_type>table</chart_type>\n<title>Holiday days per calendar year</title>\n</display_chart>\n\nTwo things worth knowing before you build on this flag:\n\n- Every holiday-flagged day is also a weekend day: <citation-number id=\"query_48563fb11c7ca2cf\" column=\"day_count\">366</citation-number> Saturdays and <citation-number id=\"query_48563fb11c7ca2cf\" column=\"day_count\">365</citation-number> Sundays, and no weekday is flagged. In this dataset `IsHoliday` behaves like \"non-working day\" (weekend) rather than named public holidays, so a \"holiday sales\" slice and a \"weekend sales\" slice return the same rows.\n- For true holidays you would need an external holiday table; the calendar doesn't carry named-holiday information beyond that flag.\n\nLet me know if you want the holiday dates listed out or joined to sales for a holiday vs. weekday comparison."
+      }
+    ],
+    "linked_data": {
+      "query_0023ca5b71ab187e": {
+        "sql": "SELECT COUNT(*) AS holiday_count,\n       MIN(DateKey) AS first_holiday,\n       MAX(DateKey) AS last_holiday,\n       COUNT(DISTINCT CalendarYear) AS years_covered\nFROM `internal`.`retail`.`DimDate`\nWHERE IsHoliday = 'Yes'",
+        "rows": [
+          [
+            731,
+            "2005-01-01",
+            "2011-12-31",
+            7
+          ]
+        ],
+        "columns": [
+          "holiday_count",
+          "first_holiday",
+          "last_holiday",
+          "years_covered"
+        ],
+        "row_count": 1
+      },
+      "query_48563fb11c7ca2cf": {
+        "sql": "SELECT CalendarDayOfWeekLabel, COUNT(*) AS day_count\nFROM `internal`.`retail`.`DimDate`\nWHERE IsHoliday = 'Yes'\nGROUP BY CalendarDayOfWeekLabel\nORDER BY day_count DESC",
+        "rows": [
+          [
+            "Saturday",
+            366
+          ],
+          [
+            "Sunday",
+            365
+          ]
+        ],
+        "columns": [
+          "CalendarDayOfWeekLabel",
+          "day_count"
+        ],
+        "row_count": 2
+      }
+    }
+  }
+}

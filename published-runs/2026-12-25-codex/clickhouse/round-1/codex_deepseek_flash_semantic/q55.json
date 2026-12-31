@@ -1,0 +1,19 @@
+{
+  "question_id": 55,
+  "model": "deepseek-flash",
+  "sql": "SELECT countDistinct(CustomerKey) AS female_customer_count FROM retail.DimCustomer WHERE Gender = 'F'",
+  "tokens_in": 5925,
+  "tokens_out": 66,
+  "latency_ms_gen": 1345,
+  "latency_ms_exec": 4,
+  "variant": "semantic",
+  "rows": [
+    [
+      9344
+    ]
+  ],
+  "columns": [
+    "female_customer_count"
+  ],
+  "row_count": 1
+}

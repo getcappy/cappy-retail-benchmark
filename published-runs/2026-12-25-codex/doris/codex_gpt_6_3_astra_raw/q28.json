@@ -1,0 +1,25 @@
+{
+  "question_id": 28,
+  "model": "gpt-6.3-astra",
+  "sql": "SELECT\n    c.ChannelName,\n    SUM(f.SalesAmount) / COUNT(DISTINCT f.DateKey) AS AvgDailySalesAmount\nFROM internal.retail.`FactSales` f\nJOIN internal.retail.`DimChannel` c ON f.channelKey = c.ChannelKey\nWHERE c.ChannelName IN ('Store', 'Online')\nGROUP BY c.ChannelName\nORDER BY AvgDailySalesAmount DESC;",
+  "tokens_in": 18782,
+  "tokens_out": 86,
+  "latency_ms_gen": 5907,
+  "latency_ms_exec": 58,
+  "variant": "raw",
+  "rows": [
+    [
+      "Store",
+      6334720.06856204
+    ],
+    [
+      "Online",
+      2443064.813024454
+    ]
+  ],
+  "columns": [
+    "ChannelName",
+    "AvgDailySalesAmount"
+  ],
+  "row_count": 2
+}

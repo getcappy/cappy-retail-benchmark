@@ -1,0 +1,15 @@
+{
+  "question_id": 9,
+  "exec_ms": 13,
+  "error": null,
+  "sql": "SELECT AVG(UnitCost) FROM internal.retail.DimProduct",
+  "rows": [
+    [
+      147.65556217719492
+    ]
+  ],
+  "columns": [
+    "AVG(UnitCost)"
+  ],
+  "row_count": 1
+}

@@ -1,0 +1,78 @@
+{
+  "question_id": 23,
+  "model": "deepseek-flash",
+  "sql": "SELECT\n    toMonth(DateKey) AS Month,\n    sum(SalesAmount) AS MonthlySales,\n    sum(sum(SalesAmount)) OVER (ORDER BY toMonth(DateKey)) AS CumulativeSales\nFROM retail.FactOnlineSales\nWHERE toYear(DateKey) = 2009\nGROUP BY toMonth(DateKey)\nORDER BY Month",
+  "tokens_in": 5924,
+  "tokens_out": 206,
+  "latency_ms_gen": 1742,
+  "latency_ms_exec": 10,
+  "variant": "semantic",
+  "rows": [
+    [
+      1,
+      57453262.78120045,
+      57453262.78120045
+    ],
+    [
+      2,
+      59891424.71160106,
+      117344687.49280152
+    ],
+    [
+      3,
+      60807494.095001854,
+      178152181.58780336
+    ],
+    [
+      4,
+      69888328.73790278,
+      248040510.32570612
+    ],
+    [
+      5,
+      82082708.71240407,
+      330123219.0381102
+    ],
+    [
+      6,
+      81822800.06200607,
+      411946019.10011625
+    ],
+    [
+      7,
+      82779485.68640116,
+      494725504.7865174
+    ],
+    [
+      8,
+      77599793.89820257,
+      572325298.6847199
+    ],
+    [
+      9,
+      74684747.9630028,
+      647010046.6477227
+    ],
+    [
+      10,
+      75213262.40720621,
+      722223309.0549289
+    ],
+    [
+      11,
+      67175159.95190154,
+      789398469.0068305
+    ],
+    [
+      12,
+      68329562.33909939,
+      857728031.3459299
+    ]
+  ],
+  "columns": [
+    "Month",
+    "MonthlySales",
+    "CumulativeSales"
+  ],
+  "row_count": 12
+}

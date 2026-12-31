@@ -1,0 +1,13 @@
+{
+  "question_id": 63,
+  "verdict": "pass",
+  "analytical_verdict": "pass",
+  "reason": "The table provides all five occupations with average values matching the reference within the allowed 1% numeric tolerance, and the extra columns do not affect equivalence.",
+  "skipped_judge": false,
+  "judge_tokens_in": 5748,
+  "judge_tokens_out": 798,
+  "judge_latency_ms": 6288,
+  "judge_model": "k3.2-flash",
+  "judge_protocol": "analytical-v10",
+  "system": "cappy_schema_only"
+}

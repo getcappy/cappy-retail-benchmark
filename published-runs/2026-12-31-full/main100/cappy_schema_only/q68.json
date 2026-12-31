@@ -1,0 +1,57 @@
+{
+  "question_id": 68,
+  "model": "deepseek-flash",
+  "context": "cappy_schema_only",
+  "delivery": {
+    "outputs": [
+      {
+        "type": "table",
+        "result_id": "query_1d84f3ad97ba64b2",
+        "config": {
+          "query_id": "query_1d84f3ad97ba64b2",
+          "chart_type": "table",
+          "title": "2009年线上订单：节假日 vs 非节假日"
+        }
+      },
+      {
+        "type": "text",
+        "text": "**2009 online orders (FactOnlineSales joined to DimDate via DateKey, `IsHoliday` flag):**\n\n- **Non-holidays:** <citation-number id=\"query_1d84f3ad97ba64b2\" column=\"orders\">271,499</citation-number> orders, <citation-number id=\"query_1d84f3ad97ba64b2\" column=\"gross_revenue\">613,852,166.04</citation-number> in revenue (71.8% of orders)\n- **Holidays:** <citation-number id=\"query_1d84f3ad97ba64b2\" column=\"orders\">106,571</citation-number> orders, <citation-number id=\"query_1d84f3ad97ba64b2\" column=\"gross_revenue\">243,875,865.31</citation-number> in revenue (28.2% of orders)\n\nAn order is a distinct `SalesOrderNumber`; revenue is `SUM(SalesAmount)`. Net of returns the figures are 606.3M and 241.0M respectively. Average order value is essentially flat between the two (2,261 non-holiday vs 2,288 holiday), so the split simply reflects that 104 of 2009's 365 days were flagged as holidays.\n\nWant me to break holiday orders down by individual holiday or by month?"
+      }
+    ],
+    "linked_data": {
+      "query_1d84f3ad97ba64b2": {
+        "sql": "SELECT d.`IsHoliday` AS day_type,\n       COUNT(DISTINCT f.`SalesOrderNumber`) AS orders,\n       ROUND(100.0 * COUNT(DISTINCT f.`SalesOrderNumber`) / SUM(COUNT(DISTINCT f.`SalesOrderNumber`)) OVER (), 1) AS orders_pct,\n       ROUND(SUM(f.`SalesAmount`), 2) AS gross_revenue,\n       ROUND(100.0 * SUM(f.`SalesAmount`) / SUM(SUM(f.`SalesAmount`)) OVER (), 1) AS revenue_pct,\n       ROUND(SUM(f.`SalesAmount` - f.`ReturnAmount`), 2) AS net_revenue,\n       ROUND(SUM(f.`SalesAmount`) / COUNT(DISTINCT f.`SalesOrderNumber`), 2) AS avg_order_value\nFROM `internal`.`retail`.`FactOnlineSales` f\nJOIN `internal`.`retail`.`DimDate` d ON f.`DateKey` = d.`DateKey`\nWHERE d.`CalendarYear` = 2009\nGROUP BY d.`IsHoliday`\nORDER BY orders DESC",
+        "rows": [
+          [
+            "No",
+            271499,
+            "71.8",
+            613852166.04,
+            71.6,
+            606341757.7,
+            2260.97
+          ],
+          [
+            "Yes",
+            106571,
+            "28.2",
+            243875865.31,
+            28.4,
+            241015474.01,
+            2288.39
+          ]
+        ],
+        "columns": [
+          "day_type",
+          "orders",
+          "orders_pct",
+          "gross_revenue",
+          "revenue_pct",
+          "net_revenue",
+          "avg_order_value"
+        ],
+        "row_count": 2
+      }
+    }
+  }
+}

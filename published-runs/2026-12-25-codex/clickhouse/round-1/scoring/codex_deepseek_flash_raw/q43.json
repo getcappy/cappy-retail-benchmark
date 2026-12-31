@@ -1,0 +1,13 @@
+{
+  "question_id": 43,
+  "verdict": "fail",
+  "analytical_verdict": "fail",
+  "reason": "The candidate uses store sales and sales-territory regions rather than online customer geography by continent, producing different rows and values that cannot be aggregated to the reference.",
+  "skipped_judge": false,
+  "judge_tokens_in": 4143,
+  "judge_tokens_out": 115,
+  "judge_latency_ms": 1862,
+  "judge_model": "k3.2-flash",
+  "judge_protocol": "cube-4c37310-kimi",
+  "system": "codex_deepseek_flash_raw"
+}

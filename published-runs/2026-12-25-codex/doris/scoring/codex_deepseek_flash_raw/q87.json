@@ -1,0 +1,13 @@
+{
+  "question_id": 87,
+  "verdict": "fail",
+  "analytical_verdict": "fail",
+  "reason": "The candidate uses all stores, general sales, and a different inventory snapshot instead of online-store inventory and online sales, producing entirely different products and coverage values.",
+  "skipped_judge": false,
+  "judge_tokens_in": 6685,
+  "judge_tokens_out": 123,
+  "judge_latency_ms": 2202,
+  "judge_model": "k3.2-flash",
+  "judge_protocol": "analytical-v10",
+  "system": "codex_deepseek_flash_raw"
+}

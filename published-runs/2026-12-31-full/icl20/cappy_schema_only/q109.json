@@ -1,0 +1,82 @@
+{
+  "question_id": 109,
+  "model": "deepseek-flash",
+  "context": "cappy_schema_only",
+  "delivery": {
+    "outputs": [
+      {
+        "type": "table",
+        "result_id": "query_9e64961b55efd025",
+        "config": {
+          "query_id": "query_9e64961b55efd025",
+          "chart_type": "table",
+          "title": "按销售区域组的销售人员假期工时（全部已分配员工口径）"
+        }
+      },
+      {
+        "type": "text",
+        "text": "## Result\n\n**Assumption (stated per project rules):** an employee is \"assigned\" to a sales territory through the documented relationship `DimSalesTerritory.EmployeeKey → DimEmployee.EmployeeKey` (the territory's responsible employee). A salesperson is an assigned employee with `IsSalesPerson = 'Yes'`. Employee 66 owns 2 North-American territories and is counted once. The percentage denominator is *all assigned employees in the same territory group*.\n\n| Territory group | Assigned salespeople | Salespeople vacation hours | % of group's assigned vacation hours | Avg vacation hours per salesperson |\n|---|---|---|---|---|\n| Asia | 17 | 489 | 52.92% | 28.76 |\n| Europe | 0 | 0 | 0% | n/a |\n| North America | 0 | 0 | 0% | n/a |\n\n**Findings:** only the **Asia** group has assigned salespeople — all <citation-number id=\"query_9e64961b55efd025\" column=\"salesperson_count\">17</citation-number> salespeople in the whole company sit there, holding <citation-number id=\"query_9e64961b55efd025\" column=\"salesperson_vacation_hours\">489</citation-number> vacation hours, i.e. <citation-number id=\"query_9e64961b55efd025\" column=\"pct_of_group_assigned_vacation_hours\">52.92</citation-number> of the group's <citation-number id=\"query_9e64961b55efd025\" column=\"all_assigned_vacation_hours\">924</citation-number> assigned hours, or <citation-number id=\"query_9e64961b55efd025\" column=\"avg_vacation_hours_per_salesperson\">28.76</citation-number> per salesperson. Europe and North America have territory holders (52 and 183 employees) but **none is flagged as a salesperson**, so both report zero salespeople/hours and an undefined average.\n\n**Alternative denominator (company-wide):** against all <citation-number id=\"query_d087f6e8b671f533\" column=\"all_assigned_vacation_hours_companywide\">12841</citation-number> vacation hours of assigned employees across all groups, Asia's salespeople account for <citation-number id=\"query_d087f6e8b671f533\" column=\"asia_sp_share_of_all_assigned\">3.81</citation-number>%.\n\nLet me know if you'd like the list of the 17 Asia salespeople with their individual vacation hours, or a different territory-assignment path (e.g. via stores or territorial managers)."
+      }
+    ],
+    "linked_data": {
+      "query_9e64961b55efd025": {
+        "sql": "WITH emp_grp AS (\n  SELECT EmployeeKey, MIN(SalesTerritoryGroup) AS group_name, COUNT(*) AS terr_count, COUNT(DISTINCT SalesTerritoryGroup) AS group_count\n  FROM `internal`.`retail`.`DimSalesTerritory`\n  WHERE EmployeeKey IS NOT NULL\n  GROUP BY EmployeeKey\n),\nbase AS (\n  SELECT g.group_name, e.EmployeeKey, e.VacationHours, e.IsSalesPerson\n  FROM emp_grp g\n  JOIN `internal`.`retail`.`DimEmployee` e ON e.EmployeeKey = g.EmployeeKey\n)\nSELECT\n  group_name AS territory_group,\n  SUM(CASE WHEN IsSalesPerson = 'Yes' THEN 1 ELSE 0 END) AS salesperson_count,\n  SUM(CASE WHEN IsSalesPerson = 'Yes' THEN VacationHours ELSE 0 END) AS salesperson_vacation_hours,\n  COUNT(*) AS assigned_employee_count,\n  SUM(VacationHours) AS all_assigned_vacation_hours,\n  ROUND(100 * SUM(CASE WHEN IsSalesPerson = 'Yes' THEN VacationHours ELSE 0 END) / SUM(VacationHours), 2) AS pct_of_group_assigned_vacation_hours,\n  ROUND(SUM(CASE WHEN IsSalesPerson = 'Yes' THEN VacationHours ELSE 0 END) / NULLIF(SUM(CASE WHEN IsSalesPerson = 'Yes' THEN 1 ELSE 0 END), 0), 2) AS avg_vacation_hours_per_salesperson\nFROM base\nGROUP BY group_name\nORDER BY group_name",
+        "rows": [
+          [
+            "Asia",
+            17,
+            489,
+            29,
+            924,
+            52.92,
+            28.76
+          ],
+          [
+            "Europe",
+            0,
+            0,
+            52,
+            2908,
+            0,
+            null
+          ],
+          [
+            "North America",
+            0,
+            0,
+            183,
+            9009,
+            0,
+            null
+          ]
+        ],
+        "columns": [
+          "territory_group",
+          "salesperson_count",
+          "salesperson_vacation_hours",
+          "assigned_employee_count",
+          "all_assigned_vacation_hours",
+          "pct_of_group_assigned_vacation_hours",
+          "avg_vacation_hours_per_salesperson"
+        ],
+        "row_count": 3
+      },
+      "query_d087f6e8b671f533": {
+        "sql": "WITH emp_grp AS (\n  SELECT EmployeeKey, MIN(SalesTerritoryGroup) AS group_name FROM `internal`.`retail`.`DimSalesTerritory` WHERE EmployeeKey IS NOT NULL GROUP BY EmployeeKey\n),\nbase AS (\n  SELECT g.group_name, e.VacationHours, e.IsSalesPerson FROM emp_grp g JOIN `internal`.`retail`.`DimEmployee` e ON e.EmployeeKey = g.EmployeeKey\n)\nSELECT\n  ROUND(100 * SUM(CASE WHEN group_name='Asia' AND IsSalesPerson='Yes' THEN VacationHours ELSE 0 END) / SUM(VacationHours), 2) AS asia_sp_share_of_all_assigned,\n  SUM(VacationHours) AS all_assigned_vacation_hours_companywide,\n  SUM(CASE WHEN IsSalesPerson='Yes' THEN VacationHours ELSE 0 END) AS all_salesperson_vacation_hours\nFROM base",
+        "rows": [
+          [
+            3.81,
+            12841,
+            489
+          ]
+        ],
+        "columns": [
+          "asia_sp_share_of_all_assigned",
+          "all_assigned_vacation_hours_companywide",
+          "all_salesperson_vacation_hours"
+        ],
+        "row_count": 1
+      }
+    }
+  }
+}

@@ -1,0 +1,13 @@
+{
+  "question_id": 89,
+  "verdict": "fail",
+  "analytical_verdict": "fail",
+  "reason": "The candidate uses different recency cutoffs (90/180 days versus the reference’s 6/12 months), producing different segment memberships and substantially different spend and product-variety metrics.",
+  "skipped_judge": false,
+  "judge_tokens_in": 6792,
+  "judge_tokens_out": 693,
+  "judge_latency_ms": 5438,
+  "judge_model": "k3.2-flash",
+  "judge_protocol": "analytical-v10",
+  "system": "cappy_schema_only"
+}

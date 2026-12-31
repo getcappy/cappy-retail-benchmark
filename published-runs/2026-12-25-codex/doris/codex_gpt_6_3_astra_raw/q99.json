@@ -1,0 +1,76 @@
+{
+  "question_id": 99,
+  "model": "gpt-6.3-astra",
+  "sql": "WITH daily_sales AS (\n    SELECT\n        c.ProductCategoryName,\n        s.DateKey,\n        SUM(s.SalesAmount) AS daily_sales_amount\n    FROM internal.retail.FactSales s\n    JOIN internal.retail.DimProduct p\n        ON s.ProductKey = p.ProductKey\n    JOIN internal.retail.DimProductSubcategory sc\n        ON p.ProductSubcategoryKey = sc.ProductSubcategoryKey\n    JOIN internal.retail.DimProductCategory c\n        ON sc.ProductCategoryKey = c.ProductCategoryKey\n    GROUP BY c.ProductCategoryName, s.DateKey\n),\ncategory_averages AS (\n    SELECT\n        ProductCategoryName,\n        AVG(CASE WHEN DAYOFWEEK(DateKey) IN (1, 7) THEN daily_sales_amount END) AS avg_weekend_sales,\n        AVG(CASE WHEN DAYOFWEEK(DateKey) BETWEEN 2 AND 6 THEN daily_sales_amount END) AS avg_weekday_sales\n    FROM daily_sales\n    GROUP BY ProductCategoryName\n)\nSELECT\n    ProductCategoryName,\n    ROUND(avg_weekend_sales, 2) AS avg_weekend_sales,\n    ROUND(avg_weekday_sales, 2) AS avg_weekday_sales,\n    ROUND(avg_weekend_sales - avg_weekday_sales, 2) AS sales_difference,\n    ROUND((avg_weekend_sales - avg_weekday_sales) * 100.0 / NULLIF(avg_weekday_sales, 0), 2) AS weekend_increase_pct\nFROM category_averages\nORDER BY weekend_increase_pct DESC;",
+  "tokens_in": 18794,
+  "tokens_out": 325,
+  "latency_ms_gen": 11508,
+  "latency_ms_exec": 453,
+  "variant": "raw",
+  "rows": [
+    [
+      "Audio",
+      140382.28,
+      137519.25,
+      2863.03,
+      2.08
+    ],
+    [
+      "Cameras and camcorders",
+      2351343.84,
+      2332148.59,
+      19195.25,
+      0.82
+    ],
+    [
+      "Cell phones",
+      818311.58,
+      812398.03,
+      5913.55,
+      0.73
+    ],
+    [
+      "Games and Toys",
+      137107.22,
+      136376.28,
+      730.93,
+      0.54
+    ],
+    [
+      "Home Appliances",
+      3584275.19,
+      3577095.57,
+      7179.61,
+      0.2
+    ],
+    [
+      "TV and Video",
+      1240549.66,
+      1241160.23,
+      -610.57,
+      -0.05
+    ],
+    [
+      "Computers",
+      2918808.08,
+      2932090.59,
+      -13282.51,
+      -0.45
+    ],
+    [
+      "Music, Movies and Audio Books",
+      149159.36,
+      152126.26,
+      -2966.9,
+      -1.95
+    ]
+  ],
+  "columns": [
+    "ProductCategoryName",
+    "avg_weekend_sales",
+    "avg_weekday_sales",
+    "sales_difference",
+    "weekend_increase_pct"
+  ],
+  "row_count": 8
+}

@@ -1,0 +1,15 @@
+{
+  "question_id": 54,
+  "exec_ms": 24,
+  "error": null,
+  "sql": "SELECT SUM(ReturnAmount) AS total_return_amount FROM internal.retail.FactOnlineSales",
+  "rows": [
+    [
+      29244318.204797737
+    ]
+  ],
+  "columns": [
+    "total_return_amount"
+  ],
+  "row_count": 1
+}

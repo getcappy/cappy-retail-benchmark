@@ -1,0 +1,13 @@
+{
+  "question_id": 68,
+  "verdict": "pass",
+  "analytical_verdict": "pass",
+  "reason": "Candidate returns the same holiday/non-holiday groups, order counts, and revenues within negligible precision differences; only row order differs.",
+  "skipped_judge": false,
+  "judge_tokens_in": 4015,
+  "judge_tokens_out": 132,
+  "judge_latency_ms": 2246,
+  "judge_model": "k3.2-flash",
+  "judge_protocol": "cube-4c37310-kimi",
+  "system": "codex_deepseek_flash_semantic"
+}

@@ -1,0 +1,13 @@
+{
+  "question_id": 88,
+  "verdict": "fail",
+  "analytical_verdict": "pass",
+  "reason": "The candidate returns the same top-20 customers and matching spends in descending spend order, but permutes tied rows relative to the reference, which is acceptable analytically since no tie-breaker was requested.",
+  "skipped_judge": false,
+  "judge_tokens_in": 5996,
+  "judge_tokens_out": 2851,
+  "judge_latency_ms": 22833,
+  "judge_model": "k3.2-flash",
+  "judge_protocol": "analytical-v10",
+  "system": "codex_deepseek_flash_raw"
+}

@@ -1,0 +1,13 @@
+{
+  "question_id": 36,
+  "verdict": "pass",
+  "analytical_verdict": "pass",
+  "reason": "The candidate returns identical segment counts, differing only in row order and using a fixed end date equivalent to the data maximum.",
+  "skipped_judge": false,
+  "judge_tokens_in": 4172,
+  "judge_tokens_out": 95,
+  "judge_latency_ms": 1746,
+  "judge_model": "k3.2-flash",
+  "judge_protocol": "cube-4c37310-kimi",
+  "system": "codex_deepseek_flash_semantic"
+}

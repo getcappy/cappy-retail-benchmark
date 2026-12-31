@@ -1,0 +1,90 @@
+{
+  "question_id": 73,
+  "model": "gpt-6.3-astra",
+  "sql": "SELECT\n    p.ProductKey,\n    p.ProductName,\n    SUM(i.OnHandQuantity) AS TotalOnHandQuantity,\n    SUM(i.SafetyStockQuantity) AS TotalSafetyStockQuantity,\n    ABS(SUM(i.OnHandQuantity) - SUM(i.SafetyStockQuantity)) AS InventoryGap\nFROM internal.retail.FactInventory i\nJOIN internal.retail.DimProduct p ON i.ProductKey = p.ProductKey\nWHERE i.DateKey = (\n    SELECT MAX(DateKey)\n    FROM internal.retail.FactInventory\n)\nGROUP BY p.ProductKey, p.ProductName\nORDER BY InventoryGap DESC, p.ProductKey ASC\nLIMIT 10;",
+  "tokens_in": 18794,
+  "tokens_out": 137,
+  "latency_ms_gen": 8426,
+  "latency_ms_exec": 47,
+  "variant": "raw",
+  "rows": [
+    [
+      2488,
+      "Contoso Rubberized Skin BlackBerry E100 Black",
+      9263,
+      2658,
+      "6605"
+    ],
+    [
+      2496,
+      "Headphone Adapter for Contoso Phone E130 Silver",
+      10596,
+      4725,
+      "5871"
+    ],
+    [
+      2515,
+      "Contoso In-Line Coupler E180 White",
+      8346,
+      2760,
+      "5586"
+    ],
+    [
+      2506,
+      "Contoso Rubberized Snap-On Cover Hard Case Cell Phone Protector E160 Pink",
+      11788,
+      6882,
+      "4906"
+    ],
+    [
+      2497,
+      "Headphone Adapter for Contoso Phone E130 White",
+      6472,
+      1953,
+      "4519"
+    ],
+    [
+      2505,
+      "Contoso Touch Stylus Pen E150 Red",
+      7690,
+      3579,
+      "4111"
+    ],
+    [
+      2517,
+      "Contoso In-Line Coupler E180 Silver",
+      6641,
+      2610,
+      "4031"
+    ],
+    [
+      2495,
+      "Headphone Adapter for Contoso Phone E130 Black",
+      6931,
+      3474,
+      "3457"
+    ],
+    [
+      2492,
+      "Cigarette Lighter Adapter for Contoso Phones E110 White",
+      6001,
+      2568,
+      "3433"
+    ],
+    [
+      2507,
+      "Contoso Rubberized Snap-On Cover Hard Case Cell Phone Protector E160 White",
+      5992,
+      2715,
+      "3277"
+    ]
+  ],
+  "columns": [
+    "ProductKey",
+    "ProductName",
+    "TotalOnHandQuantity",
+    "TotalSafetyStockQuantity",
+    "InventoryGap"
+  ],
+  "row_count": 10
+}

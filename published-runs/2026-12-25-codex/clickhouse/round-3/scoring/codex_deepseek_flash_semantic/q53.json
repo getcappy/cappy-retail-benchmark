@@ -1,0 +1,13 @@
+{
+  "question_id": 53,
+  "verdict": "pass",
+  "analytical_verdict": "pass",
+  "reason": "Candidate returns the exact expected count of distinct online orders placed in 2009.",
+  "skipped_judge": false,
+  "judge_tokens_in": 3867,
+  "judge_tokens_out": 74,
+  "judge_latency_ms": 1909,
+  "judge_model": "k3.2-flash",
+  "judge_protocol": "cube-4c37310-kimi",
+  "system": "codex_deepseek_flash_semantic"
+}

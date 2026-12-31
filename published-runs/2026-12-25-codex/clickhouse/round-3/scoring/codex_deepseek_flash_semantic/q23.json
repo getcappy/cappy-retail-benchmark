@@ -1,0 +1,13 @@
+{
+  "question_id": 23,
+  "verdict": "pass",
+  "analytical_verdict": "pass",
+  "reason": "Candidate returns the same monthly and cumulative sales with matching months and negligible floating-point drift; the extra month-label column is ignored.",
+  "skipped_judge": false,
+  "judge_tokens_in": 4420,
+  "judge_tokens_out": 99,
+  "judge_latency_ms": 2040,
+  "judge_model": "k3.2-flash",
+  "judge_protocol": "cube-4c37310-kimi",
+  "system": "codex_deepseek_flash_semantic"
+}

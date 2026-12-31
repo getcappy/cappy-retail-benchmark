@@ -1,0 +1,63 @@
+{
+  "question_id": 99,
+  "exec_ms": 1807,
+  "error": null,
+  "sql": "WITH daily AS (SELECT pc.ProductCategoryName, f.DateKey, d.IsWorkDay, SUM(f.SalesAmount) AS day_sales FROM internal.retail.FactOnlineSales AS f JOIN internal.retail.DimDate AS d ON d.DateKey = f.DateKey JOIN internal.retail.DimProduct AS p ON p.ProductKey = f.ProductKey JOIN internal.retail.DimProductSubcategory AS ps ON ps.ProductSubcategoryKey = p.ProductSubcategoryKey JOIN internal.retail.DimProductCategory AS pc ON pc.ProductCategoryKey = ps.ProductCategoryKey GROUP BY pc.ProductCategoryName, f.DateKey, d.IsWorkDay) SELECT ProductCategoryName, AVG(CASE WHEN IsWorkDay = 'WeekEnd' THEN day_sales ELSE NULL END) AS avg_weekend_day_sales, AVG(CASE WHEN IsWorkDay = 'WorkDay' THEN day_sales ELSE NULL END) AS avg_weekday_sales, (AVG(CASE WHEN IsWorkDay = 'WeekEnd' THEN day_sales ELSE NULL END) - AVG(CASE WHEN IsWorkDay = 'WorkDay' THEN day_sales ELSE NULL END)) * 100.0 / NULLIF(AVG(CASE WHEN IsWorkDay = 'WorkDay' THEN day_sales ELSE NULL END), 0) AS weekend_lift_pct FROM daily GROUP BY ProductCategoryName ORDER BY weekend_lift_pct DESC",
+  "rows": [
+    [
+      "Games and Toys",
+      31029.023517948717,
+      30285.622296045913,
+      2.454634131786894
+    ],
+    [
+      "Audio",
+      34030.70993493589,
+      33468.288216836736,
+      1.6804615594777257
+    ],
+    [
+      "Cameras and camcorders",
+      552090.5852304486,
+      548084.038600255,
+      0.73100954379658
+    ],
+    [
+      "Computers",
+      549067.4193073717,
+      549190.6835492349,
+      -0.02244470737677907
+    ],
+    [
+      "TV and Video",
+      376125.01293365343,
+      376215.81094923435,
+      -0.02413455600173383
+    ],
+    [
+      "Home Appliances",
+      759549.9067346156,
+      761393.1219924744,
+      -0.2420845690115225
+    ],
+    [
+      "Cell phones",
+      151827.59637083334,
+      153270.78165038268,
+      -0.9415919094360077
+    ],
+    [
+      "Music, Movies and Audio Books",
+      26857.816469230766,
+      28018.019853316327,
+      -4.140918559411455
+    ]
+  ],
+  "columns": [
+    "ProductCategoryName",
+    "avg_weekend_day_sales",
+    "avg_weekday_sales",
+    "weekend_lift_pct"
+  ],
+  "row_count": 8
+}

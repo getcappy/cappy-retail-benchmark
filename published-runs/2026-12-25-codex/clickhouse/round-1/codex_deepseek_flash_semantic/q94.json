@@ -1,0 +1,370 @@
+{
+  "question_id": 94,
+  "model": "deepseek-flash",
+  "sql": "SELECT\n    s.StoreKey,\n    s.StoreName,\n    sumIf(f.SalesAmount, toQuarter(f.DateKey) = 3 AND toYear(f.DateKey) = 2009) AS q3_sales,\n    sumIf(f.SalesAmount, toQuarter(f.DateKey) = 4 AND toYear(f.DateKey) = 2009) AS q4_sales,\n    round(\n        (sumIf(f.SalesAmount, toQuarter(f.DateKey) = 4 AND toYear(f.DateKey) = 2009)\n         - sumIf(f.SalesAmount, toQuarter(f.DateKey) = 3 AND toYear(f.DateKey) = 2009))\n        * 100.0\n        / nullif(sumIf(f.SalesAmount, toQuarter(f.DateKey) = 3 AND toYear(f.DateKey) = 2009), 0),\n    2) AS qoq_change_pct\nFROM retail.FactSales AS f\nINNER JOIN retail.DimStore AS s ON f.StoreKey = s.StoreKey\nWHERE toYear(f.DateKey) = 2009\n  AND toQuarter(f.DateKey) IN (3, 4)\nGROUP BY s.StoreKey, s.StoreName\nHAVING q3_sales > 0\n   AND q4_sales < q3_sales\nORDER BY qoq_change_pct ASC\nLIMIT 50",
+  "tokens_in": 5944,
+  "tokens_out": 392,
+  "latency_ms_gen": 4308,
+  "latency_ms_exec": 14,
+  "variant": "semantic",
+  "rows": [
+    [
+      263,
+      "Contoso Moscow  No.1 Store",
+      1292195.9249999998,
+      934605.7280000001,
+      -27.67
+    ],
+    [
+      244,
+      "Contoso Ljubljana Store",
+      1354045.682,
+      997670.2140000003,
+      -26.32
+    ],
+    [
+      204,
+      "Contoso York Store",
+      1309968.6270000003,
+      965536.1200000001,
+      -26.29
+    ],
+    [
+      228,
+      "Contoso Berlin Store",
+      1087147.895,
+      804672.7279999999,
+      -25.98
+    ],
+    [
+      224,
+      "Contoso Firenze Store",
+      1436746.2390000003,
+      1091336.7160000005,
+      -24.04
+    ],
+    [
+      214,
+      "Contoso Leeds Store",
+      1413943.3520000004,
+      1076795.1920000003,
+      -23.84
+    ],
+    [
+      218,
+      "Contoso Toulouse Store",
+      1425770.7919999997,
+      1086987.4279999998,
+      -23.76
+    ],
+    [
+      227,
+      "Contoso Naples Store",
+      1268885.3879999998,
+      969008.2980000002,
+      -23.63
+    ],
+    [
+      206,
+      "Contoso Manchester Store",
+      1369355.3099999998,
+      1049028.554,
+      -23.39
+    ],
+    [
+      219,
+      "Contoso Nice Store",
+      1410936.5160000003,
+      1081500.4820000003,
+      -23.35
+    ],
+    [
+      239,
+      "Contoso Munich Store",
+      1370690.995,
+      1053968.95,
+      -23.11
+    ],
+    [
+      247,
+      "Contoso Warsaw Store",
+      1281831.924,
+      989612.098,
+      -22.8
+    ],
+    [
+      208,
+      "Contoso West Yorkshire Store",
+      1337472.5429999998,
+      1033806.3280000001,
+      -22.7
+    ],
+    [
+      201,
+      "Contoso London Store",
+      1359586.8360000001,
+      1053194.4540000001,
+      -22.54
+    ],
+    [
+      220,
+      "Contoso Nantes Store",
+      1392425.4789999996,
+      1081877.696,
+      -22.3
+    ],
+    [
+      226,
+      "Contoso Milan Store",
+      1367721.1360000002,
+      1065652.7879999997,
+      -22.09
+    ],
+    [
+      215,
+      "Contoso Paris Store",
+      1327784.832,
+      1037918.51,
+      -21.83
+    ],
+    [
+      236,
+      "Contoso Baumholder Store",
+      1393345.217,
+      1096322.4400000002,
+      -21.32
+    ],
+    [
+      231,
+      "Contoso Hofheim Store",
+      1448246.7399999998,
+      1146244.4319999998,
+      -20.85
+    ],
+    [
+      210,
+      "Contoso Cheshire Store",
+      1273882.8839999998,
+      1026988.5520000001,
+      -19.38
+    ],
+    [
+      221,
+      "Contoso Strasbourg Store",
+      1354330.7339999997,
+      1096060.578,
+      -19.07
+    ],
+    [
+      306,
+      "Contoso Europe Online Store",
+      73770096.57160024,
+      60197939.21880027,
+      -18.4
+    ],
+    [
+      235,
+      "Contoso Ramstein Store",
+      1353872.833,
+      1106819.066,
+      -18.25
+    ],
+    [
+      225,
+      "Contoso Torino Store",
+      1217950.6060000001,
+      998561.7180000001,
+      -18.01
+    ],
+    [
+      246,
+      "Contoso Berne Store",
+      1236095.4360000005,
+      1022554.934,
+      -17.28
+    ],
+    [
+      209,
+      "Contoso Baildon Store",
+      1278818.3979999998,
+      1059519.004,
+      -17.15
+    ],
+    [
+      309,
+      "Contoso Europe Reseller",
+      42170357.2450002,
+      35531941.720000006,
+      -15.74
+    ],
+    [
+      240,
+      "Contoso Amsterdam Store",
+      1272053.717,
+      1073247.094,
+      -15.63
+    ],
+    [
+      205,
+      "Contoso Carlisle Store",
+      1303110.4599999997,
+      1104582.996,
+      -15.23
+    ],
+    [
+      211,
+      "Contoso Stockport Store",
+      1296358.313,
+      1107148.9779999997,
+      -14.6
+    ],
+    [
+      238,
+      "Contoso obamberg Store",
+      1333258.5829999999,
+      1141876.4100000001,
+      -14.35
+    ],
+    [
+      250,
+      "Contoso Athens Store",
+      1276786.0300000003,
+      1109008.7240000002,
+      -13.14
+    ],
+    [
+      304,
+      "Contoso Saint Petersburg Store",
+      1211740.327,
+      1053304.3840000003,
+      -13.08
+    ],
+    [
+      230,
+      "Contoso koln No.2 Store",
+      1368667.3530000001,
+      1201336.5600000003,
+      -12.23
+    ],
+    [
+      305,
+      "Contoso Nizhny Novgorod Store",
+      1196094.998,
+      1049911.594,
+      -12.22
+    ],
+    [
+      249,
+      "Contoso Dublin Store",
+      1343667.62,
+      1181966.0940000003,
+      -12.03
+    ],
+    [
+      137,
+      "Contoso Bayonne Store",
+      1633002.187,
+      1453641.824,
+      -10.98
+    ],
+    [
+      128,
+      "Contoso Trenton No.1 Store",
+      1497105.191,
+      1345890.2460000003,
+      -10.1
+    ],
+    [
+      303,
+      "Contoso Lisbon Store",
+      1228121.188,
+      1104670.0039999997,
+      -10.05
+    ],
+    [
+      207,
+      "Contoso Lancashire Store",
+      1351889.4489999998,
+      1219109.1919999998,
+      -9.82
+    ],
+    [
+      88,
+      "Contoso Cedar Park Store",
+      1601701.8190000004,
+      1454822.7059999998,
+      -9.17
+    ],
+    [
+      243,
+      "Contoso Madrid Store",
+      1130812.951,
+      1031379.8200000001,
+      -8.79
+    ],
+    [
+      241,
+      "Contoso Copenhagen Store",
+      1315854.8649999993,
+      1201709.0700000005,
+      -8.67
+    ],
+    [
+      192,
+      "Contoso Baltimore Store",
+      1419322.8940000003,
+      1297168.352,
+      -8.61
+    ],
+    [
+      212,
+      "Contoso Liverpool Store",
+      1224095.2880000002,
+      1118906.536,
+      -8.59
+    ],
+    [
+      202,
+      "Contoso Edinburgh Store",
+      1222808.6220000002,
+      1129083.194,
+      -7.66
+    ],
+    [
+      237,
+      "Contoso Giebelstadt Store",
+      1320209.0899999999,
+      1219781.1960000005,
+      -7.61
+    ],
+    [
+      217,
+      "Contoso Lyon Store",
+      1198857.4239999999,
+      1109771.272,
+      -7.43
+    ],
+    [
+      233,
+      "Contoso Landstuhl Store",
+      1206524.119,
+      1119998.382,
+      -7.17
+    ],
+    [
+      26,
+      "Contoso Loveland Store",
+      1544462.347,
+      1436613.108,
+      -6.98
+    ]
+  ],
+  "columns": [
+    "s.StoreKey",
+    "StoreName",
+    "q3_sales",
+    "q4_sales",
+    "qoq_change_pct"
+  ],
+  "row_count": 50
+}

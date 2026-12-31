@@ -1,0 +1,13 @@
+{
+  "question_id": 89,
+  "verdict": "fail",
+  "analytical_verdict": "fail",
+  "reason": "The candidate uses current-date day-based thresholds instead of the reference’s fixed-date six/twelve-month recency bands, classifying all customers as Churned and producing a different answer rather than an acceptable breakdown.",
+  "skipped_judge": false,
+  "judge_tokens_in": 5667,
+  "judge_tokens_out": 203,
+  "judge_latency_ms": 2818,
+  "judge_model": "k3.2-flash",
+  "judge_protocol": "analytical-v10",
+  "system": "codex_deepseek_flash_raw"
+}

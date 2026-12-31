@@ -1,0 +1,13 @@
+{
+  "question_id": 27,
+  "verdict": "fail",
+  "analytical_verdict": "pass",
+  "reason": "The candidate answers the same product-margin question with matching values apart from rounding and tie-breaking, which changes the 10th tied product but is acceptable analytically.",
+  "skipped_judge": false,
+  "judge_tokens_in": 4448,
+  "judge_tokens_out": 747,
+  "judge_latency_ms": 7181,
+  "judge_model": "k3.2-flash",
+  "judge_protocol": "cube-4c37310-kimi",
+  "system": "codex_deepseek_flash_semantic"
+}

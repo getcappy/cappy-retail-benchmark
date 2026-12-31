@@ -1,0 +1,97 @@
+{
+  "question_id": 92,
+  "model": "gpt-6.3-astra",
+  "sql": "SELECT\n    p.BrandName,\n    sum(s.SalesAmount) AS total_sales,\n    sum(s.TotalCost) AS total_cost,\n    sum(s.SalesAmount) - sum(s.TotalCost) AS gross_profit,\n    (sum(s.SalesAmount) - sum(s.TotalCost)) * 100.0\n        / nullIf(sum(s.SalesAmount), 0) AS gross_margin_pct\nFROM retail.FactOnlineSales AS s\nINNER JOIN retail.DimProduct AS p\n    ON s.ProductKey = p.ProductKey\nWHERE s.DateKey >= toDate('2009-10-01')\n    AND s.DateKey < toDate('2010-01-01')\nGROUP BY p.BrandName\nORDER BY gross_profit DESC;",
+  "tokens_in": 15538,
+  "tokens_out": 158,
+  "latency_ms_gen": 25433,
+  "latency_ms_exec": 17,
+  "variant": "semantic",
+  "rows": [
+    [
+      "Contoso",
+      46655702.2279948,
+      23839524.759996872,
+      22816177.467997927,
+      48.903298800435905
+    ],
+    [
+      "Fabrikam",
+      39588159.28449988,
+      19255422.590000127,
+      20332736.694499757,
+      51.360651927205716
+    ],
+    [
+      "Litware",
+      25655528.508002542,
+      13163484.909999577,
+      12492043.598002965,
+      48.691429584490585
+    ],
+    [
+      "Adventure Works",
+      21139108.535500742,
+      10503730.549999855,
+      10635377.985500887,
+      50.31138360276628
+    ],
+    [
+      "Proseware",
+      17878095.906500004,
+      9064073.489999954,
+      8814022.41650005,
+      49.3006775587075
+    ],
+    [
+      "Wide World Importers",
+      14940398.520999882,
+      7406218.869999948,
+      7534179.650999934,
+      50.428237509260974
+    ],
+    [
+      "The Phone Company",
+      10319758.799999863,
+      5354089.60000011,
+      4965669.199999752,
+      48.118074232508405
+    ],
+    [
+      "A. Datum",
+      9281605.100000067,
+      4450127.48000005,
+      4831477.620000017,
+      52.05433292997977
+    ],
+    [
+      "Southridge Video",
+      7698815.943499495,
+      4131645.099999983,
+      3567170.8434995124,
+      46.33401901900847
+    ],
+    [
+      "Northwind Traders",
+      4996094.432999988,
+      2650993.8200000217,
+      2345100.6129999664,
+      46.93867668933975
+    ],
+    [
+      "Tailspin Toys",
+      300683.5124999982,
+      162600.20000000086,
+      138083.31249999735,
+      45.92314069764573
+    ]
+  ],
+  "columns": [
+    "BrandName",
+    "total_sales",
+    "total_cost",
+    "gross_profit",
+    "gross_margin_pct"
+  ],
+  "row_count": 11
+}

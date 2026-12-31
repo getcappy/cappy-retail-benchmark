@@ -1,0 +1,31 @@
+{
+  "question_id": 2,
+  "model": "deepseek-flash",
+  "context": "cappy_schema_only",
+  "delivery": {
+    "outputs": [
+      {
+        "type": "text",
+        "text": "Total online sales amount is **$2,718,202,629.75** (≈ $2.72B).\n\n- Source: `internal.retail.FactOnlineSales.SalesAmount` summed over all <citation-number id=\"query_9df168c61c8a84fa\" column=\"row_count\">12,627,608</citation-number> order lines. All rows use the same currency (CurrencyKey = 1 = USD), so the sum is directly comparable — no currency conversion needed.\n- This is gross of returns: the table also carries `ReturnAmount`, which is not subtracted here. If you want net online sales (SalesAmount − ReturnAmount), just say so."
+      }
+    ],
+    "linked_data": {
+      "query_9df168c61c8a84fa": {
+        "sql": "SELECT CurrencyKey, COUNT(*) AS row_count, SUM(SalesAmount) AS total_sales_amount FROM internal.retail.FactOnlineSales GROUP BY CurrencyKey ORDER BY row_count DESC",
+        "rows": [
+          [
+            1,
+            12627608,
+            2718202629.7466855
+          ]
+        ],
+        "columns": [
+          "CurrencyKey",
+          "row_count",
+          "total_sales_amount"
+        ],
+        "row_count": 1
+      }
+    }
+  }
+}

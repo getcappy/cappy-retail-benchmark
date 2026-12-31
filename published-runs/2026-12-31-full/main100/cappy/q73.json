@@ -1,0 +1,240 @@
+{
+  "question_id": 73,
+  "model": "deepseek-flash",
+  "context": "cappy",
+  "delivery": {
+    "outputs": [
+      {
+        "type": "text",
+        "text": "I'll start with the Current Inventory playbook and the relevant table docs."
+      },
+      {
+        "type": "text",
+        "text": "Let me check data staleness and the shortfall side, since most store-product pairs stopped being snapshotted before the global max date."
+      },
+      {
+        "type": "table",
+        "result_id": "query_01df99b9dbb98f72",
+        "config": {
+          "query_id": "query_01df99b9dbb98f72",
+          "chart_type": "table",
+          "title": "Top 10 products by on-hand vs safety stock gap (latest snapshot per store)"
+        }
+      },
+      {
+        "type": "text",
+        "text": "**Answer (assumption stated):** I interpreted \"gap\" as the absolute difference between current on-hand and safety stock, aggregated per product across all stores at each store-product pair's most recent snapshot. Ranked by size of gap, all 10 are **over-stocked** (on-hand exceeds safety stock), and the largest gap is <citation-number id=\"query_01df99b9dbb98f72\" column=\"gap_qty\">35,666</citation-number> units for Contoso In-Line Coupler E180 Silver.\n\nThe ranking is driven by how many stores carry the item — the top 10 all sit in ~270–295 stores, so totals are summed across those stores.\n\n**Largest shortfalls (for contrast):** ranking the negative side separately, no product is short by more than <citation-number id=\"query_59814e40b5d567ce\" column=\"gap_qty\">-14,042</citation-number> units (Contoso DVD 9-Inch Player Portable M300 White), i.e. well under half the size of the top surplus gap — so no shortfall makes this top-10 list.\n\n**Data caveat:** snapshot dates are not uniform. Only 27,425 of 600,241 store-product pairs (<citation-number id=\"query_299bffe58ef6bbac\" column=\"pairs_before_global_max\">572,816</citation-number> pairs are older) have their latest record on the global max date of 2009-12-26; 84,992 pairs last appear in 2007 and 225,528 in 2008 (<citation-number id=\"query_eed7302ffeec866e\" column=\"pairs\">84992</citation-number> / <citation-number id=\"query_eed7302ffeec866e\" column=\"pairs\">225528</citation-number>). Per the Current Inventory playbook I used each pair's own latest date, so product totals mix snapshot vintages. If you want a strictly contemporaneous view (all stores on 2009-12-26 only), say so and I'll rerun on that basis."
+      }
+    ],
+    "linked_data": {
+      "query_01df99b9dbb98f72": {
+        "sql": "WITH latest AS (\n  SELECT StoreKey, ProductKey, MAX(DateKey) AS max_date\n  FROM internal.retail.FactInventory\n  GROUP BY StoreKey, ProductKey\n),\nsnap AS (\n  SELECT i.ProductKey, i.StoreKey, i.DateKey, i.OnHandQuantity, i.SafetyStockQuantity\n  FROM internal.retail.FactInventory i\n  JOIN latest l\n    ON i.StoreKey = l.StoreKey\n   AND i.ProductKey = l.ProductKey\n   AND i.DateKey = l.max_date\n)\nSELECT p.ProductKey,\n       p.ProductName,\n       COUNT(*) AS store_count,\n       SUM(s.OnHandQuantity) AS on_hand_qty,\n       SUM(s.SafetyStockQuantity) AS safety_stock_qty,\n       SUM(s.OnHandQuantity) - SUM(s.SafetyStockQuantity) AS gap_qty,\n       ABS(SUM(s.OnHandQuantity) - SUM(s.SafetyStockQuantity)) AS abs_gap_qty,\n       MAX(s.DateKey) AS latest_date\nFROM snap s\nJOIN internal.retail.DimProduct p ON p.ProductKey = s.ProductKey\nGROUP BY p.ProductKey, p.ProductName\nORDER BY abs_gap_qty DESC, p.ProductKey\nLIMIT 10",
+        "rows": [
+          [
+            2517,
+            "Contoso In-Line Coupler E180 Silver",
+            288,
+            71417,
+            35751,
+            35666,
+            "35666",
+            "2009-12-26"
+          ],
+          [
+            2488,
+            "Contoso Rubberized Skin BlackBerry E100 Black",
+            294,
+            70381,
+            35202,
+            35179,
+            "35179",
+            "2009-12-26"
+          ],
+          [
+            2504,
+            "Contoso Touch Stylus Pen E150 White",
+            272,
+            73940,
+            39087,
+            34853,
+            "34853",
+            "2009-12-26"
+          ],
+          [
+            2507,
+            "Contoso Rubberized Snap-On Cover Hard Case Cell Phone Protector E160 White",
+            289,
+            75323,
+            40719,
+            34604,
+            "34604",
+            "2009-12-26"
+          ],
+          [
+            2505,
+            "Contoso Touch Stylus Pen E150 Red",
+            275,
+            72241,
+            38217,
+            34024,
+            "34024",
+            "2009-12-26"
+          ],
+          [
+            2492,
+            "Cigarette Lighter Adapter for Contoso Phones E110 White",
+            291,
+            76617,
+            42609,
+            34008,
+            "34008",
+            "2009-12-26"
+          ],
+          [
+            2509,
+            "Contoso Original K1m Li-Ion Standard Battery E170 Black",
+            289,
+            67477,
+            33627,
+            33850,
+            "33850",
+            "2009-12-26"
+          ],
+          [
+            2506,
+            "Contoso Rubberized Snap-On Cover Hard Case Cell Phone Protector E160 Pink",
+            290,
+            70702,
+            37104,
+            33598,
+            "33598",
+            "2009-12-26"
+          ],
+          [
+            2494,
+            "Reusable Phone Screen Protector E120",
+            292,
+            76381,
+            43401,
+            32980,
+            "32980",
+            "2009-12-26"
+          ],
+          [
+            2490,
+            "Contoso Rubberized Skin BlackBerry E100 White",
+            290,
+            76414,
+            44685,
+            31729,
+            "31729",
+            "2009-12-26"
+          ]
+        ],
+        "columns": [
+          "ProductKey",
+          "ProductName",
+          "store_count",
+          "on_hand_qty",
+          "safety_stock_qty",
+          "gap_qty",
+          "abs_gap_qty",
+          "latest_date"
+        ],
+        "row_count": 10
+      },
+      "query_59814e40b5d567ce": {
+        "sql": "WITH latest AS (\n  SELECT StoreKey, ProductKey, MAX(DateKey) AS max_date\n  FROM internal.retail.FactInventory\n  GROUP BY StoreKey, ProductKey\n),\nsnap AS (\n  SELECT i.ProductKey, i.OnHandQuantity, i.SafetyStockQuantity\n  FROM internal.retail.FactInventory i\n  JOIN latest l ON i.StoreKey = l.StoreKey AND i.ProductKey = l.ProductKey AND i.DateKey = l.max_date\n)\nSELECT p.ProductKey, p.ProductName,\n       SUM(s.OnHandQuantity) AS on_hand_qty,\n       SUM(s.SafetyStockQuantity) AS safety_stock_qty,\n       SUM(s.OnHandQuantity) - SUM(s.SafetyStockQuantity) AS gap_qty\nFROM snap s\nJOIN internal.retail.DimProduct p ON p.ProductKey = s.ProductKey\nGROUP BY p.ProductKey, p.ProductName\nHAVING SUM(s.OnHandQuantity) - SUM(s.SafetyStockQuantity) < 0\nORDER BY gap_qty ASC\nLIMIT 5",
+        "rows": [
+          [
+            1656,
+            "Contoso DVD 9-Inch Player Portable M300 White",
+            4468,
+            18510,
+            -14042
+          ],
+          [
+            1636,
+            "Contoso DVD 55DVD Storage Binder M56 Silver",
+            4448,
+            18470,
+            -14022
+          ],
+          [
+            1641,
+            "Contoso DVD 55DVD Storage Binder M56 Red",
+            4418,
+            18230,
+            -13812
+          ],
+          [
+            1596,
+            "SV DVD 55DVD Storage Binder M56 Red",
+            4583,
+            18100,
+            -13517
+          ],
+          [
+            1612,
+            "SV DVD 12-Inch Player Portable M400 White",
+            4531,
+            17980,
+            -13449
+          ]
+        ],
+        "columns": [
+          "ProductKey",
+          "ProductName",
+          "on_hand_qty",
+          "safety_stock_qty",
+          "gap_qty"
+        ],
+        "row_count": 5
+      },
+      "query_299bffe58ef6bbac": {
+        "sql": "WITH latest AS (\n  SELECT StoreKey, ProductKey, MAX(DateKey) AS max_date\n  FROM internal.retail.FactInventory\n  GROUP BY StoreKey, ProductKey\n)\nSELECT MAX(max_date) AS global_max_date, MIN(max_date) AS min_of_pair_max,\n       COUNT(*) AS store_product_pairs,\n       SUM(CASE WHEN max_date < (SELECT MAX(DateKey) FROM internal.retail.FactInventory) THEN 1 ELSE 0 END) AS pairs_before_global_max\nFROM latest",
+        "rows": [
+          [
+            "2009-12-26",
+            "2007-01-06",
+            600241,
+            572816
+          ]
+        ],
+        "columns": [
+          "global_max_date",
+          "min_of_pair_max",
+          "store_product_pairs",
+          "pairs_before_global_max"
+        ],
+        "row_count": 1
+      },
+      "query_eed7302ffeec866e": {
+        "sql": "WITH latest AS (\n  SELECT StoreKey, ProductKey, MAX(DateKey) AS max_date\n  FROM internal.retail.FactInventory\n  GROUP BY StoreKey, ProductKey\n)\nSELECT YEAR(max_date) AS latest_year, COUNT(*) AS pairs, COUNT(DISTINCT ProductKey) AS products\nFROM latest\nGROUP BY YEAR(max_date)\nORDER BY latest_year",
+        "rows": [
+          [
+            2007,
+            84992,
+            1711
+          ],
+          [
+            2008,
+            225528,
+            2138
+          ],
+          [
+            2009,
+            289721,
+            2508
+          ]
+        ],
+        "columns": [
+          "latest_year",
+          "pairs",
+          "products"
+        ],
+        "row_count": 3
+      }
+    }
+  }
+}

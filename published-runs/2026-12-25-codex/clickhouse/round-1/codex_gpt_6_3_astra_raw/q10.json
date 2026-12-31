@@ -1,0 +1,19 @@
+{
+  "question_id": 10,
+  "model": "gpt-6.3-astra",
+  "sql": "SELECT count() AS open_stores\nFROM retail.DimStore\nWHERE lower(Status) IN ('on', 'open', 'active');",
+  "tokens_in": 13077,
+  "tokens_out": 52,
+  "latency_ms_gen": 9306,
+  "latency_ms_exec": 4,
+  "variant": "raw",
+  "rows": [
+    [
+      294
+    ]
+  ],
+  "columns": [
+    "open_stores"
+  ],
+  "row_count": 1
+}

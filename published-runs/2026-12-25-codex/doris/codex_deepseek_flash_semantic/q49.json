@@ -1,0 +1,16 @@
+{
+  "question_id": 49,
+  "model": "deepseek-flash",
+  "sql": "WITH RECURSIVE entity_tree AS (\n  SELECT\n    EntityKey,\n    EntityName,\n    EntityKey AS RootEntityKey,\n    EntityName AS RootEntityName\n  FROM internal.retail.DimEntity\n  WHERE ParentEntityKey IS NULL\n\n  UNION ALL\n\n  SELECT\n    child.EntityKey,\n    child.EntityName,\n    parent.RootEntityKey,\n    parent.RootEntityName\n  FROM internal.retail.DimEntity child\n  JOIN entity_tree parent\n    ON child.ParentEntityKey = parent.EntityKey\n)\nSELECT\n  entity_tree.RootEntityName AS RootGroupEntity,\n  SUM(fact.Amount) AS ActualSalesRevenue\nFROM entity_tree\nJOIN internal.retail.FactStrategyPlan fact\n  ON fact.EntityKey = entity_tree.EntityKey\nWHERE fact.ScenarioKey = 1\n  AND fact.AccountKey = 50\nGROUP BY entity_tree.RootEntityKey, entity_tree.RootEntityName\nORDER BY ActualSalesRevenue DESC;",
+  "tokens_in": 67576,
+  "tokens_out": 1108,
+  "latency_ms_gen": 7137,
+  "latency_ms_exec": 36,
+  "variant": "semantic",
+  "rows": [],
+  "columns": [
+    "RootGroupEntity",
+    "ActualSalesRevenue"
+  ],
+  "row_count": 0
+}

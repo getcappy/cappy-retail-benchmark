@@ -1,0 +1,307 @@
+{
+  "question_id": 113,
+  "model": "deepseek-flash",
+  "context": "cappy_schema_only",
+  "delivery": {
+    "outputs": [
+      {
+        "type": "text",
+        "text": "I'll start by reading the relevant table docs."
+      },
+      {
+        "type": "text",
+        "text": "Actual facts exist only for Store entities — that's the source of the zero-coverage combinations. Building the full grid:"
+      },
+      {
+        "type": "table",
+        "result_id": "query_42d4bbdef4fc7a74",
+        "config": {
+          "query_id": "query_42d4bbdef4fc7a74",
+          "chart_type": "table",
+          "title": "Actual fact coverage by parent account and entity type, 2007-2009 (FactStrategyPlan)",
+          "conditional_formats": {
+            "fact_coverage_pct": {
+              "type": "color-scale",
+              "color": "#2E7D32",
+              "min": 0,
+              "max": 100
+            }
+          }
+        }
+      },
+      {
+        "type": "text",
+        "text": "## Result\n\nAll 28 parent account × entity type combinations are included (7 parent accounts with direct children × 4 entity types), sorted by parent account then entity type.\n\n**Headline:** Actual facts in FactStrategyPlan exist **only for Store entities** — State, Country/Region and Group show 0% coverage for every parent account. Within Store, coverage ranges from 0% to 100%, and every child that has any fact also has facts in all three years (no partial-year children).\n\n**Store detail:**\n- **Holiday Ad Cost** — 4/4 children, 100% (Radio & TV, Print, Internet, Other)\n- **Income** — 1/1, 100% (Sale Revenue)\n- **Selling, General & Administrative Expenses** — 6/7, 85.7% (only Marketing Cost missing)\n- **Marketing Cost** — 4/5, 80% (only Holiday Ad Cost missing)\n- **Expense** — 1/2, 50% (only Cost of Goods Sold has facts)\n- **Profit and Loss after tax** — 1/2, 50% (only Taxation has facts)\n- **Profit and Loss before tax** — 0/3, 0%\n\nThe 7 accounts with no Actual facts at all (1, 2, 3, 6, 13, 14, 24) are exactly the roll-up/parent accounts, which explains why zero-coverage is concentrated on the top of the hierarchy.\n\n**Assumptions applied:** \"Actual\" = ScenarioKey 1 (ScenarioName = \"Actual\"); \"any facts\" = presence of FactStrategyPlan rows for that child account joined to an entity of that type in 2007-01-01–2009-12-31; \"all three years\" = rows in 2007, 2008 and 2009; \"children\" = direct children via DimAccount.ParentAccountKey. Row presence is unambiguous here — the 916,876 Actual rows in scope contain no zero or NULL Amounts and no orphan entity keys.\n\nLet me know if you'd like the same grid restricted to Store entities, or the child-level detail behind the gaps."
+      }
+    ],
+    "linked_data": {
+      "query_42d4bbdef4fc7a74": {
+        "sql": "WITH parents AS (\n  SELECT p.AccountKey AS parent_key, p.AccountName AS parent_name\n  FROM `internal`.`retail`.`DimAccount` p\n  WHERE EXISTS (SELECT 1 FROM `internal`.`retail`.`DimAccount` c WHERE c.ParentAccountKey = p.AccountKey)\n),\nchildren AS (\n  SELECT c.ParentAccountKey AS parent_key, c.AccountKey AS child_key\n  FROM `internal`.`retail`.`DimAccount` c\n  WHERE c.ParentAccountKey IS NOT NULL\n),\netypes AS (\n  SELECT DISTINCT EntityType FROM `internal`.`retail`.`DimEntity`\n),\nchild_years AS (\n  SELECT f.AccountKey AS child_key, e.EntityType, EXTRACT(YEAR FROM f.DateKey) AS yr\n  FROM `internal`.`retail`.`FactStrategyPlan` f\n  JOIN `internal`.`retail`.`DimEntity` e ON f.EntityKey = e.EntityKey\n  WHERE f.ScenarioKey = 1\n    AND f.DateKey >= '2007-01-01' AND f.DateKey < '2010-01-01'\n  GROUP BY f.AccountKey, e.EntityType, EXTRACT(YEAR FROM f.DateKey)\n),\nagg AS (\n  SELECT child_key, EntityType,\n         COUNT(DISTINCT yr) AS year_count\n  FROM child_years\n  GROUP BY child_key, EntityType\n)\nSELECT\n  p.parent_key AS parent_account_key,\n  p.parent_name AS parent_account,\n  t.EntityType AS entity_type,\n  COUNT(c.child_key) AS direct_child_count,\n  COUNT(a.child_key) AS children_with_actual_facts,\n  ROUND(COUNT(a.child_key) * 100.0 / COUNT(c.child_key), 1) AS fact_coverage_pct,\n  COUNT(CASE WHEN a.year_count = 3 THEN c.child_key END) AS children_all_three_years\nFROM parents p\nCROSS JOIN etypes t\nJOIN children c ON c.parent_key = p.parent_key\nLEFT JOIN agg a ON a.child_key = c.child_key AND a.EntityType = t.EntityType\nGROUP BY p.parent_key, p.parent_name, t.EntityType\nORDER BY p.parent_name, t.EntityType",
+        "rows": [
+          [
+            3,
+            "Expense",
+            "Country/Region",
+            2,
+            0,
+            "0.0",
+            0
+          ],
+          [
+            3,
+            "Expense",
+            "Group",
+            2,
+            0,
+            "0.0",
+            0
+          ],
+          [
+            3,
+            "Expense",
+            "State",
+            2,
+            0,
+            "0.0",
+            0
+          ],
+          [
+            3,
+            "Expense",
+            "Store",
+            2,
+            1,
+            "50.0",
+            1
+          ],
+          [
+            14,
+            "Holiday Ad Cost",
+            "Country/Region",
+            4,
+            0,
+            "0.0",
+            0
+          ],
+          [
+            14,
+            "Holiday Ad Cost",
+            "Group",
+            4,
+            0,
+            "0.0",
+            0
+          ],
+          [
+            14,
+            "Holiday Ad Cost",
+            "State",
+            4,
+            0,
+            "0.0",
+            0
+          ],
+          [
+            14,
+            "Holiday Ad Cost",
+            "Store",
+            4,
+            4,
+            "100.0",
+            4
+          ],
+          [
+            2,
+            "Income",
+            "Country/Region",
+            1,
+            0,
+            "0.0",
+            0
+          ],
+          [
+            2,
+            "Income",
+            "Group",
+            1,
+            0,
+            "0.0",
+            0
+          ],
+          [
+            2,
+            "Income",
+            "State",
+            1,
+            0,
+            "0.0",
+            0
+          ],
+          [
+            2,
+            "Income",
+            "Store",
+            1,
+            1,
+            "100.0",
+            1
+          ],
+          [
+            13,
+            "Marketing Cost",
+            "Country/Region",
+            5,
+            0,
+            "0.0",
+            0
+          ],
+          [
+            13,
+            "Marketing Cost",
+            "Group",
+            5,
+            0,
+            "0.0",
+            0
+          ],
+          [
+            13,
+            "Marketing Cost",
+            "State",
+            5,
+            0,
+            "0.0",
+            0
+          ],
+          [
+            13,
+            "Marketing Cost",
+            "Store",
+            5,
+            4,
+            "80.0",
+            4
+          ],
+          [
+            1,
+            "Profit and Loss after tax",
+            "Country/Region",
+            2,
+            0,
+            "0.0",
+            0
+          ],
+          [
+            1,
+            "Profit and Loss after tax",
+            "Group",
+            2,
+            0,
+            "0.0",
+            0
+          ],
+          [
+            1,
+            "Profit and Loss after tax",
+            "State",
+            2,
+            0,
+            "0.0",
+            0
+          ],
+          [
+            1,
+            "Profit and Loss after tax",
+            "Store",
+            2,
+            1,
+            "50.0",
+            1
+          ],
+          [
+            24,
+            "Profit and Loss before tax",
+            "Country/Region",
+            3,
+            0,
+            "0.0",
+            0
+          ],
+          [
+            24,
+            "Profit and Loss before tax",
+            "Group",
+            3,
+            0,
+            "0.0",
+            0
+          ],
+          [
+            24,
+            "Profit and Loss before tax",
+            "State",
+            3,
+            0,
+            "0.0",
+            0
+          ],
+          [
+            24,
+            "Profit and Loss before tax",
+            "Store",
+            3,
+            0,
+            "0.0",
+            0
+          ],
+          [
+            6,
+            "Selling, General & Administrative Expenses",
+            "Country/Region",
+            7,
+            0,
+            "0.0",
+            0
+          ],
+          [
+            6,
+            "Selling, General & Administrative Expenses",
+            "Group",
+            7,
+            0,
+            "0.0",
+            0
+          ],
+          [
+            6,
+            "Selling, General & Administrative Expenses",
+            "State",
+            7,
+            0,
+            "0.0",
+            0
+          ],
+          [
+            6,
+            "Selling, General & Administrative Expenses",
+            "Store",
+            7,
+            6,
+            "85.7",
+            6
+          ]
+        ],
+        "columns": [
+          "parent_account_key",
+          "parent_account",
+          "entity_type",
+          "direct_child_count",
+          "children_with_actual_facts",
+          "fact_coverage_pct",
+          "children_all_three_years"
+        ],
+        "row_count": 28
+      }
+    }
+  }
+}

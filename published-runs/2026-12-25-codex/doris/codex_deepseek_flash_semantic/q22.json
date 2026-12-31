@@ -1,0 +1,409 @@
+{
+  "question_id": 22,
+  "model": "deepseek-flash",
+  "sql": "WITH customer_spend AS (\n  SELECT\n    CustomerKey,\n    SUM(SalesAmount) AS total_spend\n  FROM internal.retail.FactOnlineSales\n  GROUP BY CustomerKey\n),\nranked AS (\n  SELECT\n    g.RegionCountryName AS country,\n    CONCAT(c.FirstName, ' ', c.LastName) AS customer_name,\n    cs.total_spend,\n    ROW_NUMBER() OVER (\n      PARTITION BY g.RegionCountryName\n      ORDER BY cs.total_spend DESC, c.CustomerKey\n    ) AS customer_rank\n  FROM customer_spend cs\n  JOIN internal.retail.DimCustomer c\n    ON cs.CustomerKey = c.CustomerKey\n  JOIN internal.retail.DimGeography g\n    ON c.GeographyKey = g.GeographyKey\n)\nSELECT\n  country,\n  customer_rank,\n  customer_name,\n  total_spend\nFROM ranked\nWHERE customer_rank <= 5\nORDER BY country, customer_rank;",
+  "tokens_in": 67573,
+  "tokens_out": 974,
+  "latency_ms_gen": 6471,
+  "latency_ms_exec": 197,
+  "variant": "semantic",
+  "rows": [
+    [
+      "Armenia",
+      1,
+      "Not Provided Not Provided",
+      7481458.273997566
+    ],
+    [
+      "Australia",
+      1,
+      "Not Provided Not Provided",
+      14901636.074503375
+    ],
+    [
+      "Australia",
+      2,
+      "Not Provided Not Provided",
+      14663536.71050385
+    ],
+    [
+      "Australia",
+      3,
+      "Not Provided Not Provided",
+      14391701.943004008
+    ],
+    [
+      "Australia",
+      4,
+      "Not Provided Not Provided",
+      13966925.14700321
+    ],
+    [
+      "Australia",
+      5,
+      "Not Provided Not Provided",
+      13586963.356004322
+    ],
+    [
+      "Bhutan",
+      1,
+      "Not Provided Not Provided",
+      8522927.499998031
+    ],
+    [
+      "Canada",
+      1,
+      "Not Provided Not Provided",
+      3156664.497999995
+    ],
+    [
+      "Canada",
+      2,
+      "Not Provided Not Provided",
+      3151250.6720000044
+    ],
+    [
+      "Canada",
+      3,
+      "Not Provided Not Provided",
+      3074497.0690000826
+    ],
+    [
+      "Canada",
+      4,
+      "Not Provided Not Provided",
+      3034748.9429998347
+    ],
+    [
+      "Canada",
+      5,
+      "Not Provided Not Provided",
+      2601131.109499956
+    ],
+    [
+      "China",
+      1,
+      "Not Provided Not Provided",
+      11113033.272003809
+    ],
+    [
+      "China",
+      2,
+      "Not Provided Not Provided",
+      9510723.960499646
+    ],
+    [
+      "China",
+      3,
+      "Not Provided Not Provided",
+      8954249.65350256
+    ],
+    [
+      "China",
+      4,
+      "Not Provided Not Provided",
+      8857397.704001741
+    ],
+    [
+      "China",
+      5,
+      "Not Provided Not Provided",
+      8540702.187497735
+    ],
+    [
+      "France",
+      1,
+      "Not Provided Not Provided",
+      17957139.497599386
+    ],
+    [
+      "France",
+      2,
+      "Not Provided Not Provided",
+      14924784.648900442
+    ],
+    [
+      "France",
+      3,
+      "Not Provided Not Provided",
+      14029609.677299887
+    ],
+    [
+      "France",
+      4,
+      "Not Provided Not Provided",
+      11622717.67999829
+    ],
+    [
+      "France",
+      5,
+      "Omar Lin",
+      72572.51629999999
+    ],
+    [
+      "Germany",
+      1,
+      "Not Provided Not Provided",
+      19130453.276504528
+    ],
+    [
+      "Germany",
+      2,
+      "Not Provided Not Provided",
+      18387863.32729901
+    ],
+    [
+      "Germany",
+      3,
+      "Not Provided Not Provided",
+      18106519.630403977
+    ],
+    [
+      "Germany",
+      4,
+      "Not Provided Not Provided",
+      17675165.36629922
+    ],
+    [
+      "Germany",
+      5,
+      "Not Provided Not Provided",
+      16571387.412004286
+    ],
+    [
+      "Greece",
+      1,
+      "Not Provided Not Provided",
+      13096318.104700672
+    ],
+    [
+      "India",
+      1,
+      "Not Provided Not Provided",
+      10933021.155003784
+    ],
+    [
+      "India",
+      2,
+      "Not Provided Not Provided",
+      9321375.309503123
+    ],
+    [
+      "India",
+      3,
+      "Not Provided Not Provided",
+      9246923.883504344
+    ],
+    [
+      "Iran",
+      1,
+      "Not Provided Not Provided",
+      8356473.265998256
+    ],
+    [
+      "Ireland",
+      1,
+      "Not Provided Not Provided",
+      12886836.46200669
+    ],
+    [
+      "Italy",
+      1,
+      "Not Provided Not Provided",
+      12933040.402002258
+    ],
+    [
+      "Japan",
+      1,
+      "Not Provided Not Provided",
+      10752734.975503465
+    ],
+    [
+      "Japan",
+      2,
+      "Not Provided Not Provided",
+      10456884.023004469
+    ],
+    [
+      "Japan",
+      3,
+      "Not Provided Not Provided",
+      10169541.87150386
+    ],
+    [
+      "Japan",
+      4,
+      "Not Provided Not Provided",
+      9865556.668001847
+    ],
+    [
+      "Japan",
+      5,
+      "Not Provided Not Provided",
+      9113799.839502946
+    ],
+    [
+      "Kyrgyzstan",
+      1,
+      "Not Provided Not Provided",
+      8787155.089999177
+    ],
+    [
+      "Pakistan",
+      1,
+      "Not Provided Not Provided",
+      9423419.85900229
+    ],
+    [
+      "Poland",
+      1,
+      "Not Provided Not Provided",
+      11575240.711999055
+    ],
+    [
+      "Portugal",
+      1,
+      "Not Provided Not Provided",
+      13020482.3590048
+    ],
+    [
+      "Russia",
+      1,
+      "Not Provided Not Provided",
+      12129502.272001902
+    ],
+    [
+      "Russia",
+      2,
+      "Not Provided Not Provided",
+      11506312.399997272
+    ],
+    [
+      "Singapore",
+      1,
+      "Not Provided Not Provided",
+      11235199.702005008
+    ],
+    [
+      "South Korea",
+      1,
+      "Not Provided Not Provided",
+      11558446.593503643
+    ],
+    [
+      "South Korea",
+      2,
+      "Not Provided Not Provided",
+      9801531.857102158
+    ],
+    [
+      "Spain",
+      1,
+      "Not Provided Not Provided",
+      13624008.936006559
+    ],
+    [
+      "Switzerland",
+      1,
+      "Not Provided Not Provided",
+      13504432.460202368
+    ],
+    [
+      "Syria",
+      1,
+      "Not Provided Not Provided",
+      8432194.825602653
+    ],
+    [
+      "Taiwan",
+      1,
+      "Not Provided Not Provided",
+      8921717.028100306
+    ],
+    [
+      "Thailand",
+      1,
+      "Not Provided Not Provided",
+      8554068.063900186
+    ],
+    [
+      "Turkmenistan",
+      1,
+      "Not Provided Not Provided",
+      8808346.209199732
+    ],
+    [
+      "United Kingdom",
+      1,
+      "Not Provided Not Provided",
+      18599373.170499623
+    ],
+    [
+      "United Kingdom",
+      2,
+      "Not Provided Not Provided",
+      18268990.107998785
+    ],
+    [
+      "United Kingdom",
+      3,
+      "Not Provided Not Provided",
+      18195922.765501965
+    ],
+    [
+      "United Kingdom",
+      4,
+      "Not Provided Not Provided",
+      17962159.957003165
+    ],
+    [
+      "United Kingdom",
+      5,
+      "Not Provided Not Provided",
+      17745174.91140289
+    ],
+    [
+      "United States",
+      1,
+      "Not Provided Not Provided",
+      5969145.684999694
+    ],
+    [
+      "United States",
+      2,
+      "Not Provided Not Provided",
+      5093392.120000633
+    ],
+    [
+      "United States",
+      3,
+      "Not Provided Not Provided",
+      3554491.847500214
+    ],
+    [
+      "United States",
+      4,
+      "Not Provided Not Provided",
+      3494115.004500334
+    ],
+    [
+      "United States",
+      5,
+      "Not Provided Not Provided",
+      3437486.975500289
+    ],
+    [
+      "the Netherlands",
+      1,
+      "Not Provided Not Provided",
+      11803685.79909855
+    ]
+  ],
+  "columns": [
+    "country",
+    "customer_rank",
+    "customer_name",
+    "total_spend"
+  ],
+  "row_count": 65
+}

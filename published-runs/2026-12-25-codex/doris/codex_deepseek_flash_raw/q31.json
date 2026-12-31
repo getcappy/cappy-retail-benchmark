@@ -1,0 +1,76 @@
+{
+  "question_id": 31,
+  "model": "deepseek-flash",
+  "sql": "SELECT\n  ProductCategoryKey,\n  ProductCategoryName,\n  ActualSalesRevenue,\n  BudgetedSalesRevenue,\n  ActualSalesRevenue - BudgetedSalesRevenue AS Variance\nFROM (\n  SELECT\n    t.ProductCategoryKey,\n    t.ProductCategoryName,\n    SUM(CASE WHEN t.MetricType = 'Actual' THEN t.Amount ELSE 0 END) AS ActualSalesRevenue,\n    SUM(CASE WHEN t.MetricType = 'Budget' THEN t.Amount ELSE 0 END) AS BudgetedSalesRevenue\n  FROM (\n    SELECT\n      pc.ProductCategoryKey,\n      pc.ProductCategoryName,\n      'Actual' AS MetricType,\n      fs.SalesAmount AS Amount\n    FROM internal.retail.FactSales fs\n    JOIN internal.retail.DimDate d\n      ON fs.DateKey = d.DateKey\n    JOIN internal.retail.DimProduct p\n      ON fs.ProductKey = p.ProductKey\n    JOIN internal.retail.DimProductSubcategory ps\n      ON p.ProductSubcategoryKey = ps.ProductSubcategoryKey\n    JOIN internal.retail.DimProductCategory pc\n      ON ps.ProductCategoryKey = pc.ProductCategoryKey\n    WHERE d.CalendarYear = 2009\n\n    UNION ALL\n\n    SELECT\n      pc.ProductCategoryKey,\n      pc.ProductCategoryName,\n      'Budget' AS MetricType,\n      fsq.SalesAmountQuota AS Amount\n    FROM internal.retail.FactSalesQuota fsq\n    JOIN internal.retail.DimDate d\n      ON fsq.DateKey = d.DateKey\n    JOIN internal.retail.DimScenario sc\n      ON fsq.ScenarioKey = sc.ScenarioKey\n    JOIN internal.retail.DimProduct p\n      ON fsq.ProductKey = p.ProductKey\n    JOIN internal.retail.DimProductSubcategory ps\n      ON p.ProductSubcategoryKey = ps.ProductSubcategoryKey\n    JOIN internal.retail.DimProductCategory pc\n      ON ps.ProductCategoryKey = pc.ProductCategoryKey\n    WHERE d.CalendarYear = 2009\n      AND sc.ScenarioName = 'Budget'\n  ) t\n  GROUP BY t.ProductCategoryKey, t.ProductCategoryName\n) result\nORDER BY ProductCategoryKey;",
+  "tokens_in": 64996,
+  "tokens_out": 1600,
+  "latency_ms_gen": 9527,
+  "latency_ms_exec": 59,
+  "variant": "raw",
+  "rows": [
+    [
+      1,
+      "Audio",
+      68947296.35170001,
+      56845175.037,
+      12102121.314700007
+    ],
+    [
+      2,
+      "TV and Video",
+      460183910.8977,
+      379406341.6077002,
+      80777569.28999978
+    ],
+    [
+      3,
+      "Computers",
+      1072783640.1496005,
+      885101220.5423994,
+      187682419.6072011
+    ],
+    [
+      4,
+      "Cameras and camcorders",
+      641426024.4091,
+      528828266.12419987,
+      112597758.28490019
+    ],
+    [
+      5,
+      "Cell phones",
+      273552011.14910007,
+      225529474.09039998,
+      48022537.058700085
+    ],
+    [
+      6,
+      "Music, Movies and Audio Books",
+      37524972.71169999,
+      30940609.999199994,
+      6584362.7124999985
+    ],
+    [
+      7,
+      "Games and Toys",
+      65337761.59039999,
+      53928883.9979,
+      11408877.592499986
+    ],
+    [
+      8,
+      "Home Appliances",
+      1120727501.9229996,
+      924205590.6266011,
+      196521911.29639852
+    ]
+  ],
+  "columns": [
+    "ProductCategoryKey",
+    "ProductCategoryName",
+    "ActualSalesRevenue",
+    "BudgetedSalesRevenue",
+    "Variance"
+  ],
+  "row_count": 8
+}

@@ -1,0 +1,13 @@
+{
+  "question_id": 44,
+  "verdict": "fail",
+  "analytical_verdict": "pass",
+  "reason": "The candidate provides supported annual revenues, matching growth conclusions, and relevant additional breakdowns, but its result rows do not directly include the reference growth_pct values.",
+  "skipped_judge": false,
+  "judge_tokens_in": 7870,
+  "judge_tokens_out": 1090,
+  "judge_latency_ms": 7992,
+  "judge_model": "k3.2-flash",
+  "judge_protocol": "analytical-v10",
+  "system": "cappy_schema_only"
+}

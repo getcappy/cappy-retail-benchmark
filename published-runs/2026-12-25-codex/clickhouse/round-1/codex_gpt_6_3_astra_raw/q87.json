@@ -1,0 +1,160 @@
+{
+  "question_id": 87,
+  "model": "gpt-6.3-astra",
+  "sql": "WITH\n    inventory AS (\n        SELECT\n            ProductKey,\n            sum(latest_on_hand) AS on_hand_quantity\n        FROM (\n            SELECT\n                ProductKey,\n                StoreKey,\n                argMax(OnHandQuantity, DateKey) AS latest_on_hand\n            FROM retail.FactInventory\n            WHERE DateKey <= toDate('2009-12-31')\n            GROUP BY ProductKey, StoreKey\n        )\n        GROUP BY ProductKey\n    ),\n    sales AS (\n        SELECT\n            ProductKey,\n            sum(SalesQuantity) / 90.0 AS avg_daily_sales\n        FROM retail.FactSales\n        WHERE DateKey >= subtractDays(toDate('2010-01-01'), 90)\n          AND DateKey < toDate('2010-01-01')\n        GROUP BY ProductKey\n        HAVING sum(SalesQuantity) > 0\n    )\nSELECT\n    p.ProductKey,\n    p.ProductName,\n    i.on_hand_quantity,\n    s.avg_daily_sales,\n    i.on_hand_quantity / s.avg_daily_sales AS days_of_inventory_coverage\nFROM inventory AS i\nINNER JOIN sales AS s ON i.ProductKey = s.ProductKey\nINNER JOIN retail.DimProduct AS p ON i.ProductKey = p.ProductKey\nORDER BY days_of_inventory_coverage ASC, p.ProductKey ASC\nLIMIT 20;",
+  "tokens_in": 13114,
+  "tokens_out": 301,
+  "latency_ms_gen": 12971,
+  "latency_ms_exec": 91,
+  "variant": "raw",
+  "rows": [
+    [
+      2499,
+      "Contoso Phone Tough Skin Case E140 White",
+      39739,
+      548.8888888888889,
+      72.398987854251
+    ],
+    [
+      961,
+      "A. Datum Ultra Compact Digital Camera M190 Grey",
+      2125,
+      27.91111111111111,
+      76.13455414012739
+    ],
+    [
+      834,
+      "Contoso ADSL Modem Splitter/Filter X 2 E200 Grey",
+      2268,
+      29.177777777777777,
+      77.73038842345773
+    ],
+    [
+      804,
+      "Contoso ADSL Modem Splitter/Filter X 2 E200 White",
+      2077,
+      24.844444444444445,
+      83.60017889087656
+    ],
+    [
+      1687,
+      "SV Hand Games men M30 Yellow",
+      5591,
+      65.66666666666667,
+      85.14213197969542
+    ],
+    [
+      1699,
+      "SV Hand Games men M30 Red",
+      4645,
+      54.5,
+      85.22935779816514
+    ],
+    [
+      1566,
+      "The Phone Company PDA Handheld 3.7 inch M630 White",
+      1030,
+      12.0,
+      85.83333333333333
+    ],
+    [
+      1693,
+      "SV Hand Games men M30 Black",
+      6272,
+      72.44444444444444,
+      86.57668711656441
+    ],
+    [
+      841,
+      "Contoso Reserve Pen - Tablet Pen E200 Gold",
+      2583,
+      29.266666666666666,
+      88.25740318906607
+    ],
+    [
+      2498,
+      "Contoso Phone Tough Skin Case E140 Black",
+      34313,
+      383.55555555555554,
+      89.46031286210892
+    ],
+    [
+      760,
+      "Contoso Reserve Pen - Tablet Pen E200 Black",
+      2429,
+      26.755555555555556,
+      90.78488372093022
+    ],
+    [
+      825,
+      "Contoso Reserve Pen - Tablet Pen E200 Grey",
+      2331,
+      25.155555555555555,
+      92.66342756183745
+    ],
+    [
+      765,
+      "Contoso Lens cap E80 Black",
+      2047,
+      21.6,
+      94.76851851851852
+    ],
+    [
+      108,
+      "WWI Stereo Bluetooth Headphones New Generation M370 Yellow",
+      1415,
+      14.811111111111112,
+      95.53638409602401
+    ],
+    [
+      2514,
+      "Contoso Bluetooth Active Headphones L15 White",
+      15968,
+      164.88888888888889,
+      96.84097035040432
+    ],
+    [
+      1314,
+      "Contoso Conversion Lens M550 Silver",
+      1219,
+      12.566666666666666,
+      97.0026525198939
+    ],
+    [
+      1669,
+      "MGS Hand Games men M300 Black",
+      5936,
+      61.0,
+      97.31147540983606
+    ],
+    [
+      2500,
+      "Contoso Phone Tough Skin Case E140 Silver",
+      36534,
+      374.22222222222223,
+      97.62648456057006
+    ],
+    [
+      795,
+      "Contoso Reserve Pen - Tablet Pen E200 White",
+      2167,
+      22.155555555555555,
+      97.80842527582749
+    ],
+    [
+      2501,
+      "Contoso Phone Tough Skin Case E140 Pink",
+      50630,
+      515.5555555555555,
+      98.20474137931035
+    ]
+  ],
+  "columns": [
+    "p.ProductKey",
+    "ProductName",
+    "on_hand_quantity",
+    "avg_daily_sales",
+    "days_of_inventory_coverage"
+  ],
+  "row_count": 20
+}

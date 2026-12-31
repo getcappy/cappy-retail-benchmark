@@ -1,0 +1,13 @@
+{
+  "question_id": 67,
+  "verdict": "pass",
+  "analytical_verdict": "pass",
+  "reason": "The candidate returns the same 17 qualifying color rows in the required descending order, with only negligible floating-point differences.",
+  "skipped_judge": false,
+  "judge_tokens_in": 4331,
+  "judge_tokens_out": 203,
+  "judge_latency_ms": 3025,
+  "judge_model": "k3.2-flash",
+  "judge_protocol": "cube-4c37310-kimi",
+  "system": "codex_gpt_6_3_astra_semantic"
+}

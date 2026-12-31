@@ -1,0 +1,13 @@
+{
+  "question_id": 69,
+  "verdict": "pass",
+  "analytical_verdict": "pass",
+  "reason": "The Store category and revenue match, and the average discount differs from the reference by less than 1% relative drift.",
+  "skipped_judge": false,
+  "judge_tokens_in": 4072,
+  "judge_tokens_out": 2101,
+  "judge_latency_ms": 17799,
+  "judge_model": "k3.2-flash",
+  "judge_protocol": "cube-4c37310-kimi",
+  "system": "codex_gpt_6_3_astra_semantic"
+}

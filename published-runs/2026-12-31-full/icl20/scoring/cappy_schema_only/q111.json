@@ -1,0 +1,13 @@
+{
+  "question_id": 111,
+  "verdict": "fail",
+  "analytical_verdict": "fail",
+  "reason": "The candidate uses 90/180-day recency thresholds instead of the reference's 6/12-month thresholds, producing incorrect segment memberships and revenue breakdowns.",
+  "skipped_judge": false,
+  "judge_tokens_in": 6507,
+  "judge_tokens_out": 194,
+  "judge_latency_ms": 2364,
+  "judge_model": "k3.2-flash",
+  "judge_protocol": "analytical-v10",
+  "system": "cappy_schema_only"
+}

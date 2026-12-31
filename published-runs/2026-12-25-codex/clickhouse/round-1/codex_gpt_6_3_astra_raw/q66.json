@@ -1,0 +1,33 @@
+{
+  "question_id": 66,
+  "model": "gpt-6.3-astra",
+  "sql": "SELECT\n    toQuarter(DateKey) AS quarter,\n    sum(DiscountAmount) AS total_discount_amount\nFROM retail.FactSales\nWHERE toYear(DateKey) = 2009\n    AND DiscountAmount > 0\nGROUP BY quarter\nORDER BY quarter;",
+  "tokens_in": 13090,
+  "tokens_out": 59,
+  "latency_ms_gen": 36939,
+  "latency_ms_exec": 9,
+  "variant": "raw",
+  "rows": [
+    [
+      1,
+      16776782.6336999
+    ],
+    [
+      2,
+      6641271.996300006
+    ],
+    [
+      3,
+      12556983.158799913
+    ],
+    [
+      4,
+      26263429.848899834
+    ]
+  ],
+  "columns": [
+    "quarter",
+    "total_discount_amount"
+  ],
+  "row_count": 4
+}

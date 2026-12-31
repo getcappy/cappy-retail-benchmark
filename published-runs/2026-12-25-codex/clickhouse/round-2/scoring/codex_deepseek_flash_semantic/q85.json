@@ -1,0 +1,13 @@
+{
+  "question_id": 85,
+  "verdict": "fail",
+  "analytical_verdict": "fail",
+  "reason": "The candidate uses the minimum scenario instead of ScenarioKey = 2, yielding incorrect 1.0 attainment values and different top/bottom stores.",
+  "skipped_judge": false,
+  "judge_tokens_in": 5212,
+  "judge_tokens_out": 164,
+  "judge_latency_ms": 2991,
+  "judge_model": "k3.2-flash",
+  "judge_protocol": "cube-4c37310-kimi",
+  "system": "codex_deepseek_flash_semantic"
+}

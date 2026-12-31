@@ -1,0 +1,374 @@
+{
+  "question_id": 12,
+  "reference": {
+    "sql": "SELECT MONTH(DateKey) AS month, SUM(SalesAmount) AS monthly_sales FROM internal.retail.FactOnlineSales WHERE YEAR(DateKey) = 2008 GROUP BY month ORDER BY CASE WHEN month IS NULL THEN 1 ELSE 0 END, month",
+    "columns": [
+      "month",
+      "monthly_sales"
+    ],
+    "row_count": 12,
+    "rows": [
+      [
+        1,
+        56738060.4071772
+      ],
+      [
+        2,
+        60673391.7663154
+      ],
+      [
+        3,
+        60559498.8993293
+      ],
+      [
+        4,
+        75567228.1484159
+      ],
+      [
+        5,
+        77899819.79756664
+      ],
+      [
+        6,
+        76515782.9791685
+      ],
+      [
+        7,
+        84399362.09032992
+      ],
+      [
+        8,
+        74672334.95433761
+      ],
+      [
+        9,
+        72022788.04575364
+      ],
+      [
+        10,
+        69434585.45283082
+      ],
+      [
+        11,
+        69174095.22245587
+      ],
+      [
+        12,
+        72014255.66007626
+      ]
+    ]
+  },
+  "arms": {
+    "cappy-raw": {
+      "verdict": "pass",
+      "analytical_verdict": "pass",
+      "reason": "The candidate delivers all 12 monthly online sales values for 2008, matching the reference within minor numeric precision.",
+      "skipped_judge": false,
+      "outputs": [
+        {
+          "type": "table",
+          "result_id": "query_23a43185cff93d3b",
+          "config": {
+            "query_id": "query_23a43185cff93d3b",
+            "chart_type": "table",
+            "title": "Monthly online sales, 2008",
+            "conditional_formats": {
+              "sales_amount": {
+                "type": "color-scale",
+                "color": "#2f7ed8"
+              }
+            }
+          }
+        },
+        {
+          "type": "chart",
+          "result_id": "query_23a43185cff93d3b",
+          "config": {
+            "query_id": "query_23a43185cff93d3b",
+            "chart_type": "line",
+            "x_axis_key": "month_label",
+            "x_axis_type": "category",
+            "x_axis_label": "Month",
+            "series": [
+              {
+                "data_key": "sales_amount",
+                "label": "Online sales amount",
+                "value_format": {
+                  "d3_format": ",.0f",
+                  "compact": "financial",
+                  "prefix": "$"
+                }
+              }
+            ],
+            "y_axis_label": "Sales amount",
+            "title": "Online sales trend by month, 2008"
+          }
+        },
+        {
+          "type": "text",
+          "text": "**2008 online sales totaled <citation-number id=\"query_bb6cddacf58eb93d\" column=\"total_sales_amount\">849,671,203</citation-number>** across <citation-number id=\"query_bb6cddacf58eb93d\" column=\"total_order_lines\">3,626,523</citation-number> order lines and <citation-number id=\"query_bb6cddacf58eb93d\" column=\"total_orders\">486,949</citation-number> online orders (full calendar coverage: 2008-01-01 to 2008-12-31, 366 days).\n\nThe table below shows the monthly breakdown; July was the peak month at <citation-number id=\"query_23a43185cff93d3b\" column=\"sales_amount\">84,399,362</citation-number>, and January was the lowest at <citation-number id=\"query_23a43185cff93d3b\" column=\"sales_amount\">56,738,060</citation-number>."
+        }
+      ],
+      "results": {
+        "query_23a43185cff93d3b": {
+          "sql": "SELECT d.MonthNumber AS month_number,\n       MAX(d.CalendarMonthLabel) AS month_label,\n       SUM(f.SalesAmount) AS sales_amount,\n       SUM(f.SalesQuantity) AS sales_quantity,\n       COUNT(*) AS order_lines,\n       COUNT(DISTINCT f.SalesOrderNumber) AS orders\nFROM internal.retail.FactOnlineSales f\nJOIN internal.retail.DimDate d ON f.DateKey = d.DateKey\nWHERE d.CalendarYear = 2008\nGROUP BY d.MonthNumber\nORDER BY d.MonthNumber",
+          "columns": [
+            "month_number",
+            "month_label",
+            "sales_amount",
+            "sales_quantity",
+            "order_lines",
+            "orders"
+          ],
+          "row_count": 12,
+          "rows": [
+            [
+              1,
+              "January",
+              56738060.40719944,
+              260590,
+              263088,
+              40886
+            ],
+            [
+              2,
+              "February",
+              60673391.76629587,
+              261756,
+              264348,
+              40825
+            ],
+            [
+              3,
+              "March",
+              60559498.89929703,
+              260643,
+              263199,
+              42643
+            ],
+            [
+              4,
+              "April",
+              75567228.14839503,
+              313062,
+              316064,
+              51325
+            ],
+            [
+              5,
+              "May",
+              77899819.7976011,
+              317390,
+              320332,
+              47770
+            ],
+            [
+              6,
+              "June",
+              76515782.97919613,
+              300666,
+              303416,
+              47524
+            ],
+            [
+              7,
+              "July",
+              84399362.09039986,
+              338664,
+              341522,
+              47294
+            ],
+            [
+              8,
+              "August",
+              74672334.95440008,
+              299225,
+              302037,
+              41507
+            ],
+            [
+              9,
+              "September",
+              72022788.04579985,
+              296536,
+              299249,
+              30389
+            ],
+            [
+              10,
+              "October",
+              69434585.45280503,
+              282018,
+              284887,
+              31094
+            ],
+            [
+              11,
+              "November",
+              69174095.22251,
+              325922,
+              328686,
+              32863
+            ],
+            [
+              12,
+              "December",
+              72014255.66010973,
+              336830,
+              339695,
+              32829
+            ]
+          ]
+        },
+        "query_bb6cddacf58eb93d": {
+          "sql": "SELECT SUM(f.SalesAmount) AS total_sales_amount,\n       SUM(f.SalesQuantity) AS total_quantity,\n       COUNT(*) AS total_order_lines,\n       COUNT(DISTINCT f.SalesOrderNumber) AS total_orders,\n       MIN(f.DateKey) AS first_date,\n       MAX(f.DateKey) AS last_date,\n       COUNT(DISTINCT f.DateKey) AS active_days\nFROM internal.retail.FactOnlineSales f\nJOIN internal.retail.DimDate d ON f.DateKey = d.DateKey\nWHERE d.CalendarYear = 2008",
+          "columns": [
+            "total_sales_amount",
+            "total_quantity",
+            "total_order_lines",
+            "total_orders",
+            "first_date",
+            "last_date",
+            "active_days"
+          ],
+          "row_count": 1,
+          "rows": [
+            [
+              849671203.4251182,
+              3593302,
+              3626523,
+              486949,
+              "2008-01-01",
+              "2008-12-31",
+              366
+            ]
+          ]
+        }
+      }
+    },
+    "cappy-sem": {
+      "verdict": "fail",
+      "analytical_verdict": "pass",
+      "reason": "The candidate reports the same 12 monthly sales values, using month names instead of month numbers and adding extra measure columns.",
+      "skipped_judge": false,
+      "outputs": [
+        {
+          "type": "text",
+          "text": "I'll start with the project playbooks to get the conventions right."
+        },
+        {
+          "type": "table",
+          "result_id": "query_5b5d708164bb4b17",
+          "config": {
+            "query_id": "query_5b5d708164bb4b17",
+            "chart_type": "table",
+            "title": "Monthly online sales, 2008"
+          }
+        },
+        {
+          "type": "text",
+          "text": "Monthly online sales for 2008, from `FactOnlineSales` (the default sales fact, all amounts USD):\n\n| Month | Sales amount | Units | Orders |\n|---|---|---|---|\n| January | 56,738,060.41 | 260,590 | 40,886 |\n| February | 60,673,391.77 | 261,756 | 40,825 |\n| March | 60,559,498.90 | 260,643 | 42,643 |\n| April | 75,567,228.15 | 313,062 | 51,325 |\n| May | 77,899,819.80 | 317,390 | 47,770 |\n| June | 76,515,782.98 | 300,666 | 47,524 |\n| July | 84,399,362.09 | 338,664 | 47,294 |\n| August | 74,672,334.95 | 299,225 | 41,507 |\n| September | 72,022,788.05 | 296,536 | 30,389 |\n| October | 69,434,585.45 | 282,018 | 31,094 |\n| November | 69,174,095.22 | 325,922 | 32,863 |\n| December | 72,014,255.66 | 336,830 | 32,829 |\n\nJuly was the strongest month at <citation-number id=\"query_5b5d708164bb4b17\" column=\"sales_amount\">84399362.09032992</citation-number>, and January the weakest at <citation-number id=\"query_5b5d708164bb4b17\" column=\"sales_amount\">56738060.40717877</citation-number>. Sales stepped up sharply in Q2 and stayed above the Q1 level all year, while order counts fell from Q3 onward even though revenue held — bigger baskets per order in the second half.\n\nAnything you'd like me to dig into next?"
+        }
+      ],
+      "results": {
+        "query_5b5d708164bb4b17": {
+          "sql": "SELECT d.MonthNumber AS month_number,\n       d.CalendarMonthLabel AS month,\n       SUM(f.SalesAmount) AS sales_amount,\n       SUM(f.SalesQuantity) AS sales_quantity,\n       COUNT(DISTINCT f.SalesOrderNumber) AS orders\nFROM `internal`.`retail`.`FactOnlineSales` f\nJOIN `internal`.`retail`.`DimDate` d ON f.DateKey = d.DateKey\nWHERE d.CalendarYear = 2008\nGROUP BY d.MonthNumber, d.CalendarMonthLabel\nORDER BY d.MonthNumber",
+          "columns": [
+            "month_number",
+            "month",
+            "sales_amount",
+            "sales_quantity",
+            "orders"
+          ],
+          "row_count": 12,
+          "rows": [
+            [
+              1,
+              "January",
+              56738060.40717877,
+              260590,
+              40886
+            ],
+            [
+              2,
+              "February",
+              60673391.7663154,
+              261756,
+              40825
+            ],
+            [
+              3,
+              "March",
+              60559498.8993293,
+              260643,
+              42643
+            ],
+            [
+              4,
+              "April",
+              75567228.1484159,
+              313062,
+              51325
+            ],
+            [
+              5,
+              "May",
+              77899819.79756664,
+              317390,
+              47770
+            ],
+            [
+              6,
+              "June",
+              76515782.9791685,
+              300666,
+              47524
+            ],
+            [
+              7,
+              "July",
+              84399362.09032992,
+              338664,
+              47294
+            ],
+            [
+              8,
+              "August",
+              74672334.95433761,
+              299225,
+              41507
+            ],
+            [
+              9,
+              "September",
+              72022788.04575364,
+              296536,
+              30389
+            ],
+            [
+              10,
+              "October",
+              69434585.45283082,
+              282018,
+              31094
+            ],
+            [
+              11,
+              "November",
+              69174095.22245587,
+              325922,
+              32863
+            ],
+            [
+              12,
+              "December",
+              72014255.66007626,
+              336830,
+              32829
+            ]
+          ]
+        }
+      }
+    }
+  }
+}

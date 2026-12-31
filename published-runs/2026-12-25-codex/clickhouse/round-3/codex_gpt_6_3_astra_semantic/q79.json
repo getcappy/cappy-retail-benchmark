@@ -1,0 +1,41 @@
+{
+  "question_id": 79,
+  "model": "gpt-6.3-astra",
+  "sql": "WITH sales AS (\n    SELECT\n        StoreKey,\n        sum(SalesAmount) AS total_sales\n    FROM retail.FactOnlineSales\n    WHERE toYear(DateKey) = 2009\n    GROUP BY StoreKey\n),\nquotas AS (\n    SELECT\n        StoreKey,\n        sum(SalesAmountQuota) AS total_quota\n    FROM retail.FactSalesQuota\n    WHERE toYear(DateKey) = 2009\n    GROUP BY StoreKey\n    HAVING total_quota > 0\n)\nSELECT\n    s.StoreKey,\n    d.StoreName,\n    s.total_sales,\n    q.total_quota,\n    s.total_sales * 100.0 / nullIf(q.total_quota, 0) AS attainment_pct\nFROM sales AS s\nINNER JOIN quotas AS q ON s.StoreKey = q.StoreKey\nINNER JOIN retail.DimStore AS d ON s.StoreKey = d.StoreKey\nORDER BY attainment_pct DESC\nLIMIT 10;",
+  "tokens_in": 15539,
+  "tokens_out": 236,
+  "latency_ms_gen": 10827,
+  "latency_ms_exec": 25,
+  "variant": "semantic",
+  "rows": [
+    [
+      307,
+      "Contoso Asia Online Store",
+      301493699.6689932,
+      895087322.9583018,
+      33.6831605069038
+    ],
+    [
+      306,
+      "Contoso Europe Online Store",
+      248148102.50805894,
+      744867948.6668013,
+      33.31437511201894
+    ],
+    [
+      199,
+      "Contoso North America Online Store",
+      308086229.16855705,
+      929497154.3132995,
+      33.14547309143374
+    ]
+  ],
+  "columns": [
+    "s.StoreKey",
+    "StoreName",
+    "total_sales",
+    "total_quota",
+    "attainment_pct"
+  ],
+  "row_count": 3
+}

@@ -1,0 +1,21 @@
+{
+  "question_id": 28,
+  "exec_ms": 58,
+  "error": null,
+  "sql": "SELECT CASE WHEN channelKey = 1 THEN 'Store' ELSE 'Online' END AS channel, AVG(daily_sales) AS avg_daily_sales FROM (SELECT channelKey, DateKey, SUM(SalesAmount) AS daily_sales FROM internal.retail.FactSales WHERE channelKey IN (1, 2) GROUP BY channelKey, DateKey) AS _doris_subquery GROUP BY channelKey ORDER BY CASE WHEN channel IS NULL THEN 1 ELSE 0 END, channel",
+  "rows": [
+    [
+      "Online",
+      2443064.8130244515
+    ],
+    [
+      "Store",
+      6334720.068562057
+    ]
+  ],
+  "columns": [
+    "channel",
+    "avg_daily_sales"
+  ],
+  "row_count": 2
+}
